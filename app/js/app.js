@@ -99,6 +99,7 @@ Q.vai = function (v) {
 
 Q.render = function () {
   Q.renderNav();
+  Q.renderTemi();
   document.getElementById("app").innerHTML = Q.VISTE[Q.vista]();
   if (Q.vista === "strumenti" && Q._blocco) {
     var ta = document.getElementById("paste-area");
@@ -108,10 +109,10 @@ Q.render = function () {
 
 /* ---------- tema: si cambia in Strumenti e resta salvato ---------- */
 Q.TEMI = [
-  { id: "oliva",  nome: "Oliva",  file: "app/styles/oliva.css" },
-  { id: "carta",  nome: "Carta",  file: "app/style.css" },
-  { id: "caffe",  nome: "Caffè",  file: "app/styles/caffe.css" },
-  { id: "vespro", nome: "Vespro", file: "app/styles/vespro.css" }
+  { id: "oliva",  nome: "Oliva",  file: "app/styles/oliva.css", colore: "#8a9a5b" },
+  { id: "carta",  nome: "Carta",  file: "app/style.css",        colore: "#e8dcc5" },
+  { id: "caffe",  nome: "Caffè",  file: "app/styles/caffe.css", colore: "#a47148" },
+  { id: "vespro", nome: "Vespro", file: "app/styles/vespro.css", colore: "#7d5f96" }
 ];
 Q.tema = function () {
   try { return localStorage.getItem("quaderno-tema") || "oliva"; } catch (e) { return "oliva"; }
@@ -126,6 +127,22 @@ Q.scegliTema = function (id) {
   try { localStorage.setItem("quaderno-tema", id); } catch (e) {}
   Q.applicaTema(id);
   Q.render();
+};
+
+/* I temi diventano quattro pallini in alto a destra: un tocco e
+   l'aspetto cambia. Il pallino del tema attivo ha l'anello. */
+Q.renderTemi = function () {
+  var el = document.getElementById("tema-scelta");
+  if (!el) return;
+  el.innerHTML = Q.TEMI.map(function (t) {
+    var attivo = Q.tema() === t.id;
+    return '<button title="' + Q.esc(t.nome) + '" aria-label="Tema ' + Q.esc(t.nome) + '"' +
+      ' style="background:none;border:none;padding:2px;cursor:pointer;line-height:0"' +
+      ' onclick="Q.scegliTema(\'' + t.id + '\')">' +
+      '<svg width="16" height="16" viewBox="0 0 16 16">' +
+      '<circle cx="8" cy="8" r="6" fill="' + t.colore + '" stroke="' + (attivo ? "currentColor" : "transparent") + '" stroke-width="2"/>' +
+      "</svg></button>";
+  }).join("");
 };
 
 /* ---------- percorso (home) ---------- */
@@ -1299,24 +1316,22 @@ Q.copiaLezione = function (chiave, el) {
 
 Q.viewStrumenti = function () {
   var blocco = Q.bloccoTutor();
-  var temaChips = Q.TEMI.map(function (t) {
-    return '<button class="btn' + (Q.tema() === t.id ? "" : " ghost") + '" onclick="Q.scegliTema(\'' + t.id + '\')">' + Q.esc(t.nome) + "</button>";
-  }).join("");
   return '<div class="card"><h3>Importa la lezione</h3>' +
-    '<div class="session-lesson"><b>1.</b> ' + Q.i("Incolla qui sotto il blocco lezione.") + "</div>" +
-    '<div class="session-lesson"><b>2.</b> ' + Q.i("Premi <b>Scarica il file della lezione</b>: se il blocco non si capisce, ti dico cosa non va.") + "</div>" +
-    '<div class="session-lesson"><b>3.</b> ' + Q.i("Spostalo in <b>lezioni/</b> e ricarica la pagina — oppure trascinalo semplicemente in questa finestra: la lezione resta nei tuoi progressi.") + "</div>" +
+    '<div class="session-lesson"><b>1.</b> ' + Q.i("Incolla qui sotto il blocco della lezione.") + "</div>" +
+    '<div class="session-lesson"><b>2.</b> ' + Q.i("Premi <b>Importa la lezione</b>: entra subito nei tuoi progressi.") + "</div>" +
     '<textarea id="paste-area" placeholder="[LESSON]&#10;title: …&#10;…&#10;[/EXERCISE]"></textarea>' +
-    '<div style="margin-top:10px"><button class="btn" onclick="Q.scaricaLezione()">Scarica il file della lezione</button></div>' +
+    '<div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap">' +
+    '<button class="btn" onclick="Q.importaBlocco()">Importa la lezione</button>' +
+    '<button class="btn ghost" onclick="Q.scaricaLezione()">Scarica la lezione come capsula</button></div>' +
     (window.showSaveFilePicker ? "" :
       '<p class="hint">' + Q.i("Questo browser (per esempio Firefox) non ha la finestra «Salva con nome»: il file finisce in Download. Nelle impostazioni del browser (Generale → File e applicazioni) spunta «Chiedi sempre dove salvare i file»: anche lì si sceglie lezioni/ una volta e le volte dopo la ricorda.") + "</p>") +
     '<div id="parse-result"></div></div>' +
-    '<div class="card"><h3>Lezione col tutore</h3>' +
+    '<div class="card"><h3>Il blocco per il tutore</h3>' +
     '<p class="sub">' + Q.i("L'argomento si sceglie nel Percorso, cliccandolo. Qui trovi comunque il blocco aggiornato da incollare nel tutore, se ti serve di nuovo.") + "</p>" +
     '<pre class="block" id="tutor-block">' + Q.esc(blocco) + "</pre>" +
     '<div style="margin-top:12px"><button class="btn" onclick="Q.copia(document.getElementById(\'tutor-block\').textContent, this)">Copia negli appunti</button>' +
     '<button class="btn ghost" onclick="Q.scaricaTesto(\'blocco-tutore.txt\', document.getElementById(\'tutor-block\').textContent)">Scarica come .txt</button></div>' +
-    '<p class="hint">' + Q.i("Il blocco cambia coi progressi: copia sempre quello aggiornato.") + "</p></div>" +
+    "</div>" +
     '<div class="card"><h3>La voce</h3>' +
     '<p class="sub">' + Q.i("L'altoparlante parla con una voce italiana del computer. «Automatica» prende la migliore installata; qui puoi sceglierne una precisa. Per una voce migliore, il sistema ne offre di scaricabili dalle sue impostazioni.") + "</p>" +
     '<select class="voce-scelta" onchange="Q.scegliVoceN(parseInt(this.value, 10))">' +
@@ -1327,9 +1342,6 @@ Q.viewStrumenti = function () {
     "</select>" +
     (Q.vociItaliane().length ? "" : '<p class="hint">Il browser non espone voci: prova a ricaricare la pagina dopo averne installata una.</p>') +
     "</div>" +
-    '<div class="card"><h3>Il tema</h3>' +
-    '<p class="sub">' + Q.i("Cambia l'aspetto dell'app: la scelta resta anche ricaricando la pagina.") + "</p>" +
-    '<div class="tema-chips">' + temaChips + "</div></div>" +
     Q.cardAdottate() +
     Q.cardBackup();
 };
@@ -1357,37 +1369,61 @@ Q.chiediRimuoviAdottata = function (id) {
 };
 
 Q.cardBackup = function () {
-  return '<div class="card"><h3>Copia di sicurezza e ripristino</h3>' +
+  return '<div class="card"><h3>Copie di sicurezza</h3>' +
     '<p class="sub">' + (Q.storageOK
-      ? Q.i("I progressi si salvano da soli in questo browser. Esporta comunque una copia prima di cambiare computer o pulire il browser.")
-      : Q.i("Questo browser blocca i dati salvati. Esporta dopo ogni sessione e importa al ritorno.")) + "</p>" +
-    '<button class="btn" onclick="Q.esportaBackup()">Esporta la copia (.json)</button>' +
+      ? Q.i("Tutto si salva da solo in questo browser. Una copia è un file che contiene tutto: le lezioni, le carte, gli esercizi e i progressi. Salvala ogni tanto, e tienila pronta per cambiare computer o per rimettere tutto a posto.")
+      : Q.i("Questo browser blocca i dati salvati: salva una copia a ogni sessione, e ripristinala al ritorno.")) + "</p>" +
+    '<div style="margin:14px 0"><button class="btn" style="font-size:15px;padding:10px 18px" onclick="Q.esportaBackup()">Salva una copia dei progressi</button></div>' +
     '<button class="btn ghost" onclick="Q.copia(JSON.stringify(Q.stato), this)">Copia il testo di riserva</button>' +
-    '<h3 style="margin-top:22px">Ripristino</h3>' +
-    '<p class="sub">Importa un file di riserva, o incolla il testo:</p>' +
+    '<h3 style="margin-top:22px">Rimetti tutto a posto</h3>' +
+    '<p class="sub">' + Q.i("Scegli il file della copia, oppure incolla il suo testo: tutto torna com'era al momento della copia.") + "</p>" +
     '<input type="file" id="import-file" accept=".json,application/json" style="font-size:13px;margin-bottom:10px">' +
-    '<textarea id="import-area" style="min-height:110px" placeholder="…o incolla qui il testo della riserva"></textarea>' +
-    '<div style="margin-top:10px"><button class="btn" onclick="Q.importa()">Importa</button></div>' +
+    '<textarea id="import-area" style="min-height:110px" placeholder="…o incolla qui il testo della copia"></textarea>' +
+    '<div style="margin-top:10px"><button class="btn" onclick="Q.importa()">Ripristina la copia</button></div>' +
     '<h3 style="margin-top:22px">Azioni irreversibili</h3>' +
     '<p class="sub">' + Q.i("Azzerare cancella tutti i progressi e non si può annullare: prima di farlo, l'app scarica da sé una copia di sicurezza.") + "</p>" +
     '<button class="btn danger" onclick="Q.azzeraTutto()">Azzera tutto</button></div>';
+};
+
+Q.importaBlocco = function () {
+  var box = document.getElementById("parse-result");
+  var t = document.getElementById("paste-area").value;
+  if (!t.trim()) {
+    box.innerHTML = '<div class="notice">Il blocco non c’è ancora: incollalo qui sopra, poi importa.</div>';
+    return;
+  }
+  var esito = Q.adottaTesto(t);
+  if (esito.errore || (!esito.aggiunte && !esito.aggiornate)) {
+    box.innerHTML = '<div class="notice">' + Q.esc(esito.errore || "Nessuna lezione riconosciuta nel blocco.") +
+      '<p class="hint">' + Q.i("Il blocco è quello che il tutore scrive alla fine, dalla riga [LESSON] all'ultima [/EXERCISE]: copialo tutto, senza modifiche.") + "</p></div>";
+    return;
+  }
+  var l = Q.parseBlocco(t);
+  var parti = [];
+  if (l.vocabolario.length) parti.push(l.vocabolario.length + (l.vocabolario.length === 1 ? " parola" : " parole"));
+  if (l.grammatica.length) parti.push(l.grammatica.length + (l.grammatica.length === 1 ? " nota" : " note"));
+  if (l.esercizi.length) parti.push(l.esercizi.length + (l.esercizi.length === 1 ? " esercizio" : " esercizi"));
+  box.innerHTML = '<div class="notice"><b>Lezione ' + (esito.aggiornate ? "aggiornata" : "adottata") + ":</b> " + Q.esc(l.titolo) +
+    (parti.length ? " · " + Q.esc(parti.join(" · ")) : "") + "</div>";
+  document.getElementById("paste-area").value = "";
+  Q.render();
 };
 
 Q.scaricaLezione = function () {
   var box = document.getElementById("parse-result");
   var l = Q.parseBlocco(document.getElementById("paste-area").value);
   if (!l.vocabolario.length && !l.grammatica.length && !l.esercizi.length) {
-    box.innerHTML = '<div class="notice">Nulla di riconosciuto: il file non è scaricato. Un blocco lezione deve contenere almeno una sezione [VOCAB], [GRAMMAR] o [EXERCISE].</div>';
+    box.innerHTML = '<div class="notice">Nulla di riconosciuto: la capsula non è scaricata. Un blocco lezione deve contenere almeno una sezione [VOCAB], [GRAMMAR] o [EXERCISE].</div>';
     return;
   }
   var num = Math.min(99, Q.maxLezioneNum + 1);
   var pad = num < 10 ? "0" : "";
   var nome = "lezione-" + pad + num + ".js";
   Q.scaricaTesto(nome, Q.lezioneToJS(l));
-  box.innerHTML = '<div class="notice"><b>File scaricato:</b> ' + Q.esc(nome) + " — " + Q.esc(l.titolo) + " · " + l.vocabolario.length +
+  box.innerHTML = '<div class="notice"><b>Capsula scaricata:</b> ' + Q.esc(nome) + " — " + Q.esc(l.titolo) + " · " + l.vocabolario.length +
     " parole · " + l.grammatica.length + " note di grammatica · " + l.esercizi.length + " esercizi" +
     (l.problemi.length ? "<br>" + Q.esc(l.problemi.join(" ")) : "") +
-    '<p class="hint">' + Q.i("Trascina il file in questa finestra per adottarlo subito, oppure mettilo in lezioni/ e ricarica.") + "</p></div>";
+    '<p class="hint">' + Q.i("Il file è la lezione intera in un unico pezzo: conservalo come riserva, condividilo, o trascinalo in questa finestra per adottarlo.") + "</p></div>";
 };
 
 Q.copia = function (testo, btn, callback) {

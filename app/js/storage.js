@@ -92,6 +92,7 @@ Q.adottaTesto = function (testo, errCb) {
   var t = String(testo || ""), lez = [];
   if (/\[\s*(LESSON|VOCAB|GRAMMAR|EXERCISE)\s*\]/i.test(t)) {
     var l = Q.parseBlocco(t);
+    delete l.problemi;
     if (Q.lezioneValida(l)) lez = [l];
     else esito.errore = "il blocco non contiene nessuna sezione riconoscibile";
   } else {
