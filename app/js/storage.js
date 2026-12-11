@@ -125,6 +125,9 @@ Q.lezioneValida = function (l) {
 /* La lista completa: le file della cartella lezioni/ più le lezioni
    adottate col trascinamento, che vivono nei progressi. */
 Q.assorbiLezioni = function () {
+  /* La lista delle lezioni cambia: il lessico puntinato la segue. */
+  Q._regexLessico = null;
+  Q._lessicoMappa = null;
   var cartella = (window.LEZIONI || []).filter(Q.lezioneValida);
   var adottate = Q.stato.lezioniAdottate || {};
   Q.LEZIONI = cartella.concat(Object.keys(adottate).map(function (k) { return adottate[k]; }).filter(Q.lezioneValida));

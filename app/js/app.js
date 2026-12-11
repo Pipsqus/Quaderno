@@ -9,32 +9,43 @@ Q.esc = function (s) {
   });
 };
 
-/* ---------- lessico: parole dell'interfaccia con spiegazione ----------
-   Le parole elencate in js/lessico.js vengono avvolte, testo per
-   testo (Q.i, ai punti giusti del codice), in un completino che
-   mostra il significato al passaggio del mouse o al tocco. */
+/* ---------- lessico: le parole delle lezioni, puntinate ----------
+   Tutto il vocabolario delle lezioni (Q.lessicoVivo) viene
+   avvolte, testo per testo (Q.i, ai punti giusti del codice),
+   in un completino che mostra la definizione al passaggio del
+   mouse o al tocco. Le lezioni cambiano, il lessico le segue. */
 Q._regexLessico = null;
+Q._lessicoMappa = null;
 Q.regexLessico = function () {
   if (!Q._regexLessico) {
-    var parole = Q.LESSICO.map(function (e) {
+    var parole = Q.lessicoVivo().map(function (e) {
       return e.parola.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "\\s+");
     });
+    if (!parole.length) return null;
     parole.sort(function (a, b) { return b.length - a.length; });
     Q._regexLessico = new RegExp("(^|[^A-Za-zÀ-ÿ])(" + parole.join("|") + ")(?![A-Za-zÀ-ÿ])", "gi");
   }
   return Q._regexLessico;
 };
-Q.significatoDi = function (parola) {
-  var p = String(parola).toLowerCase().replace(/\s+/g, " ");
-  for (var i = 0; i < Q.LESSICO.length; i++) {
-    if (Q.LESSICO[i].parola.toLowerCase() === p) return Q.esc(Q.LESSICO[i].significato);
+Q.lessicoMappa = function () {
+  if (!Q._lessicoMappa) {
+    var m = {};
+    Q.lessicoVivo().forEach(function (e) {
+      m[String(e.parola).toLowerCase().replace(/\s+/g, " ")] = e.significato;
+    });
+    Q._lessicoMappa = m;
   }
-  return "";
+  return Q._lessicoMappa;
+};
+Q.significatoDi = function (parola) {
+  var s = Q.lessicoMappa()[String(parola).toLowerCase().replace(/\s+/g, " ")];
+  return s ? Q.esc(s) : "";
 };
 /* Q.i(testo): avvolge le parole del lessico in un testo semplice.
    Spezza sui tag e avvolge solo il testo fuori dai completini
    già costruiti: mai dentro i tag, mai due volte la stessa parola. */
 Q.i = function (testo) {
+  if (!Q.regexLessico()) return String(testo);
   var pezzi = String(testo).split(/(<[^>]*>)/);
   var dentro = 0;
   for (var i = 0; i < pezzi.length; i++) {
@@ -56,24 +67,6 @@ Q.i = function (testo) {
   return pezzi.join("");
 };
 Q.toccaLessico = function (el) { el.classList.toggle("aperto"); };
-
-/* Le parole del lessico entrano nei Ripassi subito, come carte
-   di riconoscimento, e restano tracciate a parte. */
-Q.aggiungiCarteLessico = function () {
-  var aggiunte = 0;
-  Q.LESSICO.forEach(function (e) {
-    var k = Q.normalizza(e.parola) + "||" + Q.normalizza(e.significato);
-    if (Q.stato.carte[k] || Q.cartaNascosta({ it: e.parola, lezione: "Lessico del quaderno" })) return;
-    Q.stato.carte[k] = {
-      it: e.parola, def: e.significato, nota: "lessico del quaderno", lessico: true,
-      giuste: 0, errori: 0,
-      scadenza: Q.oggi(), lezione: "Lessico del quaderno"
-    };
-    aggiunte++;
-  });
-  Q.salvaStato();
-  return aggiunte;
-};
 
 Q.vista = "percorso";
 Q.TABS = [
@@ -563,15 +556,15 @@ Q.apriLezioneNuovaPagina = function (chiave, ordine) {
   if (l.grammatica && l.grammatica.length) {
     h += "<h2>Grammatica</h2>";
     l.grammatica.forEach(function (g) {
-      h += '<div class="grammar-item"><b>' + Q.esc(g.titolo) + '</b><div class="example">' + pb(g.regola, "Ascolta la regola") + Q.esc(g.regola) +
-        (g.esempio ? "</div><div>" + pb(g.esempio, "Ascolta l'esempio") + Q.esc(g.esempio) : "") + "</div></div>";
+      h += '<div class="grammar-item"><b>' + Q.esc(g.titolo) + '</b><div class="example">' + pb(g.regola, "Ascolta la regola") + Q.i(Q.esc(g.regola)) +
+        (g.esempio ? "</div><div>" + pb(g.esempio, "Ascolta l'esempio") + Q.i(Q.esc(g.esempio)) : "") + "</div></div>";
     });
   }
   if (l.vocabolario && l.vocabolario.length) {
     h += "<h2>Vocabolario</h2>";
     l.vocabolario.forEach(function (v) {
       h += '<div class="vocab-row"><span class="it">' + pb(v.it, "Ascolta la parola") + Q.esc(v.it) +
-        '</span><span class="testo"><span class="def">' + pb(v.def || v.en, "Ascolta la definizione") + Q.esc(v.def || v.en) + "</span>" +
+        '</span><span class="testo"><span class="def">' + pb(v.def || v.en, "Ascolta la definizione") + Q.i(Q.esc(v.def || v.en)) + "</span>" +
         (v.nota ? '<span class="note">' + Q.esc(v.nota) + "</span>" : "") + "</span></div>";
     });
   }
@@ -608,15 +601,15 @@ Q.corpoLezione = function (l, chiave, multipla, ordine) {
     h += '<h4 style="font-family:Georgia,serif;margin:10px 0 4px">Grammatica</h4>';
     l.grammatica.forEach(function (g) {
       h += '<div class="grammar-item"><b>' + Q.esc(g.titolo) + "</b>" +
-        '<div class="rule">' + Q.bottoneParla(g.regola, "Ascolta la regola") + Q.esc(g.regola) + "</div>" +
-        (g.esempio ? '<div class="example">' + Q.bottoneParla(g.esempio, "Ascolta l'esempio") + Q.esc(g.esempio) + "</div>" : "") + "</div>";
+        '<div class="rule">' + Q.bottoneParla(g.regola, "Ascolta la regola") + Q.i(Q.esc(g.regola)) + "</div>" +
+        (g.esempio ? '<div class="example">' + Q.bottoneParla(g.esempio, "Ascolta l'esempio") + Q.i(Q.esc(g.esempio)) + "</div>" : "") + "</div>";
     });
   }
   if (l.vocabolario && l.vocabolario.length) {
     h += '<h4 style="font-family:Georgia,serif;margin:10px 0 4px">Vocabolario</h4>';
     l.vocabolario.forEach(function (v) {
       h += '<div class="vocab-row"><span class="it">' + Q.bottoneParla(v.it, "Ascolta la parola") + Q.esc(v.it) +
-        '</span><span class="testo"><span class="def">' + Q.bottoneParla(v.def || v.en, "Ascolta la definizione") + Q.esc(v.def || v.en) + "</span>" +
+        '</span><span class="testo"><span class="def">' + Q.bottoneParla(v.def || v.en, "Ascolta la definizione") + Q.i(Q.esc(v.def || v.en)) + "</span>" +
         (v.nota ? '<span class="note">' + Q.esc(v.nota) + "</span>" : "") + "</span></div>";
     });
   }
@@ -1054,7 +1047,7 @@ Q.viewRipasso = function () {
     html += '<div class="carte-wrap">' + Q.carteLista(s) + '<div class="carte-studio">' +
       '<div class="flashcard" id="fc" onclick="Q.rivela()"><div class="front">' + Q.bottoneParla(c.it, "Ascolta la parola") + Q.esc(c.it) + "</div>" +
       (Q._rivelo
-        ? '<div class="back">' + Q.bottoneParla(c.def, "Ascolta la definizione") + Q.esc(c.def) + "</div>" + (c.nota ? '<div class="cardnote">' + Q.esc(c.nota) + "</div>" : "")
+        ? '<div class="back">' + Q.bottoneParla(c.def, "Ascolta la definizione") + Q.i(Q.esc(c.def)) + "</div>" + (c.nota ? '<div class="cardnote">' + Q.esc(c.nota) + "</div>" : "")
         : "") +
       "</div>";
     if (Q._rivelo) {
@@ -1123,8 +1116,8 @@ Q.viewRipasso = function () {
     if (lez && lez.grammatica && lez.grammatica.length) {
       lez.grammatica.forEach(function (g) {
         html += '<div class="grammar-item"><b>' + Q.esc(g.titolo) + "</b>" +
-          '<div class="rule">' + Q.esc(g.regola) + "</div>" +
-          (g.esempio ? '<div class="example">' + Q.esc(g.esempio) + "</div>" : "") + "</div>";
+          '<div class="rule">' + Q.i(Q.esc(g.regola)) + "</div>" +
+          (g.esempio ? '<div class="example">' + Q.i(Q.esc(g.esempio)) + "</div>" : "") + "</div>";
       });
     } else {
       html += '<p class="hint">Questa lezione non ha note di grammatica.</p>';
@@ -1277,8 +1270,8 @@ Q.cardNote = function () {
     var items = gruppi[c.id].map(function (x) {
       return '<div class="grammar-item note-item" data-q="' + Q.esc((x.g.titolo + " " + x.g.regola + " " + x.g.esempio).toLowerCase()) + '">' +
         "<b>" + Q.esc(x.g.titolo) + '</b> <span class="badge grey">' + Q.esc(x.l.titolo) + "</span>" +
-        '<div class="rule">' + Q.esc(x.g.regola) + "</div>" +
-        (x.g.esempio ? '<div class="example">' + Q.esc(x.g.esempio) + "</div>" : "") + "</div>";
+        '<div class="rule">' + Q.i(Q.esc(x.g.regola)) + "</div>" +
+        (x.g.esempio ? '<div class="example">' + Q.i(Q.esc(x.g.esempio)) + "</div>" : "") + "</div>";
     }).join("");
     html += '<div class="nota-blocco"><h4 class="nota-sez cat-h" onclick="Q.toggleNotaCat(\'' + c.id + '\')">' + Q.esc(c.titolo) +
       '<span class="cat-n">' + gruppi[c.id].length + '</span><span class="cat-fre">' + (aperta ? "▾" : "▸") + "</span></h4>" +
@@ -1289,14 +1282,14 @@ Q.cardNote = function () {
 
 Q.cardLessico = function () {
   var gruppi = {};
-  Q.LESSICO.forEach(function (e) {
+  Q.lessicoVivo().forEach(function (e) {
     var lettera = Q.normalizza(e.parola).charAt(0).toUpperCase();
     if (!/[A-Z]/.test(lettera)) lettera = "#";
     (gruppi[lettera] = gruppi[lettera] || []).push(e);
   });
   var html = '<div class="card" id="card-lessico"><h3>Lessico</h3>' +
     '<div class="searchbox"><input type="text" placeholder="Cerca nel lessico…" oninput="Q.filtraCard(\'card-lessico\', this.value)"></div>' +
-    '<p class="hint">' + Q.i("Le parole puntinate dell'app: il significato al passaggio del mouse.") + "</p>";
+    '<p class="hint">' + Q.i("Le parole delle tue lezioni: il significato al passaggio del mouse.") + "</p>";
   Object.keys(gruppi).sort().forEach(function (L) {
     html += '<div class="note-gruppo lessico-gruppo"><h4 class="lessico-lettera">' + L + '</h4><div class="lessico-parole">' +
       gruppi[L].map(function (e) {
@@ -2004,6 +1997,9 @@ Q.pulisciEsempi = function () {
   Object.keys(Q.stato.carte).forEach(function (k) {
     var c = Q.stato.carte[k];
     if (c.lezione && titoli[c.lezione]) { delete Q.stato.carte[k]; tolti++; }
+    /* Le carte delle vecchie parole d'interfaccia («Lessico del
+       quaderno») escono: il lessico ora è il vocabolario vero. */
+    if (c.lessico) { delete Q.stato.carte[k]; tolti++; }
   });
   Object.keys(Q.stato.esercizi).forEach(function (d) {
     var daEsempio = Q.LEZIONI.some(function (l) {
@@ -2029,7 +2025,6 @@ Q.boot = function () {
     Q.caricaLezioni(function () {
     Q.pulisciEsempi();
     Q.LEZIONI.filter(function (l) { return !Q.lezioneEsempio(l); }).forEach(function (l) { Q.aggiungiCarte(l); });
-    Q.aggiungiCarteLessico();
     Q.vai(Q.VISTE[Q.ui().vista] ? Q.ui().vista : "percorso");
     });
   });

@@ -1,24 +1,23 @@
 /* ============================================================
-   Quaderno — lessico: le parole dell'interfaccia che insegnano.
-   Ogni parola elencata qui compare sottolineata con i puntini
-   nell'interfaccia: al passaggio del mouse (o al tocco) mostra
-   il significato in italiano semplice. Ogni parola entra anche
-   nei Ripassi come una carta normale, e vive nella scheda
-   Lessico, in ordine alfabetico.
-   Per aggiungerne: scrivi { parola: "…", significato: "…" } e
-   usa quella parola nel testo dell'interfaccia (js/app.js).
+   Quaderno — lessico: il glossario vivo dell'app.
+   Ogni parola del vocabolario di ogni lezione entra qui: le
+   parole puntinate dei testi mostrano la loro definizione al
+   passaggio del mouse o al tocco, e la scheda Lessico nei
+   Ripassi le elenca tutte, cercabili.
    ============================================================ */
 window.Q = window.Q || {};
 
-Q.LESSICO = [
-  { parola: "lessico",      significato: "Il vocabolario del quaderno: le parole puntinate che spiegan se stessi." },
-  { parola: "argomento",    significato: "La materia di cui si parla: l'argomento di una lezione." },
-  { parola: "scheda",       significato: "Una sezione della pagina: le schede sono Percorso, Ripassi, Note…" },
-  { parola: "in scadenza",  significato: "Scadere è arrivare alla fine: un ripasso in scadenza va fatto proprio oggi." },
-  { parola: "ripristino",   significato: "Rimettere le cose come erano prima." },
-  { parola: "azzera",       significato: "Portare tutto a zero: cancellare completamente." },
-  { parola: "aggiornato",   significato: "Aggiornare è rendere attuale: una cosa aggiornata è all'ultima versione." },
-  { parola: "ricarica",     significato: "Caricare di nuovo: ricaricare la pagina la rilegge da capo." },
-  { parola: "sposta",       significato: "Spostare: mettere qualcosa in un altro posto." },
-  { parola: "blocca",       significato: "Bloccare: impedire, non lasciare fare." }
-];
+Q.lessicoVivo = function () {
+  var viste = {}, out = [];
+  Q.LEZIONI.forEach(function (l) {
+    (l.vocabolario || []).forEach(function (v) {
+      var d = v.def || v.en;
+      if (!v.it || !d) return;
+      var k = Q.normalizza(v.it);
+      if (!k || viste[k]) return;
+      viste[k] = true;
+      out.push({ parola: v.it, significato: d + (v.nota ? " · " + v.nota : "") });
+    });
+  });
+  return out;
+};
