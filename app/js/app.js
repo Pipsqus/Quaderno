@@ -1440,8 +1440,6 @@ Q.viewStrumenti = function () {
     '<div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap">' +
     '<button class="btn" onclick="Q.importaBlocco()">Importa la lezione</button>' +
     '<button class="btn ghost" onclick="Q.scaricaLezione()">Scarica la lezione come capsula</button></div>' +
-    (window.showSaveFilePicker ? "" :
-      '<p class="hint">' + Q.i("Questo browser (per esempio Firefox) non ha la finestra «Salva con nome»: il file finisce in Download. Nelle impostazioni del browser (Generale → File e applicazioni) spunta «Chiedi sempre dove salvare i file»: anche lì si sceglie lezioni/ una volta e le volte dopo la ricorda.") + "</p>") +
     '<div id="parse-result"></div></div>' +
     '<div class="card"><h3>Il blocco per il tutore</h3>' +
     '<p class="sub">' + Q.i("L'argomento si sceglie nel Percorso, cliccandolo. Qui trovi comunque il blocco aggiornato da incollare nel tutore, se ti serve di nuovo.") + "</p>" +
