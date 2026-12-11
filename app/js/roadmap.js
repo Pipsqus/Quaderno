@@ -131,10 +131,10 @@ Q.FORMATO = [
   "example: <an example sentence>",
   "[/GRAMMAR]",
   "[EXERCISE]",
-  "type: fill-blank | choice",
+  "type: choice | fill-blank | translate-en-it | translate-it-en",
   "q: <question>",
   "a: <answer>",
-  "pool: wrong1;;wrong2;;…  (choice type only, MANDATORY on EVERY exercise: at least 8 wrong answers, closely related to the right one — same tense or form family, near-miss spellings; the app picks 4 at random each round, and an exercise without its pool does not count)",
+  "pool: wrong1;;wrong2;;…  (choice type only, MANDATORY on EVERY choice exercise: at least 8 wrong answers, closely related to the right one — same tense or form family, near-miss spellings; the app shows the right answer plus 4 of these picked at random each round, so do NOT add an options line: the pool is where the wrong answers come from). fill-blank and translate need no pool; for translate-* put the sentence in one language in q and its translation in a",
   "[/EXERCISE]"
 ].join("\n");
 

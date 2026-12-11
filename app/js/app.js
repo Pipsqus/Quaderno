@@ -1418,7 +1418,7 @@ Q.bloccoTutor = function (perChiave) {
   righe.push("- Reviews due now: " + scad.length + (scad.length ? " (weave these into the lesson naturally: " +
     scad.slice(0, 6).map(function (c) { return c.it; }).join("; ") + ")" : ""));
   righe.push("- Weakest words: " + (deboli.length ? deboli.map(function (c) { return c.it + " (" + (c.def || c.en) + ")"; }).join("; ") : "none recorded yet"));
-  righe.push("- Exercises to include in the lesson block: " + nEx + " (type scelta, exactly 5 options each, Italian only, and EVERY one with its pool of at least 8 wrong answers: an exercise without a pool does not count and leaves the lesson too thin to register). This target grows as I complete topics, so I keep producing more.");
+  righe.push("- Exercises to include in the lesson block: " + nEx + " (mostly type choice, each with its pool of at least 8 wrong answers; fill-blank and translate-en-it / translate-it-en are welcome too. Italian only, grammar in use, never word meanings. An exercise without its pool does not count and leaves the lesson too thin to register). This target grows as I complete topics, so I keep producing more.");
   righe.push("- Recent lessons: " + (recenti.length ? recenti.join(" | ") : "none yet"));
   righe.push("- Today: " + Q.oggi());
   righe.push("Start now with step 1. The lesson block comes only at the end.");
