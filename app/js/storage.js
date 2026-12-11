@@ -216,7 +216,7 @@ Q.aggiungiCarte = function (lezione) {
   (lezione.vocabolario || []).forEach(function (v) {
     var def = v.def || v.en;
     var k = Q.normalizza(v.it) + "||" + Q.normalizza(def);
-    if (Q.stato.carte[k]) return;
+    if (Q.stato.carte[k] || Q.cartaNascosta({ it: v.it, lezione: lezione.titolo })) return;
     Q.stato.carte[k] = {
       it: v.it, def: def, nota: v.nota || "",
       giuste: 0, errori: 0,

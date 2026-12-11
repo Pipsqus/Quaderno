@@ -63,7 +63,7 @@ Q.aggiungiCarteLessico = function () {
   var aggiunte = 0;
   Q.LESSICO.forEach(function (e) {
     var k = Q.normalizza(e.parola) + "||" + Q.normalizza(e.significato);
-    if (Q.stato.carte[k]) return;
+    if (Q.stato.carte[k] || Q.cartaNascosta({ it: e.parola, lezione: "Lessico del quaderno" })) return;
     Q.stato.carte[k] = {
       it: e.parola, def: e.significato, nota: "lessico del quaderno", lessico: true,
       giuste: 0, errori: 0,
@@ -505,8 +505,9 @@ Q.corpoLezione = function (l, chiave, multipla, ordine) {
   }
   if (Q.isFatto(chiave)) h += '<p class="hint">Argomento fatto' + (Q.dataFatto(chiave) ? " il " + Q.esc(Q.dataFatto(chiave)) : "") +
     ": resta fatto finché c'è il lavoro che l'ha fatto.</p>";
-  h += '<button class="btn ghost" style="margin-top:10px" onclick="Q.nascondiLezioneCorrente(\'' + Q.esc(chiave) + '\')">Nascondi questa lezione</button>' +
-    '<p class="hint" style="margin-top:4px">Se il tutore ha toppato, puoi nascondere la lezione. In Strumenti la puoi ripristinare.</p>';
+  var argLezione = encodeURIComponent(l.titolo).replace(/'/g, "\\'");
+  h += '<button class="btn ghost" style="margin-top:10px" onclick="Q.eliminaLezioneCorrente(\'' + argLezione + '\')">Elimina questa lezione</button>' +
+    '<p class="hint" style="margin-top:4px">Se il tutore ha toppato: la lezione esce dai progressi con tutto quello che ha creato. L\'esportazione fatta dopo non la contiene più.</p>';
   return h + "</div>";
 };
 
@@ -556,34 +557,9 @@ Q.rispondiLezEx = function (i, k) {
 /* ---------- ripassi: carte in scadenza + esercizi a scelta ---------- */
 Q._sess = null; Q._rivelo = false;
 
-/* ---------- nascosti: esercizi, carte o lezioni del tutore da
-   buttare, senza perdere il resto. Tornano da Strumenti. ---------- */
-Q.nascondi = function (tipo, chiaveEnc) {
-  var k;
-  try { k = decodeURIComponent(chiaveEnc); } catch (e) { k = chiaveEnc; }
-  if (!k || !Q.stato.nascosti) return;
-  Q.stato.nascosti[tipo] = Q.stato.nascosti[tipo] || {};
-  Q.stato.nascosti[tipo][k] = true;
-  Q.salvaStato();
-  Q.render();
-};
-
-Q.rimetti = function (tipo, chiaveEnc) {
-  var k;
-  try { k = decodeURIComponent(chiaveEnc); } catch (e) { k = chiaveEnc; }
-  if (Q.stato.nascosti && Q.stato.nascosti[tipo]) {
-    delete Q.stato.nascosti[tipo][k];
-    Q.salvaStato();
-  }
-  Q.render();
-};
-
-Q.rimettiTutto = function () {
-  Q.stato.nascosti = { lezioni: {}, esercizi: {}, carte: {} };
-  Q.salvaStato();
-  Q.render();
-};
-
+/* ---------- esclusioni: l'otturatore interno di "Elimina". Nessuna
+   UI: chi è eliminato resta eliminato, anche se la lezione torna da
+   un reimport o da un file di catalogo. ---------- */
 Q.lezioneNascosta = function (titolo) {
   return !!(Q.stato.nascosti && Q.stato.nascosti.lezioni && Q.stato.nascosti.lezioni[titolo]);
 };
@@ -603,12 +579,24 @@ Q.cartaNascosta = function (c) {
   return !!(Q.stato.nascosti && Q.stato.nascosti.carte && Q.stato.nascosti.carte[k]);
 };
 
-Q.nascondiCartaCorrente = function () {
+/* Eliminare è definitivo: la conferma è l'unica rete. La carta esce
+   dai progressi e dal corpo delle lezioni adottate; l'esclusione
+   resta solo come otturatore, perché la lezione rispuntasse da un
+   reimport o da un file di catalogo. */
+Q.eliminaCartaCorrente = function () {
   var s = Q._sess;
   if (!s || !s.coda[s.idx] || s.coda[s.idx].tipo !== "carta") return;
   var c = s.coda[s.idx].c;
-  var k = (c.it || "") + "|" + (c.lezione || "");
-  try { Q.nascondi("carte", encodeURIComponent(k)); } catch (e) { return; }
+  if (!confirm("Eliminare la carta «" + c.it + "»? Esce dai ripassi e non torna ricaricando la pagina.")) return;
+  delete Q.stato.carte[Q.normalizza(c.it) + "||" + Q.normalizza(c.def)];
+  Q.stato.nascosti.carte[(c.it || "") + "|" + (c.lezione || "")] = true;
+  Object.keys(Q.stato.lezioniAdottate || {}).forEach(function (id) {
+    var l = Q.stato.lezioniAdottate[id];
+    if (l && l.vocabolario) l.vocabolario = l.vocabolario.filter(function (v) {
+      return !v || !(v.it === c.it && (v.def || v.en) === c.def);
+    });
+  });
+  Q.salvaStato();
   s.coda.splice(s.idx, 1);
   if (s.idx >= s.coda.length) s.idx = s.coda.length;
   /* la prossima carta riparte pulita, senza la risposta di quella tolta */
@@ -616,27 +604,16 @@ Q.nascondiCartaCorrente = function () {
   Q.render();
 };
 
-Q.nascondiEsercizioCorrente = function () {
-  var s = Q._sess;
-  if (!s || !s.coda[s.idx] || s.coda[s.idx].tipo !== "ex") return;
-  var ex = s.coda[s.idx].ex;
-  try { Q.nascondi("esercizi", encodeURIComponent(ex.domanda || "")); } catch (e) { return; }
-  s.coda.splice(s.idx, 1);
-  if (s.idx >= s.coda.length) s.idx = s.coda.length;
-  /* il nuovo esercizio si risponde da capo: niente scelta ereditata */
-  s.fatto = false; s.scelta = -1; Q._rivelo = false;
-  Q.render();
-};
-
-/* Elimina davvero: oltre alla tomba (che basta per le lezioni della
-   cartella, che nessuno può riscrivere), l'esercizio esce dal corpo
-   delle lezioni adottate — così l'esportazione lo dimentica, e la
-   riserva è la versione definitiva dello stato. */
+/* Eliminare è definitivo: conferma, poi l'esercizio esce dal corpo
+   delle lezioni adottate e perde i suoi progressi; l'esclusione
+   resta come otturatore, contro il reimport della lezione. */
 Q.eliminaEsercizioCorrente = function () {
   var s = Q._sess;
   if (!s || !s.coda[s.idx] || s.coda[s.idx].tipo !== "ex") return;
   var ex = s.coda[s.idx].ex;
-  try { Q.nascondi("esercizi", encodeURIComponent(ex.domanda || "")); } catch (e) { return; }
+  if (!confirm("Eliminare questo esercizio? Esce dalle lezioni e dai ripassi, e non torna ricaricando la pagina.")) return;
+  Q.stato.nascosti.esercizi[ex.domanda || ""] = true;
+  delete Q.stato.esercizi[ex.domanda];
   Object.keys(Q.stato.lezioniAdottate || {}).forEach(function (id) {
     var l = Q.stato.lezioniAdottate[id];
     if (l && l.esercizi) l.esercizi = l.esercizi.filter(function (e) { return !e || e.domanda !== ex.domanda; });
@@ -648,10 +625,30 @@ Q.eliminaEsercizioCorrente = function () {
   Q.render();
 };
 
-Q.nascondiLezioneCorrente = function (chiave) {
-  var l = Q.lezionePerArgomento(chiave);
+/* Elimina la lezione dai progressi, con le carte e gli esercizi che
+   ha creato. Il titolo arriva encodato (l'apostrofo spezzerebbe
+   l'onclick). Se è una lezione della cartella (non riscrivibile da
+   qui), l'esclusione basta a tenerla fuori per sempre. */
+Q.eliminaLezioneCorrente = function (titoloEnc) {
+  var titolo;
+  try { titolo = decodeURIComponent(titoloEnc); } catch (e) { titolo = titoloEnc; }
+  var l = null;
+  Q.LEZIONI.forEach(function (x) { if (x.titolo === titolo) l = x; });
   if (!l) return;
-  try { Q.nascondi("lezioni", encodeURIComponent(l.titolo)); } catch (e) {}
+  if (!confirm("Eliminare «" + l.titolo + "»? Sparisce dai progressi con le sue carte e i suoi esercizi, e non torna ricaricando la pagina.")) return;
+  Q.stato.nascosti.lezioni[l.titolo] = true;
+  Object.keys(Q.stato.lezioniAdottate || {}).forEach(function (id) {
+    if (Q.stato.lezioniAdottate[id] && Q.stato.lezioniAdottate[id].titolo === l.titolo) delete Q.stato.lezioniAdottate[id];
+  });
+  Object.keys(Q.stato.carte).forEach(function (k) {
+    if (Q.stato.carte[k].lezione === l.titolo) delete Q.stato.carte[k];
+  });
+  (l.esercizi || []).forEach(function (e) {
+    if (e && e.domanda) delete Q.stato.esercizi[e.domanda];
+  });
+  Q.salvaStato();
+  Q.assorbiLezioni();
+  Q.render();
 };
 
 Q.mescola = function (arr) {
@@ -935,7 +932,7 @@ Q.viewRipasso = function () {
         '<button class="grade si" onclick="Q.valuta(2)">&#10003;</button></div>' +
         '<button class="btn ghost" style="margin:10px 0 0" onclick="Q.avantiSubito()">Avanti &rarr;</button>';
     }
-    html += '<button class="linklike" style="font-size:12px;color:var(--muted)" onclick="Q.nascondiCartaCorrente()">Nascondi la carta</button>';
+    html += '<button class="linklike" style="font-size:12px;color:var(--muted)" onclick="Q.eliminaCartaCorrente()">Elimina la carta</button>';
     html += "</div></div>";
   } else {
     var ex = item.ex;
@@ -1333,38 +1330,8 @@ Q.viewStrumenti = function () {
     '<div class="card"><h3>Il tema</h3>' +
     '<p class="sub">' + Q.i("Cambia l'aspetto dell'app: la scelta resta anche ricaricando la pagina.") + "</p>" +
     '<div class="tema-chips">' + temaChips + "</div></div>" +
-    Q.cardNascosti() +
     Q.cardAdottate() +
     Q.cardBackup();
-};
-
-/* Ciò che l'utente ha nascosto: qui si rivede e si rimette. */
-Q.cardNascosti = function () {
-  var n = Q.stato.nascosti || {};
-  var sezioni = [
-    ["lezioni", "Lezioni", function (k) { return k; }],
-    ["esercizi", "Esercizi", function (k) { return k.length > 90 ? k.slice(0, 90) + "…" : k; }],
-    ["carte", "Carte", function (k) { return k.split("|")[0]; }]
-  ];
-  var html = '<div class="card"><h3>Nascosti</h3>' +
-    '<p class="sub">' + Q.i("Se il tutore ha fatto pasticci: qui tornano lezioni, esercizi e carte nascosti, e si rimettono a posto con un clic.") + "</p>";
-  var tot = 0;
-  sezioni.forEach(function (s) {
-    var voci = Object.keys(n[s[0]] || {});
-    if (!voci.length) return;
-    tot += voci.length;
-    html += "<h5 style=\"margin:10px 0 4px\">" + s[1] + " (" + voci.length + ")</h5>";
-    voci.forEach(function (k) {
-      /* l'apostrofo resta nudo nell'encodeURIComponent e spezza
-         l'onclick: lo si protegge a mano */
-      var arg = encodeURIComponent(k).replace(/'/g, "\\'");
-      html += '<div class="roadmap-item"><div class="t">' + Q.esc(s[2](k)) + "</div>" +
-        '<button class="btn ghost" style="font-size:12.5px;padding:5px 12px;margin:0" onclick="Q.rimetti(\'' + s[0] + '\',\'' + arg + '\')">Rimetti</button></div>';
-    });
-  });
-  if (!tot) html += '<p class="hint">' + Q.i("Niente di nascosto: se una lezione, un esercizio o una carta non ti convince, lo puoi nascondere dal suo pulsante.") + "</p>";
-  else html += '<div style="margin-top:10px"><button class="btn ghost" onclick="Q.rimettiTutto()">Rimetti tutto</button></div>';
-  return html + "</div>";
 };
 
 /* Le lezioni adottate col trascinamento vivono nei progressi:
