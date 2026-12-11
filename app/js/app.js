@@ -206,7 +206,8 @@ Q.animazioni = function () {
   if (document.getElementById("quaderno-anim")) return;
   var st = document.createElement("style");
   st.id = "quaderno-anim";
-  st.textContent = "@keyframes q-vanisce { from { opacity: 1 } to { opacity: 0 } }";
+  st.textContent = "@keyframes q-vanisce { from { opacity: 1 } to { opacity: 0 } }" +
+    "#notifiche > button:first-child:hover { background: var(--bg-soft); }";
   document.head.appendChild(st);
 };
 Q.renderNotifiche = function () {
@@ -218,7 +219,7 @@ Q.renderNotifiche = function () {
   var campanella = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
     '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
   var h = '<button title="Avvisi" aria-label="Avvisi" onclick="Q.toggleNotifiche()"' +
-    ' style="background:none;border:none;padding:2px;cursor:pointer;line-height:0;color:' +
+    ' style="background:none;border:none;padding:9px;margin:-9px;cursor:pointer;line-height:0;border-radius:10px;color:' +
     (n ? "var(--accent)" : "var(--muted)") + '">' + campanella + "</button>";
   if (n) h += '<span style="font-size:11.5px;color:var(--accent);margin-left:3px">' + n + "</span>";
   if (aperto) {
