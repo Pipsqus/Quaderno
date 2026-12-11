@@ -1,13 +1,14 @@
 /* ============================================================
    Quaderno — archivio: progressi salvati, backup, caricamento
-   lezioni. Le lezioni vivono nella cartella lezioni/ come
-   lezione-01.js, lezione-02.js, … L'app le carica in ordine e
-   smette dopo tre file mancanti di fila. Per aggiungerne una:
-   metti il file in lezioni/ e ricarica la pagina.
+   lezioni. I file lezione sono capsule di dati: una stringa JSON
+   dentro un letterale di stringa, quindi non possono contenere
+   codice eseguibile. Su http(s) vengono letti con fetch ed
+   estratti strict — mai eseguiti; solo su file:// (dove fetch è
+   bloccato dal browser) resta il caricamento via script.
    Contratto: ogni file lezione fa
-     window.LEZIONI = window.LEZIONI || [];
-     window.LEZIONI.push({ … });
-   e l'app adotta qui la lista completa.
+     window.LEZIONI.push("{\"id\":…}");
+   e l'app adotta qui la lista completa. Un file che non è
+   esattamente questo viene rifiutato per intero.
    ============================================================ */
 window.Q = window.Q || {};
 
@@ -80,10 +81,12 @@ Q.assorbiLezioni = function () {
   Q.LEZIONI = cartella.concat(Object.keys(adottate).map(function (k) { return adottate[k]; }).filter(Q.lezioneValida));
 };
 
-/* Adotta un testo trascinato dentro la finestra: o un file .js di
-   lezione (contratto window.LEZIONI.push), o un blocco lezione del
-   tutore ([LESSON]…[/EXERCISE]). Le lezioni entrano nei progressi
-   e sopravvivono al ricaricamento; gli id uguali aggiornano. */
+/* Adotta un testo trascinato dentro la finestra: un file capsula
+   generato dall'app, o un blocco lezione del tutore
+   ([LESSON]…[/EXERCISE]). I file .js scritti a mano non si
+   eseguono più: o sono capsule, o vengono rifiutati. Le lezioni
+   entrano nei progressi e sopravvivono al ricaricamento; gli id
+   uguali aggiornano. */
 Q.adottaTesto = function (testo, errCb) {
   var esito = { aggiunte: 0, aggiornate: 0, errore: "" };
   var t = String(testo || ""), lez = [];
@@ -92,13 +95,8 @@ Q.adottaTesto = function (testo, errCb) {
     if (Q.lezioneValida(l)) lez = [l];
     else esito.errore = "il blocco non contiene nessuna sezione riconoscibile";
   } else {
-    var arr = [], vecchie = window.LEZIONI;
-    window.LEZIONI = arr;
-    try { (new Function(t))(); }
-    catch (e) { esito.errore = "file non valido: " + e.message; }
-    window.LEZIONI = vecchie;
-    lez = arr.filter(Q.lezioneValida);
-    if (!lez.length && !esito.errore) esito.errore = "nessuna lezione valida nel file";
+    lez = Q.estraiLezioni(t);
+    if (!lez.length) esito.errore = "file non riconosciuto: ci vuole il blocco del tutore o il file .js scaricato dall'app, senza modifiche";
   }
   if (!Q.stato.lezioniAdottate) Q.stato.lezioniAdottate = {};
   lez.forEach(function (l) {
@@ -120,13 +118,22 @@ Q.rimuoviAdottata = function (id) {
   Q.assorbiLezioni();
 };
 
-/* Prova se il file esiste prima di iniettare lo script: in
-   rete un fetch a vuoto non riempie la console, mentre lo
-   script mancato sì. Su file:// resta la prova con lo script. */
-Q.esisteFile = function (src, ok, err) {
+/* Su http(s) il file si legge con fetch e si estrae strict:
+   niente tag script, il contenuto non viene mai eseguito. Solo
+   su file:// (fetch bloccato dal browser) resta il vecchio
+   caricamento via script, che è l'unico modo lì di leggere un
+   file locale. */
+Q.leggiLezione = function (src, ok, err) {
   if (typeof fetch === "function" && typeof location === "object" && location && /^https?:/.test(location.protocol || "")) {
     fetch(src).then(function (r) {
-      if (r.ok) Q.caricaScript(src, ok, err); else err();
+      if (!r.ok) { err(); return; }
+      return r.text().then(function (t) {
+        var lez = Q.estraiLezioni(t);
+        if (!lez.length) { err(); return; }
+        window.LEZIONI = window.LEZIONI || [];
+        lez.forEach(function (l) { window.LEZIONI.push(l); });
+        ok();
+      });
     }).catch(err);
   } else Q.caricaScript(src, ok, err);
 };
@@ -151,7 +158,7 @@ Q.caricaLezioni = function (fatto) {
     }
     var nome = "lezione-" + pad(num) + ".js";
     var prima = (window.LEZIONI || []).length;
-    Q.esisteFile("lezioni/" + nome, function () {
+    Q.leggiLezione("lezioni/" + nome, function () {
       var dopo = (window.LEZIONI || []).length;
       if (dopo > prima) {
         mancate = 0;
@@ -181,7 +188,7 @@ Q.caricaEsempi = function (fatto) {
     if (num > 99 || mancate >= 3) { Q.assorbiLezioni(); fatto(); return; }
     var nome = "esempio-" + (num < 10 ? "0" : "") + num + ".js";
     var prima = (window.LEZIONI || []).length;
-    Q.esisteFile("esempi/" + nome, function () {
+    Q.leggiLezione("esempi/" + nome, function () {
       var dopo = (window.LEZIONI || []).length;
       if (dopo > prima) {
         mancate = 0; Q.diagnostica.push(nome + ": esempio caricato");
@@ -258,11 +265,58 @@ Q.scaricaTesto = function (nomeFile, testo) {
   aiuto();
 };
 Q.importaBackup = function (testo, errCb) {
+  var problemi = [];
   try {
     var s = JSON.parse(testo);
-    if (!s || typeof s !== "object" || !("carte" in s)) throw new Error("bad");
+    if (!s || typeof s !== "object" || Array.isArray(s) || !("carte" in s)) throw new Error("bad");
+    Object.keys(s.lezioniAdottate || {}).forEach(function (id) {
+      Q.lezionePura(s.lezioniAdottate[id]).forEach(function (p) {
+        problemi.push("«" + id + "»: " + p);
+      });
+    });
+    if (problemi.length) { if (errCb) errCb(problemi); return false; }
     Q.stato = Q.migra(s);
     Q.salvaStato();
     return true;
   } catch (e) { if (errCb) errCb(); return false; }
+};
+
+/* Una lezione ammessa in una riserva: solo i campi noti, con le
+   forme giuste. Qualunque cosa di diverso — un campo ignoto, un
+   flag «html», una struttura strana — rifiuta la riserva per
+   intero: le riserve non si riparano, o sono tue o non entrano. */
+Q.lezionePura = function (l) {
+  if (!l || typeof l !== "object" || Array.isArray(l)) return ["lezione illeggibile"];
+  var p = [];
+  var noti = ["id", "titolo", "argomento", "livello", "vocabolario", "grammatica", "esercizi", "_adottata", "esempio"];
+  if (typeof l.titolo !== "string" || !l.titolo) p.push("titolo mancante");
+  Object.keys(l).forEach(function (k) {
+    if (noti.indexOf(k) === -1) p.push("campo «" + k + "» non previsto");
+  });
+  ["vocabolario", "grammatica", "esercizi"].forEach(function (k) {
+    if (l[k] !== undefined && !Array.isArray(l[k])) p.push(k + ": non è un elenco");
+  });
+  (l.vocabolario || []).forEach(function (v, i) {
+    if (!v || typeof v !== "object" || typeof v.it !== "string") { p.push("vocabolario " + (i + 1) + ": incompleto"); return; }
+    Object.keys(v).forEach(function (k) {
+      if (["it", "def", "en", "nota"].indexOf(k) === -1) p.push("vocabolario " + (i + 1) + ": campo «" + k + "» non previsto");
+    });
+  });
+  (l.grammatica || []).forEach(function (g, i) {
+    if (!g || typeof g !== "object") { p.push("grammatica " + (i + 1) + ": incompleta"); return; }
+    Object.keys(g).forEach(function (k) {
+      if (["titolo", "regola", "esempio"].indexOf(k) === -1) p.push("grammatica " + (i + 1) + ": campo «" + k + "» non previsto");
+    });
+  });
+  (l.esercizi || []).forEach(function (e, i) {
+    if (!e || typeof e !== "object" || typeof e.domanda !== "string" || typeof e.risposta !== "string") { p.push("esercizio " + (i + 1) + ": incompleto"); return; }
+    Object.keys(e).forEach(function (k) {
+      if (["tipo", "domanda", "risposta", "opzioni", "pool", "direzione"].indexOf(k) === -1) p.push("esercizio " + (i + 1) + ": campo «" + k + "» non previsto");
+    });
+    if (e.tipo === "scelta") {
+      if (!Array.isArray(e.opzioni)) p.push("esercizio " + (i + 1) + ": opzioni mancanti");
+      if (e.pool !== undefined && !Array.isArray(e.pool)) p.push("esercizio " + (i + 1) + ": pool non valido");
+    }
+  });
+  return p;
 };

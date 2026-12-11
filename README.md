@@ -11,6 +11,25 @@ the repo and open **index.html** in a browser — it works offline in any modern
 - `lezioni/` — lesson files (`lezione-NN.js`); new lessons from the tutor also arrive by drag-and-drop
 - `installa-voce.sh` — one-shot installer for the local Piper TTS voice (see below)
 - `README.txt` — manuale in italiano
+- `_headers` — security headers for static hosts (CSP and friends)
+
+## Security model
+
+Lesson files are **data capsules**: the lesson travels as JSON inside a single
+string literal (`window.LEZIONI.push("…")`), so a lesson file cannot contain
+executable code by construction. On `http(s)` — including any static host —
+files are read with `fetch` and parsed strictly: **lesson code is never
+executed**. (Only on `file://`, where browsers block `fetch` of local files,
+does the legacy `<script>` loading remain, since there it is the only way to
+read a local file.)
+
+- Anything that is not exactly the capsule format is **rejected whole** —
+  dragged-in files are never run and never repaired.
+- Backup imports are validated field-by-field (`Q.lezionePura`); a backup with
+  unexpected fields (e.g. a smuggled `html` flag) is refused with the reasons.
+- `_headers` pins a CSP: script/style sources to the site itself, network
+  access only to the Wikimedia APIs used by the audio and word-of-the-day
+  features.
 
 ## Voce (text to speech)
 

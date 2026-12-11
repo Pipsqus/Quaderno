@@ -628,6 +628,26 @@ Q.nascondiEsercizioCorrente = function () {
   Q.render();
 };
 
+/* Elimina davvero: oltre alla tomba (che basta per le lezioni della
+   cartella, che nessuno può riscrivere), l'esercizio esce dal corpo
+   delle lezioni adottate — così l'esportazione lo dimentica, e la
+   riserva è la versione definitiva dello stato. */
+Q.eliminaEsercizioCorrente = function () {
+  var s = Q._sess;
+  if (!s || !s.coda[s.idx] || s.coda[s.idx].tipo !== "ex") return;
+  var ex = s.coda[s.idx].ex;
+  try { Q.nascondi("esercizi", encodeURIComponent(ex.domanda || "")); } catch (e) { return; }
+  Object.keys(Q.stato.lezioniAdottate || {}).forEach(function (id) {
+    var l = Q.stato.lezioniAdottate[id];
+    if (l && l.esercizi) l.esercizi = l.esercizi.filter(function (e) { return !e || e.domanda !== ex.domanda; });
+  });
+  Q.salvaStato();
+  s.coda.splice(s.idx, 1);
+  if (s.idx >= s.coda.length) s.idx = s.coda.length;
+  s.fatto = false; s.scelta = -1; Q._rivelo = false;
+  Q.render();
+};
+
 Q.nascondiLezioneCorrente = function (chiave) {
   var l = Q.lezionePerArgomento(chiave);
   if (!l) return;
@@ -966,7 +986,7 @@ Q.viewRipasso = function () {
     }
     html += '<div style="display:flex;align-items:center;gap:12px;margin:10px 0 0">' +
       (s.fatto ? '<button class="btn" onclick="Q.avantiSubito()">Avanti &rarr;</button>' : "<span></span>") +
-      '<button class="linklike" style="font-size:12px;color:var(--muted);margin-left:auto" onclick="Q.nascondiEsercizioCorrente()">Nascondi l\'esercizio</button></div>';
+      '<button class="linklike" style="font-size:12px;color:var(--muted);margin-left:auto" onclick="Q.eliminaEsercizioCorrente()">Elimina l\'esercizio</button></div>';
     /* La lezione sotto l'esercizio: apribile anche prima di
        rispondere — si studia, non si fa un test a tempo. */
     var lez = null;
@@ -1397,10 +1417,10 @@ Q.scaricaLezione = function () {
   var pad = num < 10 ? "0" : "";
   var nome = "lezione-" + pad + num + ".js";
   Q.scaricaTesto(nome, Q.lezioneToJS(l));
-  box.innerHTML = '<div class="notice"><b>Salva il file in lezioni/:</b> ' + Q.esc(nome) + " — " + Q.esc(l.titolo) + " · " + l.vocabolario.length +
+  box.innerHTML = '<div class="notice"><b>File scaricato:</b> ' + Q.esc(nome) + " — " + Q.esc(l.titolo) + " · " + l.vocabolario.length +
     " parole · " + l.grammatica.length + " note di grammatica · " + l.esercizi.length + " esercizi" +
     (l.problemi.length ? "<br>" + Q.esc(l.problemi.join(" ")) : "") +
-    '<p class="hint">' + Q.i("Se il numero esiste già, prendi il successivo.") + "</p></div>";
+    '<p class="hint">' + Q.i("Trascina il file in questa finestra per adottarlo subito, oppure mettilo in lezioni/ e ricarica.") + "</p></div>";
 };
 
 Q.copia = function (testo, btn, callback) {
@@ -1427,12 +1447,17 @@ Q.copia = function (testo, btn, callback) {
 Q.importa = function () {
   var file = document.getElementById("import-file");
   var testo = document.getElementById("import-area").value;
+  var fallito = function (problemi) {
+    alert(problemi && problemi.length
+      ? "Riserva rifiutata:\n- " + problemi.slice(0, 8).join("\n- ") + (problemi.length > 8 ? "\n- … e altri " + (problemi.length - 8) : "")
+      : "Non sembra una copia di riserva valida.");
+  };
   if (file && file.files && file.files[0]) {
     var r = new FileReader();
-    r.onload = function () { if (Q.importaBackup(r.result)) { Q.vai("percorso"); } else alert("Non sembra una copia di riserva valida."); };
+    r.onload = function () { if (Q.importaBackup(r.result, fallito)) { Q.vai("percorso"); } };
     r.readAsText(file.files[0]);
   } else if (testo.trim()) {
-    if (Q.importaBackup(testo)) { Q.vai("percorso"); } else alert("Non sembra una copia di riserva valida.");
+    if (Q.importaBackup(testo, fallito)) { Q.vai("percorso"); }
   } else {
     alert("Scegli un file, o incolla prima il testo della riserva.");
   }
