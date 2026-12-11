@@ -1410,7 +1410,11 @@ Q.bloccoTutor = function (perChiave) {
     var chi = Q.argomentoDelGiorno();
     righe.push("- Suggested topic for today: " + (chi ? (Q.titoloChiave(chi) || chi) + " (key: " + chi + ", level: " + Q.livelloChiave(chi) + ")" : "free choice — roadmap complete, review and extend"));
   }
-  righe.push("- Level calibration: each roadmap topic carries its CEFR level (see below). Pitch your explanation, your examples and your exercises to the level of the suggested topic; the input you give me may reach one band above, but the Italian you ask back from me must match that band.");
+  var consigliata = perChiave || Q.argomentoDelGiorno();
+  var livello = Q.livelloChiave(consigliata);
+  righe.push("- Level calibration: this lesson MUST be conducted at " + (livello ? livello : "the CEFR level of the suggested topic (see below)") +
+    " — the level of the suggested topic. Every sentence you write to me, every example, and every exercise must stay inside that band: no band-hopping to sound rich. A word or construction above the level may appear only if you explain it in Italian on the spot." +
+    (livello ? " In the lesson block, set level: " + livello + "." : ""));
   righe.push("- All roadmap keys, by category: " + Q.CATEGORIE.map(function (cat) {
     return cat.id + " [" + Q.PERCORSO.filter(function (r) { return r.cat === cat.id; })
       .map(function (r) { return r.chiave + " (" + r.livello + ")"; }).join(", ") + "]";
