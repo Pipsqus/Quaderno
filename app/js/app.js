@@ -354,10 +354,10 @@ Q.espandiGruppi = function () {
    fatto — e resta fatto finché il lavoro che l'ha fatto c'è. */
 Q.QUOTA = { parole: 20, regole: 3, esercizi: 15 };
 
-/* Un esercizio vale solo se è a scelta con la scorta piena: almeno
-   8 risposte sbagliate tra cui il posto giusto ruota a ogni giro. */
+/* Ogni esercizio della lezione conta verso la quota, tranne
+   quelli eliminati: a scelta o no, scritto o no. */
 Q.esercizioValido = function (e) {
-  return e.tipo === "scelta" && e.pool && e.pool.length >= 8 && !Q.esercizioNascosto(e.domanda);
+  return e && !Q.esercizioNascosto(e.domanda);
 };
 
 Q.accumulo = function (chiave) {
