@@ -133,13 +133,30 @@ Q.falsiDelGiorno = function () {
   return { a: c.a, b: c.b, nota: c.nota, lingua: en ? "inglese" : "tedesco" };
 };
 
+/* Bandierine minuscole, una per lingua: esse stesse dicono da
+   dove viene la parola, senza scritta. */
+Q.bandiera = function (tipo) {
+  var svg = function (corpo) {
+    return '<svg width="14" height="10" viewBox="0 0 14 10" style="vertical-align:-1px" aria-hidden="true">' + corpo + "</svg>";
+  };
+  if (tipo === "it") return svg(
+    '<rect width="5" height="10" fill="#0d8a46"/><rect x="5" width="4" height="10" fill="#f5f2ec"/><rect x="9" width="5" height="10" fill="#c8383d"/>');
+  if (tipo === "en") return svg(
+    '<rect width="14" height="10" fill="#2a4b8d"/>' +
+    '<rect x="5.5" width="3" height="10" fill="#f5f2ec"/><rect y="3.5" width="14" height="3" fill="#f5f2ec"/>' +
+    '<rect x="6.25" width="1.5" height="10" fill="#c8383d"/><rect y="4.25" width="14" height="1.5" fill="#c8383d"/>');
+  return svg(
+    '<rect width="14" height="3.33" fill="#2b2b2b"/><rect y="3.33" width="14" height="3.34" fill="#c8383d"/><rect y="6.67" width="14" height="3.33" fill="#e2a812"/>');
+};
+
 Q.cardFalsi = function () {
   var c = Q.falsiDelGiorno();
+  var en = c.lingua === "inglese";
   return '<div class="card"><h3>Falsi amici del giorno</h3>' +
     '<p class="sub">' + Q.i("Parole che si somigliano nelle due lingue ma dicono cose diverse: oggi ne tocca una, un giorno in inglese e un giorno in tedesco.") + "</p>" +
     '<div class="grammar-item" style="margin:12px 0">' +
-      '<div><b>' + Q.esc(c.a) + '</b> <span style="color:var(--muted)">≠</span> <b>' + Q.esc(c.b) + "</b>" +
-      ' <span class="badge grey" style="margin-left:6px">' + c.lingua + "</span></div>" +
+      '<div>' + Q.bandiera(en ? "it" : "de") + " <b>" + Q.esc(c.a) + '</b> <span style="color:var(--muted)">≠</span> ' +
+      Q.bandiera(en ? "en" : "it") + " <b>" + Q.esc(c.b) + "</b></div>" +
       '<div style="font-size:13.5px;color:var(--muted);margin-top:4px">' + Q.esc(c.nota) + "</div></div>" +
     "</div>";
 };
