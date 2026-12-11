@@ -110,15 +110,17 @@ Q.render = function () {
 
 /* ---------- tema: si cambia in Strumenti e resta salvato ---------- */
 Q.TEMI = [
-  { id: "oliva",   nome: "Oliva",   file: "app/styles/oliva.css",   colore: "#8a9a5b" },
-  { id: "carta",   nome: "Carta",   file: "app/style.css",          colore: "#b98d4f" },
-  { id: "caffe",   nome: "Caffè",   file: "app/styles/caffe.css",   colore: "#a47148" },
-  { id: "vespro",  nome: "Vespro",  file: "app/styles/vespro.css",  colore: "#7d5f96" },
-  { id: "lago",    nome: "Lago",    file: "app/styles/lago.css",    colore: "#6fa89a" },
-  { id: "notte",   nome: "Notte",   file: "app/styles/notte.css",   colore: "#8496c4" },
-  { id: "salvia",  nome: "Salvia",  file: "app/styles/salvia.css",  colore: "#a3b18a" },
-  { id: "ruggine", nome: "Ruggine", file: "app/styles/ruggine.css", colore: "#b86b4a" },
-  { id: "abete",   nome: "Abete",   file: "app/styles/abete.css",   colore: "#6f9973" }
+  { id: "oliva",     nome: "Oliva",     file: "app/styles/oliva.css",     colore: "#8a9a5b" },
+  { id: "carta",     nome: "Carta",     file: "app/style.css",            colore: "#b98d4f" },
+  { id: "caffe",     nome: "Caffè",     file: "app/styles/caffe.css",     colore: "#a47148" },
+  { id: "vespro",    nome: "Vespro",    file: "app/styles/vespro.css",    colore: "#7d5f96" },
+  { id: "lago",      nome: "Lago",      file: "app/styles/lago.css",      colore: "#6fa89a" },
+  { id: "notte",     nome: "Notte",     file: "app/styles/notte.css",     colore: "#8496c4" },
+  { id: "salvia",    nome: "Salvia",    file: "app/styles/salvia.css",    colore: "#a3b18a" },
+  { id: "ruggine",   nome: "Ruggine",   file: "app/styles/ruggine.css",   colore: "#b86b4a" },
+  { id: "abete",     nome: "Abete",     file: "app/styles/abete.css",     colore: "#6f9973" },
+  { id: "carnevale", nome: "Carnevale", file: "app/styles/carnevale.css", colore: "#ff4fa3" },
+  { id: "sakura",    nome: "Sakura",    file: "app/styles/sakura.css",    colore: "#c2556b" }
 ];
 Q.tema = function () {
   try { return localStorage.getItem("quaderno-tema") || "oliva"; } catch (e) { return "oliva"; }
@@ -136,21 +138,39 @@ Q.scegliTema = function (id) {
   Q.render();
 };
 
-/* I temi sono pallini minuscoli accanto al titolo, in alto a
-   destra: un tocco e l'aspetto cambia; l'anello segna il tema
-   attivo, il nome si vede al passaggio del mouse. */
+/* Il tema è un pallino solo, accanto al titolo: il colore è del
+   tema attivo; un clic apre l'elenco di tutti, e la scelta chiude. */
+Q._menuTemi = false;
+Q.toggleMenuTemi = function () {
+  Q._menuTemi = !Q._menuTemi;
+  Q.render();
+};
 Q.renderTemi = function () {
   var el = document.getElementById("tema-scelta");
   if (!el) return;
-  el.innerHTML = Q.TEMI.map(function (t) {
-    var attivo = Q.tema() === t.id;
-    return '<button title="' + Q.esc(t.nome) + '" aria-label="Tema ' + Q.esc(t.nome) + '"' +
-      ' style="background:none;border:none;padding:2px;cursor:pointer;line-height:0;color:var(--ink)"' +
-      ' onclick="Q.scegliTema(\'' + t.id + '\')">' +
-      '<svg width="13" height="13" viewBox="0 0 13 13">' +
-      '<circle cx="6.5" cy="6.5" r="4.5" fill="' + t.colore + '" stroke="' + (attivo ? "currentColor" : "transparent") + '" stroke-width="1.6"/>' +
-      "</svg></button>";
-  }).join("");
+  var corrente = Q.TEMI.filter(function (t) { return t.id === Q.tema(); })[0] || Q.TEMI[0];
+  var pallino = function (t, attivo) {
+    return '<svg width="15" height="15" viewBox="0 0 15 15">' +
+      '<circle cx="7.5" cy="7.5" r="5" fill="' + t.colore + '" stroke="' + (attivo ? "currentColor" : "transparent") + '" stroke-width="1.6"/>' +
+      "</svg>";
+  };
+  var h = '<div style="position:relative;display:flex;align-items:center">' +
+    '<button title="Tema: ' + Q.esc(corrente.nome) + '" aria-label="Cambia tema" onclick="Q.toggleMenuTemi()"' +
+    ' style="background:none;border:none;padding:2px;cursor:pointer;line-height:0;color:var(--muted)">' +
+    pallino(corrente, true) + "</button>";
+  if (Q._menuTemi) {
+    h += '<div style="position:absolute;top:calc(100% + 8px);right:0;z-index:60;background:var(--bg-soft);border:1px solid var(--line);border-radius:12px;padding:6px;min-width:132px;box-shadow:0 6px 18px rgba(0,0,0,.35)">';
+    Q.TEMI.forEach(function (t) {
+      var attivo = t.id === Q.tema();
+      h += '<div onclick="Q.scegliTema(\'' + t.id + '\')" title="' + Q.esc(t.nome) + '"' +
+        ' style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;cursor:pointer;font-size:14.5px;white-space:nowrap;color:' +
+        (attivo ? "var(--accent)" : "var(--ink)") + ';background:' + (attivo ? "var(--card)" : "none") + '">' +
+        '<svg width="11" height="11" viewBox="0 0 11 11" style="flex:0 0 auto"><circle cx="5.5" cy="5.5" r="4.5" fill="' + t.colore + '"/></svg>' +
+        Q.esc(t.nome) + "</div>";
+    });
+    h += "</div>";
+  }
+  el.innerHTML = h + "</div>";
 };
 
 /* ---------- avvisetti: niente popups, solo una campanella ---------- */
