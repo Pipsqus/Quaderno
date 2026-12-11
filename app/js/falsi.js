@@ -121,28 +121,25 @@ Q.FALSI_DE = [
   { a: "Ziel", b: "zelo", nota: "das Ziel = l'obiettivo, il traguardo · lo zelo = der Eifer" }
 ];
 
-/* Una coppia per lingua, scelta dalla data: tutti vedono le stesse,
-   e domani cambiano. Stessa aritmetica delle parole di riserva. */
+/* Una coppia al giorno, ora inglese ora tedesca: un solo spazio
+   significa che ogni coppia resta in giro piu' a lungo. La lingua
+   la decide la data, come la coppia; tutti vedono la stessa. */
 Q.falsiDelGiorno = function () {
   var g = Q.oggi(), n = 0;
   for (var i = 0; i < g.length; i++) n = (n * 31 + g.charCodeAt(i)) % 100000;
-  return [
-    Q.FALSI_EN[n % Q.FALSI_EN.length],
-    Q.FALSI_DE[(n * 7 + 3) % Q.FALSI_DE.length]
-  ];
+  var en = (n % 2) === 0;
+  var gruppo = en ? Q.FALSI_EN : Q.FALSI_DE;
+  var c = gruppo[en ? (n % gruppo.length) : ((n * 7 + 3) % gruppo.length)];
+  return { a: c.a, b: c.b, nota: c.nota, lingua: en ? "inglese" : "tedesco" };
 };
 
 Q.cardFalsi = function () {
-  var coppie = Q.falsiDelGiorno();
-  var riga = function (c, lingua) {
-    return '<div class="grammar-item" style="margin:12px 0">' +
-      '<div><b>' + Q.esc(c.a) + '</b> <span style="color:var(--muted)">≠</span> <b>' + Q.esc(c.b) + "</b>" +
-      ' <span class="badge grey" style="margin-left:6px">' + lingua + "</span></div>" +
-      '<div style="font-size:13.5px;color:var(--muted);margin-top:4px">' + Q.esc(c.nota) + "</div></div>";
-  };
+  var c = Q.falsiDelGiorno();
   return '<div class="card"><h3>Falsi amici del giorno</h3>' +
-    '<p class="sub">' + Q.i("Parole che si somigliano nelle due lingue ma dicono cose diverse: oggi ne tocca una in inglese e una in tedesco.") + "</p>" +
-    riga(coppie[0], "inglese") +
-    riga(coppie[1], "tedesco") +
+    '<p class="sub">' + Q.i("Parole che si somigliano nelle due lingue ma dicono cose diverse: oggi ne tocca una, un giorno in inglese e un giorno in tedesco.") + "</p>" +
+    '<div class="grammar-item" style="margin:12px 0">' +
+      '<div><b>' + Q.esc(c.a) + '</b> <span style="color:var(--muted)">≠</span> <b>' + Q.esc(c.b) + "</b>" +
+      ' <span class="badge grey" style="margin-left:6px">' + c.lingua + "</span></div>" +
+      '<div style="font-size:13.5px;color:var(--muted);margin-top:4px">' + Q.esc(c.nota) + "</div></div>" +
     "</div>";
 };
