@@ -1519,6 +1519,12 @@ Q.importaBlocco = function () {
     return;
   }
   var esito = Q.adottaTesto(t);
+  if (esito.ripristinata) {
+    box.innerHTML = '<div class="notice"><b>Copia ripristinata:</b> tutto torna com\'era.</div>';
+    document.getElementById("paste-area").value = "";
+    Q.render();
+    return;
+  }
   if (esito.errore || (!esito.aggiunte && !esito.aggiornate)) {
     box.innerHTML = '<div class="notice">' + Q.esc(esito.errore || "Nessuna lezione riconosciuta nel blocco.") +
       '<p class="hint">' + Q.i("È il testo che il tutore scrive alla fine. Copialo tutto.") + "</p></div>";
@@ -1639,7 +1645,7 @@ Q.initDrag = function () {
     document.body.classList.remove("drag-over");
     var files = e.dataTransfer && e.dataTransfer.files;
     if (!files || !files.length) return;
-    var fatte = [], errori = [], daLeggere = files.length;
+    var fatte = [], errori = [], daLeggere = files.length, ripristinata = false;
     Array.prototype.forEach.call(files, function (f) {
       Q.leggiFileDrop(f, function (testo) {
         if (testo == null) {
@@ -1647,11 +1653,13 @@ Q.initDrag = function () {
         } else {
           var es = Q.adottaTesto(testo);
           if (es.errore) errori.push(f.name + ": " + es.errore);
+          else if (es.ripristinata) { ripristinata = true; fatte.push(f.name); }
           else fatte.push(f.name + (es.aggiunte ? "" : " (aggiornata)"));
         }
         if (--daLeggere === 0) {
           var msg = "";
-          if (fatte.length === 1) msg = "Lezione adottata: " + fatte[0] + ". Ora vive nei tuoi progressi.";
+          if (ripristinata) msg = "Copia di sicurezza ripristinata: tutto torna com'era.";
+          else if (fatte.length === 1) msg = "Lezione adottata: " + fatte[0] + ". Ora vive nei tuoi progressi.";
           else if (fatte.length > 1) msg = "Lezioni adottate: " + fatte.join(", ") + ". Ora vivono nei tuoi progressi.";
           if (errori.length) msg += (msg ? " " : "") + "Non adottate: " + errori.join("; ") + ".";
           if (msg) { Q._avviso = msg; Q.vai("percorso"); }

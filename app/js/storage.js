@@ -142,6 +142,20 @@ Q.assorbiLezioni = function () {
 Q.adottaTesto = function (testo, errCb) {
   var esito = { aggiunte: 0, aggiornate: 0, errore: "" };
   var t = String(testo || ""), lez = [];
+  /* Una copia di sicurezza (il .json con le carte) trascinata o
+     incollata: si ripristina, non si adotta. */
+  if (/^\s*\{/.test(t)) {
+    try {
+      var copia = JSON.parse(t);
+      if (copia && typeof copia === "object" && ("carte" in copia)) {
+        if (Q.importaBackup(t)) { Q.assorbiLezioni(); esito.ripristinata = true; return esito; }
+        esito.errore = "copia di sicurezza non valida";
+        if (errCb) errCb(esito.errore);
+        if (Q.notifica) Q.notifica("Import non riuscito: " + esito.errore);
+        return esito;
+      }
+    } catch (e) { /* non è json: si prosegue col resto */ }
+  }
   if (/\[\s*(LESSON|VOCAB|GRAMMAR|EXERCISE)\s*\]/i.test(t)) {
     var l = Q.parseBlocco(t);
     delete l.problemi;
