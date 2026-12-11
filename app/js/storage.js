@@ -18,7 +18,7 @@ try { localStorage.setItem("__q", "1"); localStorage.removeItem("__q"); }
 catch (e) { Q.storageOK = false; }
 
 Q.statoFresco = function () {
-  return { lezioniViste: {}, carte: {}, tentativi: [], serie: { ultimo: null, conteggio: 0 }, lezioniAdottate: {}, nascosti: { lezioni: {}, esercizi: {}, carte: {} }, esercizi: {} };
+  return { lezioniViste: {}, carte: {}, tentativi: [], serie: { ultimo: null, conteggio: 0 }, lezioniAdottate: {}, nascosti: { lezioni: {}, esercizi: {}, carte: {} }, esercizi: {}, notifiche: [], lezioniDaBackup: 0 };
 };
 Q.caricaStato = function () {
   if (Q.storageOK) {
@@ -45,6 +45,55 @@ Q.migra = function (s) {
 Q.salvaStato = function () {
   if (!Q.storageOK) return;
   try { localStorage.setItem(Q.STORE_KEY, JSON.stringify(Q.stato)); } catch (e) {}
+  Q.specchiaStato();
+};
+
+/* ---------- specchio in IndexedDB ----------
+   Una seconda copia dei progressi, tenuta da parte: se localStorage
+   si svuota per un incidente (quota, corruzione, un aggiornamento del
+   browser), l'app si rimette da sola. Non regge a «cancella i dati
+   del sito», che però è raro; la copia scaricata resta la riserva
+   vera. */
+Q._dbSpecchio = null;
+Q.apriSpecchio = function (fatto) {
+  if (Q._dbSpecchio) return fatto(Q._dbSpecchio);
+  if (typeof indexedDB === "undefined") return fatto(null);
+  var rich = indexedDB.open("quaderno-specchio", 1);
+  rich.onupgradeneeded = function () { rich.result.createObjectStore("dati"); };
+  rich.onsuccess = function () { Q._dbSpecchio = rich.result; fatto(rich.result); };
+  rich.onerror = function () { fatto(null); };
+  rich.onblocked = function () { fatto(null); };
+};
+Q.specchiaStato = function () {
+  if (typeof indexedDB === "undefined") return;
+  Q.apriSpecchio(function (db) {
+    if (!db) return;
+    try {
+      db.transaction("dati", "readwrite").objectStore("dati").put(
+        localStorage.getItem(Q.STORE_KEY) || "", "stato");
+    } catch (e) {}
+  });
+};
+Q.ripristinaSpecchio = function (fatto) {
+  var s = Q.stato;
+  var pieno = Object.keys(s.carte).length || Object.keys(s.esercizi).length ||
+    Object.keys(s.lezioniViste).length || Object.keys(s.lezioniAdottate || {}).length ||
+    s.tentativi.length;
+  if (pieno || !Q.storageOK) return fatto();
+  if (typeof indexedDB === "undefined") return fatto();
+  Q.apriSpecchio(function (db) {
+    if (!db) return fatto();
+    try {
+      var rich = db.transaction("dati", "readonly").objectStore("dati").get("stato");
+      rich.onsuccess = function () {
+        if (rich.result) {
+          try { Q.stato = Q.migra(JSON.parse(rich.result)); Q.salvaStato(); } catch (e) {}
+        }
+        fatto();
+      };
+      rich.onerror = function () { fatto(); };
+    } catch (e) { fatto(); }
+  });
 };
 Q.stato = Q.caricaStato();
 
@@ -105,11 +154,12 @@ Q.adottaTesto = function (testo, errCb) {
     l.id = id;
     l._adottata = true;
     if (Q.stato.lezioniAdottate[id]) esito.aggiornate++;
-    else esito.aggiunte++;
+    else { esito.aggiunte++; Q.stato.lezioniDaBackup = (Q.stato.lezioniDaBackup || 0) + 1; }
     Q.stato.lezioniAdottate[id] = l;
   });
   if (lez.length) { Q.salvaStato(); Q.assorbiLezioni(); }
   else if (errCb) errCb(esito.errore);
+  if (esito.errore && Q.notifica) Q.notifica("Import non riuscito: " + esito.errore);
   return esito;
 };
 
@@ -237,6 +287,8 @@ Q.esportaBackup = function () {
     a.href = URL.createObjectURL(blob);
     a.download = "quaderno-backup.json";
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    Q.stato.lezioniDaBackup = 0;
+    Q.salvaStato();
   } catch (e) { alert("Scaricamento non disponibile qui: usa «Copia il testo di riserva»."); }
 };
 Q.scaricaTesto = function (nomeFile, testo) {

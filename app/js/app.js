@@ -87,7 +87,7 @@ Q.renderNav = function () {
   document.getElementById("nav").innerHTML = Q.TABS.map(function (t) {
     var badge = (t[0] === "ripasso" && n) ? " (" + n + ")" : "";
     return '<button class="' + (Q.vista === t[0] ? "active" : "") + '" onclick="Q.vai(\'' + t[0] + '\')">' + t[1] + badge + "</button>";
-  }).join("") + Q.menuTemi();
+  }).join("");
 };
 
 Q.vai = function (v) {
@@ -99,6 +99,8 @@ Q.vai = function (v) {
 
 Q.render = function () {
   Q.renderNav();
+  Q.renderTemi();
+  Q.renderNotifiche();
   document.getElementById("app").innerHTML = Q.VISTE[Q.vista]();
   if (Q.vista === "strumenti" && Q._blocco) {
     var ta = document.getElementById("paste-area");
@@ -108,12 +110,15 @@ Q.render = function () {
 
 /* ---------- tema: si cambia in Strumenti e resta salvato ---------- */
 Q.TEMI = [
-  { id: "oliva",  nome: "Oliva",  file: "app/styles/oliva.css", colore: "#8a9a5b" },
-  { id: "carta",  nome: "Carta",  file: "app/style.css",        colore: "#e8dcc5" },
-  { id: "caffe",  nome: "Caffè",  file: "app/styles/caffe.css", colore: "#a47148" },
-  { id: "vespro", nome: "Vespro", file: "app/styles/vespro.css", colore: "#7d5f96" },
-  { id: "lago",   nome: "Lago",   file: "app/styles/lago.css",  colore: "#6fa89a" },
-  { id: "notte",  nome: "Notte",  file: "app/styles/notte.css", colore: "#8496c4" }
+  { id: "oliva",   nome: "Oliva",   file: "app/styles/oliva.css",   colore: "#8a9a5b" },
+  { id: "carta",   nome: "Carta",   file: "app/style.css",          colore: "#b98d4f" },
+  { id: "caffe",   nome: "Caffè",   file: "app/styles/caffe.css",   colore: "#a47148" },
+  { id: "vespro",  nome: "Vespro",  file: "app/styles/vespro.css",  colore: "#7d5f96" },
+  { id: "lago",    nome: "Lago",    file: "app/styles/lago.css",    colore: "#6fa89a" },
+  { id: "notte",   nome: "Notte",   file: "app/styles/notte.css",   colore: "#8496c4" },
+  { id: "salvia",  nome: "Salvia",  file: "app/styles/salvia.css",  colore: "#a3b18a" },
+  { id: "ruggine", nome: "Ruggine", file: "app/styles/ruggine.css", colore: "#b86b4a" },
+  { id: "abete",   nome: "Abete",   file: "app/styles/abete.css",   colore: "#6f9973" }
 ];
 Q.tema = function () {
   try { return localStorage.getItem("quaderno-tema") || "oliva"; } catch (e) { return "oliva"; }
@@ -131,34 +136,69 @@ Q.scegliTema = function (id) {
   Q.render();
 };
 
-/* Il tema sta in fondo alla barra dei tab, in alto a destra:
-   da chiuso mostra solo il tema attivo; un clic apre l'elenco. */
-Q._menuTemi = false;
-Q.menuTemi = function () {
-  var corrente = Q.TEMI.filter(function (t) { return t.id === Q.tema(); })[0] || Q.TEMI[0];
-  var pallino = function (colore) {
-    return '<svg width="11" height="11" viewBox="0 0 11 11" style="flex:0 0 auto">' +
-      '<circle cx="5.5" cy="5.5" r="4.5" fill="' + colore + '"/></svg>';
-  };
-  var h = '<div style="position:relative;margin-left:auto;display:flex;align-items:center">' +
-    '<button title="Cambia tema" aria-label="Cambia tema" onclick="Q.toggleMenuTemi()"' +
-    ' style="border-bottom:none;display:flex;align-items:center;gap:7px">' +
-    pallino(corrente.colore) + Q.esc(corrente.nome) + "</button>";
-  if (Q._menuTemi) {
-    h += '<div style="position:absolute;top:100%;right:0;z-index:60;background:var(--bg-soft);border:1px solid var(--line);border-radius:12px;padding:6px;min-width:132px;box-shadow:0 6px 18px rgba(0,0,0,.35)">';
-    Q.TEMI.forEach(function (t) {
-      var attivo = t.id === Q.tema();
-      h += '<div onclick="Q.scegliTema(\'' + t.id + '\')" style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;cursor:pointer;font-size:14.5px;white-space:nowrap;color:' +
-        (attivo ? "var(--accent)" : "var(--ink)") + ';background:' + (attivo ? "var(--card)" : "none") + '">' +
-        pallino(t.colore) + Q.esc(t.nome) + "</div>";
-    });
-    h += "</div>";
-  }
-  return h + "</div>";
+/* I temi sono pallini minuscoli accanto al titolo, in alto a
+   destra: un tocco e l'aspetto cambia; l'anello segna il tema
+   attivo, il nome si vede al passaggio del mouse. */
+Q.renderTemi = function () {
+  var el = document.getElementById("tema-scelta");
+  if (!el) return;
+  el.innerHTML = Q.TEMI.map(function (t) {
+    var attivo = Q.tema() === t.id;
+    return '<button title="' + Q.esc(t.nome) + '" aria-label="Tema ' + Q.esc(t.nome) + '"' +
+      ' style="background:none;border:none;padding:2px;cursor:pointer;line-height:0;color:var(--ink)"' +
+      ' onclick="Q.scegliTema(\'' + t.id + '\')">' +
+      '<svg width="13" height="13" viewBox="0 0 13 13">' +
+      '<circle cx="6.5" cy="6.5" r="4.5" fill="' + t.colore + '" stroke="' + (attivo ? "currentColor" : "transparent") + '" stroke-width="1.6"/>' +
+      "</svg></button>";
+  }).join("");
 };
-Q.toggleMenuTemi = function () {
-  Q._menuTemi = !Q._menuTemi;
+
+/* ---------- avvisetti: niente popups, solo una campanella ---------- */
+Q.notifica = function (testo) {
+  Q.stato.notifiche = Q.stato.notifiche || [];
+  Q.stato.notifiche.unshift({ t: String(testo), d: Q.oggi() });
+  if (Q.stato.notifiche.length > 10) Q.stato.notifiche.length = 10;
+  Q.salvaStato();
+  Q.renderNotifiche();
+};
+Q.togliNotifica = function (i) {
+  (Q.stato.notifiche || []).splice(i, 1);
+  Q.salvaStato();
   Q.render();
+};
+Q._menuNotifiche = false;
+Q.toggleNotifiche = function () {
+  Q._menuNotifiche = !Q._menuNotifiche;
+  Q.render();
+};
+Q.renderNotifiche = function () {
+  var el = document.getElementById("notifiche");
+  if (!el) return;
+  var n = (Q.stato.notifiche || []).length + ((Q.stato.lezioniDaBackup || 0) >= 5 ? 1 : 0);
+  var campanella = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
+  var h = '<button title="Avvisi" aria-label="Avvisi" onclick="Q.toggleNotifiche()"' +
+    ' style="background:none;border:none;padding:2px;cursor:pointer;line-height:0;color:' +
+    (n ? "var(--accent)" : "var(--muted)") + '">' + campanella + "</button>";
+  if (n) h += '<span style="font-size:11.5px;color:var(--accent);margin-left:3px">' + n + "</span>";
+  if (Q._menuNotifiche) {
+    var riga = function (testo, idx) {
+      return '<div style="display:flex;gap:8px;align-items:flex-start;padding:6px 0;font-size:13.5px;line-height:1.5;color:var(--ink);border-bottom:1px solid var(--line)">' +
+        '<span style="flex:1">' + Q.esc(testo) + '</span>' +
+        (idx < 0 ? "" : '<button title="Togli" onclick="Q.togliNotifica(' + idx + ')"' +
+          ' style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:13px;padding:0">✕</button>') +
+        "</div>";
+    };
+    var corpo = "";
+    if ((Q.stato.lezioniDaBackup || 0) >= 5) {
+      corpo += riga("Sono " + Q.stato.lezioniDaBackup + " le lezioni nuove dall'ultima copia di sicurezza: salvala quando puoi.", -1);
+    }
+    (Q.stato.notifiche || []).forEach(function (a, i) { corpo += riga(a.t, i); });
+    h += '<div style="position:absolute;top:calc(100% + 8px);right:0;z-index:60;background:var(--bg-soft);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:250px;max-width:300px;box-shadow:0 6px 18px rgba(0,0,0,.35);text-align:left">' +
+      (corpo || '<div style="font-size:13.5px;color:var(--muted);padding:4px 0">Tutto a posto.</div>') +
+      "</div>";
+  }
+  el.innerHTML = h;
 };
 
 /* ---------- percorso (home) ---------- */
@@ -1394,7 +1434,7 @@ Q.cardBackup = function () {
       ? Q.i("Tutto si salva da solo in questo browser. Una copia è un file che contiene tutto: le lezioni, le carte, gli esercizi e i progressi. Salvala ogni tanto, e tienila pronta per cambiare computer o per rimettere tutto a posto.")
       : Q.i("Questo browser blocca i dati salvati: salva una copia a ogni sessione, e ripristinala al ritorno.")) + "</p>" +
     '<div style="margin:14px 0"><button class="btn" style="font-size:15px;padding:10px 18px" onclick="Q.esportaBackup()">Salva una copia dei progressi</button></div>' +
-    '<button class="btn ghost" onclick="Q.copia(JSON.stringify(Q.stato), this)">Copia il testo di riserva</button>' +
+    '<button class="btn ghost" onclick="Q.copia(JSON.stringify(Q.stato), this, function (ok) { if (ok) { Q.stato.lezioniDaBackup = 0; Q.salvaStato(); } })">Copia il testo di riserva</button>' +
     '<h3 style="margin-top:22px">Rimetti tutto a posto</h3>' +
     '<p class="sub">' + Q.i("Scegli il file della copia, oppure incolla il suo testo: tutto torna com'era al momento della copia.") + "</p>" +
     '<input type="file" id="import-file" accept=".json,application/json" style="font-size:13px;margin-bottom:10px">' +
@@ -1921,13 +1961,15 @@ Q.boot = function () {
   if (typeof window.speechSynthesis !== "undefined") {
     try { speechSynthesis.onvoiceschanged = function () { if (Q.vista === "strumenti") Q.render(); }; } catch (e) {}
   }
-  Q.initDrag();
-  Q.scopriAvvia();
-  Q.caricaLezioni(function () {
+  Q.ripristinaSpecchio(function () {
+    Q.initDrag();
+    Q.scopriAvvia();
+    Q.caricaLezioni(function () {
     Q.pulisciEsempi();
     Q.LEZIONI.filter(function (l) { return !Q.lezioneEsempio(l); }).forEach(function (l) { Q.aggiungiCarte(l); });
     Q.aggiungiCarteLessico();
     Q.vai(Q.VISTE[Q.ui().vista] ? Q.ui().vista : "percorso");
+    });
   });
 };
 

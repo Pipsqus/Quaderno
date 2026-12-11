@@ -1,18 +1,18 @@
 /* ============================================================
-   QUADERNO — tema predefinito: "CARTA"
-   Carta scura: seta calda su fondo di scheggia, accenti oro.
+   QUADERNO — tema: "CARTA"
+   Carta vera: carta seppia quasi gialla, inchiostro scuro, accento seppia.
    Italian flair: sottolineatura tricolore sulla scheda attiva.
    Alternativi in styles/: caffe, vespro, oliva.
    ============================================================ */
 :root {
-  --bg: #262019;
-  --bg-soft: #211b15;
-  --card: #302820;
-  --ink: #e8dcc5;
-  --muted: #a5967b;
-  --line: #453a2c;
-  --accent: #d9a441;
-  --accent-ink: #26211c;
+  --bg: #ece1cb;
+  --bg-soft: #e3d6bc;
+  --card: #f4ecda;
+  --ink: #3d3226;
+  --muted: #7d6d55;
+  --line: #c9b998;
+  --accent: #96662f;
+  --accent-ink: #f7f0e0;
   --verde: #8fae83;
   --rosso: #c96a5a;
   --blu: #8ba0b8;
@@ -134,7 +134,7 @@ details summary { cursor: pointer; font-weight: 600; font-size: 15px; }
   background: var(--bg-soft); color: var(--ink); border: 1px solid var(--accent);
   border-radius: 13px; padding: 10px 14px; font-size: 14.5px; line-height: 1.6;
   width: max-content; min-width: 240px; max-width: 340px; z-index: 30; display: none; text-align: left;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+  box-shadow: 0 4px 14px rgba(61, 50, 38, .25);
 }
 .lessico:hover::after, .lessico.aperto::after { display: block; }
 

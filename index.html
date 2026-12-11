@@ -14,9 +14,15 @@
 </head>
 <body>
 <header>
-  <h1>Quaderno</h1>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap">
+    <h1>Quaderno</h1>
+    <div style="display:flex;align-items:center;gap:14px">
+      <span id="notifiche" style="position:relative;display:flex;align-items:center"></span>
+      <span id="tema-scelta" style="display:flex;align-items:center;gap:5px"></span>
+    </div>
+  </div>
 </header>
-<nav id="nav"></nav>
+<nav id="nav" style="justify-content:center"></nav>
 <main id="app"><div class="empty">Caricamento…</div></main>
 
 <script src="app/js/roadmap.js"></script>
