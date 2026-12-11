@@ -122,7 +122,10 @@ Q.TEMI = [
   { id: "ruggine",   nome: "Ruggine",   file: "app/styles/ruggine.css?v=2",   colore: "#b86b4a" },
   { id: "abete",     nome: "Abete",     file: "app/styles/abete.css?v=2",     colore: "#6f9973" },
   { id: "carnevale", nome: "Carnevale", file: "app/styles/carnevale.css?v=2", colore: "#ff4fa3" },
-  { id: "sakura",    nome: "Sakura",    file: "app/styles/sakura.css?v=2",    colore: "#c2556b" }
+  { id: "sakura",    nome: "Sakura",    file: "app/styles/sakura.css?v=2",    colore: "#c2556b" },
+  { id: "carbone",   nome: "Carbone",   file: "app/styles/carbone.css?v=2",   colore: "#6e6a61" },
+  { id: "ardesia",   nome: "Ardesia",   file: "app/styles/ardesia.css?v=2",   colore: "#7f93ad" },
+  { id: "miele",     nome: "Miele",     file: "app/styles/miele.css?v=2",     colore: "#d9a441" }
 ];
 Q.tema = function () {
   try { return localStorage.getItem("quaderno-tema") || "oliva"; } catch (e) { return "oliva"; }
