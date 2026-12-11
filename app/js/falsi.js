@@ -153,7 +153,7 @@ Q.cardFalsi = function () {
   var c = Q.falsiDelGiorno();
   var en = c.lingua === "inglese";
   return '<div class="card"><h3>Falsi amici del giorno</h3>' +
-    '<p class="sub">' + Q.i("Parole che si somigliano nelle due lingue ma dicono cose diverse: oggi ne tocca una, un giorno in inglese e un giorno in tedesco.") + "</p>" +
+    '<p class="sub">' + Q.i("Parole che si somigliano ma dicono cose diverse: una nuova ogni giorno.") + "</p>" +
     '<div class="grammar-item" style="margin:12px 0">' +
       '<div>' + Q.bandiera(en ? "it" : "de") + " <b>" + Q.esc(c.a) + '</b> <span style="color:var(--muted)">≠</span> ' +
       Q.bandiera(en ? "en" : "it") + " <b>" + Q.esc(c.b) + "</b></div>" +

@@ -433,10 +433,10 @@ Q.viewPercorso = function () {
   var tot = Object.keys(Q.stato.carte).length;
 
   var noStore = Q.storageOK ? "" :
-    '<div class="notice"><b>Attenzione:</b> ' + Q.i("questo browser blocca i dati salvati. L'app funziona, ma i progressi si perdono ricaricando la pagina. Usa <b>Copia di sicurezza</b> (scheda Strumenti) dopo ogni sessione, e Importa al ritorno.") + "</div>";
+    '<div class="notice"><b>Attenzione:</b> ' + Q.i("i progressi qui si perdono: salva una copia in <b>Strumenti</b> e rimettila al ritorno.") + "</div>";
   var noLezioni = Q.LEZIONI.length ? "" :
     '<div class="notice"><b>' + Q.i("Nessun file lezione trovato.") + '</b> La cartella <b>lezioni/</b> deve stare accanto a index.html e contenere file chiamati lezione-01.js, lezione-02.js, … ' +
-    Q.i("Oppure trascina i file delle lezioni (o il blocco lezione) dentro questa finestra: la lezione resta nei tuoi progressi, senza spostare file.") +
+    Q.i("Oppure trascina qui i file delle lezioni: restano nei tuoi progressi.") +
     (Q.diagnostica.length ? '<span class="hint">Dettaglio tentativi: ' + Q.esc(Q.diagnostica.join(" · ")) + "</span>" : "") +
     "</div>";
 
@@ -449,8 +449,8 @@ Q.viewPercorso = function () {
   var benvenuto = "";
   if (!tot) {
     benvenuto = '<div class="card"><h3>Benvenuto</h3>' +
-      '<div class="session-lesson"><b>1.</b> ' + Q.i("Qui nel <b>Percorso</b>: clicca un argomento e il blocco per il tutore si copia da sé. Incollalo in una nuova chat e fai la lezione.") + "</div>" +
-      '<div class="session-lesson"><b>2.</b> ' + Q.i("Incolla il blocco lezione nella scheda <b>Strumenti</b>, poi trascina il file scaricato qui nella finestra (o mettilo in <b>lezioni/</b>).") + "</div>" +
+      '<div class="session-lesson"><b>1.</b> ' + Q.i("Clicca un argomento: il blocco per il tutore si copia da solo. Incollalo nella chat del tutore.") + "</div>" +
+      '<div class="session-lesson"><b>2.</b> ' + Q.i("Incolla la lezione del tutore in <b>Strumenti</b> e premi <b>Importa la lezione</b>.") + "</div>" +
       '<div class="session-lesson"><b>3.</b> ' + Q.i("Ogni giorno: <b>Ripasso</b>.") + "</div>" +
       "</div>";
   }
@@ -718,7 +718,7 @@ Q.eliminaCartaCorrente = function () {
   var s = Q._sess;
   if (!s || !s.coda[s.idx] || s.coda[s.idx].tipo !== "carta") return;
   var c = s.coda[s.idx].c;
-  if (!confirm("Eliminare la carta «" + c.it + "»? Esce dai ripassi e non torna ricaricando la pagina.")) return;
+  if (!confirm("Eliminare la carta «" + c.it + "»? Per sempre.")) return;
   delete Q.stato.carte[Q.normalizza(c.it) + "||" + Q.normalizza(c.def)];
   Q.stato.nascosti.carte[(c.it || "") + "|" + (c.lezione || "")] = true;
   Object.keys(Q.stato.lezioniAdottate || {}).forEach(function (id) {
@@ -742,7 +742,7 @@ Q.eliminaEsercizioCorrente = function () {
   var s = Q._sess;
   if (!s || !s.coda[s.idx] || s.coda[s.idx].tipo !== "ex") return;
   var ex = s.coda[s.idx].ex;
-  if (!confirm("Eliminare questo esercizio? Esce dalle lezioni e dai ripassi, e non torna ricaricando la pagina.")) return;
+  if (!confirm("Eliminare questo esercizio? Per sempre.")) return;
   Q.stato.nascosti.esercizi[ex.domanda || ""] = true;
   delete Q.stato.esercizi[ex.domanda];
   Object.keys(Q.stato.lezioniAdottate || {}).forEach(function (id) {
@@ -766,7 +766,7 @@ Q.eliminaLezioneCorrente = function (titoloEnc) {
   var l = null;
   Q.LEZIONI.forEach(function (x) { if (x.titolo === titolo) l = x; });
   if (!l) return;
-  if (!confirm("Eliminare «" + l.titolo + "»? Sparisce dai progressi con le sue carte e i suoi esercizi, e non torna ricaricando la pagina.")) return;
+  if (!confirm("Eliminare «" + l.titolo + "» con le sue carte? Per sempre.")) return;
   Q.stato.nascosti.lezioni[l.titolo] = true;
   Object.keys(Q.stato.lezioniAdottate || {}).forEach(function (id) {
     if (Q.stato.lezioniAdottate[id] && Q.stato.lezioniAdottate[id].titolo === l.titolo) delete Q.stato.lezioniAdottate[id];
@@ -1442,20 +1442,20 @@ Q.viewStrumenti = function () {
     '<button class="btn ghost" onclick="Q.scaricaLezione()">Scarica la lezione come capsula</button></div>' +
     '<div id="parse-result"></div></div>' +
     '<div class="card"><h3>Il blocco per il tutore</h3>' +
-    '<p class="sub">' + Q.i("L'argomento si sceglie nel Percorso, cliccandolo. Qui trovi comunque il blocco aggiornato da incollare nel tutore, se ti serve di nuovo.") + "</p>" +
+    '<p class="sub">' + Q.i("L'argomento si cambia nel Percorso. Qui trovi il blocco da incollare nel tutore.") + "</p>" +
     '<pre class="block" id="tutor-block">' + Q.esc(blocco) + "</pre>" +
     '<div style="margin-top:12px"><button class="btn" onclick="Q.copia(document.getElementById(\'tutor-block\').textContent, this)">Copia negli appunti</button>' +
     '<button class="btn ghost" onclick="Q.scaricaTesto(\'blocco-tutore.txt\', document.getElementById(\'tutor-block\').textContent)">Scarica come .txt</button></div>' +
     "</div>" +
     '<div class="card"><h3>La voce</h3>' +
-    '<p class="sub">' + Q.i("L'altoparlante parla con una voce italiana del computer. «Automatica» prende la migliore installata; qui puoi sceglierne una precisa. Per una voce migliore, il sistema ne offre di scaricabili dalle sue impostazioni.") + "</p>" +
+    '<p class="sub">' + Q.i("La voce che legge le parole. «Automatica» è la migliore del computer.") + "</p>" +
     '<select class="voce-scelta" onchange="Q.scegliVoceN(parseInt(this.value, 10))">' +
     '<option value="-1"' + (Q.voce() ? "" : " selected") + '>Automatica (la migliore installata)</option>' +
     Q.vociItaliane().map(function (v, i) {
       return '<option value="' + i + '"' + ((v.voiceURI || v.name) === Q.voce() ? " selected" : "") + ">" + Q.esc(v.name) + "</option>";
     }).join("") +
     "</select>" +
-    (Q.vociItaliane().length ? "" : '<p class="hint">Il browser non espone voci: prova a ricaricare la pagina dopo averne installata una.</p>') +
+    (Q.vociItaliane().length ? "" : '<p class="hint">Nessuna voce trovata: ricarica la pagina.</p>') +
     "</div>" +
     Q.cardAdottate() +
     Q.cardBackup() +
@@ -1468,7 +1468,7 @@ Q.cardAdottate = function () {  var adottate = Q.stato.lezioniAdottate || {};
   var chiavi = Object.keys(adottate);
   if (!chiavi.length) return "";
   var html = '<div class="card"><h3>Lezioni adottate</h3>' +
-    '<p class="sub">' + Q.i("Lezioni entrate col trascinamento: vivono nei progressi, non nella cartella lezioni/. Compaiono anche nella copia di sicurezza.") + "</p>";
+    '<p class="sub">' + Q.i("Lezioni entrate trascinando: vivono qui, dentro i progressi.") + "</p>";
   chiavi.forEach(function (id) {
     var l = adottate[id];
     html += '<div class="roadmap-item"><div class="t"><b>' + Q.esc(l.titolo) + "</b>" +
@@ -1479,7 +1479,7 @@ Q.cardAdottate = function () {  var adottate = Q.stato.lezioniAdottate || {};
 };
 
 Q.chiediRimuoviAdottata = function (id) {
-  if (!confirm("Togliere questa lezione dai progressi? Le carte che ha creato restano.")) return;
+  if (!confirm("Togliere questa lezione? Le carte restano.")) return;
   Q.rimuoviAdottata(id);
   Q.render();
 };
@@ -1487,17 +1487,17 @@ Q.chiediRimuoviAdottata = function (id) {
 Q.cardBackup = function () {
   return '<div class="card"><h3>Copie di sicurezza</h3>' +
     '<p class="sub">' + (Q.storageOK
-      ? Q.i("Tutto si salva da solo in questo browser. Una copia è un file che contiene tutto: le lezioni, le carte, gli esercizi e i progressi. Salvala ogni tanto, e tienila pronta per cambiare computer o per rimettere tutto a posto.")
-      : Q.i("Questo browser blocca i dati salvati: salva una copia a ogni sessione, e ripristinala al ritorno.")) + "</p>" +
+      ? Q.i("Tutto si salva da solo. Scarica una copia ogni tanto: dentro c'è tutto.")
+      : Q.i("Questo browser non ricorda: salva una copia a ogni sessione.")) + "</p>" +
     '<div style="margin:14px 0"><button class="btn" style="font-size:15px;padding:10px 18px" onclick="Q.esportaBackup()">Salva una copia dei progressi</button></div>' +
     '<button class="btn ghost" onclick="Q.copia(JSON.stringify(Q.stato), this, function (ok) { if (ok) { Q.stato.lezioniDaBackup = 0; Q.salvaStato(); } })">Copia il testo di riserva</button>' +
     '<h3 style="margin-top:22px">Rimetti tutto a posto</h3>' +
-    '<p class="sub">' + Q.i("Scegli il file della copia, oppure incolla il suo testo: tutto torna com'era al momento della copia.") + "</p>" +
+    '<p class="sub">' + Q.i("Scegli il file della copia: tutto torna com'era.") + "</p>" +
     '<input type="file" id="import-file" accept=".json,application/json" style="font-size:13px;margin-bottom:10px">' +
     '<textarea id="import-area" style="min-height:110px" placeholder="…o incolla qui il testo della copia"></textarea>' +
     '<div style="margin-top:10px"><button class="btn" onclick="Q.importa()">Ripristina la copia</button></div>' +
     '<h3 style="margin-top:22px">Azioni irreversibili</h3>' +
-    '<p class="sub">' + Q.i("Azzerare cancella tutti i progressi e non si può annullare: prima di farlo, l'app scarica da sé una copia di sicurezza.") + "</p>" +
+    '<p class="sub">' + Q.i("Cancella tutto, per sempre. Prima l'app scarica una copia.") + "</p>" +
     '<button class="btn danger" onclick="Q.azzeraTutto()">Azzera tutto</button></div>';
 };
 
@@ -1511,7 +1511,7 @@ Q.importaBlocco = function () {
   var esito = Q.adottaTesto(t);
   if (esito.errore || (!esito.aggiunte && !esito.aggiornate)) {
     box.innerHTML = '<div class="notice">' + Q.esc(esito.errore || "Nessuna lezione riconosciuta nel blocco.") +
-      '<p class="hint">' + Q.i("Il blocco è quello che il tutore scrive alla fine, dalla riga [LESSON] all'ultima [/EXERCISE]: copialo tutto, senza modifiche.") + "</p></div>";
+      '<p class="hint">' + Q.i("È il testo che il tutore scrive alla fine. Copialo tutto.") + "</p></div>";
     return;
   }
   var l = Q.parseBlocco(t);
@@ -1539,7 +1539,7 @@ Q.scaricaLezione = function () {
   box.innerHTML = '<div class="notice"><b>Capsula scaricata:</b> ' + Q.esc(nome) + " — " + Q.esc(l.titolo) + " · " + l.vocabolario.length +
     " parole · " + l.grammatica.length + " note di grammatica · " + l.esercizi.length + " esercizi" +
     (l.problemi.length ? "<br>" + Q.esc(l.problemi.join(" ")) : "") +
-    '<p class="hint">' + Q.i("Il file è la lezione intera in un unico pezzo: conservalo come riserva, condividilo, o trascinalo in questa finestra per adottarlo.") + "</p></div>";
+    '<p class="hint">' + Q.i("La lezione intera in un file: tenilo da parte, o trascinalo qui per importarlo.") + "</p></div>";
 };
 
 Q.copia = function (testo, btn, callback) {
@@ -1587,10 +1587,10 @@ Q.azzeraTutto = function () {
   var vuoto = !Object.keys(Q.stato.carte).length && !Object.keys(Q.stato.lezioniViste).length &&
     !Q.stato.tentativi.length && !Object.keys(a).length;
   if (vuoto) {
-    if (!confirm("Cancellare TUTTI i progressi? L'operazione non si può annullare.")) return;
+    if (!confirm("Cancellare TUTTO? Non si può annullare.")) return;
   } else {
     Q.esportaBackup();
-    if (!confirm("Ho scaricato la copia di sicurezza (quaderno-backup.json): conservala. Cancellare TUTTI i progressi? L'operazione non si può annullare.")) return;
+    if (!confirm("La copia è scaricata: conservala. Cancellare TUTTO? Non si può annullare.")) return;
   }
   Q.stato = Q.statoFresco();
   Q.salvaStato();
@@ -1959,7 +1959,7 @@ Q.scopriRiprova = function () {
 
 Q.scopriCard = function (parole, fallback) {
   var coda = fallback
-    ? '<p class="hint">' + Q.i("Il Wikizionario adesso non risponde: entrambe vengono dall'elenco locale. Ogni parola rimanda alla sua pagina su Treccani.") + ' <button class="btn ghost" style="font-size:12.5px;padding:5px 12px;margin:0" onclick="Q.scopriRiprova()">Riprova</button></p>'
+    ? '<p class="hint">' + Q.i("Il Wikizionario non risponde: parole dall'elenco locale.") + ' <button class="btn ghost" style="font-size:12.5px;padding:5px 12px;margin:0" onclick="Q.scopriRiprova()">Riprova</button></p>'
     : "";
   return '<div class="card"><h3>Parole di oggi</h3>' +
     '<p class="sub scopri-sorgenti">' + Q.i("Parole da ") +
