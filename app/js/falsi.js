@@ -1,8 +1,6 @@
 /* ============================================================
    Quaderno — falsi amici: coppie che si somigliano e ingannano.
    Una coppia inglese e una tedesca al giorno, scelte dalla data.
-   Elenchi tratti da dailyitalianwords.com (inglese) e
-   viaggio-in-germania.de (tedesco), accorciati e in italiano.
    ============================================================ */
 window.Q = window.Q || {};
 
@@ -98,7 +96,5 @@ Q.cardFalsi = function () {
     '<p class="sub">' + Q.i("Parole che si somigliano nelle due lingue ma dicono cose diverse: oggi ne tocca una in inglese e una in tedesco.") + "</p>" +
     riga(coppie[0], "inglese") +
     riga(coppie[1], "tedesco") +
-    '<p class="hint">' + Q.i("Elenchi tratti da ") +
-    '<a href="https://dailyitalianwords.com/a-list-of-20-false-friends-in-english-and-italian/" target="_blank" rel="noopener noreferrer">dailyitalianwords.com</a>' + Q.i(" e ") +
-    '<a href="https://www.viaggio-in-germania.de/falsiamici1.html" target="_blank" rel="noopener noreferrer">viaggio-in-germania.de</a>.</p></div>';
+    "</div>";
 };
