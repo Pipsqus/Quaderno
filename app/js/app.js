@@ -449,7 +449,7 @@ Q.viewPercorso = function () {
   var benvenuto = "";
   if (!tot) {
     benvenuto = '<div class="card"><h3>Benvenuto</h3>' +
-      '<div class="session-lesson"><b>1.</b> ' + Q.i("Clicca un argomento: il blocco per il tutore si copia da solo. Incollalo nella chat del tutore.") + "</div>" +
+      '<div class="session-lesson"><b>1.</b> ' + Q.i("Clicca un argomento per copiare il blocco per il tutore.") + "</div>" +
       '<div class="session-lesson"><b>2.</b> ' + Q.i("Incolla la lezione del tutore in <b>Strumenti</b> e premi <b>Importa la lezione</b>.") + "</div>" +
       '<div class="session-lesson"><b>3.</b> ' + Q.i("Ogni giorno: <b>Ripasso</b>.") + "</div>" +
       "</div>";
@@ -1492,7 +1492,7 @@ Q.cardBackup = function () {
     '<div style="margin:14px 0"><button class="btn" style="font-size:15px;padding:10px 18px" onclick="Q.esportaBackup()">Salva una copia dei progressi</button></div>' +
     '<button class="btn ghost" onclick="Q.copia(JSON.stringify(Q.stato), this, function (ok) { if (ok) { Q.stato.lezioniDaBackup = 0; Q.salvaStato(); } })">Copia il testo di riserva</button>' +
     '<h3 style="margin-top:22px">Rimetti tutto a posto</h3>' +
-    '<p class="sub">' + Q.i("Scegli il file della copia: tutto torna com'era.") + "</p>" +
+    '<p class="sub">' + Q.i("Importa la tua copia per ripristinare lo stato dell'applicazione.") + "</p>" +
     '<input type="file" id="import-file" accept=".json,application/json" style="font-size:13px;margin-bottom:10px">' +
     '<textarea id="import-area" style="min-height:110px" placeholder="…o incolla qui il testo della copia"></textarea>' +
     '<div style="margin-top:10px"><button class="btn" onclick="Q.importa()">Ripristina la copia</button></div>' +
