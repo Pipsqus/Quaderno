@@ -129,6 +129,23 @@ Q.applicaTema = function (id) {
   var link = document.getElementById("tema-css");
   if (link) link.setAttribute("href", t.file);
 };
+/* Il blocco :root del tema attivo, preso dal foglio caricato:
+   serve alle pagine aperte a parte (la lezione in una nuova
+   pagina), che altrimenti resterebbero della luce fissa. */
+Q.temaRadice = function () {
+  try {
+    var fogli = document.styleSheets;
+    for (var i = 0; i < fogli.length; i++) {
+      var regole = fogli[i] && fogli[i].cssRules;
+      if (!regole) continue;
+      for (var j = 0; j < regole.length; j++) {
+        var r = regole[j];
+        if (r.selectorText === ":root" && r.cssText.indexOf("--bg") !== -1) return r.cssText;
+      }
+    }
+  } catch (e) {}
+  return "";
+};
 Q.scegliTema = function (id) {
   try { localStorage.setItem("quaderno-tema", id); } catch (e) {}
   Q.applicaTema(id);
@@ -539,18 +556,18 @@ Q.apriLezioneNuovaPagina = function (chiave, ordine) {
   var pb = function (t, sug) {
     return '<button class="parla" data-tip="' + Q.esc(sug || "Ascolta") + '" data-p="' + Q.esc(t) + '" onclick="qt(this)">&#128266;</button>';
   };
-  var h = '<!doctype html><html lang="it"><head><meta charset="utf-8"><title>' + Q.esc(l.titolo) + '</title><style>' +
-    'body{font-family:Georgia,serif;max-width:720px;margin:32px auto;padding:0 22px;color:#2a2a24;background:#faf7ef;line-height:1.55}' +
-    'h1{font-size:26px;margin:0} .meta{color:#8a8272;font-size:14px;margin:4px 0 0}' +
-    'h2{font-size:18px;border-bottom:1px solid #d8d2c0;padding-bottom:4px;margin:26px 0 8px}' +
-    '.grammar-item{margin:10px 0} .example{color:#6b6455;font-style:italic}' +
-    '.vocab-row{display:flex;gap:14px;border-bottom:1px dotted #d8d2c0;padding:6px 0}' +
-    '.vocab-row .it{flex:0 0 170px;font-weight:700} .vocab-row .testo{flex:1} .vocab-row .def{display:block} .vocab-row .note{display:block;color:#8a8272;font-size:13px}' +
-    '.parla{background:none;border:none;cursor:pointer;color:#8a8272;font-size:14px;padding:0 2px;line-height:1;vertical-align:middle;margin-right:5px}' +
+  var h = '<!doctype html><html lang="it"><head><meta charset="utf-8"><title>' + Q.esc(l.titolo) + '</title><style>' + Q.temaRadice() +
+    'body{font-family:Georgia,serif;max-width:720px;margin:32px auto;padding:0 22px;color:var(--ink,#2a2a24);background:var(--bg,#faf7ef);line-height:1.55}' +
+    'h1{font-size:26px;margin:0} .meta{color:var(--muted,#8a8272);font-size:14px;margin:4px 0 0}' +
+    'h2{font-size:18px;border-bottom:1px solid var(--line,#d8d2c0);padding-bottom:4px;margin:26px 0 8px}' +
+    '.grammar-item{margin:10px 0} .example{color:var(--muted,#6b6455);font-style:italic}' +
+    '.vocab-row{display:flex;gap:14px;border-bottom:1px dotted var(--line,#d8d2c0);padding:6px 0}' +
+    '.vocab-row .it{flex:0 0 170px;font-weight:700} .vocab-row .testo{flex:1} .vocab-row .def{display:block} .vocab-row .note{display:block;color:var(--muted,#8a8272);font-size:13px}' +
+    '.parla{background:none;border:none;cursor:pointer;color:var(--muted,#8a8272);font-size:14px;padding:0 2px;line-height:1;vertical-align:middle;margin-right:5px}' +
     '.ex{margin:10px 0} .ex .q{margin-bottom:2px} .ex .ops{margin:4px 0 0}' +
-    '.op{display:inline-block;border:1px solid #b9b2a0;border-radius:8px;padding:2px 9px;margin:3px 4px 0 0;font-size:14px;background:none;cursor:pointer;font-family:Georgia,serif;color:#2a2a24}' +
-    '.op.giusta{border-color:#5f7d43;color:#3f5c28;font-weight:600} .op.sbagliata{border-color:#b04a3a;color:#b04a3a}' +
-    '.op.spenta{opacity:.45;cursor:default} .escount{color:#8a8272;font-size:14px;margin:4px 0 8px}' +
+    '.op{display:inline-block;border:1px solid var(--line,#b9b2a0);border-radius:8px;padding:2px 9px;margin:3px 4px 0 0;font-size:14px;background:none;cursor:pointer;font-family:Georgia,serif;color:var(--ink,#2a2a24)}' +
+    '.op.giusta{border-color:var(--verde,#5f7d43);color:var(--verde,#3f5c28);font-weight:600} .op.sbagliata{border-color:var(--rosso,#b04a3a);color:var(--rosso,#b04a3a)}' +
+    '.op.spenta{opacity:.45;cursor:default} .escount{color:var(--muted,#8a8272);font-size:14px;margin:4px 0 8px}' +
     '</style></head><body>' +
     '<h1>' + Q.esc(l.titolo) + '</h1><p class="meta">' + Q.esc(arg) + "</p>";
   if (l.grammatica && l.grammatica.length) {
