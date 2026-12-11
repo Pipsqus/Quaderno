@@ -188,25 +188,48 @@ Q.togliNotifica = function (i) {
 };
 Q._menuNotifiche = false;
 Q.toggleNotifiche = function () {
-  Q._menuNotifiche = !Q._menuNotifiche;
+  if (Q._menuNotifiche === true) return Q.chiudiNotifiche();
+  Q._menuNotifiche = true;
   Q.render();
+};
+/* Chiusura con un filo di dissolvenza: il pannello resta un
+   istante con l'animazione, poi esce davvero. */
+Q.chiudiNotifiche = function () {
+  if (Q._menuNotifiche !== true) return;
+  Q._menuNotifiche = "chiusura";
+  Q.render();
+  setTimeout(function () {
+    if (Q._menuNotifiche === "chiusura") { Q._menuNotifiche = false; Q.render(); }
+  }, 150);
+};
+Q.animazioni = function () {
+  if (document.getElementById("quaderno-anim")) return;
+  var st = document.createElement("style");
+  st.id = "quaderno-anim";
+  st.textContent = "@keyframes q-vanisce { from { opacity: 1 } to { opacity: 0 } }";
+  document.head.appendChild(st);
 };
 Q.renderNotifiche = function () {
   var el = document.getElementById("notifiche");
   if (!el) return;
   var n = (Q.stato.notifiche || []).length + ((Q.stato.lezioniDaBackup || 0) >= 5 ? 1 : 0);
+  var aperto = Q._menuNotifiche !== false;
+  var inChiusura = Q._menuNotifiche === "chiusura";
   var campanella = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
     '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
   var h = '<button title="Avvisi" aria-label="Avvisi" onclick="Q.toggleNotifiche()"' +
     ' style="background:none;border:none;padding:2px;cursor:pointer;line-height:0;color:' +
     (n ? "var(--accent)" : "var(--muted)") + '">' + campanella + "</button>";
   if (n) h += '<span style="font-size:11.5px;color:var(--accent);margin-left:3px">' + n + "</span>";
-  if (Q._menuNotifiche) {
+  if (aperto) {
+    /* Un clic fuori dal pannello lo chiude: il velo invisibile sotto
+       prende tutto il resto della pagina. */
+    h += '<div onclick="Q.chiudiNotifiche()" style="position:fixed;inset:0;z-index:55"></div>';
     var riga = function (testo, idx) {
       return '<div style="display:flex;gap:8px;align-items:flex-start;padding:6px 0;font-size:13.5px;line-height:1.5;color:var(--ink);border-bottom:1px solid var(--line)">' +
         '<span style="flex:1">' + Q.esc(testo) + '</span>' +
         (idx < 0 ? "" : '<button title="Togli" onclick="Q.togliNotifica(' + idx + ')"' +
-          ' style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:13px;padding:0">✕</button>') +
+          ' style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:15px;line-height:1;padding:5px 7px;margin:-4px -6px 0 0;border-radius:8px">✕</button>') +
         "</div>";
     };
     var corpo = "";
@@ -214,7 +237,8 @@ Q.renderNotifiche = function () {
       corpo += riga("Sono " + Q.stato.lezioniDaBackup + " le lezioni nuove dall'ultima copia di sicurezza: salvala quando puoi.", -1);
     }
     (Q.stato.notifiche || []).forEach(function (a, i) { corpo += riga(a.t, i); });
-    h += '<div style="position:absolute;top:calc(100% + 8px);right:0;z-index:60;background:var(--bg-soft);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:250px;max-width:300px;box-shadow:0 6px 18px rgba(0,0,0,.35);text-align:left">' +
+    h += '<div style="position:absolute;top:calc(100% + 8px);right:0;z-index:60;background:var(--bg-soft);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:250px;max-width:300px;box-shadow:0 6px 18px rgba(0,0,0,.35);text-align:left' +
+      (inChiusura ? ';animation:q-vanisce .14s ease-out forwards;pointer-events:none' : "") + '">' +
       (corpo || '<div style="font-size:13.5px;color:var(--muted);padding:4px 0">Tutto a posto.</div>') +
       "</div>";
   }
@@ -1976,6 +2000,7 @@ Q.pulisciEsempi = function () {
 
 Q.boot = function () {
   Q.applicaTema(Q.tema());
+  Q.animazioni();
   /* Le voci del sistema arrivano anche dopo il via: se l'utente
      guarda la lista in Strumenti, si aggiornano da sole. */
   if (typeof window.speechSynthesis !== "undefined") {
