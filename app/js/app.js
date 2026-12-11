@@ -87,7 +87,7 @@ Q.renderNav = function () {
   document.getElementById("nav").innerHTML = Q.TABS.map(function (t) {
     var badge = (t[0] === "ripasso" && n) ? " (" + n + ")" : "";
     return '<button class="' + (Q.vista === t[0] ? "active" : "") + '" onclick="Q.vai(\'' + t[0] + '\')">' + t[1] + badge + "</button>";
-  }).join("");
+  }).join("") + Q.menuTemi();
 };
 
 Q.vai = function (v) {
@@ -99,7 +99,6 @@ Q.vai = function (v) {
 
 Q.render = function () {
   Q.renderNav();
-  Q.renderTemi();
   document.getElementById("app").innerHTML = Q.VISTE[Q.vista]();
   if (Q.vista === "strumenti" && Q._blocco) {
     var ta = document.getElementById("paste-area");
@@ -112,7 +111,9 @@ Q.TEMI = [
   { id: "oliva",  nome: "Oliva",  file: "app/styles/oliva.css", colore: "#8a9a5b" },
   { id: "carta",  nome: "Carta",  file: "app/style.css",        colore: "#e8dcc5" },
   { id: "caffe",  nome: "Caffè",  file: "app/styles/caffe.css", colore: "#a47148" },
-  { id: "vespro", nome: "Vespro", file: "app/styles/vespro.css", colore: "#7d5f96" }
+  { id: "vespro", nome: "Vespro", file: "app/styles/vespro.css", colore: "#7d5f96" },
+  { id: "lago",   nome: "Lago",   file: "app/styles/lago.css",  colore: "#6fa89a" },
+  { id: "notte",  nome: "Notte",  file: "app/styles/notte.css", colore: "#8496c4" }
 ];
 Q.tema = function () {
   try { return localStorage.getItem("quaderno-tema") || "oliva"; } catch (e) { return "oliva"; }
@@ -125,24 +126,39 @@ Q.applicaTema = function (id) {
 };
 Q.scegliTema = function (id) {
   try { localStorage.setItem("quaderno-tema", id); } catch (e) {}
+  Q._menuTemi = false;
   Q.applicaTema(id);
   Q.render();
 };
 
-/* I temi diventano quattro pallini in alto a destra: un tocco e
-   l'aspetto cambia. Il pallino del tema attivo ha l'anello. */
-Q.renderTemi = function () {
-  var el = document.getElementById("tema-scelta");
-  if (!el) return;
-  el.innerHTML = Q.TEMI.map(function (t) {
-    var attivo = Q.tema() === t.id;
-    return '<button title="' + Q.esc(t.nome) + '" aria-label="Tema ' + Q.esc(t.nome) + '"' +
-      ' style="background:none;border:none;padding:2px;cursor:pointer;line-height:0"' +
-      ' onclick="Q.scegliTema(\'' + t.id + '\')">' +
-      '<svg width="16" height="16" viewBox="0 0 16 16">' +
-      '<circle cx="8" cy="8" r="6" fill="' + t.colore + '" stroke="' + (attivo ? "currentColor" : "transparent") + '" stroke-width="2"/>' +
-      "</svg></button>";
-  }).join("");
+/* Il tema sta in fondo alla barra dei tab, in alto a destra:
+   da chiuso mostra solo il tema attivo; un clic apre l'elenco. */
+Q._menuTemi = false;
+Q.menuTemi = function () {
+  var corrente = Q.TEMI.filter(function (t) { return t.id === Q.tema(); })[0] || Q.TEMI[0];
+  var pallino = function (colore) {
+    return '<svg width="11" height="11" viewBox="0 0 11 11" style="flex:0 0 auto">' +
+      '<circle cx="5.5" cy="5.5" r="4.5" fill="' + colore + '"/></svg>';
+  };
+  var h = '<div style="position:relative;margin-left:auto;display:flex;align-items:center">' +
+    '<button title="Cambia tema" aria-label="Cambia tema" onclick="Q.toggleMenuTemi()"' +
+    ' style="border-bottom:none;display:flex;align-items:center;gap:7px">' +
+    pallino(corrente.colore) + Q.esc(corrente.nome) + "</button>";
+  if (Q._menuTemi) {
+    h += '<div style="position:absolute;top:100%;right:0;z-index:60;background:var(--bg-soft);border:1px solid var(--line);border-radius:12px;padding:6px;min-width:132px;box-shadow:0 6px 18px rgba(0,0,0,.35)">';
+    Q.TEMI.forEach(function (t) {
+      var attivo = t.id === Q.tema();
+      h += '<div onclick="Q.scegliTema(\'' + t.id + '\')" style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;cursor:pointer;font-size:14.5px;white-space:nowrap;color:' +
+        (attivo ? "var(--accent)" : "var(--ink)") + ';background:' + (attivo ? "var(--card)" : "none") + '">' +
+        pallino(t.colore) + Q.esc(t.nome) + "</div>";
+    });
+    h += "</div>";
+  }
+  return h + "</div>";
+};
+Q.toggleMenuTemi = function () {
+  Q._menuTemi = !Q._menuTemi;
+  Q.render();
 };
 
 /* ---------- percorso (home) ---------- */
@@ -1316,7 +1332,10 @@ Q.copiaLezione = function (chiave, el) {
 
 Q.viewStrumenti = function () {
   var blocco = Q.bloccoTutor();
-  return '<div class="card"><h3>Importa la lezione</h3>' +
+  /* Le schede si affiancano: su uno schermo largo bastano due
+     colonne e Strumenti si legge tutto senza scorrere. */
+  return '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(430px,1fr));gap:0 18px;align-items:start">' +
+    '<div class="card"><h3>Importa la lezione</h3>' +
     '<div class="session-lesson"><b>1.</b> ' + Q.i("Incolla qui sotto il blocco della lezione.") + "</div>" +
     '<div class="session-lesson"><b>2.</b> ' + Q.i("Premi <b>Importa la lezione</b>: entra subito nei tuoi progressi.") + "</div>" +
     '<textarea id="paste-area" placeholder="[LESSON]&#10;title: …&#10;…&#10;[/EXERCISE]"></textarea>' +
@@ -1343,7 +1362,8 @@ Q.viewStrumenti = function () {
     (Q.vociItaliane().length ? "" : '<p class="hint">Il browser non espone voci: prova a ricaricare la pagina dopo averne installata una.</p>') +
     "</div>" +
     Q.cardAdottate() +
-    Q.cardBackup();
+    Q.cardBackup() +
+    "</div>";
 };
 
 /* Le lezioni adottate col trascinamento vivono nei progressi:
