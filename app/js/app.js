@@ -108,19 +108,21 @@ Q.render = function () {
   }
 };
 
-/* ---------- tema: si cambia in Strumenti e resta salvato ---------- */
+/* ---------- tema: si cambia in Strumenti e resta salvato ----------
+   Il ?v=2 sui fogli obbliga il browser a ricaricarli: i vecchi
+   CSS restati in cache non devono più arrivare. */
 Q.TEMI = [
-  { id: "oliva",     nome: "Oliva",     file: "app/styles/oliva.css",     colore: "#8a9a5b" },
-  { id: "carta",     nome: "Carta",     file: "app/style.css",            colore: "#b98d4f" },
-  { id: "caffe",     nome: "Caffè",     file: "app/styles/caffe.css",     colore: "#a47148" },
-  { id: "vespro",    nome: "Vespro",    file: "app/styles/vespro.css",    colore: "#7d5f96" },
-  { id: "lago",      nome: "Lago",      file: "app/styles/lago.css",      colore: "#6fa89a" },
-  { id: "notte",     nome: "Notte",     file: "app/styles/notte.css",     colore: "#8496c4" },
-  { id: "salvia",    nome: "Salvia",    file: "app/styles/salvia.css",    colore: "#a3b18a" },
-  { id: "ruggine",   nome: "Ruggine",   file: "app/styles/ruggine.css",   colore: "#b86b4a" },
-  { id: "abete",     nome: "Abete",     file: "app/styles/abete.css",     colore: "#6f9973" },
-  { id: "carnevale", nome: "Carnevale", file: "app/styles/carnevale.css", colore: "#ff4fa3" },
-  { id: "sakura",    nome: "Sakura",    file: "app/styles/sakura.css",    colore: "#c2556b" }
+  { id: "oliva",     nome: "Oliva",     file: "app/styles/oliva.css?v=2",     colore: "#8a9a5b" },
+  { id: "carta",     nome: "Carta",     file: "app/style.css?v=2",            colore: "#b98d4f" },
+  { id: "caffe",     nome: "Caffè",     file: "app/styles/caffe.css?v=2",     colore: "#a47148" },
+  { id: "vespro",    nome: "Vespro",    file: "app/styles/vespro.css?v=2",    colore: "#7d5f96" },
+  { id: "lago",      nome: "Lago",      file: "app/styles/lago.css?v=2",      colore: "#6fa89a" },
+  { id: "notte",     nome: "Notte",     file: "app/styles/notte.css?v=2",     colore: "#8496c4" },
+  { id: "salvia",    nome: "Salvia",    file: "app/styles/salvia.css?v=2",    colore: "#a3b18a" },
+  { id: "ruggine",   nome: "Ruggine",   file: "app/styles/ruggine.css?v=2",   colore: "#b86b4a" },
+  { id: "abete",     nome: "Abete",     file: "app/styles/abete.css?v=2",     colore: "#6f9973" },
+  { id: "carnevale", nome: "Carnevale", file: "app/styles/carnevale.css?v=2", colore: "#ff4fa3" },
+  { id: "sakura",    nome: "Sakura",    file: "app/styles/sakura.css?v=2",    colore: "#c2556b" }
 ];
 Q.tema = function () {
   try { return localStorage.getItem("quaderno-tema") || "oliva"; } catch (e) { return "oliva"; }
@@ -133,13 +135,20 @@ Q.applicaTema = function (id) {
 };
 Q.scegliTema = function (id) {
   try { localStorage.setItem("quaderno-tema", id); } catch (e) {}
-  Q._menuTemi = false;
   Q.applicaTema(id);
+  Q.render();
+};
+/* Il menu resta aperto dopo la scelta, per paragonare i temi:
+   si chiude solo con un clic fuori, come la campanella. */
+Q.chiudiTemi = function () {
+  if (!Q._menuTemi) return;
+  Q._menuTemi = false;
   Q.render();
 };
 
 /* Il tema è un pallino solo, accanto al titolo: il colore è del
-   tema attivo; un clic apre l'elenco di tutti, e la scelta chiude. */
+   tema attivo; un clic apre l'elenco di tutti, che resta aperto
+   finché non si clicca fuori. */
 Q._menuTemi = false;
 Q.toggleMenuTemi = function () {
   Q._menuTemi = !Q._menuTemi;
@@ -159,12 +168,13 @@ Q.renderTemi = function () {
     ' style="background:none;border:none;padding:2px;cursor:pointer;line-height:0;color:var(--muted)">' +
     pallino(corrente, true) + "</button>";
   if (Q._menuTemi) {
-    h += '<div style="position:absolute;top:calc(100% + 8px);right:0;z-index:60;background:var(--bg-soft);border:1px solid var(--line);border-radius:12px;padding:6px;min-width:132px;box-shadow:0 6px 18px rgba(0,0,0,.35)">';
+    h += '<div onclick="Q.chiudiTemi()" style="position:fixed;inset:0;z-index:55"></div>';
+    h += '<div style="position:absolute;top:calc(100% + 8px);right:0;z-index:60;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:6px;min-width:132px;box-shadow:0 6px 18px rgba(0,0,0,.35)">';
     Q.TEMI.forEach(function (t) {
       var attivo = t.id === Q.tema();
       h += '<div onclick="Q.scegliTema(\'' + t.id + '\')" title="' + Q.esc(t.nome) + '"' +
         ' style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;cursor:pointer;font-size:14.5px;white-space:nowrap;color:' +
-        (attivo ? "var(--accent)" : "var(--ink)") + ';background:' + (attivo ? "var(--card)" : "none") + '">' +
+        (attivo ? "var(--accent)" : "var(--ink)") + ';background:' + (attivo ? "var(--bg-soft)" : "none") + '">' +
         '<svg width="11" height="11" viewBox="0 0 11 11" style="flex:0 0 auto"><circle cx="5.5" cy="5.5" r="4.5" fill="' + t.colore + '"/></svg>' +
         Q.esc(t.nome) + "</div>";
     });
@@ -1964,12 +1974,17 @@ Q.scopriCard = function (parole, fallback) {
 
 Q.viewScopri = function () {
   var c = Q.scopriCache();
-  if (c) return Q.scopriCard(c.parole, !!c.fallback);
+  var scheda;
+  if (c) scheda = Q.scopriCard(c.parole, !!c.fallback);
   /* il web adesso non risponde: le parole locali, con Riprova;
      al prossimo avvio dell'app si riprova da solo */
-  if (Q._scopri === "errore") return Q.scopriCard(Q.scopriFallback(), true);
-  if (Q._scopri !== "in corso") { Q._scopri = "in corso"; Q.scopriCarica(); }
-  return '<div class="card"><h3>Parole di oggi</h3><p class="hint">' + Q.i("Le cerco sul web… un momento.") + "</p></div>";
+  else if (Q._scopri === "errore") scheda = Q.scopriCard(Q.scopriFallback(), true);
+  else {
+    if (Q._scopri !== "in corso") { Q._scopri = "in corso"; Q.scopriCarica(); }
+    scheda = '<div class="card"><h3>Parole di oggi</h3><p class="hint">' + Q.i("Le cerco sul web… un momento.") + "</p></div>";
+  }
+  return '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:0 18px;align-items:start">' +
+    scheda + Q.cardFalsi() + "</div>";
 };
 
 /* ---------- avvio ---------- */
