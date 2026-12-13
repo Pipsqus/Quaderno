@@ -14,22 +14,27 @@ folder anywhere static (Cloudflare Pages does it, functions included) or open
 index.html      landing page: choose a language
 it/             Quaderno — the Italian app
   index.html    the app page (loads the engine from ../core)
-  app/js/       language pack: roadmap, lessico, verbi, falsi amici
+  app/js/       language pack: lingua, roadmap, lessico, verbi, falsi amici
   esempi/       demo lesson capsules
   lezioni/      lesson capsules (lezione-NN.js)
   README.txt    manuale in italiano
-de/             Notizbuch — the German app (currently self-contained, see Phase 2)
+de/             Notizbuch — the German app (only app.js is still its own, see Phase 2)
+  app/js/       language pack: lingua, roadmap, lessico, verbi, falsi, alias (the name bridge)
+  beispiele/    Beispiellektionen (beispiel-NN.js)
+  lektionen/    Lektionskapseln (lektion-NN.js)
 core/           the engine + shared infrastructure, one copy for every language
-  js/app.js     interface, views, exercises, tutor block
+  js/app.js     interface, views, exercises, tutor block (Italian so far)
   js/temi.js    the central theme registry (a `lingue` field decides where a theme shows)
   js/libro.js   the book mechanics of the Percorso/Lernpfad (cover, pages, ribbons)
   js/parser.js  lesson-block parser
   js/srs.js     spaced repetition
   js/storage.js capsules, backups, IndexedDB mirror
+                (parser/srs/storage take their words and names from Q.LINGUA,
+                 the language patent that each pack carries in app/js/lingua.js)
   css/base-it.css / base-de.css   shared page structure + fallback palette
 themes/           every theme as a tiny palette file (+ its own extra rules)
-fonts/          shared OFL fonts, plus schriften.css (the single @font-face list)
-fonts/          shared OFL fonts (referenced by absolute /fonts/ paths)
+fonts/          shared OFL fonts, plus schriften.css (the single @font-face list,
+                referenced by absolute /fonts/ paths)
 functions/      Cloudflare Pages functions (DWDS proxy for the German Scopri)
 tools/parita.js the parity guard — run `node tools/parita.js` after every change
 _headers        security headers (CSP covers both languages' sources)

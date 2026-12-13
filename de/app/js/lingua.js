@@ -9,6 +9,17 @@ window.Q = window.Q || {};
 Q.LINGUA = {
   id: "de",
 
+  /* ---- Archiv: die Namen der Orte, wo man wohnt. Der
+     Archivschlüssel, der Spiegel in IndexedDB, die Ordner und
+     die Namen der Lektionsdateien — so vermischen sich die
+     Hefte nie. ---- */
+  chiave: "notizbuch",
+  specchio: "notizbuch-spiegel",
+  nomeLezioni: "lektionen",
+  nomeLezione: "lektion",
+  nomeEsempi: "beispiele",
+  nomeEsempio: "beispiel",
+
   /* ---- Parser: die Sätze, die der Tutor sieht, wenn er pfuscht ---- */
   lezioneVuota: "Lektion ohne Titel",
   notaGrammatica: "Grammatiknotiz",
@@ -33,5 +44,31 @@ Q.LINGUA = {
       .replace(/[.,!?;:«»„“"]/g, "").replace(/\s+/g, " ")
       .replace(/ä/g, "a").replace(/ö/g, "o").replace(/ü/g, "u")
       .replace(/ß/g, "ss");
+  },
+
+  /* ---- Sätze des Archivs: Importfehler, Ladediagnostik,
+     Download-Hinweise, die Backup-Prüfung ---- */
+  frasi: {
+    copiaNonValida: "Das Backup ist ungültig.",
+    bloccoVuoto: "Der Block enthält keinen erkennbaren Abschnitt.",
+    fileSconosciuto: "Die Datei wurde nicht erkannt — sie muss der Block des Tutors oder die von der App heruntergeladene .js-Datei sein, ohne jede Änderung.",
+    importFallito: function (msg) { return msg; },
+    titoloImport: "Import fehlgeschlagen",
+    diagCaricata: "geladen",
+    diagSenzaLezione: "Datei gelesen, aber keine gültige Lektion darin",
+    diagNonTrovata: "nicht gefunden",
+    diagEsempio: "Beispiel geladen",
+    scaricoManca: "Herunterladen ist hier nicht möglich: benutze „Reservetext kopieren“.",
+    scaricoManca2: "Herunterladen ist hier nicht möglich: kopiere den Text von Hand.",
+    lezioneIlleggibile: "Lektion unlesbar",
+    titoloMancante: "Titel fehlt",
+    campoNonPrevisto: function (k) { return "Feld „" + k + "“ nicht vorgesehen"; },
+    nonElenco: function (k) { return k + ": ist keine Liste"; },
+    vocabIncompleto: function (i) { return "Wortschatz " + i + ": unvollständig"; },
+    grammIncompleta: function (i) { return "Grammatik " + i + ": unvollständig"; },
+    esercIncompleto: function (i) { return "Übung " + i + ": unvollständig"; },
+    opzioniMancanti: function (i) { return "Übung " + i + ": Optionen fehlen"; },
+    poolNonValido: function (i) { return "Übung " + i + ": pool ungültig"; },
+    traVirgolette: function (s) { return "„" + s + "“"; }
   }
 };

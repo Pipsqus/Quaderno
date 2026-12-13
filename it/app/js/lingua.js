@@ -9,6 +9,16 @@ window.Q = window.Q || {};
 Q.LINGUA = {
   id: "it",
 
+  /* ---- archivio: i nomi dei posti dove si abita. La chiave di
+     archivio, lo specchio in IndexedDB, le cartelle e i nomi dei
+     file lezione: così i due quaderni non si mescolano mai. ---- */
+  chiave: "quaderno",
+  specchio: "quaderno-specchio",
+  nomeLezioni: "lezioni",
+  nomeLezione: "lezione",
+  nomeEsempi: "esempi",
+  nomeEsempio: "esempio",
+
   /* ---- parser: le frasi che il tutore vede quando sbaglia ---- */
   lezioneVuota: "Untitled lesson",
   notaGrammatica: "Grammar note",
@@ -33,5 +43,31 @@ Q.LINGUA = {
       .replace(/[.,!?;:¡¿]/g, "").replace(/\s+/g, " ")
       .replace(/[èé]/g, "e").replace(/[àá]/g, "a").replace(/[ìí]/g, "i")
       .replace(/[òó]/g, "o").replace(/[ùú]/g, "u");
+  },
+
+  /* ---- frasi dell'archivio: errori d'importo, diagnostica del
+     caricamento, avvisi di scaricamento, collaudo delle riserve ---- */
+  frasi: {
+    copiaNonValida: "copia di sicurezza non valida",
+    bloccoVuoto: "il blocco non contiene nessuna sezione riconoscibile",
+    fileSconosciuto: "file non riconosciuto: ci vuole il blocco del tutore o il file .js scaricato dall'app, senza modifiche",
+    importFallito: function (msg) { return "Import non riuscito: " + msg; },
+    titoloImport: null,
+    diagCaricata: "caricata",
+    diagSenzaLezione: "file letto ma nessuna lezione valida dentro",
+    diagNonTrovata: "non trovata",
+    diagEsempio: "esempio caricato",
+    scaricoManca: "Scaricamento non disponibile qui: usa «Copia il testo di riserva».",
+    scaricoManca2: "Scaricamento non disponibile qui: copia il testo a mano.",
+    lezioneIlleggibile: "lezione illeggibile",
+    titoloMancante: "titolo mancante",
+    campoNonPrevisto: function (k) { return "campo «" + k + "» non previsto"; },
+    nonElenco: function (k) { return k + ": non è un elenco"; },
+    vocabIncompleto: function (i) { return "vocabolario " + i + ": incompleto"; },
+    grammIncompleta: function (i) { return "grammatica " + i + ": incompleta"; },
+    esercIncompleto: function (i) { return "esercizio " + i + ": incompleto"; },
+    opzioniMancanti: function (i) { return "esercizio " + i + ": opzioni mancanti"; },
+    poolNonValido: function (i) { return "esercizio " + i + ": pool non valido"; },
+    traVirgolette: function (s) { return "«" + s + "»"; }
   }
 };

@@ -46,8 +46,8 @@ tutti.forEach(function (f) {
 /* ---------- 2. l'engine sta solo in core/ ---------- */
 console.log("Engine:");
 var ENGINE = ["app.js", "parser.js", "srs.js", "storage.js"];
-/* parser e srs sono migrati: nessuna lingua ne tiene una copia. */
-var MIGRATI = ["parser.js", "srs.js"];
+/* parser, srs e storage sono migrati: nessuna lingua ne tiene una copia. */
+var MIGRATI = ["parser.js", "srs.js", "storage.js"];
 ok(fs.existsSync(path.join(RADICE, "core", "js")), "core/js esiste");
 ENGINE.forEach(function (f) {
   ok(fs.existsSync(path.join(RADICE, "core", "js", f)), "core/js/" + f);
@@ -79,11 +79,9 @@ console.log("Lingue:");
   MIGRATI.forEach(function (f) {
     ok(html.indexOf("../core/js/" + f) !== -1, lingua + " aggancia ../core/js/" + f);
   });
-  /* archivio e app: in it sono in core, in de ancora finche non migrano. */
-  ["storage.js", "app.js"].forEach(function (f) {
-    var via = usaCore ? "../core/js/" + f : "app/js/" + f;
-    ok(html.indexOf(via) !== -1, lingua + " carica " + via);
-  });
+  /* resta solo l'app: in it sta in core, in de ancora finche non migra. */
+  var viaApp = usaCore ? "../core/js/app.js" : "app/js/app.js";
+  ok(html.indexOf(viaApp) !== -1, lingua + " carica " + viaApp);
   if (!usaCore) ok(html.indexOf("app/js/alias.js") !== -1,
      "de carica app/js/alias.js (il ponte dei nomi, dopo l'archivio)");
   MIGRATI.forEach(function (f) {

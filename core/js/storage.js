@@ -1,6 +1,9 @@
 /* ============================================================
    Quaderno — archivio: progressi salvati, backup, caricamento
-   lezioni. I file lezione sono capsule di dati: una stringa JSON
+   lezioni. Un archivio solo per ogni lingua: i nomi dei posti
+   dove si abita (chiave di archivio, specchio, cartelle, nomi
+   dei file) e le frasi dei messaggi arrivano da Q.LINGUA.
+   I file lezione sono capsule di dati: una stringa JSON
    dentro un letterale di stringa, quindi non possono contenere
    codice eseguibile. Su http(s) vengono letti con fetch ed
    estratti strict — mai eseguiti; solo su file:// (dove fetch è
@@ -12,7 +15,18 @@
    ============================================================ */
 window.Q = window.Q || {};
 
-Q.STORE_KEY = "quaderno-v2"; /* v2: definizioni in italiano al posto degli glossi inglesi */
+/* L'avviso d'importo fallito: ogni lingua lo dice a modo suo —
+   in Italia col preambolo, in Germania col titolo. */
+function avvisaImport(errore) {
+  var f = frasi();
+  Q.notifica(f.importFallito ? f.importFallito(errore) : "Import non riuscito: " + errore,
+             f.titoloImport || undefined);
+}
+
+function lingua() { return Q.LINGUA || {}; }
+function frasi() { return lingua().frasi || {}; }
+
+Q.STORE_KEY = (lingua().chiave || "quaderno") + "-v2"; /* v2: definizioni in italiano al posto degli glossi inglesi */
 Q.storageOK = true;
 try { localStorage.setItem("__q", "1"); localStorage.removeItem("__q"); }
 catch (e) { Q.storageOK = false; }
@@ -58,7 +72,7 @@ Q._dbSpecchio = null;
 Q.apriSpecchio = function (fatto) {
   if (Q._dbSpecchio) return fatto(Q._dbSpecchio);
   if (typeof indexedDB === "undefined") return fatto(null);
-  var rich = indexedDB.open("quaderno-specchio", 1);
+  var rich = indexedDB.open(lingua().specchio || "quaderno-specchio", 1);
   rich.onupgradeneeded = function () { rich.result.createObjectStore("dati"); };
   rich.onsuccess = function () { Q._dbSpecchio = rich.result; fatto(rich.result); };
   rich.onerror = function () { fatto(null); };
@@ -149,9 +163,9 @@ Q.adottaTesto = function (testo, errCb) {
       var copia = JSON.parse(t);
       if (copia && typeof copia === "object" && ("carte" in copia)) {
         if (Q.importaBackup(t)) { Q.assorbiLezioni(); esito.ripristinata = true; return esito; }
-        esito.errore = "copia di sicurezza non valida";
+        esito.errore = frasi().copiaNonValida || "copia di sicurezza non valida";
         if (errCb) errCb(esito.errore);
-        if (Q.notifica) Q.notifica("Import non riuscito: " + esito.errore);
+        avvisaImport(esito.errore);
         return esito;
       }
     } catch (e) { /* non è json: si prosegue col resto */ }
@@ -160,23 +174,34 @@ Q.adottaTesto = function (testo, errCb) {
     var l = Q.parseBlocco(t);
     delete l.problemi;
     if (Q.lezioneValida(l)) lez = [l];
-    else esito.errore = "il blocco non contiene nessuna sezione riconoscibile";
+    else esito.errore = frasi().bloccoVuoto || "il blocco non contiene nessuna sezione riconoscibile";
   } else {
     lez = Q.estraiLezioni(t);
-    if (!lez.length) esito.errore = "file non riconosciuto: ci vuole il blocco del tutore o il file .js scaricato dall'app, senza modifiche";
+    if (!lez.length) esito.errore = frasi().fileSconosciuto || "file non riconosciuto: ci vuole il blocco del tutore o il file .js scaricato dall'app, senza modifiche";
   }
   if (!Q.stato.lezioniAdottate) Q.stato.lezioniAdottate = {};
   lez.forEach(function (l) {
     var id = l.id || Q.slug(l.titolo);
     l.id = id;
     l._adottata = true;
+    /* Chi riadotta una lezione la ri-vive: l'import nuovo solleva
+       i vecchi silenzi — la lezione, le sue carte e i suoi
+       esercizi tornano visibili. Il silenzio resta solo per le
+       lezioni che nessuno riprende. */
+    if (Q.stato.nascosti && Q.stato.nascosti.lezioni) delete Q.stato.nascosti.lezioni[l.titolo];
+    if (Q.stato.nascosti && Q.stato.nascosti.esercizi) (l.esercizi || []).forEach(function (e) {
+      if (e && e.domanda) delete Q.stato.nascosti.esercizi[e.domanda];
+    });
+    if (Q.stato.nascosti && Q.stato.nascosti.carte) (l.vocabolario || []).forEach(function (v) {
+      delete Q.stato.nascosti.carte[(v && v.it ? v.it : "") + "|" + l.titolo];
+    });
     if (Q.stato.lezioniAdottate[id]) esito.aggiornate++;
     else { esito.aggiunte++; Q.stato.lezioniDaBackup = (Q.stato.lezioniDaBackup || 0) + 1; }
     Q.stato.lezioniAdottate[id] = l;
   });
   if (lez.length) { Q.salvaStato(); Q.assorbiLezioni(); }
   else if (errCb) errCb(esito.errore);
-  if (esito.errore && Q.notifica) Q.notifica("Import non riuscito: " + esito.errore);
+  if (esito.errore && Q.notifica) avvisaImport(esito.errore);
   return esito;
 };
 
@@ -209,14 +234,14 @@ Q.leggiLezione = function (src, ok, err) {
 Q.caricaLezioni = function (fatto) {
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   var noto = 0;
-  try { noto = parseInt(localStorage.getItem("quaderno-max-lezione") || "0", 10) || 0; } catch (e) {}
+  try { noto = parseInt(localStorage.getItem((lingua().chiave || "quaderno") + "-max-lezione") || "0", 10) || 0; } catch (e) {}
   if (noto > Q.maxLezioneNum) Q.maxLezioneNum = noto;
   var num = 1, mancate = 0;
   function passo() {
     /* Oltre il numero già noto basta un solo tentativo a vuoto:
        se il file non c'è, l'elenco è finito. */
     if (num > 99 || mancate >= 3 || (mancate >= 1 && noto > 0 && num > noto)) {
-      try { localStorage.setItem("quaderno-max-lezione", String(Q.maxLezioneNum || 0)); } catch (e) {}
+      try { localStorage.setItem((lingua().chiave || "quaderno") + "-max-lezione", String(Q.maxLezioneNum || 0)); } catch (e) {}
       Q.assorbiLezioni();
       /* Niente lezioni vere (né in lezioni/ né adottate)? Allora
          servono gli esempi, e solo allora. */
@@ -224,23 +249,23 @@ Q.caricaLezioni = function (fatto) {
       Q.caricaEsempi(fatto);
       return;
     }
-    var nome = "lezione-" + pad(num) + ".js";
+    var nome = (lingua().nomeLezione || "lezione") + "-" + pad(num) + ".js";
     var prima = (window.LEZIONI || []).length;
-    Q.leggiLezione("lezioni/" + nome, function () {
+    Q.leggiLezione((lingua().nomeLezioni || "lezioni") + "/" + nome, function () {
       var dopo = (window.LEZIONI || []).length;
       if (dopo > prima) {
         mancate = 0;
         Q.maxLezioneNum = num;
-        Q.diagnostica.push(nome + ": caricata");
+        Q.diagnostica.push(nome + ": " + (frasi().diagCaricata || "caricata"));
       } else {
         mancate++;
-        Q.diagnostica.push(nome + ": file letto ma nessuna lezione valida dentro");
+        Q.diagnostica.push(nome + ": " + (frasi().diagSenzaLezione || "file letto ma nessuna lezione valida dentro"));
       }
       Q.assorbiLezioni();
       num++; passo();
     }, function () {
       mancate++;
-      Q.diagnostica.push(nome + ": non trovata");
+      Q.diagnostica.push(nome + ": " + (frasi().diagNonTrovata || "non trovata"));
       num++; passo();
     });
   }
@@ -254,15 +279,15 @@ Q.caricaEsempi = function (fatto) {
   var num = 1, mancate = 0;
   function passo() {
     if (num > 99 || mancate >= 3) { Q.assorbiLezioni(); fatto(); return; }
-    var nome = "esempio-" + (num < 10 ? "0" : "") + num + ".js";
+    var nome = (lingua().nomeEsempio || "esempio") + "-" + (num < 10 ? "0" : "") + num + ".js";
     var prima = (window.LEZIONI || []).length;
-    Q.leggiLezione("esempi/" + nome, function () {
+    Q.leggiLezione((lingua().nomeEsempi || "esempi") + "/" + nome, function () {
       var dopo = (window.LEZIONI || []).length;
       if (dopo > prima) {
-        mancate = 0; Q.diagnostica.push(nome + ": esempio caricato");
+        mancate = 0; Q.diagnostica.push(nome + ": " + (frasi().diagEsempio || "esempio caricato"));
         (window.LEZIONI || []).slice(prima).forEach(function (l) { l.esempio = true; });
       }
-      else { mancate++; Q.diagnostica.push(nome + ": file letto ma nessuna lezione valida dentro"); }
+      else { mancate++; Q.diagnostica.push(nome + ": " + (frasi().diagSenzaLezione || "file letto ma nessuna lezione valida dentro")); }
       num++; passo();
     }, function () {
       mancate++;
@@ -302,11 +327,11 @@ Q.esportaBackup = function () {
     var blob = new Blob([JSON.stringify(Q.stato, null, 2)], { type: "application/json" });
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "quaderno-backup.json";
+    a.download = (lingua().chiave || "quaderno") + "-backup.json";
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     Q.stato.lezioniDaBackup = 0;
     Q.salvaStato();
-  } catch (e) { alert("Scaricamento non disponibile qui: usa «Copia il testo di riserva»."); }
+  } catch (e) { alert(frasi().scaricoManca || "Scaricamento non disponibile qui: usa «Copia il testo di riserva»."); }
 };
 Q.scaricaTesto = function (nomeFile, testo) {
   var aiuto = function () {
@@ -316,7 +341,7 @@ Q.scaricaTesto = function (nomeFile, testo) {
       a.href = URL.createObjectURL(blob);
       a.download = nomeFile;
       document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    } catch (e) { alert("Scaricamento non disponibile qui: copia il testo a mano."); }
+    } catch (e) { alert(frasi().scaricoManca2 || "Scaricamento non disponibile qui: copia il testo a mano."); }
   };
   /* Dove il browser lo permette (Chrome, Edge), la finestra
      "Salva con nome" si apre dove vuoi: si sceglie lezioni/ una
@@ -341,7 +366,7 @@ Q.importaBackup = function (testo, errCb) {
     if (!s || typeof s !== "object" || Array.isArray(s) || !("carte" in s)) throw new Error("bad");
     Object.keys(s.lezioniAdottate || {}).forEach(function (id) {
       Q.lezionePura(s.lezioniAdottate[id]).forEach(function (p) {
-        problemi.push("«" + id + "»: " + p);
+        problemi.push((frasi().traVirgolette || function (s2) { return "«" + s2 + "»"; })(id) + ": " + p);
       });
     });
     if (problemi.length) { if (errCb) errCb(problemi); return false; }
@@ -356,36 +381,37 @@ Q.importaBackup = function (testo, errCb) {
    flag «html», una struttura strana — rifiuta la riserva per
    intero: le riserve non si riparano, o sono tue o non entrano. */
 Q.lezionePura = function (l) {
-  if (!l || typeof l !== "object" || Array.isArray(l)) return ["lezione illeggibile"];
+  var f = frasi();
+  if (!l || typeof l !== "object" || Array.isArray(l)) return [f.lezioneIlleggibile || "lezione illeggibile"];
   var p = [];
   var noti = ["id", "titolo", "argomento", "livello", "vocabolario", "grammatica", "esercizi", "_adottata", "esempio"];
-  if (typeof l.titolo !== "string" || !l.titolo) p.push("titolo mancante");
+  if (typeof l.titolo !== "string" || !l.titolo) p.push(f.titoloMancante || "titolo mancante");
   Object.keys(l).forEach(function (k) {
-    if (noti.indexOf(k) === -1) p.push("campo «" + k + "» non previsto");
+    if (noti.indexOf(k) === -1) p.push(f.campoNonPrevisto ? f.campoNonPrevisto(k) : "campo «" + k + "» non previsto");
   });
   ["vocabolario", "grammatica", "esercizi"].forEach(function (k) {
-    if (l[k] !== undefined && !Array.isArray(l[k])) p.push(k + ": non è un elenco");
+    if (l[k] !== undefined && !Array.isArray(l[k])) p.push(f.nonElenco ? f.nonElenco(k) : k + ": non è un elenco");
   });
   (l.vocabolario || []).forEach(function (v, i) {
-    if (!v || typeof v !== "object" || typeof v.it !== "string") { p.push("vocabolario " + (i + 1) + ": incompleto"); return; }
+    if (!v || typeof v !== "object" || typeof v.it !== "string") { p.push(f.vocabIncompleto ? f.vocabIncompleto(i + 1) : "vocabolario " + (i + 1) + ": incompleto"); return; }
     Object.keys(v).forEach(function (k) {
-      if (["it", "def", "en", "nota"].indexOf(k) === -1) p.push("vocabolario " + (i + 1) + ": campo «" + k + "» non previsto");
+      if (["it", "def", "en", "nota"].indexOf(k) === -1) p.push((f.vocabIncompleto ? f.vocabIncompleto(i + 1).split(":")[0] : "vocabolario " + (i + 1)) + ": " + (f.campoNonPrevisto ? f.campoNonPrevisto(k) : "campo «" + k + "» non previsto"));
     });
   });
   (l.grammatica || []).forEach(function (g, i) {
-    if (!g || typeof g !== "object") { p.push("grammatica " + (i + 1) + ": incompleta"); return; }
+    if (!g || typeof g !== "object") { p.push(f.grammIncompleta ? f.grammIncompleta(i + 1) : "grammatica " + (i + 1) + ": incompleta"); return; }
     Object.keys(g).forEach(function (k) {
-      if (["titolo", "regola", "esempio"].indexOf(k) === -1) p.push("grammatica " + (i + 1) + ": campo «" + k + "» non previsto");
+      if (["titolo", "regola", "esempio"].indexOf(k) === -1) p.push((f.grammIncompleta ? f.grammIncompleta(i + 1).split(":")[0] : "grammatica " + (i + 1)) + ": " + (f.campoNonPrevisto ? f.campoNonPrevisto(k) : "campo «" + k + "» non previsto"));
     });
   });
   (l.esercizi || []).forEach(function (e, i) {
-    if (!e || typeof e !== "object" || typeof e.domanda !== "string" || typeof e.risposta !== "string") { p.push("esercizio " + (i + 1) + ": incompleto"); return; }
+    if (!e || typeof e !== "object" || typeof e.domanda !== "string" || typeof e.risposta !== "string") { p.push(f.esercIncompleto ? f.esercIncompleto(i + 1) : "esercizio " + (i + 1) + ": incompleto"); return; }
     Object.keys(e).forEach(function (k) {
-      if (["tipo", "domanda", "risposta", "opzioni", "pool", "direzione"].indexOf(k) === -1) p.push("esercizio " + (i + 1) + ": campo «" + k + "» non previsto");
+      if (["tipo", "domanda", "risposta", "opzioni", "pool", "direzione"].indexOf(k) === -1) p.push((f.esercIncompleto ? f.esercIncompleto(i + 1).split(":")[0] : "esercizio " + (i + 1)) + ": " + (f.campoNonPrevisto ? f.campoNonPrevisto(k) : "campo «" + k + "» non previsto"));
     });
     if (e.tipo === "scelta") {
-      if (!Array.isArray(e.opzioni)) p.push("esercizio " + (i + 1) + ": opzioni mancanti");
-      if (e.pool !== undefined && !Array.isArray(e.pool)) p.push("esercizio " + (i + 1) + ": pool non valido");
+      if (!Array.isArray(e.opzioni)) p.push(f.opzioniMancanti ? f.opzioniMancanti(i + 1) : "esercizio " + (i + 1) + ": opzioni mancanti");
+      if (e.pool !== undefined && !Array.isArray(e.pool)) p.push(f.poolNonValido ? f.poolNonValido(i + 1) : "esercizio " + (i + 1) + ": pool non valido");
     }
   });
   return p;
