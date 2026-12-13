@@ -46,11 +46,19 @@ tutti.forEach(function (f) {
 /* ---------- 2. l'engine sta solo in core/ ---------- */
 console.log("Engine:");
 var ENGINE = ["app.js", "parser.js", "srs.js", "storage.js"];
+/* parser e srs sono migrati: nessuna lingua ne tiene una copia. */
+var MIGRATI = ["parser.js", "srs.js"];
 ok(fs.existsSync(path.join(RADICE, "core", "js")), "core/js esiste");
 ENGINE.forEach(function (f) {
   ok(fs.existsSync(path.join(RADICE, "core", "js", f)), "core/js/" + f);
   ok(!fs.existsSync(path.join(RADICE, "it", "app", "js", f)),
      "it/app/js NON contiene piu " + f + " (usa ../core)");
+});
+["it", "de"].forEach(function (lingua) {
+  MIGRATI.forEach(function (f) {
+    ok(!fs.existsSync(path.join(RADICE, lingua, "app", "js", f)),
+       lingua + "/app/js NON contiene piu " + f + " (usa ../core)");
+  });
 });
 
 /* ---------- 3. ogni lingua aggancia l'engine o e autonoma ---------- */
@@ -61,13 +69,38 @@ console.log("Lingue:");
   ok(fs.existsSync(idx), lingua + "/index.html esiste");
   if (!fs.existsSync(idx)) return;
   var html = fs.readFileSync(idx, "utf8");
-  if (usaCore) {
-    ENGINE.forEach(function (f) {
-      ok(html.indexOf("../core/js/" + f) !== -1, lingua + " aggancia ../core/js/" + f);
-    });
-  } else {
-    ENGINE.forEach(function (f) {
-      ok(html.indexOf("app/js/" + f) !== -1, lingua + " autonoma con app/js/" + f);
+  /* La patente della lingua viene prima di tutto l'engine. */
+  ok(html.indexOf("app/js/lingua.js") !== -1, lingua + " carica app/js/lingua.js");
+  if (html.indexOf("app/js/lingua.js") !== -1) {
+    var linguaPos = html.indexOf("app/js/lingua.js");
+    var parserPos = html.indexOf("parser.js");
+    ok(linguaPos < parserPos, lingua + ": lingua.js sta prima del parser");
+  }
+  MIGRATI.forEach(function (f) {
+    ok(html.indexOf("../core/js/" + f) !== -1, lingua + " aggancia ../core/js/" + f);
+  });
+  /* archivio e app: in it sono in core, in de ancora finche non migrano. */
+  ["storage.js", "app.js"].forEach(function (f) {
+    var via = usaCore ? "../core/js/" + f : "app/js/" + f;
+    ok(html.indexOf(via) !== -1, lingua + " carica " + via);
+  });
+  if (!usaCore) ok(html.indexOf("app/js/alias.js") !== -1,
+     "de carica app/js/alias.js (il ponte dei nomi, dopo l'archivio)");
+  MIGRATI.forEach(function (f) {
+    ok(html.indexOf("app/js/" + f) === -1, lingua + " NON carica piu app/js/" + f);
+  });
+});
+
+/* ---------- 3a. le patenti delle lingue ---------- */
+console.log("Patenti:");
+[["it/app/js/lingua.js", "it"], ["de/app/js/lingua.js", "de"]].forEach(function (coppia) {
+  var f = path.join(RADICE, coppia[0]);
+  ok(fs.existsSync(f), coppia[0] + " esiste");
+  if (fs.existsSync(f)) {
+    var js = fs.readFileSync(f, "utf8");
+    ok(js.indexOf('id: "' + coppia[1] + '"') !== -1, coppia[0] + ": id " + coppia[1]);
+    ["piegaSlug", "piegaRisposta", "traduzioni", "parolaVuota"].forEach(function (k) {
+      ok(js.indexOf(k) !== -1, coppia[0] + ": ha " + k);
     });
   }
 });

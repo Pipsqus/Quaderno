@@ -17,7 +17,11 @@ Q.giorniTra = function (a, b) {
 };
 
 Q.normalizza = function (s) {
-  return String(s).toLowerCase().trim()
+  var t = String(s).toLowerCase().trim();
+  /* Ogni lingua decide cosa non conta in una risposta: la sua
+     punteggiatura e le sue lettere piegate (accenti, umlauti). */
+  if (Q.LINGUA && Q.LINGUA.piegaRisposta) return Q.LINGUA.piegaRisposta(t);
+  return t
     .replace(/[.,!?;:¡¿]/g, "").replace(/\s+/g, " ")
     .replace(/[èé]/g, "e").replace(/[àá]/g, "a").replace(/[ìí]/g, "i")
     .replace(/[òó]/g, "o").replace(/[ùú]/g, "u");

@@ -1,8 +1,14 @@
 /* ============================================================
    Quaderno — parser: turns a tutor lesson block into a lesson
    object, and a lesson object into a saveable .js file.
+   One parser for every language: the words of the messages, the
+   translation types and the letter folding come from Q.LINGUA
+   (see <lingua>/app/js/lingua.js). If no patent is loaded the
+   Italian defaults hold, so the engine never stands speechless.
    ============================================================ */
 window.Q = window.Q || {};
+
+function lingua() { return Q.LINGUA || {}; }
 
 /* I blocchi arrivano spesso incollati senza i capi riga (la chat
    li toglie se il tutore non li ha messi in un blocco di codice):
@@ -21,7 +27,7 @@ Q.normalizzaBlocco = function (t) {
 };
 
 Q.parseBlocco = function (text) {
-  var out = { titolo: "Untitled lesson", argomento: "", livello: "B2",
+  var out = { titolo: lingua().lezioneVuota || "Untitled lesson", argomento: "", livello: "B2",
               vocabolario: [], grammatica: [], esercizi: [], problemi: [] };
   if (!text || !text.trim()) return out;
   text = Q.normalizzaBlocco(text);
@@ -51,12 +57,12 @@ Q.parseBlocco = function (text) {
     } else if (kind === "GRAMMAR") {
       var g = kv(body);
       if (g.title || g.rule) out.grammatica.push({
-        titolo: g.title || "Grammar note", regola: g.rule || "", esempio: g.example || ""
+        titolo: g.title || lingua().notaGrammatica || "Grammar note", regola: g.rule || "", esempio: g.example || ""
       });
     } else if (kind === "EXERCISE") {
       var x = kv(body);
       if (x.q === undefined || x.a === undefined) {
-        out.problemi.push("An EXERCISE block is missing q: or a:");
+        out.problemi.push(lingua().senzaDomanda || "An EXERCISE block is missing q: or a:");
         continue;
       }
       if (x.type === "choice") {
@@ -67,26 +73,32 @@ Q.parseBlocco = function (text) {
         var scorta = (x.pool || "").split(";;").map(function (s) { return s.trim(); }).filter(Boolean);
         var opz = (x.options || "").split(";;").map(function (s) { return s.trim(); }).filter(Boolean).concat(scorta);
         if (opz.indexOf(x.a) === -1) opz.push(x.a);
-        if (opz.length < 2) { out.problemi.push("A choice exercise needs at least two options:"); continue; }
+        if (opz.length < 2) { out.problemi.push(lingua().pocheOpzioni || "A choice exercise needs at least two options:"); continue; }
         out.esercizi.push({ tipo: "scelta", domanda: x.q, risposta: x.a, opzioni: opz, pool: scorta });
-      } else if (x.type === "translate-it-en") {
-        out.esercizi.push({ tipo: "traduzione", direzione: "it-en", domanda: x.q, risposta: x.a });
-      } else if (x.type === "translate-en-it") {
-        out.esercizi.push({ tipo: "traduzione", direzione: "en-it", domanda: x.q, risposta: x.a });
-      } else { /* fill-blank or unknown */
-        out.esercizi.push({ tipo: "completamento", domanda: x.q, risposta: x.a });
+      } else {
+        /* Traduzione: ogni lingua patentisce i propri tipi
+           (translate-it-en, translate-de-en, …) con la direzione
+           che l'app capisce; i tipi estranei restano
+           completamento. */
+        var dir = lingua().traduzioni ? lingua().traduzioni[x.type] : null;
+        if (dir) out.esercizi.push({ tipo: "traduzione", direzione: dir, domanda: x.q, risposta: x.a });
+        else out.esercizi.push({ tipo: "completamento", domanda: x.q, risposta: x.a }); /* fill-blank or unknown */
       }
     }
   }
   return out;
 };
 
-/* A filesystem-safe slug for ids and filenames. */
+/* A filesystem-safe slug for ids and filenames: the letters are
+   folded the way the language asks (accents in Italian, umlauts
+   in German), then everything that is not a letter flies away. */
 Q.slug = function (s) {
-  return String(s).toLowerCase()
+  var t = String(s).toLowerCase(), L = lingua();
+  if (L.piegaSlug) t = L.piegaSlug(t);
+  else t = t
     .replace(/[àá]/g, "a").replace(/[èé]/g, "e").replace(/[ìí]/g, "i")
-    .replace(/[òó]/g, "o").replace(/[ùú]/g, "u").replace(/ñ/g, "n")
-    .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "lezione";
+    .replace(/[òó]/g, "o").replace(/[ùú]/g, "u").replace(/ñ/g, "n");
+  return t.replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || L.parolaVuota || "lezione";
 };
 
 /* Serialize a lesson into a data capsule: the lesson travels as a
