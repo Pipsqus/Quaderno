@@ -11,10 +11,12 @@
 (function () {
   Q.libroCSS = function () {
     return ".libro{position:relative}" +
-      ".libro-quaderno{position:relative;border-radius:16px;padding:0 16px 20px;" +
+      ".libro-quaderno{position:relative;border-radius:16px;padding:18px 16px 20px;" +
       "background:linear-gradient(150deg,rgba(0,0,0,.30),rgba(0,0,0,.12)),linear-gradient(160deg,var(--line),var(--bg-soft));" +
       "box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -3px 9px rgba(0,0,0,.22),0 14px 34px rgba(0,0,0,.22)}" +
       ".libro-quaderno::before{content:'';position:absolute;inset:6px;border-radius:12px;pointer-events:none;border:1px solid var(--accent);opacity:.5}" +
+      ".libro-nastri{position:absolute;top:0;left:12px;right:12px;z-index:5;display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap;row-gap:30px}" +
+      ".libro-nastri button{pointer-events:auto}" +
       ".libro-fogli{position:relative;display:flex;align-items:stretch;background:var(--card);border-radius:3px 9px 9px 3px;" +
       "box-shadow:0 3px 8px rgba(0,0,0,.3),0 14px 34px rgba(0,0,0,.26)}" +
       ".libro-fogli::after{content:'';position:absolute;left:14px;right:14px;bottom:-5px;height:5px;border-radius:0 0 7px 7px;" +
@@ -99,10 +101,13 @@
     return '<div class="foglio foglio-' + lato + '">' + testatina + contenuto + Q.libroFilo() + "</div>";
   };
 
-  /* La rilegatura: copertina, nastri, le due pagine e la gola. */
+  /* La rilegatura: copertina, nastri, le due pagine e la gola.
+     I nastri pendono SOPRA il libro (posizione assoluta): non
+     spingono piu le pagine in giu, si sovrappongono a quel che
+     c'e — la versione definitiva si cucira dopo. */
   Q.libro = function (nastri, sinistra, destra) {
     return '<div class="libro"><div class="libro-quaderno">' +
-      '<div role="tablist" style="display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap;row-gap:30px;padding:0 12px">' + nastri + "</div>" +
+      '<div class="libro-nastri" role="tablist">' + nastri + "</div>" +
       '<div class="libro-fogli">' + sinistra + '<div class="cervo" aria-hidden="true"></div>' + destra + "</div>" +
       "</div></div>";
   };
