@@ -930,15 +930,16 @@ Q.viewPfad = function () {
 
   var html = hinweis + keinStore + keineLektionen + willkommen;
 
-  /* Der Lernpfad liegt als Buch da, die Themenwelten sind seine
-     Lesebänder: sie treten über den Rand des Buches hinaus und
-     laufen an seiner Seite weit hinab; das gewählte zieht sich am
-     weitesten heraus und färbt sich. Alle Bänder sind gleich
-     breit und runden sich unten; die Einkerbung oben malen wir
-     als Dreieck, damit die Ecken unten rund bleiben dürfen. Die
-     Bänder liegen über den Zierrahmen der Themen, damit keine
-     Linie sie schneidet. Kein Titel darüber: die Bänder selbst
-     sagen, was das Buch enthält. */
+  /* Der Lernpfad ist ein richtiges Buch: Einband aus Leder mit
+     eingeprägter Zierrahmen, zwei Seiten mit der Falte in der
+     Mitte, die gestapelten Blattränder unten, Kolumnentitel oben
+     und die Kustode unten. Die Themenwelten sind die Lesebänder:
+     sie stehen über den Einband hinaus, tragen den V-Schnitt unten
+     und den Schimmer des Stoffs; das gewählte Band hängt tiefer
+     und färbt sich. Links das Verzeichnis der Welt, rechts das
+     aufgeklappte Kapitel; solange nichts gewählt ist, steht rechts
+     das Exlibris. Kein Titel darüber: die Bänder selbst sagen, was
+     das Buch enthält. */
   var griffe = "";
   Q.CATEGORIE.forEach(function (c2) {
     var aktiv = c2.id === Q.pfadTab();
@@ -947,21 +948,19 @@ Q.viewPfad = function () {
       ' onclick="Q.waehlePfadTab(\'' + c2.id + '\')"' +
       ' style="display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;' +
       'font-family:inherit;font-weight:600;font-size:16px;text-align:center;width:126px;height:150px;box-sizing:border-box;' +
-      'padding:' + (aktiv ? "30px 10px 34px" : "13px 8px 44px") + ';cursor:pointer;border:none;' +
+      'padding:' + (aktiv ? "32px 10px 44px" : "15px 8px 56px") + ';cursor:pointer;border:none;' +
       'margin-top:' + (aktiv ? "-42px" : "-32px") + ';align-self:flex-start;' +
-      'position:relative;z-index:2;border-radius:0 0 10px 10px;' +
-      'background:' + (aktiv ? "var(--accent)" : "var(--bg-soft)") + ";" +
+      'position:relative;z-index:2;' +
+      'clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 13px),0 100%);' +
+      'background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 16%,rgba(0,0,0,0) 72%,rgba(0,0,0,.18)),' +
+      'linear-gradient(90deg,rgba(0,0,0,.20),rgba(255,255,255,.10) 22%,rgba(0,0,0,0) 45%,rgba(0,0,0,0) 60%,rgba(255,255,255,.10) 80%,rgba(0,0,0,.20)),' + (aktiv ? "var(--accent)" : "var(--card)") + ';"' +
       'color:' + (aktiv ? "var(--accent-ink)" : "var(--ink)") + ';">' +
       '<svg viewBox="0 0 18 8" aria-hidden="true" style="position:absolute;top:0;left:50%;transform:translateX(-50%);width:18px;height:8px;pointer-events:none"><path d="M0 0 H18 L9 8 Z" fill="var(--bg)"/></svg>' +
       '<span style="display:inline-flex;width:16px;height:16px">' + (c2.icona || "") + "</span>" +
-      '<span style="line-height:1.2">' + Q.esc(c2.titolo) + "</span>" +
+      '<span style="line-height:1.2">' + Q.esc(c2.titel) + "</span>" +
       '<span style="font-size:11px;font-weight:400;padding:1px 8px;border-radius:999px;' +
       'background:' + (aktiv ? "var(--accent-ink)" : "var(--line)") + ";color:" + (aktiv ? "var(--accent)" : "var(--ink)") + ';">' + n + "</span></button>";
   });
-
-  html += '<div class="card"><div style="display:flex;align-items:flex-start;gap:6px;flex-wrap:wrap;row-gap:28px">' +
-    '<div role="tablist" style="display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap">' + griffe + "</div></div>" +
-    (Q.LEZIONI.length ? "" : '<p class="hint">' + Q.i("Die hinzugefügten Lektionen erscheinen unten unter ihren Themen.") + "</p>");
 
   var renderThemen = function (liste) {
     var h = "";
@@ -1001,7 +1000,7 @@ Q.viewPfad = function () {
     return h;
   };
 
-  /* Die Themenwelten hängen nun am Titel oben; hier nur der
+  /* Die Themenwelten hängen an den Bändern oben; hier nur der
      Inhalt der gewählten Welt. */
 
   var cat = Q.CATEGORIE.filter(function (c) { return c.id === Q.pfadTab(); })[0] || Q.CATEGORIE[0];
@@ -1011,8 +1010,11 @@ Q.viewPfad = function () {
   if (gruppi) {
     espandi = '<button class="btn' + (Q.tuttiGruppiAperti(cat.id) ? "" : " ghost") + '" style="font-size:12.5px;padding:5px 12px;margin:0" onclick="Q.espandiGruppi(\'' + cat.id + '\')">Alles aufklappen</button>';
   }
-  var linke = '<div class="cat pfad-links" style="flex:1 1 330px;min-width:280px">' +
-    '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 10px">' +
+
+  /* Linke Seite: das Verzeichnis der aufgeklappten Welt. */
+  var linke = '<div class="foglio foglio-sin">' +
+    '<div class="testatina"><i></i><span>Notizbuch · Lernpfad</span><i></i></div>' +
+    '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px">' +
     '<p class="cat-sub" style="margin:0;flex:1 1 220px">' + Q.esc(cat.sotto) + "</p>" +
     espandi + "</div>" +
     (cat.literatur ? '<p class="cat-sub" style="margin:-4px 0 10px;font-size:12.5px;opacity:.85"><b>Literatur:</b> ' + Q.esc(cat.literatur).replace(/\|/g, " · ") + "</p>" : "");
@@ -1028,28 +1030,69 @@ Q.viewPfad = function () {
   } else {
     linke += renderThemen(themen);
   }
-  linke += "</div>";
+  linke += '<div class="filo-pagina"><i></i><span>❦</span><i></i></div></div>';
 
-  /* Rechts der Inhalt der gewählten Lektion, erst wenn man links
-     geklickt hat; auf schmalen Bildschirmen rutscht die Spalte
-     unter die Liste. */
+  /* Rechte Seite: das aufgeklappte Kapitel, mit Kapiteltitel
+     (zentriert, mit Fleuron darunter); solange nichts gewählt ist,
+     hält das Exlibris den Platz. */
   var gewaehlt = null;
   themen.forEach(function (r) { if (r.chiave === Q.ui().aperta) gewaehlt = r; });
-  var rechte = "";
+  var rechte = '<div class="foglio foglio-des">' +
+    '<div class="testatina"><i></i><span>' + Q.esc(gewaehlt ? gewaehlt.titolo : cat.titel) + "</span><i></i></div>";
   if (gewaehlt) {
     var ls = Q.lezioniDiArgomento(gewaehlt.chiave);
-    rechte = '<h4 style="margin:0 0 4px;font-family:var(--schrift-h, Georgia, serif);font-size:19px">' + Q.esc(gewaehlt.titolo) + "</h4>";
+    rechte += '<div class="capo"><h4>' + Q.esc(gewaehlt.titolo) + '</h4><div class="capo-filo">❦</div></div>';
     ls.forEach(function (x, ord) { rechte += Q.lektionKoerper(x, gewaehlt.chiave, ls.length > 1, ord); });
     if (!ls.length) rechte += '<p class="hint" style="margin:6px 0 0">Für dieses Thema ist noch keine Lektion importiert.</p>';
   } else {
-    rechte = '<p class="hint" style="margin:0">' + Q.i("Klicke links auf eine Lektion, um ihren Inhalt hier zu sehen.") + "</p>";
+    rechte += '<div class="tassello"><div class="tassello-orn">❦</div><b>Notizbuch</b>' +
+      '<p class="hint" style="margin:8px 0 0">' + Q.i("Klicke links auf eine Lektion, um ihren Inhalt hier zu sehen.") + "</p></div>";
   }
+  rechte += '<div class="filo-pagina"><i></i><span>❦</span><i></i></div></div>';
 
-  html += '<style>@media (max-width:700px){' +
-    '.pfad-links{min-width:0 !important;flex:1 1 190px !important}' +
-    '.pfad-rechte{order:3 !important;flex:1 1 100% !important}}</style>';
-  html += '<div style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap">' + linke +
-    '<div class="cat pfad-rechte" style="flex:1.4 1 360px;min-width:280px">' + rechte + "</div></div>";
+  var css =
+    ".libro{position:relative}" +
+    ".libro-quaderno{position:relative;border-radius:16px;padding:0 16px 20px;" +
+    "background:linear-gradient(150deg,rgba(0,0,0,.30),rgba(0,0,0,.12)),linear-gradient(160deg,var(--line),var(--bg-soft));" +
+    "box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -3px 9px rgba(0,0,0,.22),0 14px 34px rgba(0,0,0,.22)}" +
+    ".libro-quaderno::before{content:'';position:absolute;inset:6px;border-radius:12px;pointer-events:none;border:1px solid var(--accent);opacity:.5}" +
+    ".libro-fogli{position:relative;display:flex;align-items:stretch;background:var(--card);border-radius:3px 9px 9px 3px;" +
+    "box-shadow:0 3px 8px rgba(0,0,0,.3),0 14px 34px rgba(0,0,0,.26)}" +
+    ".libro-fogli::after{content:'';position:absolute;left:14px;right:14px;bottom:-5px;height:5px;border-radius:0 0 7px 7px;" +
+    "background:repeating-linear-gradient(0deg,var(--line) 0 1px,var(--card) 1px 2.5px);opacity:.95}" +
+    ".foglio{flex:1 1 0;min-width:0;padding:16px 20px 20px;position:relative}" +
+    ".foglio-sin{border-radius:8px 0 0 8px}" +
+    ".foglio-des{border-radius:0 8px 8px 0}" +
+    ".foglio-sin::after{content:'';position:absolute;top:0;right:0;bottom:0;width:30px;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,.13))}" +
+    ".foglio-des::before{content:'';position:absolute;top:0;left:0;bottom:0;width:30px;pointer-events:none;background:linear-gradient(270deg,rgba(0,0,0,0),rgba(0,0,0,.13))}" +
+    ".cervo{flex:0 0 14px;background:linear-gradient(90deg,rgba(0,0,0,.26),rgba(0,0,0,.07) 45%,rgba(0,0,0,.07) 55%,rgba(0,0,0,.26))}" +
+    ".testatina{display:flex;align-items:center;gap:10px;margin:2px 0 12px;color:var(--ink);opacity:.62;font-family:var(--schrift-h,Georgia,serif);font-size:11.5px;letter-spacing:.18em;text-transform:uppercase}" +
+    ".testatina i{flex:1;height:1px;background:linear-gradient(90deg,rgba(0,0,0,0),var(--line))}" +
+    ".testatina i:last-child{background:linear-gradient(90deg,var(--line),rgba(0,0,0,0))}" +
+    ".testatina span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+    ".capo{text-align:center;margin:2px 0 16px}" +
+    ".capo h4{margin:0;font-family:var(--schrift-h,Georgia,serif);font-size:21px;font-weight:normal;color:var(--ink)}" +
+    ".capo-filo{margin-top:7px;color:var(--accent);font-size:13px}" +
+    ".filo-pagina{display:flex;align-items:center;gap:10px;margin-top:16px;color:var(--ink);opacity:.55;font-size:12px;font-family:var(--schrift-h,Georgia,serif)}" +
+    ".filo-pagina i{flex:1;height:1px;background:linear-gradient(90deg,rgba(0,0,0,0),var(--line))}" +
+    ".filo-pagina i:last-child{background:linear-gradient(90deg,var(--line),rgba(0,0,0,0))}" +
+    ".tassello{border:1.5px solid var(--muted);border-radius:8px;padding:26px 18px 22px;margin:26px auto 0;max-width:320px;text-align:center;background:var(--bg-soft);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 3px 10px rgba(0,0,0,.12)}" +
+    ".tassello-orn{color:var(--accent);font-size:18px;margin-bottom:6px}" +
+    ".tassello b{font-family:var(--schrift-h,Georgia,serif);font-size:20px;font-weight:normal;letter-spacing:.08em;color:var(--ink)}" +
+    "@media (max-width:760px){" +
+    ".libro-fogli{flex-direction:column}" +
+    ".cervo{flex:0 0 10px;background:linear-gradient(180deg,rgba(0,0,0,.26),rgba(0,0,0,.07) 45%,rgba(0,0,0,.07) 55%,rgba(0,0,0,.26))}" +
+    ".foglio-sin::after,.foglio-des::before{display:none}" +
+    ".foglio{padding:14px 14px 18px}" +
+    "}";
+
+  html += "<style>" + css + "</style>";
+  html += '<div class="card">';
+  html += Q.LEZIONI.length ? "" : '<p class="hint">' + Q.i("Die hinzugefügten Lektionen erscheinen im Buch, unter ihren Themen.") + "</p>";
+  html += '<div class="libro"><div class="libro-quaderno">' +
+    '<div role="tablist" style="display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap;row-gap:30px;padding:0 12px">' + griffe + "</div>" +
+    '<div class="libro-fogli">' + linke + '<div class="cervo" aria-hidden="true"></div>' + rechte + "</div>" +
+    "</div></div>";
   return html + "</div>";
 };
 
