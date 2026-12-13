@@ -77,17 +77,153 @@ Q.TABS = [
 /* ---------- guscio ---------- */
 Q.renderNav = function () {
   var n = Q.carteScadenza().length;
-  document.getElementById("nav").innerHTML = Q.TABS.map(function (t) {
+  var schede = Q.TABS.map(function (t) {
     var badge = (t[0] === "ripasso" && n) ? " (" + n + ")" : "";
     return '<button class="' + (Q.vista === t[0] ? "active" : "") + '" onclick="Q.vai(\'' + t[0] + '\')">' + t[1] + badge + "</button>";
   }).join("");
+  /* Il menu piccolo: livello, difficoltà, registro, risposte.
+     Un div invece di un button, perché gli stili dei temi per i
+     bottoni del nav non ci entrino. Due tratti laterali uguali con
+     un auto-margin tengono le schede al centro esatto; l'ingranaggio
+     resta nel flusso. */
+  document.getElementById("nav").innerHTML =
+    '<span aria-hidden="true" style="flex:0 0 44px;margin-left:auto"></span>' + schede +
+    '<span id="ingranaggio-huelle" style="position:relative;display:inline-block;flex:0 0 44px;margin-right:auto;box-sizing:border-box">' +
+    '<div role="button" tabindex="0" aria-expanded="' + (Q.menuOffen ? "true" : "false") + '"' +
+    ' title="Impostazioni: livello, difficoltà, registro, risposte"' +
+    ' onclick="Q.menUmschalten()" style="cursor:pointer;width:44px;box-sizing:border-box;padding:10px 0 8px;text-align:center;font-size:23px;line-height:1;color:' +
+    (Q.menuOffen ? "var(--ink)" : "var(--muted)") + '">⚙</div>' +
+    (Q.menuOffen ? Q.menUInhalt() : "") + "</span>";
+};
+
+/* Clic altrove: il menu si chiude da sé. I clic su nodi tolti dal
+   rendering (per esempio l'ingranaggio stesso, il cui onclick
+   ricostruisce il nav) non contano come «fuori». */
+document.addEventListener("click", function (e) {
+  if (!Q.menuOffen) return;
+  if (!e.target || (document.contains && !document.contains(e.target))) return;
+  var huelle = document.getElementById("ingranaggio-huelle");
+  if (huelle && !huelle.contains(e.target)) { Q.menuOffen = false; if (Q.render) Q.render(); }
+});
+
+/* ---------- impostazioni del tutore, dentro l'ingranaggio ----------
+   Servono tutte al blocco per il tutore: il livello decide il
+   CEFR, la difficoltà il carattere, il registro la lingua chiesta
+   a me, e le risposte dicono quanto dura la lezione. */
+Q.menuOffen = false;
+Q.menUmschalten = function () { Q.menuOffen = !Q.menuOffen; if (Q.render) Q.render(); };
+
+Q.NIVEAUS = ["A1", "A2", "B1", "B2", "C1", "C2"];
+Q.niveau = function () {
+  try { return localStorage.getItem("quaderno-niveau") || "B2"; } catch (e) { return "B2"; }
+};
+Q.waehleNiveau = function (nv) {
+  try { if (Q.NIVEAUS.indexOf(nv) >= 0) localStorage.setItem("quaderno-niveau", nv); } catch (e) {}
+  if (Q.render) Q.render();
+};
+
+/* Difficoltà: il carattere del tutore, dal piano alla sfida. */
+Q.SCHWIERIGKEITEN = [
+  { id: "facile",   nome: "Facile",   kurz: "Ti aiuta con pazienza." },
+  { id: "media",    nome: "Media",    kurz: "Aiuta e stimola." },
+  { id: "difficile", nome: "Difficile", kurz: "Chiede precisione, corregge tutto." }
+];
+Q.schwierigkeit = function () {
+  try { return localStorage.getItem("quaderno-schwierigkeit") || "media"; }
+  catch (e) { return "media"; }
+};
+Q.waehleSchwierigkeit = function (id) {
+  try {
+    if (Q.SCHWIERIGKEITEN.some(function (s) { return s.id === id; })) localStorage.setItem("quaderno-schwierigkeit", id);
+    else localStorage.removeItem("quaderno-schwierigkeit");
+  } catch (e) {}
+  if (Q.render) Q.render();
+};
+
+/* Registro: come parla il tutore e cosa pretende da me. Dal basso
+   verso l'alto. */
+Q.REGISTER = [
+  { id: "quotidiano", nome: "Quotidiano", kurz: "di chi parla, ogni giorno" },
+  { id: "normale",    nome: "Normale",    kurz: "lo standard di scritto e parlato" },
+  { id: "accademico", nome: "Accademico", kurz: "alto e preciso" }
+];
+Q.registro = function () {
+  try { return localStorage.getItem("quaderno-registro") || "normale"; } catch (e) { return "normale"; }
+};
+Q.waehleRegistro = function (id) {
+  try { if (Q.REGISTER.some(function (r) { return r.id === id; })) localStorage.setItem("quaderno-registro", id); } catch (e) {}
+  if (Q.render) Q.render();
+};
+
+/* Risposte per lezione: dopo altrettante risposte mie arriva il
+   blocco. Contate esatte, dette alla lettera nel blocco del tutore. */
+Q.tempo = function () {
+  try {
+    var t = parseInt(localStorage.getItem("quaderno-tempo"), 10);
+    return t >= 1 && t <= 6 ? t : 2;
+  } catch (e) { return 2; }
+};
+Q.waehleTempo = function (valore) {
+  var t = parseInt(valore, 10);
+  if (!(t >= 1 && t <= 6)) t = 2;
+  try { localStorage.setItem("quaderno-tempo", String(t)); } catch (e) {}
+  if (Q.render) Q.render();
+};
+/* Le frecce accanto al numero: bersaglio grande, restano in 1–6. */
+Q.tempoSchritt = function (d) { Q.waehleTempo(Q.tempo() + d); };
+
+Q.menUInhalt = function () {
+  var nivel = Q.niveau();
+  var chips = Q.NIVEAUS.map(function (nv) {
+    var a = nv === nivel;
+    return '<div role="button" tabindex="0" onclick="Q.waehleNiveau(\'' + nv + '\')" style="cursor:pointer;text-align:center;padding:6px 0;' +
+      'border:1px solid ' + (a ? "var(--accent)" : "var(--line)") + ';border-radius:8px;' +
+      'background:' + (a ? "var(--accent)" : "transparent") + ';color:' + (a ? "var(--accent-ink)" : "var(--ink)") +
+      ';font-weight:600;font-size:13px">' + nv + "</div>";
+  }).join("");
+  var registri = Q.REGISTER.map(function (r) {
+    var a = r.id === Q.registro();
+    return '<div role="button" tabindex="0" title="' + Q.esc(r.kurz) + '" onclick="Q.waehleRegistro(\'' + r.id + '\')" style="cursor:pointer;text-align:center;padding:6px 0;' +
+      'border:1px solid ' + (a ? "var(--accent)" : "var(--line)") + ';border-radius:8px;' +
+      'background:' + (a ? "var(--accent)" : "transparent") + ';color:' + (a ? "var(--accent-ink)" : "var(--ink)") +
+      ';font-weight:600;font-size:12px">' + Q.esc(r.nome) + "</div>";
+  }).join("");
+  var diff = Q.SCHWIERIGKEITEN.map(function (sv) {
+    var a = sv.id === Q.schwierigkeit();
+    return '<div role="button" tabindex="0" onclick="Q.waehleSchwierigkeit(\'' + sv.id + '\')" style="cursor:pointer;padding:8px 10px;' +
+      'border:1px solid ' + (a ? "var(--accent)" : "var(--line)") + ';border-radius:10px;margin-top:6px;' +
+      (a ? "background:var(--accent);" : "") + 'color:' + (a ? "var(--accent-ink)" : "var(--ink)") + '">' +
+      '<div style="font-weight:700;font-size:13.5px">' + Q.esc(sv.nome) + "</div>" +
+      '<div style="font-size:12px;opacity:.8">' + Q.esc(sv.kurz) + "</div></div>";
+  }).join("");
+  return '<div style="position:absolute;top:calc(100% - 8px);right:0;z-index:90;background:var(--card);color:var(--ink);' +
+    'border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.28);padding:14px;min-width:230px">' +
+    '<div style="font-weight:700;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em">Livello</div>' +
+    '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px">' + chips + "</div>" +
+    '<div style="font-weight:700;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:14px">Difficoltà del tutore</div>' +
+    diff +
+    '<div style="font-weight:700;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:14px">Registro</div>' +
+    '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px">' + registri + "</div>" +
+    '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px">' +
+      '<div><div style="font-weight:700;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em">Risposte per lezione</div>' +
+      '<div style="font-size:12px;opacity:.8">le mie risposte, poi arriva il blocco</div></div>' +
+      '<div style="display:flex;align-items:center;gap:6px">' +
+        '<div role="button" tabindex="0" title="Meno" onclick="Q.tempoSchritt(-1)"' +
+        ' style="cursor:pointer;width:36px;height:36px;line-height:33px;text-align:center;font-size:21px;font-weight:700;user-select:none;border:1px solid var(--line);border-radius:9px;background:var(--bg-soft);color:var(--ink)">−</div>' +
+        '<input type="number" min="1" max="6" step="1" value="' + Q.tempo() + '" onchange="Q.waehleTempo(this.value)"' +
+        ' style="width:44px;flex:0 0 44px;padding:7px 2px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);font-size:15px;text-align:center;appearance:textfield">' +
+        '<div role="button" tabindex="0" title="Più" onclick="Q.tempoSchritt(1)"' +
+        ' style="cursor:pointer;width:36px;height:36px;line-height:33px;text-align:center;font-size:21px;font-weight:700;user-select:none;border:1px solid var(--line);border-radius:9px;background:var(--bg-soft);color:var(--ink)">+</div>' +
+      "</div>" +
+    "</div>" +
+    "</div>";
 };
 
 Q.vai = function (v) {
   /* Ripasso di nuovo mentre una sessione è in corso: torna alla
      scelta, come "← Indietro". */
   if (v === Q.vista && v === "ripasso" && Q._sess) { Q.annulla(); return; }
-  Q.vista = v; Q.ui().vista = v; Q.uiSalva(); Q.render(); window.scrollTo(0, 0);
+  Q.menuOffen = false; Q.vista = v; Q.ui().vista = v; Q.uiSalva(); Q.render(); window.scrollTo(0, 0);
 };
 
 Q.render = function () {
@@ -1445,7 +1581,7 @@ Q.bloccoTutor = function (perChiave) {
      +1 per argomento completato, fino a 18. */
   var nEx = Math.min(18, 6 + fatte.length);
   var recenti = Q.LEZIONI.filter(function (l) { return !Q.lezioneEsempio(l); }).slice(-3).map(function (l) { return l.titolo; });
-  var righe = Q.TUTOR_HEADER.split("\n");
+  var righe = Q.tutorHeader().split("\n");
   righe.push("- Roadmap topics already completed: " + (fatte.length ? fatte.join(", ") : "none yet"));
   if (perChiave) {
     righe.push("- Suggested topic for today: " + (Q.titoloChiave(perChiave) || perChiave) + " (key: " + perChiave + ", level: " + Q.livelloChiave(perChiave) + ")");
@@ -1464,11 +1600,7 @@ Q.bloccoTutor = function (perChiave) {
     var chi = Q.argomentoDelGiorno();
     righe.push("- Suggested topic for today: " + (chi ? (Q.titoloChiave(chi) || chi) + " (key: " + chi + ", level: " + Q.livelloChiave(chi) + ")" : "free choice — roadmap complete, review and extend"));
   }
-  var consigliata = perChiave || Q.argomentoDelGiorno();
-  var livello = Q.livelloChiave(consigliata);
-  righe.push("- Level calibration: this lesson MUST be conducted at " + (livello ? livello : "the CEFR level of the suggested topic (see below)") +
-    " — the level of the suggested topic. Every sentence you write to me, every example, and every exercise must stay inside that band: no band-hopping to sound rich. A word or construction above the level may appear only if you explain it in Italian on the spot." +
-    (livello ? " In the lesson block, set level: " + livello + "." : ""));
+  righe.push("- Level calibration: pitch EVERYTHING at the CEFR band given in the header above — it is the level chosen in my app's settings and the single source of truth. Every sentence you write to me, every example, and every exercise must stay inside that band: no band-hopping to sound rich. A word or construction above the band may appear only if you explain it in Italian on the spot. In the lesson block, set level: to exactly that band.");
   righe.push("- All roadmap keys, by category: " + Q.CATEGORIE.map(function (cat) {
     return cat.id + " [" + Q.PERCORSO.filter(function (r) { return r.cat === cat.id; })
       .map(function (r) { return r.chiave + " (" + r.livello + ")"; }).join(", ") + "]";
