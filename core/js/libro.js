@@ -60,7 +60,7 @@
         ' onclick="Q.waehlePfadTab(\'' + c2.id + '\')"' +
         ' style="display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;' +
         'font-family:inherit;font-weight:600;font-size:13.5px;text-align:center;width:112px;height:76px;box-sizing:border-box;' +
-        'padding:' + (attiva ? "12px 8px 7px" : "6px 6px 13px") + ';cursor:pointer;border:none;' +
+        'padding:' + (attiva ? "12px 8px 15px" : "6px 6px 13px") + ';cursor:pointer;border:none;' +
         'margin-top:' + (attiva ? "-44px" : "-34px") + ';align-self:flex-start;' +
         'position:relative;z-index:2;' +
         'clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 13px),0 100%);' +
