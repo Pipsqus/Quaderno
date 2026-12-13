@@ -345,7 +345,7 @@ Q.verbiGriglia = function (v, C) {
     t("Indikativ", "Futur I", C.fut1),
     t("Indikativ", "Futur II", C.fut2)
   ];
-  if (v.t.impr) g.push(t("", "Imperativ", v.t.impr, persImp));
+  if (v.t.impr) g.push(t("Imperativ", "Gegenwart", v.t.impr, persImp));
   else g.push({ nota: "Ohne Imperativ." });
   g.push(
     t("", "Infinitiv", [v.inf, "zu " + v.inf, C.infPerf], ["Gegenwart", "zu-Infinitiv", "Vergangenheit"]),
