@@ -1,0 +1,19 @@
+/*    TEMA: SAKURA (variabili e ritocchi).
+   La struttura comune sta in core/css/base-*.css; qui solo le
+   variabili del tema. */
+:root {
+  --bg: #f5eee9;
+  --bg-soft: #ecdfda;
+  --card: #fbf6f1;
+  --ink: #332b33;
+  --muted: #918388;
+  --line: #dccbc8;
+  --accent: #c2556b;
+  --accent-ink: #fbf0f2;
+  --verde: #6d8a5c;
+  --rosso: #b05448;
+  --blu: #5f7a96;
+  --flag: linear-gradient(90deg, #0d8a46, #f5f2ec, #c8383d);
+  color-scheme: only light;
+  --font-titel: Georgia, serif;
+}

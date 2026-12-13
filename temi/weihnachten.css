@@ -1,0 +1,60 @@
+/*    TEMA: WEIHNACHTEN (variabili e ritocchi).
+   La struttura comune sta in core/css/base-*.css; qui solo le
+   variabili del tema e le sue regole proprie. */
+:root {
+  color-scheme: only light;
+  --bg: #171d33;
+  --bg-soft: #202848;
+  --card: #252e52;
+  --ink: #f0e9d6;
+  --muted: #9aa3c0;
+  --line: #3a4468;
+  --accent: #d9a441;
+  --accent-ink: #1c2340;
+  --verde: #5a9a68;
+  --rosso: #c9505a;
+  --blu: #7f9bd4;
+  --flag: linear-gradient(90deg, #1a1a1a, #dd0000, #ffce00);
+  --font-titel: Copperplate, "Copperplate Gothic Light", "Palatino Linotype", serif;
+}
+
+/* ---------- Weihnachten: luci del mercato, neve ---------- */
+header { background: linear-gradient(180deg, #1c2340, #171d33); border-bottom: 1px solid #3a4468; }
+
+
+nav { background: #1c2340; border-bottom: 1px solid #3a4468; }
+
+
+header h1::after { content: "\2745"; color: #d9a441; font-size: 20px; vertical-align: 3px; }
+
+
+header::after {
+  content: ""; display: block; height: 22px; margin-top: 10px;
+  background:
+    radial-gradient(circle at 10px 6px, #ffd76a 3px, rgba(255, 215, 106, .22) 4.2px, transparent 6px) repeat-x,
+    radial-gradient(circle at 29px 14px, #e86a6a 2.4px, rgba(232, 106, 106, .2) 3.4px, transparent 5px) repeat-x,
+    radial-gradient(circle at 20px 4px, #fff3d0 1.6px, rgba(255, 243, 208, .18) 2.6px, transparent 4px) repeat-x,
+    radial-gradient(circle at 38px 18px, #ffd76a 2px, rgba(255, 215, 106, .18) 3px, transparent 4.4px) repeat-x;
+  background-size: 48px 22px, 48px 22px, 48px 22px, 48px 22px;
+}
+
+
+body {
+  background-color: var(--bg);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='560' height='150' viewBox='0 0 560 150'%3E%3Cpath d='M0 150L0 126Q90 106 180 122Q270 136 360 118Q460 100 560 124L560 150Z' fill='%23e9edf8'/%3E%3Crect x='257' y='120' width='6' height='13' fill='%234a3421' opacity='.5'/%3E%3Cpath d='M260 58L241 96L251 93L236 122L284 122L269 93L279 96Z' fill='%233d6350' opacity='.5'/%3E%3Crect x='116' y='104' width='9' height='20' fill='%234a3421'/%3E%3Cpath d='M120 22L94 76L110 71L88 110L152 110L130 71L146 76Z' fill='%232e5a40'/%3E%3Cpath d='M120 22L112 40L120 36L128 40Z' fill='%23e9edf8'/%3E%3Crect x='452' y='116' width='7' height='16' fill='%234a3421'/%3E%3Cpath d='M455 52L436 92L448 88L430 118L480 118L462 88L474 92Z' fill='%232a5038'/%3E%3Cpath d='M455 52L449 66L455 62L461 66Z' fill='%23e9edf8'/%3E%3C/svg%3E"),
+    radial-gradient(circle at 22px 34px, rgba(255, 255, 255, .13) 1.5px, transparent 2.5px),
+    radial-gradient(circle at 74px 88px, rgba(255, 255, 255, .10) 1px, transparent 2px);
+  background-size: auto 150px, 120px 120px, 160px 160px;
+  background-repeat: repeat-x, repeat, repeat;
+  background-position: left bottom, 0 0, 0 0;
+  background-attachment: fixed, scroll, scroll;
+}
+
+
+.flashcard { border-color: #d9a441; }
+
+
+.carte-side { background: #202848; }
+
+/* ---------- Lichter: nur noch oben im Kopf; die querlaufenden
+   Ketten an Karten, Fuß und Menüs sind weg ---------- */

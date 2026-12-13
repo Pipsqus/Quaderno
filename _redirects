@@ -5,3 +5,9 @@
 /app/*        /it/app/:splat   301
 /lezioni/*    /it/lezioni/:splat 301
 /esempi/*     /it/esempi/:splat  301
+# I vecchi file dei temi (oggi variabili in /temi/, struttura in core/css)
+/it/app/styles/*   /temi/:splat   301
+/it/app/style.css  /temi/carta.css 301
+/it/app/styles/schriften.css /fonts/schriften.css 301
+/de/app/styles/*   /temi/:splat   301
+/de/app/styles/schriften.css /fonts/schriften.css 301

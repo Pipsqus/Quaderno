@@ -1,0 +1,98 @@
+/*    TEMA: BAUHAUS (variabili e ritocchi).
+   La struttura comune sta in core/css/base-*.css; qui solo le
+   variabili del tema e le sue regole proprie. */
+:root {
+  color-scheme: only light;
+  --bg: #f4f1e9;
+  --bg-soft: #e9e5da;
+  --card: #fbf9f4;
+  --ink: #141412;
+  --muted: #63615b;
+  --line: #b9b5ac;
+  --accent: #d92118;
+  --accent-ink: #fdf9f0;
+  --verde: #2e6e4e;
+  --rosso: #d92118;
+  --blu: #1d4e9e;
+  --gelb: #f2c500;
+  --flag: linear-gradient(90deg, #1a1a1a, #dd0000, #ffce00);
+  --font-titel: "Staatliches", Futura, "Century Gothic", "Trebuchet MS", sans-serif;
+}
+
+/* ---------- Bauhaus: colori primari, linee nere, forme dure ---------- */
+body { font-family: var(--schrift-t, Futura, "Century Gothic", "URW Gothic", "Trebuchet MS", sans-serif); letter-spacing: .01em; }
+
+
+header h1, nav button, .card h3, .cat h4, .mode h3, .vtense h5, .verb-formi h5, .lessico-gruppo h4,
+.flashcard .front, .flashcard .back, .ex-q, .vocab-row .it { font-family: var(--schrift-t, Futura, "Century Gothic", "URW Gothic", "Trebuchet MS", sans-serif); }
+
+
+header h1, .card h3, nav button, button.btn, .cat h4, .mode h3, .badge { text-transform: uppercase; letter-spacing: .08em; }
+
+
+
+header { position: relative; background: #f4f1e9; border-bottom: 6px solid #141412; }
+
+
+header h1 { position: relative; }
+
+
+header h1::before { content: ""; display: inline-block; width: 24px; height: 24px; background: #1d4e9e; margin-right: 14px; }
+
+
+header::before { content: ""; position: absolute; top: -42px; right: 19%; width: 110px; height: 110px; border-radius: 50%; background: #d92118; }
+
+
+header::after { content: ""; position: absolute; bottom: 0; right: 3%; width: 0; height: 0; z-index: 0;
+  border-left: 40px solid transparent; border-right: 40px solid transparent; border-bottom: 68px solid #f2c500; }
+
+
+#notifiche, #tema-scelta { position: relative; z-index: 70; }
+
+
+@media (max-width: 760px) { header::before, header::after { display: none; } }
+
+
+
+nav { background: #f4f1e9; border-bottom: 6px solid #141412; }
+
+
+nav button { letter-spacing: .1em; }
+
+
+nav button.active { background: #f2c500; color: #141412; border-bottom: 3px solid #141412; border-image: none; }
+
+
+
+.card { position: relative; border: 2px solid #141412; border-radius: 0; }
+
+
+.card::before { content: ""; display: block; height: 6px; margin: -22px -22px 16px;
+  background: linear-gradient(90deg, #d92118 0 33.4%, #1d4e9e 33.4% 66.7%, #f2c500 66.7%); }
+
+
+
+button.btn { border-radius: 0; border-width: 2px; box-shadow: 4px 4px 0 #141412; }
+
+
+button.btn.ghost { box-shadow: none; }
+
+
+
+.flashcard { border: 3px solid #141412; border-radius: 0; }
+
+
+.choices label { border: 1.5px solid #141412; }
+
+
+textarea, input[type=text], select { border: 1.5px solid #141412; }
+
+
+.choices label, textarea, input[type=text], select, .mode, .cat, .notice, pre.block, .badge,
+.verb-chips button, .scopri-parola, .feedback, .ex-scritta input, .voce-scelta, .carte-side, .grade { border-radius: 0; }
+
+
+.mode:hover { border-color: #141412; }
+
+
+.vrow { border-bottom: 1px solid #b9b5ac; }

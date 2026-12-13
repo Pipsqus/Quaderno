@@ -1,0 +1,19 @@
+/*    TEMA: CARBONE (variabili e ritocchi).
+   La struttura comune sta in core/css/base-*.css; qui solo le
+   variabili del tema. */
+:root {
+  --bg: #1b1a18;
+  --bg-soft: #151413;
+  --card: #26241f;
+  --ink: #eee9dd;
+  --muted: #a8a294;
+  --line: #3d3a34;
+  --accent: #d3a75f;
+  --accent-ink: #241d10;
+  --verde: #a3b86a;
+  --rosso: #d07a5e;
+  --blu: #8ba0b8;
+  --flag: linear-gradient(90deg, #0d8a46, #f5f2ec, #c8383d);
+  color-scheme: only light;
+  --font-titel: Georgia, serif;
+}

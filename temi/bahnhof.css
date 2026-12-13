@@ -1,0 +1,139 @@
+/*    TEMA: BAHNHOF (variabili e ritocchi).
+   La struttura comune sta in core/css/base-*.css; qui solo le
+   variabili del tema e le sue regole proprie. */
+:root {
+  color-scheme: only light;
+  --bg: #e9ebed;
+  --bg-soft: #dde0e4;
+  --card: #f6f7f8;
+  --ink: #191c20;
+  --muted: #5f6771;
+  --line: #b9bfc7;
+  --accent: #c62f2a;
+  --accent-ink: #f6f7f8;
+  --verde: #2e7d4f;
+  --rosso: #c62f2a;
+  --blu: #1d4f8a;
+  --flag: linear-gradient(90deg, #1a1a1a, #dd0000, #ffce00);
+  --font-titel: Bahnschrift, "DIN Alternate", "Arial Narrow", Arial, sans-serif;
+}
+
+/* ---------- Bahnhof: tabellone e segnaletica ---------- */
+body { font-family: var(--schrift-t, "Helvetica Neue", Arial, "Liberation Sans", sans-serif); }
+
+
+header { border-bottom: 4px solid #191c20; }
+
+
+header h1 { letter-spacing: .04em; }
+
+
+header h1::after { color: #c62f2a; }
+
+
+nav { border-bottom: 2px solid #191c20; }
+
+
+nav button { font-weight: 600; }
+
+
+nav button.active { border-bottom: 3px solid #c62f2a; border-image: none; }
+
+
+.card { border: 1.5px solid #191c20; border-radius: 6px; }
+
+
+.card h3 { background: #191c20; color: #f6f7f8; margin: -22px -22px 14px; padding: 10px 20px;
+  border-radius: 5px 5px 0 0; text-transform: uppercase; letter-spacing: .1em; font-size: 19px; }
+
+
+.card h3 .badge { vertical-align: 2px; }
+
+
+button.btn { border-radius: 6px; }
+
+
+.flashcard { border: 2px solid #191c20; border-radius: 6px; }
+
+
+.vrow { border-bottom: 1px solid #ccd1d7; }
+
+
+
+/* ---------- Bahnhof: Gleise, Zug, Rauch, Bahnsteigkante ---------- */
+header { position: relative; overflow-x: clip; overflow-y: visible; }
+
+
+
+/* Das Gleis unter dem Kopf: Schotter, Schwellen, zwei Schienen */
+header::after {
+  content: ""; display: block; height: 16px; margin-top: 10px;
+  background-image:
+    linear-gradient(#98a0aa, #98a0aa),
+    linear-gradient(#98a0aa, #98a0aa),
+    repeating-linear-gradient(90deg, #57514a 0 9px, transparent 9px 30px),
+    radial-gradient(circle at 6px 6px, rgba(90, 84, 76, .45) 1px, transparent 1.6px);
+  background-size: 100% 2px, 100% 2px, auto, 13px 11px;
+  background-position: 0 1px, 0 13px, 0 0, 0 0;
+  background-repeat: no-repeat, no-repeat, repeat, repeat;
+}
+
+
+
+/* Der Zug: Lok mit Qualm (in der SVG-Datei animiert), Tender,
+   zwei Waggons, immer ueber das Bild. */
+header::before {
+  content: ""; position: absolute; bottom: 18px; left: 0;
+  width: 170px; height: 40px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='40' viewBox='0 0 170 40'%3E%3Cg fill='%23cfd6de'%3E%3Ccircle cx='18' cy='6' r='4' opacity='.55'%3E%3Canimate attributeName='opacity' values='.55;.15;.55' dur='2.4s' repeatCount='indefinite'/%3E%3Canimate attributeName='cy' values='6;1;6' dur='2.4s' repeatCount='indefinite'/%3E%3C/circle%3E%3Ccircle cx='10' cy='3' r='5.5' opacity='.4'%3E%3Canimate attributeName='opacity' values='.4;.1;.4' dur='3.1s' repeatCount='indefinite'/%3E%3C/circle%3E%3Ccircle cx='28' cy='2' r='3.4' opacity='.45'%3E%3Canimate attributeName='opacity' values='.45;.12;.45' dur='2s' repeatCount='indefinite'/%3E%3C/circle%3E%3C/g%3E%3Crect x='6' y='14' width='34' height='16' rx='2' fill='%23191c20'/%3E%3Crect x='10' y='6' width='10' height='10' rx='1' fill='%2326292e'/%3E%3Crect x='22' y='8' width='4' height='8' fill='%2326292e'/%3E%3Ccircle cx='14' cy='20' r='3.5' fill='%23c62f2a'/%3E%3Ccircle cx='14' cy='32' r='4' fill='%23191c20' stroke='%2357514a' stroke-width='1.5'/%3E%3Ccircle cx='26' cy='33' r='3.4' fill='%23191c20' stroke='%2357514a' stroke-width='1.5'/%3E%3Ccircle cx='36' cy='33' r='3.4' fill='%23191c20' stroke='%2357514a' stroke-width='1.5'/%3E%3Crect x='44' y='18' width='22' height='12' rx='1.5' fill='%2326292e'/%3E%3Ccircle cx='50' cy='33' r='3.4' fill='%23191c20' stroke='%2357514a' stroke-width='1.5'/%3E%3Ccircle cx='60' cy='33' r='3.4' fill='%23191c20' stroke='%2357514a' stroke-width='1.5'/%3E%3Crect x='70' y='16' width='34' height='14' rx='1.5' fill='%237a2020'/%3E%3Crect x='74' y='19' width='26' height='6' rx='1' fill='%23a8362f'/%3E%3Ccircle cx='78' cy='33' r='3.4' fill='%23191c20' stroke='%2357514a' stroke-width='1.5'/%3E%3Ccircle cx='96' cy='33' r='3.4' fill='%23191c20' stroke='%2357514a' stroke-width='1.5'/%3E%3Crect x='108' y='16' width='34' height='14' rx='1.5' fill='%2333507a'/%3E%3Crect x='112' y='19' width='26' height='6' rx='1' fill='%2347689a'/%3E%3Ccircle cx='116' cy='33' r='3.4' fill='%23191c20' stroke='%2357514a' stroke-width='1.5'/%3E%3Ccircle cx='134' cy='33' r='3.4' fill='%23191c20' stroke='%2357514a' stroke-width='1.5'/%3E%3Cpath d='M40 30h4M66 30h4M104 30h4' stroke='%2357514a' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat;
+  animation: q-zug 17s linear infinite;
+}
+
+
+@keyframes q-zug {
+  from { transform: translateX(-200px); }
+  to { transform: translateX(calc(100vw + 220px)); }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  header::before { animation: none; left: 24px; opacity: .5; }
+}
+
+
+
+/* Das Ausfahrsignal neben dem Titel */
+header h1::before {
+  content: ""; display: inline-block; width: 14px; height: 30px;
+  margin-right: 12px; vertical-align: -7px;
+  background-image:
+    radial-gradient(circle at 7px 8px, #ff6a5e 3px, #2c2f34 3.8px, transparent 4.4px),
+    linear-gradient(#3a3e44, #26292e);
+  background-size: 14px 14px, 5px 30px;
+  background-position: 0 0, 4.5px 0;
+  background-repeat: no-repeat, no-repeat;
+}
+
+
+
+/* Unten: Bahnsteigkante (gelb-schwarz) und ein zweites Gleis */
+footer { position: relative; padding-top: 22px; }
+
+
+footer::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 8px;
+  background: repeating-linear-gradient(-45deg, #e8b93c 0 14px, #191c20 14px 28px);
+}
+
+
+footer::before {
+  content: ""; display: block; height: 16px; margin-bottom: 12px;
+  background-image:
+    linear-gradient(#98a0aa, #98a0aa),
+    linear-gradient(#98a0aa, #98a0aa),
+    repeating-linear-gradient(90deg, #57514a 0 9px, transparent 9px 30px),
+    radial-gradient(circle at 6px 6px, rgba(90, 84, 76, .45) 1px, transparent 1.6px);
+  background-size: 100% 2px, 100% 2px, auto, 13px 11px;
+  background-position: 0 1px, 0 13px, 0 0, 0 0;
+  background-repeat: no-repeat, no-repeat, repeat, repeat;
+}

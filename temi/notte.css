@@ -1,0 +1,19 @@
+/*    TEMA: NOTTE (variabili e ritocchi).
+   La struttura comune sta in core/css/base-*.css; qui solo le
+   variabili del tema. */
+:root {
+  --bg: #171b26;
+  --bg-soft: #121520;
+  --card: #212633;
+  --ink: #d9deea;
+  --muted: #9aa3b8;
+  --line: #303850;
+  --accent: #93a7d4;
+  --accent-ink: #10131c;
+  --verde: #9cbf9a;
+  --rosso: #d0806e;
+  --blu: #9fb3d8;
+  --flag: linear-gradient(90deg, #0d8a46, #f5f2ec, #c8383d);
+  color-scheme: only light;
+  --font-titel: Georgia, serif;
+}

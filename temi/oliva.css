@@ -1,0 +1,19 @@
+/*    TEMA: OLIVA (variabili e ritocchi).
+   La struttura comune sta in core/css/base-*.css; qui solo le
+   variabili del tema. */
+:root {
+  --bg: #1c2116;
+  --bg-soft: #161b10;
+  --card: #2a3121;
+  --ink: #f2efdc;
+  --muted: #aeb49c;
+  --line: #4a5439;
+  --accent: #d3a75f;
+  --accent-ink: #241d10;
+  --verde: #a3b86a;
+  --rosso: #d07a5e;
+  --blu: #8ba0b8;
+  --flag: linear-gradient(90deg, #0d8a46, #f5f2ec, #c8383d);
+  color-scheme: only light;
+  --font-titel: Georgia, serif;
+}

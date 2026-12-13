@@ -1,0 +1,19 @@
+/*    TEMA: MIELE (variabili e ritocchi).
+   La struttura comune sta in core/css/base-*.css; qui solo le
+   variabili del tema. */
+:root {
+  --bg: #241c10;
+  --bg-soft: #1c150b;
+  --card: #322716;
+  --ink: #f3ead2;
+  --muted: #bfae8c;
+  --line: #4d3f22;
+  --accent: #e0a83f;
+  --accent-ink: #241a08;
+  --verde: #a3b86a;
+  --rosso: #d07a5e;
+  --blu: #8ba0b8;
+  --flag: linear-gradient(90deg, #0d8a46, #f5f2ec, #c8383d);
+  color-scheme: only light;
+  --font-titel: Georgia, serif;
+}

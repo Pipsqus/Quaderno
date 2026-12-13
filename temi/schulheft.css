@@ -1,0 +1,49 @@
+/*    TEMA: SCHULHEFT (variabili e ritocchi).
+   La struttura comune sta in core/css/base-*.css; qui solo le
+   variabili del tema e le sue regole proprie. */
+:root {
+  color-scheme: only light;
+  --bg: #f9f7ef;
+  --bg-soft: #f1efe3;
+  --card: #fdfcf7;
+  --ink: #26303e;
+  --muted: #7c8697;
+  --line: #c9d2df;
+  --accent: #1f5bb5;
+  --accent-ink: #f5f8fd;
+  --verde: #3f7a4e;
+  --rosso: #c23a2e;
+  --blu: #1f5bb5;
+  --font-titel: "Caveat", "Segoe Print", "Bradley Hand", cursive;
+  --flag: linear-gradient(90deg, #1a1a1a, #dd0000, #ffce00);
+}
+
+header h1 { font-family: var(--font-titel, Georgia, serif); font-size: clamp(42px, 6.6vw, 54px); line-height: 1.05; letter-spacing: .01em; display: inline; }
+
+
+
+/* ---------- Schulheft: righe, margine rosso, inchiostro ---------- */
+header { background: #fdfcf7; border-bottom: 2px dashed #b9c4d4; }
+
+
+header h1 { text-decoration: underline wavy var(--accent) 2px; text-underline-offset: 7px; }
+
+
+header h1::after { color: var(--accent); }
+
+
+body {
+  background:
+    linear-gradient(90deg, transparent 0 62px, rgba(194, 58, 46, .5) 62px 64px, transparent 64px),
+    repeating-linear-gradient(180deg, transparent 0 30px, rgba(80, 120, 180, .15) 30px 31.5px),
+    var(--bg);
+}
+
+
+.grammar-item { border-left-style: dashed; }
+
+
+.flashcard { border-top: 3px solid #cf6a5a; }
+
+
+.vrow { border-bottom-style: dashed; }

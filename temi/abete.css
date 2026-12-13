@@ -1,0 +1,19 @@
+/*    TEMA: ABETE (variabili e ritocchi).
+   La struttura comune sta in core/css/base-*.css; qui solo le
+   variabili del tema. */
+:root {
+  --bg: #131c16;
+  --bg-soft: #0e1611;
+  --card: #1b2820;
+  --ink: #dce8de;
+  --muted: #9ab3a0;
+  --line: #2b4032;
+  --accent: #7fb069;
+  --accent-ink: #0d1710;
+  --verde: #8fbf7f;
+  --rosso: #d07a6e;
+  --blu: #8ba8b8;
+  --flag: linear-gradient(90deg, #0d8a46, #f5f2ec, #c8383d);
+  color-scheme: only light;
+  --font-titel: Georgia, serif;
+}

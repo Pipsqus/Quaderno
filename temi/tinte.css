@@ -1,0 +1,82 @@
+/*    TEMA: TINTE (variabili e ritocchi).
+   La struttura comune sta in core/css/base-*.css; qui solo le
+   variabili del tema e le sue regole proprie. */
+:root {
+  color-scheme: only light;
+  --bg: #141d26;
+  --bg-soft: #101820;
+  --card: #1a242f;
+  --ink: #dde6ee;
+  --muted: #8fa0b0;
+  --line: #2c3a48;
+  --accent: #7fa3c9;
+  --accent-ink: #14202b;
+  --verde: #7fae8f;
+  --rosso: #c47878;
+  --blu: #8ba0b8;
+  --font-titel: "EB Garamond", Baskerville, "Times New Roman", serif;
+  --flag: linear-gradient(90deg, #1a1a1a, #dd0000, #ffce00);
+}
+
+header h1::after {
+  content: ""; display: inline-block; vertical-align: baseline;
+  width: 14px; height: 11px; margin-left: 7px; margin-bottom: -1px;
+  background: var(--accent); opacity: .85;
+  border-radius: 63% 37% 54% 46% / 56% 61% 39% 44%;
+  transform: rotate(-9deg);
+}
+
+
+
+/* ---------- Tinte: Kleckse. Große Lachen im Hintergrund, ein
+   Klacks an der Oberkante jeder Karte, als haette die Feder
+   neben dem Heft getropft. Die großen Kleckse wandern, wenn man
+   die Ansicht wechselt ([data-vista] setzt app.js). ---------- */
+body::before {
+  --klecks-a: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cpath d='M60 12C74 10 88 20 92 34 96 46 108 52 104 66 100 80 84 82 74 92 64 102 48 110 36 100 26 92 30 76 22 66 14 56 10 42 20 32 30 22 46 14 60 12Z' fill='%237fa3c9'/%3E%3Ccircle cx='98' cy='24' r='5' fill='%237fa3c9'/%3E%3Ccircle cx='14' cy='96' r='3.4' fill='%237fa3c9'/%3E%3C/svg%3E");
+  --klecks-b: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cpath d='M62 14C80 8 100 22 102 40 104 56 92 62 90 76 88 92 72 104 56 98 42 92 44 78 32 70 20 62 12 48 22 36 32 24 48 18 62 14Z' fill='%237fa3c9'/%3E%3Ccircle cx='14' cy='22' r='4' fill='%237fa3c9'/%3E%3C/svg%3E");
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1;
+  background:
+    var(--klecks-a) no-repeat -70px -50px / 280px 280px,
+    var(--klecks-b) no-repeat right -30px top 16% / 200px 200px,
+    var(--klecks-a) no-repeat left 10% bottom -60px / 340px 340px,
+    var(--klecks-b) no-repeat right 12% bottom 6% / 150px 150px,
+    var(--klecks-a) no-repeat left 42% top 26% / 230px 230px;
+  opacity: .09;
+}
+
+
+body[data-vista="wiederholen"]::before {
+  background-position: -100px -30px, left -40px top 22%, right 6% bottom -40px, left 8% bottom 12%, right 28% top 6%;
+}
+
+
+body[data-vista="verben"]::before {
+  background-position: left -90px bottom -40px, right -50px bottom 20%, left 20% top -60px, right 18% top 16%, left 55% bottom 18%;
+}
+
+
+body[data-vista="entdecken"]::before {
+  background-position: right -60px top -40px, left -30px bottom 24%, right 18% top 34%, left 28% top 10%, right 38% bottom -50px;
+}
+
+
+body[data-vista="werkzeuge"]::before {
+  background-position: left -50px top 12%, right -70px bottom -30px, left 40% bottom 4%, right 8% top 24%, left 12% top 38%;
+}
+
+
+
+.card { position: relative; }
+
+
+.card::after {
+  content: ""; position: absolute; top: -16px; right: 20px; width: 62px; height: 62px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cpath d='M62 14C80 8 100 22 102 40 104 56 92 62 90 76 88 92 72 104 56 98 42 92 44 78 32 70 20 62 12 48 22 36 32 24 48 18 62 14Z' fill='%237fa3c9'/%3E%3Ccircle cx='14' cy='22' r='4' fill='%237fa3c9'/%3E%3C/svg%3E") no-repeat center / contain;
+  opacity: .1; pointer-events: none;
+}
+
+
+
+/* Optischer Ausgleich: die Schrift sitzt im Zeilenkasten etwas hoch. */
+header h1 { transform: translateY(3px); }

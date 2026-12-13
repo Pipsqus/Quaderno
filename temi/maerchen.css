@@ -1,0 +1,61 @@
+/*    TEMA: MAERCHEN (variabili e ritocchi).
+   La struttura comune sta in core/css/base-*.css; qui solo le
+   variabili del tema e le sue regole proprie. */
+:root {
+  color-scheme: only light;
+  --bg: #f2ead6;
+  --bg-soft: #e9dec2;
+  --card: #f8f2e2;
+  --ink: #33241a;
+  --muted: #7d6c52;
+  --line: #d3c193;
+  --accent: #7c2430;
+  --accent-ink: #f7efdc;
+  --verde: #405c30;
+  --rosso: #8e2f3a;
+  --blu: #4a5a7a;
+  --flag: linear-gradient(90deg, #1a1a1a, #dd0000, #ffce00);
+  --font-titel: "UnifrakturMaguntia", "Bookman Old Style", Bookman, Georgia, serif;
+}
+
+/* ---------- Märchen: libro antico ---------- */
+body { font-family: var(--schrift-t, Georgia, "Times New Roman", serif); font-size: 18px; }
+
+
+header { background: linear-gradient(180deg, #f4ecd8, #e9dcba); border-bottom: 3px double #b3944e; }
+
+
+header h1::after { content: "\2766"; color: #b3944e; font-size: 26px; }
+
+
+.card { position: relative; border: 1px solid #c3a96a; }
+
+
+.card::after { content: ""; position: absolute; inset: 5px; border: 1px solid #ddc894; border-radius: 12px; pointer-events: none; }
+
+
+.card > h3::first-letter { color: var(--accent); font-size: 1.3em; }
+
+
+.grammar-item { border-left: 4px double var(--accent); }
+
+
+.flashcard { border-color: #b3944e; }
+
+
+.vrow { border-bottom-style: dotted; }
+
+
+
+.roadmap-item .t { font-size: 17.5px; }
+
+
+.cat .roadmap-item .t { font-size: 14.5px; }
+
+
+.cat-sub { font-size: 13.5px; }
+
+
+
+/* Optischer Ausgleich: die Schrift sitzt im Zeilenkasten etwas hoch. */
+header h1 { transform: translateY(2px); }

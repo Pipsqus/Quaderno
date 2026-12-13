@@ -1,0 +1,49 @@
+/*    TEMA: BERNSTEIN (variabili e ritocchi).
+   La struttura comune sta in core/css/base-*.css; qui solo le
+   variabili del tema e le sue regole proprie. */
+:root {
+  color-scheme: only light;
+  --bg: #241d12;
+  --bg-soft: #1e170d;
+  --card: #2c2416;
+  --ink: #ecdfc8;
+  --muted: #a8946e;
+  --line: #443823;
+  --accent: #d9a441;
+  --accent-ink: #241a06;
+  --verde: #8fb06a;
+  --rosso: #c47855;
+  --blu: #a8946e;
+  --font-titel: "Cormorant", Charter, Cambria, Georgia, serif;
+  --flag: linear-gradient(90deg, #1a1a1a, #dd0000, #ffce00);
+}
+
+header { background: radial-gradient(760px 340px at 16% 130%, rgba(63, 122, 106, .16), transparent 70%), rgba(30, 23, 13, .8); border-bottom: 1px solid var(--line); padding: 14px 28px 10px; }
+
+
+
+nav { display: flex; flex-wrap: wrap; gap: 2px; background: radial-gradient(640px 300px at 84% -70%, rgba(63, 122, 106, .2), transparent 72%), rgba(30, 23, 13, .8); padding: 0 16px; border-bottom: 1px solid var(--line); }
+
+
+
+/* ---------- Bernstein: Glas. Warme Schollen leuchten hinter den
+   Karten, die Karten selbst sind geblaeste Glasplatten, mit
+   Lichtkante oben und tiefem Schatten darunter. ---------- */
+body::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1;
+  background:
+    radial-gradient(560px 420px at 12% 8%, rgba(217, 164, 65, .32), transparent 70%),
+    radial-gradient(640px 480px at 88% 22%, rgba(150, 92, 30, .28), transparent 70%),
+    radial-gradient(520px 520px at 20% 85%, rgba(63, 122, 106, .20), transparent 70%),
+    radial-gradient(700px 460px at 80% 92%, rgba(217, 120, 50, .16), transparent 70%);
+}
+
+
+
+.card, .mode {
+  background: rgba(58, 45, 22, .42);
+  -webkit-backdrop-filter: blur(16px) saturate(1.25);
+  backdrop-filter: blur(16px) saturate(1.25);
+  border: 1px solid rgba(233, 200, 130, .30);
+  box-shadow: 0 10px 34px rgba(0, 0, 0, .38), inset 0 1px 0 rgba(255, 226, 160, .16);
+}

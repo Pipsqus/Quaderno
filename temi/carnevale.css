@@ -1,0 +1,19 @@
+/*    TEMA: CARNEVALE (variabili e ritocchi).
+   La struttura comune sta in core/css/base-*.css; qui solo le
+   variabili del tema. */
+:root {
+  --bg: #241030;
+  --bg-soft: #1b0a26;
+  --card: #34184a;
+  --ink: #ffe8f7;
+  --muted: #c09ad8;
+  --line: #5a2a78;
+  --accent: #ff4fa3;
+  --accent-ink: #2a0a1a;
+  --verde: #7ce0a0;
+  --rosso: #ff7a6e;
+  --blu: #7ab8ff;
+  --flag: linear-gradient(90deg, #0d8a46, #f5f2ec, #c8383d);
+  color-scheme: only light;
+  --font-titel: Georgia, serif;
+}

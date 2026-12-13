@@ -1,0 +1,19 @@
+/*    TEMA: ARDESIA (variabili e ritocchi).
+   La struttura comune sta in core/css/base-*.css; qui solo le
+   variabili del tema. */
+:root {
+  --bg: #1d222a;
+  --bg-soft: #171c23;
+  --card: #262d38;
+  --ink: #e2e6ec;
+  --muted: #9aa5b4;
+  --line: #364050;
+  --accent: #8fb0cc;
+  --accent-ink: #10161d;
+  --verde: #8fc0a8;
+  --rosso: #d07a6e;
+  --blu: #8ba8c8;
+  --flag: linear-gradient(90deg, #0d8a46, #f5f2ec, #c8383d);
+  color-scheme: only light;
+  --font-titel: Georgia, serif;
+}

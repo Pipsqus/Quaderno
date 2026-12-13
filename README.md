@@ -15,16 +15,20 @@ index.html      landing page: choose a language
 it/             Quaderno — the Italian app
   index.html    the app page (loads the engine from ../core)
   app/js/       language pack: roadmap, lessico, verbi, falsi amici
-  app/styles/   the themes (palette + shared classes), schriften.css
   esempi/       demo lesson capsules
   lezioni/      lesson capsules (lezione-NN.js)
   README.txt    manuale in italiano
 de/             Notizbuch — the German app (currently self-contained, see Phase 2)
-core/           the engine, shared by every language
+core/           the engine + shared infrastructure, one copy for every language
   js/app.js     interface, views, exercises, tutor block
+  js/temi.js    the central theme registry (a `lingue` field decides where a theme shows)
+  js/libro.js   the book mechanics of the Percorso/Lernpfad (cover, pages, ribbons)
   js/parser.js  lesson-block parser
   js/srs.js     spaced repetition
   js/storage.js capsules, backups, IndexedDB mirror
+  css/base-it.css / base-de.css   shared page structure + fallback palette
+temi/           every theme as a tiny palette file (+ its own extra rules)
+fonts/          shared OFL fonts, plus schriften.css (the single @font-face list)
 fonts/          shared OFL fonts (referenced by absolute /fonts/ paths)
 functions/      Cloudflare Pages functions (DWDS proxy for the German Scopri)
 tools/parita.js the parity guard — run `node tools/parita.js` after every change

@@ -302,22 +302,9 @@ Q.render = function () {
 /* ---------- tema: si cambia in Strumenti e resta salvato ----------
    Il ?v=3 sui fogli obbliga il browser a ricaricarli: i vecchi
    CSS restati in cache non devono più arrivare. */
-Q.TEMI = [
-  { id: "oliva",     nome: "Oliva",     file: "app/styles/oliva.css?v=3",     colore: "#8a9a5b" },
-  { id: "carta",     nome: "Carta",     file: "app/style.css?v=3",            colore: "#b98d4f" },
-  { id: "caffe",     nome: "Caffè",     file: "app/styles/caffe.css?v=3",     colore: "#a47148" },
-  { id: "vespro",    nome: "Vespro",    file: "app/styles/vespro.css?v=3",    colore: "#7d5f96" },
-  { id: "lago",      nome: "Lago",      file: "app/styles/lago.css?v=3",      colore: "#6fa89a" },
-  { id: "notte",     nome: "Notte",     file: "app/styles/notte.css?v=3",     colore: "#8496c4" },
-  { id: "salvia",    nome: "Salvia",    file: "app/styles/salvia.css?v=3",    colore: "#a3b18a" },
-  { id: "ruggine",   nome: "Ruggine",   file: "app/styles/ruggine.css?v=3",   colore: "#b86b4a" },
-  { id: "abete",     nome: "Abete",     file: "app/styles/abete.css?v=3",     colore: "#6f9973" },
-  { id: "carnevale", nome: "Carnevale", file: "app/styles/carnevale.css?v=3", colore: "#ff4fa3" },
-  { id: "sakura",    nome: "Sakura",    file: "app/styles/sakura.css?v=3",    colore: "#c2556b" },
-  { id: "carbone",   nome: "Carbone",   file: "app/styles/carbone.css?v=3",   colore: "#6e6a61" },
-  { id: "ardesia",   nome: "Ardesia",   file: "app/styles/ardesia.css?v=3",   colore: "#7f93ad" },
-  { id: "miele",     nome: "Miele",     file: "app/styles/miele.css?v=3",     colore: "#d9a441" }
-];
+/* Il registro è in core/js/temi.js: un elenco solo per
+   tutti i quaderni, ognuno prende le sue lingue. */
+Q.TEMI = Q.temiDi("it");
 Q.tema = function () {
   try { return localStorage.getItem("quaderno-tema") || "oliva"; } catch (e) { return "oliva"; }
 };
@@ -767,37 +754,18 @@ Q.viewPercorso = function () {
 
   var html = avviso + noStore + noLezioni + benvenuto;
 
-  /* Il percorso è un libro vero: copertina di pelle con cornice
-     incisa, due pagine divise dalla gola (l'ombra al centro), i
-     bordi dei fogli impilati sotto, le testatine in maiuscoletto e
-     il filo di pagina in fondo. Le categorie sono i segnalibri
-     nastro: sporgono dalla copertina, hanno la punta a V tagliata
-     in fondo e la sfumatura della stoffa; quello scelto scende di
-     più e si colora. A sinistra l'indice della categoria, a destra
-     il capitolo aperto; finché non si sceglie niente, a destra c'è
-     il tassello ex libris. Nessun titolo sopra: i segnalibri già
-     dicono che cosa c'è nel libro. */
-  var griffe = "";
-  Q.CATEGORIE.forEach(function (c2) {
-    var attiva = c2.id === Q.pfadTab();
-    var n = Q.PERCORSO.filter(function (r) { return r.cat === c2.id; }).length;
-    griffe += '<button type="button" role="tab" aria-selected="' + attiva + '" data-tip="' + Q.esc(c2.titolo) + '"' +
-      ' onclick="Q.waehlePfadTab(\'' + c2.id + '\')"' +
-      ' style="display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;' +
-      'font-family:inherit;font-weight:600;font-size:16px;text-align:center;width:126px;height:150px;box-sizing:border-box;' +
-      'padding:' + (attiva ? "32px 10px 44px" : "15px 8px 56px") + ';cursor:pointer;border:none;' +
-      'margin-top:' + (attiva ? "-42px" : "-32px") + ';align-self:flex-start;' +
-      'position:relative;z-index:2;' +
-      'clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 13px),0 100%);' +
-      'background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 16%,rgba(0,0,0,0) 72%,rgba(0,0,0,.18)),' +
-      'linear-gradient(90deg,rgba(0,0,0,.20),rgba(255,255,255,.10) 22%,rgba(0,0,0,0) 45%,rgba(0,0,0,0) 60%,rgba(255,255,255,.10) 80%,rgba(0,0,0,.20)),' + (attiva ? "var(--accent)" : "var(--card)") + ';"' +
-      'color:' + (attiva ? "var(--accent-ink)" : "var(--ink)") + ';">' +
-      '<svg viewBox="0 0 18 8" aria-hidden="true" style="position:absolute;top:0;left:50%;transform:translateX(-50%);width:18px;height:8px;pointer-events:none"><path d="M0 0 H18 L9 8 Z" fill="var(--bg)"/></svg>' +
-      '<span style="display:inline-flex;width:16px;height:16px">' + (c2.icona || "") + "</span>" +
-      '<span style="line-height:1.2">' + Q.esc(c2.titolo) + "</span>" +
-      '<span style="font-size:11px;font-weight:400;padding:1px 8px;border-radius:999px;' +
-      'background:' + (attiva ? "var(--accent-ink)" : "var(--line)") + ";color:" + (attiva ? "var(--accent)" : "var(--ink)") + ';">' + n + "</span></button>";
-  });
+  /* Il percorso è un libro vero; la meccanica (copertina, pagine,
+     gola, nastri, testatine) sta in core/js/libro.js, uguale per
+     ogni quaderno. Qui si scrivono solo le due pagine, nelle
+     parole di questa lingua: a sinistra l'indice della categoria,
+     a destra il capitolo aperto — o il tassello ex libris. */
+  var cat = Q.CATEGORIE.filter(function (c) { return c.id === Q.pfadTab(); })[0] || Q.CATEGORIE[0];
+  var argomenti = Q.PERCORSO.filter(function (r) { return r.cat === cat.id; });
+  var gruppi = Q.gruppiDi(cat.id);
+  var espandi = "";
+  if (gruppi) {
+    espandi = '<button class="btn' + (Q.tuttiGruppiAperti(cat.id) ? "" : " ghost") + '" style="font-size:12.5px;padding:5px 12px;margin:0" onclick="Q.espandiGruppi(\'' + cat.id + '\')">Espandi tutto</button>';
+  }
 
   var renderArgomenti = function (lista) {
     var h = "";
@@ -837,20 +805,7 @@ Q.viewPercorso = function () {
     return h;
   };
 
-  /* Le categorie stanno nei segnalibri in cima; qui solo il
-     contenuto della categoria scelta. */
-  var cat = Q.CATEGORIE.filter(function (c) { return c.id === Q.pfadTab(); })[0] || Q.CATEGORIE[0];
-  var argomenti = Q.PERCORSO.filter(function (r) { return r.cat === cat.id; });
-  var gruppi = Q.gruppiDi(cat.id);
-  var espandi = "";
-  if (gruppi) {
-    espandi = '<button class="btn' + (Q.tuttiGruppiAperti(cat.id) ? "" : " ghost") + '" style="font-size:12.5px;padding:5px 12px;margin:0" onclick="Q.espandiGruppi(\'' + cat.id + '\')">Espandi tutto</button>';
-  }
-
-  /* Pagina sinistra: l'indice della categoria aperta. */
-  var sinistra = '<div class="foglio foglio-sin">' +
-    '<div class="testatina"><i></i><span>Quaderno · Percorso</span><i></i></div>' +
-    '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px">' +
+  var indice = '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px">' +
     '<p class="cat-sub" style="margin:0;flex:1 1 220px">' + Q.esc(cat.sotto) + "</p>" +
     espandi + "</div>" +
     (cat.literatur ? '<p class="cat-sub" style="margin:-4px 0 10px;font-size:12.5px;opacity:.85"><b>Letteratura:</b> ' + Q.esc(cat.literatur).replace(/\|/g, " · ") + "</p>" : "");
@@ -859,76 +814,32 @@ Q.viewPercorso = function () {
       var dentro = argomenti.filter(function (r) { return r.gruppo === g.id; });
       if (!dentro.length) return;
       var gAp = Q.gruppoAperto(g.id);
-      sinistra += '<h5 class="grp-h" onclick="Q.toggleGruppo(\'' + g.id + '\')">' + Q.esc(g.titolo) +
+      indice += '<h5 class="grp-h" onclick="Q.toggleGruppo(\'' + g.id + '\')">' + Q.esc(g.titolo) +
         '<span class="cat-n">' + dentro.length + '</span><span class="cat-fre">' + (gAp ? "▾" : "▸") + "</span></h5>";
-      if (gAp) sinistra += renderArgomenti(dentro);
+      if (gAp) indice += renderArgomenti(dentro);
     });
   } else {
-    sinistra += renderArgomenti(argomenti);
+    indice += renderArgomenti(argomenti);
   }
-  sinistra += '<div class="filo-pagina"><i></i><span>❦</span><i></i></div></div>';
 
-  /* Pagina destra: il capitolo aperto, con il titolo da capitolo
-     (centrato, col fiorone sotto); finché non si sceglie niente, il
-     tassello ex libris tiene il posto. */
   var scelta = null;
   argomenti.forEach(function (r) { if (r.chiave === Q.ui().aperta) scelta = r; });
-  var destra = '<div class="foglio foglio-des">' +
-    '<div class="testatina"><i></i><span>' + Q.esc(scelta ? scelta.titolo : cat.titolo) + "</span><i></i></div>";
+  var capitolo = "";
   if (scelta) {
     var ls = Q.lezioniDiArgomento(scelta.chiave);
-    destra += '<div class="capo"><h4>' + Q.esc(scelta.titolo) + '</h4><div class="capo-filo">❦</div></div>';
-    ls.forEach(function (x, ord) { destra += Q.corpoLezione(x, scelta.chiave, ls.length > 1, ord); });
-    if (!ls.length) destra += '<p class="hint" style="margin:6px 0 0">Per questo argomento non c\'è ancora nessuna lezione importata.</p>';
+    capitolo += Q.libroCapo(scelta.titolo);
+    ls.forEach(function (x, ord) { capitolo += Q.corpoLezione(x, scelta.chiave, ls.length > 1, ord); });
+    if (!ls.length) capitolo += '<p class="hint" style="margin:6px 0 0">Per questo argomento non c\'è ancora nessuna lezione importata.</p>';
   } else {
-    destra += '<div class="tassello"><div class="tassello-orn">❦</div><b>Quaderno</b>' +
-      '<p class="hint" style="margin:8px 0 0">' + Q.i("Clicca a sinistra una lezione, per vederne il contenuto qui.") + "</p></div>";
+    capitolo += Q.libroTassello("Quaderno", Q.i("Clicca a sinistra una lezione, per vederne il contenuto qui."));
   }
-  destra += '<div class="filo-pagina"><i></i><span>❦</span><i></i></div></div>';
 
-  var css =
-    ".libro{position:relative}" +
-    ".libro-quaderno{position:relative;border-radius:16px;padding:0 16px 20px;" +
-    "background:linear-gradient(150deg,rgba(0,0,0,.30),rgba(0,0,0,.12)),linear-gradient(160deg,var(--line),var(--bg-soft));" +
-    "box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -3px 9px rgba(0,0,0,.22),0 14px 34px rgba(0,0,0,.22)}" +
-    ".libro-quaderno::before{content:'';position:absolute;inset:6px;border-radius:12px;pointer-events:none;border:1px solid var(--accent);opacity:.5}" +
-    ".libro-fogli{position:relative;display:flex;align-items:stretch;background:var(--card);border-radius:3px 9px 9px 3px;" +
-    "box-shadow:0 3px 8px rgba(0,0,0,.3),0 14px 34px rgba(0,0,0,.26)}" +
-    ".libro-fogli::after{content:'';position:absolute;left:14px;right:14px;bottom:-5px;height:5px;border-radius:0 0 7px 7px;" +
-    "background:repeating-linear-gradient(0deg,var(--line) 0 1px,var(--card) 1px 2.5px);opacity:.95}" +
-    ".foglio{flex:1 1 0;min-width:0;padding:16px 20px 20px;position:relative}" +
-    ".foglio-sin{border-radius:8px 0 0 8px}" +
-    ".foglio-des{border-radius:0 8px 8px 0}" +
-    ".foglio-sin::after{content:'';position:absolute;top:0;right:0;bottom:0;width:30px;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,.13))}" +
-    ".foglio-des::before{content:'';position:absolute;top:0;left:0;bottom:0;width:30px;pointer-events:none;background:linear-gradient(270deg,rgba(0,0,0,0),rgba(0,0,0,.13))}" +
-    ".cervo{flex:0 0 14px;background:linear-gradient(90deg,rgba(0,0,0,.26),rgba(0,0,0,.07) 45%,rgba(0,0,0,.07) 55%,rgba(0,0,0,.26))}" +
-    ".testatina{display:flex;align-items:center;gap:10px;margin:2px 0 12px;color:var(--ink);opacity:.62;font-family:var(--schrift-h,Georgia,serif);font-size:11.5px;letter-spacing:.18em;text-transform:uppercase}" +
-    ".testatina i{flex:1;height:1px;background:linear-gradient(90deg,rgba(0,0,0,0),var(--line))}" +
-    ".testatina i:last-child{background:linear-gradient(90deg,var(--line),rgba(0,0,0,0))}" +
-    ".testatina span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
-    ".capo{text-align:center;margin:2px 0 16px}" +
-    ".capo h4{margin:0;font-family:var(--schrift-h,Georgia,serif);font-size:21px;font-weight:normal;color:var(--ink)}" +
-    ".capo-filo{margin-top:7px;color:var(--accent);font-size:13px}" +
-    ".filo-pagina{display:flex;align-items:center;gap:10px;margin-top:16px;color:var(--ink);opacity:.55;font-size:12px;font-family:var(--schrift-h,Georgia,serif)}" +
-    ".filo-pagina i{flex:1;height:1px;background:linear-gradient(90deg,rgba(0,0,0,0),var(--line))}" +
-    ".filo-pagina i:last-child{background:linear-gradient(90deg,var(--line),rgba(0,0,0,0))}" +
-    ".tassello{border:1.5px solid var(--muted);border-radius:8px;padding:26px 18px 22px;margin:26px auto 0;max-width:320px;text-align:center;background:var(--bg-soft);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 3px 10px rgba(0,0,0,.12)}" +
-    ".tassello-orn{color:var(--accent);font-size:18px;margin-bottom:6px}" +
-    ".tassello b{font-family:var(--schrift-h,Georgia,serif);font-size:20px;font-weight:normal;letter-spacing:.08em;color:var(--ink)}" +
-    "@media (max-width:760px){" +
-    ".libro-fogli{flex-direction:column}" +
-    ".cervo{flex:0 0 10px;background:linear-gradient(180deg,rgba(0,0,0,.17),rgba(0,0,0,.05) 45%,rgba(0,0,0,.05) 55%,rgba(0,0,0,.17))}" +
-    ".foglio-sin::after,.foglio-des::before{display:none}" +
-    ".foglio{padding:14px 14px 18px}" +
-    "}";
-
-  html += '<style>' + css + "</style>";
+  html += '<style>' + Q.libroCSS() + "</style>";
   html += '<div class="card">';
   html += Q.LEZIONI.length ? "" : '<p class="hint">' + Q.i("Le lezioni aggiunte compariranno nel libro, sotto i loro argomenti.") + "</p>";
-  html += '<div class="libro"><div class="libro-quaderno">' +
-    '<div role="tablist" style="display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap;row-gap:30px;padding:0 12px">' + griffe + "</div>" +
-    '<div class="libro-fogli">' + sinistra + '<div class="cervo" aria-hidden="true"></div>' + destra + "</div>" +
-    "</div></div>";
+  html += Q.libro(Q.libroNastri(),
+    Q.libroPagina("sin", Q.libroTestatina("Quaderno · Percorso"), indice),
+    Q.libroPagina("des", Q.libroTestatina(scelta ? scelta.titolo : cat.titolo), capitolo));
   return html + "</div>";
 };
 

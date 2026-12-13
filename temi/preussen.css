@@ -1,0 +1,19 @@
+/*    TEMA: PREUSSEN (variabili e ritocchi).
+   La struttura comune sta in core/css/base-*.css; qui solo le
+   variabili del tema. */
+:root {
+  color-scheme: only light;
+  --bg: #1c2433;
+  --bg-soft: #161d29;
+  --card: #222c3d;
+  --ink: #dde5ef;
+  --muted: #93a1b5;
+  --line: #33415a;
+  --accent: #d4a94f;
+  --accent-ink: #241c08;
+  --verde: #7fae8f;
+  --rosso: #c47878;
+  --blu: #8ba0b8;
+  --font-titel: "Cinzel", "Palatino Linotype", Palatino, Georgia, serif;
+  --flag: linear-gradient(90deg, #1a1a1a, #dd0000, #ffce00);
+}

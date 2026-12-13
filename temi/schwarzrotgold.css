@@ -1,0 +1,43 @@
+/*    TEMA: SCHWARZROTGOLD (variabili e ritocchi).
+   La struttura comune sta in core/css/base-*.css; qui solo le
+   variabili del tema e le sue regole proprie. */
+:root {
+  color-scheme: only light;
+  --bg: #f1e3bd;
+  --bg-soft: #e9d59f;
+  --card: #f9efd3;
+  --ink: #17130d;
+  --muted: #6d5a28;
+  --line: #d6bc72;
+  --accent: #8f0d0d;
+  --accent-ink: #e8b923;
+  --verde: #3f6e3a;
+  --rosso: #c01212;
+  --blu: #3a4a6a;
+  --flag: linear-gradient(90deg, #17130d, #c01212, #e8b923);
+  --font-titel: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+header { background: #17130d; border-bottom: 4px solid; border-image: var(--flag) 1; padding: 14px 28px 10px; }
+
+
+header h1 { font-family: var(--font-titel, Georgia, serif); font-size: clamp(38px, 6vw, 50px); line-height: 1.05; letter-spacing: .02em; display: inline; color: #e8b923; }
+
+
+header h1::after { content: "."; color: #c01212; }
+
+
+
+nav { display: flex; flex-wrap: wrap; gap: 2px; background: #17130d; padding: 0 16px; border-bottom: 1px solid #17130d; }
+
+
+nav button {
+  background: none; border: none; border-bottom: 3px solid transparent; color: #c9b268;
+  padding: 14px 16px; font-size: 16px; cursor: pointer; font-family: inherit; margin-bottom: -1px;
+}
+
+
+nav button:hover { color: #e8b923; }
+
+
+nav button.active { color: #e8b923; border-bottom: 3px solid; border-image: var(--flag) 1; }

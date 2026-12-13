@@ -1,0 +1,19 @@
+/*    TEMA: SALVIA (variabili e ritocchi).
+   La struttura comune sta in core/css/base-*.css; qui solo le
+   variabili del tema. */
+:root {
+  --bg: #e6e4d8;
+  --bg-soft: #dcdfd0;
+  --card: #eff0e5;
+  --ink: #33382c;
+  --muted: #6f7464;
+  --line: #c2c4b0;
+  --accent: #6e7f5e;
+  --accent-ink: #f2f3ea;
+  --verde: #5c7a4f;
+  --rosso: #a8543c;
+  --blu: #5f7a96;
+  --flag: linear-gradient(90deg, #0d8a46, #f5f2ec, #c8383d);
+  color-scheme: only light;
+  --font-titel: Georgia, serif;
+}

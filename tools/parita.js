@@ -72,29 +72,49 @@ console.log("Lingue:");
   }
 });
 
-/* ---------- 3b. ogni tema dell'elenco ha il suo file ---------- */
+/* ---------- 3b. il registro dei temi e i suoi file ---------- */
 console.log("Temi:");
-[["it", "core/js/app.js", "it"], ["de", "de/app/js/app.js", "de"]].forEach(function (coppia) {
-  var js = fs.readFileSync(path.join(RADICE, coppia[1]), "utf8");
-  var file = js.match(/file: "([^"]+)"/g) || [];
-  ok(file.length > 0, coppia[0] + ": elenco temi trovato (" + file.length + " temi)");
-  file.forEach(function (m) {
-    var rel = m.match(/file: "([^"]+)"/)[1].replace(/\?v=[0-9]+$/, "");
-    var esiste = fs.existsSync(path.join(RADICE, coppia[2], rel));
-    ok(esiste, coppia[0] + "/" + rel + (esiste ? "" : "  MANCANTE!"));
-  });
-});
+{
+  var reg = path.join(RADICE, "core", "js", "temi.js");
+  ok(fs.existsSync(reg), "core/js/temi.js esiste");
+  var libro = path.join(RADICE, "core", "js", "libro.js");
+  ok(fs.existsSync(libro), "core/js/libro.js esiste");
+  if (fs.existsSync(reg)) {
+    var js = fs.readFileSync(reg, "utf8");
+    var file = js.match(/file: "([^"]+)"/g) || [];
+    ok(file.length >= 30, "registro temi: " + file.length + " temi (almeno 30)");
+    file.forEach(function (m) {
+      var ass = m.match(/file: "([^"]+)"/)[1].replace(/\?v=[0-9]+$/, "");
+      var esiste = fs.existsSync(path.join(RADICE, ass.replace(/^\//, "")));
+      ok(esiste, ass + (esiste ? "" : "  MANCANTE!"));
+    });
+    ["core/css/base-it.css", "core/css/base-de.css"].forEach(function (b) {
+      ok(fs.existsSync(path.join(RADICE, b)), b + " esiste");
+    });
+    [["it/index.html", "base-it.css"], ["de/index.html", "base-de.css"]].forEach(function (c) {
+      var h = fs.existsSync(path.join(RADICE, c[0])) ? fs.readFileSync(path.join(RADICE, c[0]), "utf8") : "";
+      ok(h.indexOf("../core/js/temi.js") !== -1, c[0] + " aggancia ../core/js/temi.js");
+      ok(h.indexOf("../core/js/libro.js") !== -1, c[0] + " aggancia ../core/js/libro.js");
+      ok(h.indexOf("../core/css/" + c[1]) !== -1, c[0] + " carica " + c[1]);
+      ok(h.indexOf("/fonts/schriften.css") !== -1, c[0] + " carica /fonts/schriften.css");
+      ok(h.indexOf("/temi/") !== -1, c[0] + " carica il tema da /temi/");
+    });
+    ok(!fs.existsSync(path.join(RADICE, "it", "app", "styles")), "it/app/styles non c'e piu (temi in /temi)");
+    ok(!fs.existsSync(path.join(RADICE, "de", "app", "styles")), "de/app/styles non c'e piu (temi in /temi)");
+  }
+}
 
 /* ---------- 4. font condivisi ---------- */
 console.log("Font:");
 ok(fs.existsSync(path.join(RADICE, "fonts")), "fonts/ alla radice");
-[["it", "app/styles/schriften.css"], ["de", "app/styles/schriften.css"]].forEach(function (coppia) {
-  var css = path.join(RADICE, coppia[0], coppia[1]);
-  if (fs.existsSync(css)) {
-    ok(fs.readFileSync(css, "utf8").indexOf('"/fonts/') !== -1,
-       coppia[0] + " usa i font assoluti /fonts/ condivisi");
+{
+  var sc = path.join(RADICE, "fonts", "schriften.css");
+  ok(fs.existsSync(sc), "fonts/schriften.css esiste (unica copia)");
+  if (fs.existsSync(sc)) {
+    ok(fs.readFileSync(sc, "utf8").indexOf('"/fonts/') !== -1,
+       "schriften.css usa i font assoluti /fonts/ condivisi");
   }
-});
+}
 
 /* ---------- 5. reindirizzi e intestazioni ---------- */
 console.log("Radice:");

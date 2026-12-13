@@ -1,0 +1,19 @@
+/*    TEMA: RUGGINE (variabili e ritocchi).
+   La struttura comune sta in core/css/base-*.css; qui solo le
+   variabili del tema. */
+:root {
+  --bg: #241713;
+  --bg-soft: #1d120e;
+  --card: #2e1e18;
+  --ink: #ecdccc;
+  --muted: #b39a86;
+  --line: #4a332a;
+  --accent: #c9703f;
+  --accent-ink: #24130a;
+  --verde: #a3b86a;
+  --rosso: #d07a6e;
+  --blu: #8ba0b8;
+  --flag: linear-gradient(90deg, #0d8a46, #f5f2ec, #c8383d);
+  color-scheme: only light;
+  --font-titel: Georgia, serif;
+}

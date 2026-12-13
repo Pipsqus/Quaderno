@@ -1,0 +1,27 @@
+/*    TEMA: HERBST (variabili e ritocchi).
+   La struttura comune sta in core/css/base-*.css; qui solo le
+   variabili del tema e le sue regole proprie. */
+:root {
+  color-scheme: only light;
+  --bg: #20180d;
+  --bg-soft: #19120a;
+  --card: #291f12;
+  --ink: #ecdcbc;
+  --muted: #a38c62;
+  --line: #473620;
+  --accent: #d98e3a;
+  --accent-ink: #241605;
+  --verde: #93a45c;
+  --rosso: #cc6a3e;
+  --blu: #7d92a8;
+  --flag: linear-gradient(90deg, #1a1a1a, #dd0000, #ffce00);
+  --font-titel: "Bell MT", Baskerville, "Baskerville Old Face", Georgia, serif;
+}
+
+/* ---------- Herbst: ein Eichhoernchen am linken Rand, hinter den
+   Karten (z-index -1), mit einem Eichchen vor der Nase ---------- */
+body::after {
+  content: ""; position: fixed; left: 14px; bottom: -4px; width: 92px; height: 96px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M34 92C10 84 2 52 18 34 28 22 46 20 46 32 46 42 32 44 32 58 32 72 44 80 58 86Z' fill='%237a5230'/%3E%3Cpath d='M40 92C40 72 52 60 62 60 74 60 80 70 80 80L80 92Z' fill='%238a5f35'/%3E%3Cpath d='M58 64C56 52 64 44 74 46 82 48 84 56 80 62 76 68 64 70 58 64Z' fill='%238a5f35'/%3E%3Cpath d='M62.4 50.9Q60 41.5 64.1 40.7L68.8 42.2 69 48.5Z' fill='%236d4a26'/%3E%3Ccircle cx='74' cy='53' r='1.8' fill='%23241a0e'/%3E%3Ccircle cx='81' cy='59' r='1.4' fill='%23241a0e'/%3E%3Cellipse cx='90' cy='89' rx='4' ry='5' fill='%239c6b33'/%3E%3Cpath d='M86 86Q90 82 94 86Z' fill='%236d4a26'/%3E%3C/svg%3E") no-repeat left bottom / contain;
+  opacity: .8; pointer-events: none; z-index: -1;
+}

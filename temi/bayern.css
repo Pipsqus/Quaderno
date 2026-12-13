@@ -1,0 +1,44 @@
+/*    TEMA: BAYERN (variabili e ritocchi).
+   La struttura comune sta in core/css/base-*.css; qui solo le
+   variabili del tema e le sue regole proprie. */
+:root {
+  color-scheme: only light;
+  --bg: #edf3fb;
+  --bg-soft: #e2ecf8;
+  --card: #f9fbff;
+  --ink: #1c2c46;
+  --muted: #647590;
+  --line: #c2d3ea;
+  --accent: #2657a8;
+  --accent-ink: #f4f8ff;
+  --verde: #3a6e50;
+  --rosso: #b03a3a;
+  --blu: #2657a8;
+  --flag: linear-gradient(90deg, #1a1a1a, #dd0000, #ffce00);
+  --font-titel: "Goudy Old Style", Goudy, "Palatino Linotype", Georgia, serif;
+}
+
+/* ---------- Bayern: rombi ---------- */
+header, nav {
+  background: repeating-conic-gradient(from 45deg, #d8e6f8 0% 25%, #f6faff 0% 50%) 0 0 / 44px 44px;
+}
+
+
+header { border-bottom: 1px solid #9db8dc; }
+
+
+header h1::after { content: "\25C6"; color: #2657a8; font-size: 15px; vertical-align: 3px; }
+
+
+nav { border-bottom: 1px solid #9db8dc; }
+
+
+nav button { background: rgba(246, 250, 255, .6); border-radius: 8px 8px 0 0; }
+
+
+nav button.active { background: rgba(255, 255, 255, .92); border-bottom: 3px solid #2657a8; border-image: none; }
+
+
+.card::before { content: ""; display: block; height: 9px; margin: -22px -22px 15px;
+  background: repeating-conic-gradient(from 45deg, #c4d6ee 0% 25%, #f6faff 0% 50%) 0 0 / 15px 15px;
+  border-radius: 13px 13px 0 0; }

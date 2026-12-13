@@ -1,0 +1,58 @@
+/*    TEMA: STERNWARTE (variabili e ritocchi).
+   La struttura comune sta in core/css/base-*.css; qui solo le
+   variabili del tema e le sue regole proprie. */
+:root {
+  color-scheme: only light;
+  --bg: #14121f;
+  --bg-soft: #100e1a;
+  --card: #1b1830;
+  --ink: #e8e4f0;
+  --muted: #9d96ba;
+  --line: #302b4d;
+  --accent: #d4b05f;
+  --accent-ink: #1a1526;
+  --verde: #86b08f;
+  --rosso: #c47f78;
+  --blu: #8fa3c4;
+  --flag: linear-gradient(90deg, #1a1a1a, #dd0000, #ffce00);
+  --font-titel: Optima, "Optima Nova", "Segoe UI", "Avenir Next", sans-serif;
+}
+
+header h1::after { content: " ✦"; color: var(--accent); font-size: 20px; vertical-align: 4px; }
+
+
+
+/* ---------- Sternwarte: Sternenhimmel hinter allem, eine
+   Konstellation links unten, ein kleiner Stern an jeder Karte.
+   Alles nur gemalte Punkte, keine Animation. ---------- */
+body::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1;
+  background-image:
+    radial-gradient(1px 1px at 22px 34px, rgba(232,228,240,.9), transparent 1.6px),
+    radial-gradient(1px 1px at 108px 92px, rgba(212,176,95,.85), transparent 1.6px),
+    radial-gradient(1.4px 1.4px at 188px 42px, rgba(232,228,240,.7), transparent 2.1px),
+    radial-gradient(.8px .8px at 68px 148px, rgba(232,228,240,.55), transparent 1.2px),
+    radial-gradient(1px 1px at 242px 172px, rgba(157,150,186,.75), transparent 1.6px),
+    radial-gradient(1.2px 1.2px at 310px 60px, rgba(212,176,95,.6), transparent 1.8px);
+  background-size: 280px 280px, 340px 340px, 430px 430px, 260px 260px, 380px 380px, 520px 520px;
+  opacity: .45;
+}
+
+
+
+/* die Konstellation: fuenf Sterne, gestrichelt verbunden */
+body::after {
+  content: ""; position: fixed; left: 12px; bottom: 8px; width: 150px; height: 120px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='120' viewBox='0 0 150 120'%3E%3Cpath d='M14 96 44 62 78 78 108 34 138 52' fill='none' stroke='%23d4b05f' stroke-width='1' stroke-dasharray='2 5' opacity='.5'/%3E%3Ccircle cx='14' cy='96' r='2.2' fill='%23d4b05f' opacity='.8'/%3E%3Ccircle cx='44' cy='62' r='1.6' fill='%23e8e4f0' opacity='.7'/%3E%3Ccircle cx='78' cy='78' r='2.4' fill='%23d4b05f' opacity='.85'/%3E%3Ccircle cx='108' cy='34' r='1.6' fill='%23e8e4f0' opacity='.7'/%3E%3Ccircle cx='138' cy='52' r='2' fill='%23d4b05f' opacity='.8'/%3E%3C/svg%3E") no-repeat center / contain;
+  pointer-events: none; z-index: -1;
+}
+
+
+
+.card { position: relative; }
+
+
+.card::after {
+  content: "✦"; position: absolute; top: 8px; right: 14px;
+  color: var(--accent); font-size: 13px; opacity: .5; pointer-events: none;
+}

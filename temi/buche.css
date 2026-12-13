@@ -1,0 +1,60 @@
+/*    TEMA: BUCHE (variabili e ritocchi).
+   La struttura comune sta in core/css/base-*.css; qui solo le
+   variabili del tema e le sue regole proprie. */
+:root {
+  color-scheme: only light;
+  --bg: #e3e6cf;
+  --bg-soft: #d8dfc2;
+  --card: #edefdc;
+  --ink: #2c2a24;
+  --muted: #75805f;
+  --line: #ccd7b2;
+  --accent: #9c3b2e;
+  --accent-ink: #f8f3e8;
+  --verde: #4e7a34;
+  --rosso: #b04a3a;
+  --blu: #4a6f8a;
+  --font-titel: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --flag: linear-gradient(90deg, #1a1a1a, #dd0000, #ffce00);
+}
+
+/* ---------- Buche: foglie e corteccia ---------- */
+header { position: relative; background: linear-gradient(180deg, #e7ead6, #d9e1c4); border-bottom: 1px solid #b6c694; }
+
+
+header h1::after {
+  content: ""; display: inline-block; vertical-align: baseline;
+  width: 16px; height: 9px; margin-left: 7px; margin-bottom: 1px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 14'%3E%3Cpath d='M1 7C6 1 20 1 27 7 20 13 6 13 1 7Z' fill='%234e7a34'/%3E%3Cpath d='M1 7h26' stroke='%23355123' stroke-width='1'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+
+
+header::after {
+  content: ""; display: block; height: 14px; margin-top: 10px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14' viewBox='0 0 28 14'%3E%3Cpath d='M1 7C6 1 20 1 27 7 20 13 6 13 1 7Z' fill='%234e7a34'/%3E%3Cpath d='M1 7h26' stroke='%23355123' stroke-width='1'/%3E%3C/svg%3E") repeat-x left center / auto 14px;
+  opacity: .85;
+}
+
+
+body {
+  background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cg fill='%234e7a34' fill-opacity='.07'%3E%3Cpath d='M1 7C6 1 20 1 27 7 20 13 6 13 1 7Z' transform='translate(34 36) rotate(24)'/%3E%3Cpath d='M1 7C6 1 20 1 27 7 20 13 6 13 1 7Z' transform='translate(140 128) rotate(-28) scale(1.4)'/%3E%3Cpath d='M1 7C6 1 20 1 27 7 20 13 6 13 1 7Z' transform='translate(84 196) rotate(75) scale(.9)'/%3E%3C/g%3E%3C/svg%3E") repeat;
+}
+
+
+.card h3::after {
+  content: ""; display: inline-block; width: 18px; height: 10px; margin-left: 10px; vertical-align: 2px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14' viewBox='0 0 28 14'%3E%3Cpath d='M1 7C6 1 20 1 27 7 20 13 6 13 1 7Z' fill='%234e7a34'/%3E%3Cpath d='M1 7h26' stroke='%23355123' stroke-width='1'/%3E%3C/svg%3E") no-repeat center / contain;
+  opacity: .8;
+}
+
+
+.grammar-item { border-left-color: var(--verde); }
+
+
+.session-lesson { border-left-color: var(--verde); }
+
+
+.lessico { border-bottom-color: var(--verde); }
+
+
+.vocab-row .it { color: #52652f; }
