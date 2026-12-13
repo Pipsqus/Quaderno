@@ -325,12 +325,28 @@ Q._temaAttivo = Q._temaAttivo || Q.TEMI[0].id;
 Q.applicaTema = function (id) {
   var t = Q.TEMI[0];
   Q.TEMI.forEach(function (x) { if (x.id === id) t = x; });
-  var link = document.getElementById("tema-css");
-  if (!link) return;
+  var vecchio = document.getElementById("tema-css");
+  if (!vecchio) return;
+  /* Cambiare l'href sul <link> già caricato è fragile: Firefox a
+     volte non spara onload (foglio già in cache) o lo spara prima
+     che il foglio valga davvero, e i colori restano quelli di prima
+     fino al clic dopo. Si fa nascere un <link> nuovo: ogni browser
+     lo carica davvero e ridisegna la pagina al primo clic. */
+  var sparito = false;
+  var arrivato = function () {
+    if (sparito) return;
+    sparito = true;
+    Q._temaAttivo = id;
+    if (Q.render) Q.render();
+  };
+  var link = document.createElement("link");
+  link.id = "tema-css";
+  link.rel = "stylesheet";
   /* Il foglio del tema non arriva? (deploy vecchio, file assente,
      cache marcia) Niente pagina senza stili: si torna al tema che
      c'era prima, e la campanella spiega il perché. */
   link.onerror = function () {
+    sparito = true;
     link.onerror = null;
     var prima = Q.TEMI.filter(function (x) { return x.id === Q._temaAttivo; })[0] || Q.TEMI[0];
     link.setAttribute("href", prima.file);
@@ -338,16 +354,19 @@ Q.applicaTema = function (id) {
     if (Q.notifica) Q.notifica("Il tema non è arrivato: il file non c'è sul sito. Probabilmente basta ripubblicare l'app.");
     if (Q.renderTemi) Q.renderTemi();
   };
-  /* Il foglio è arrivato davvero: si ridisegna tutto, così i colori
-     valgono al primo clic (e niente layout forzato mentre il foglio
-     è ancora in viaggio, che a Firefox non piace). */
-  link.onload = function () {
-    link.onload = null;
-    link.onerror = null;
-    Q._temaAttivo = id;
-    if (Q.render) Q.render();
-  };
+  link.onload = function () { link.onload = null; arrivato(); };
+  var tentativi = 0;
+  (function guarda() {
+    if (sparito) return;
+    var pronto = false;
+    try { pronto = !!(link.sheet && link.sheet.cssRules); } catch (e) { pronto = true; }
+    if (pronto) { arrivato(); return; }
+    if (++tentativi > 400) return; /* dieci secondi, poi si lascia perdere */
+    setTimeout(guarda, 25);
+  })();
   link.setAttribute("href", t.file);
+  vecchio.parentNode.insertBefore(link, vecchio);
+  vecchio.parentNode.removeChild(vecchio);
 };
 /* Il blocco :root del tema attivo, preso dal foglio caricato:
    serve alle pagine aperte a parte (la lezione in una nuova

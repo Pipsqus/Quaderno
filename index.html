@@ -16,18 +16,22 @@
   .tela.destra { right: 0; transform: scaleX(-1); }
   .filo { position: absolute; top: 0; left: 50%; width: 1px; height: 90px; background: rgba(90,80,60,.25); }
   .filo svg { position: absolute; top: 88px; left: -9px; }
-  h1 { font-size: 40px; letter-spacing: .04em; margin: 0 0 4px; }
-  p.sub { color: #8a8272; margin: 0 0 36px; font-size: 16px; }
+  h1 { font-size: 40px; letter-spacing: .04em; margin: 0 0 40px; }
   .carte { display: flex; gap: 26px; flex-wrap: wrap; justify-content: center; position: relative; z-index: 1; }
-  a.carta { display: block; width: 240px; box-sizing: border-box; padding: 28px 22px; border-radius: 16px;
-            text-decoration: none; color: inherit; background: #ece7dc; border: 1px solid #d8d2c0;
+  a.carta { display: block; width: 250px; box-sizing: border-box; padding: 34px 24px; border-radius: 16px;
+            text-decoration: none; color: inherit; position: relative; overflow: hidden;
+            border: 1px solid rgba(90,80,60,.28);
             transition: box-shadow .15s ease, border-color .15s ease; }
-  a.carta:hover { box-shadow: 0 0 0 3px #fff8e0, 0 6px 22px rgba(0,0,0,.14); border-color: #e0b64f; }
-  .banda { height: 6px; border-radius: 3px; margin-bottom: 16px; }
-  a.carta.it .banda { background: linear-gradient(90deg, #0d8a46, #f5f2ec, #c8383d); }
-  a.carta.de .banda { background: linear-gradient(90deg, #1a1a1a, #dd0000, #ffce00); }
-  a.carta b { display: block; font-size: 23px; margin-bottom: 6px; }
-  a.carta span { font-size: 15px; color: #8a8272; }
+  /* vetro smerigliato: la bandiera sotto, la nebbia sopra — il testo
+     resta scuro e leggibile su ogni striscia della bandiera */
+  a.carta::before { content: ""; position: absolute; inset: 0;
+            background: rgba(247,244,236,.6); -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px); }
+  a.carta:hover { box-shadow: 0 0 0 3px #fff8e0, 0 6px 22px rgba(0,0,0,.16); border-color: #e0b64f; }
+  a.carta.it { background: linear-gradient(115deg, #0d8a46, #f5f2ec 55%, #c8383d); }
+  a.carta.de { background: linear-gradient(115deg, #1a1a1a, #dd0000 55%, #ffce00); }
+  a.carta b, a.carta span { position: relative; }
+  a.carta b { display: block; font-size: 23px; margin-bottom: 6px; color: #2c2619; }
+  a.carta span { font-size: 15px; color: #5c5340; }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
@@ -73,10 +77,9 @@
     </svg>
   </div>
   <h1>Glossamer</h1>
-  <p class="sub">Due studi, una tela. Scegli la lingua:</p>
   <div class="carte">
-    <a class="carta it" href="it/"><div class="banda"></div><b>Quaderno</b><span>impara l'italiano</span></a>
-    <a class="carta de" href="de/"><div class="banda"></div><b>Notizbuch</b><span>lern Deutsch</span></a>
+    <a class="carta it" href="it/"><b>Quaderno</b><span>impara l'italiano</span></a>
+    <a class="carta de" href="de/"><b>Notizbuch</b><span>lern Deutsch</span></a>
   </div>
 </body>
 </html>

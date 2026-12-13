@@ -369,12 +369,32 @@ Q._temaAttivo = Q._temaAttivo || Q.TEMI[0].id;
 Q.applicaTema = function (id) {
   var t = Q.TEMI[0];
   Q.TEMI.forEach(function (x) { if (x.id === id) t = x; });
-  var link = document.getElementById("tema-css");
-  if (!link) { Q.schnee(); Q.laub(); Q.bretzel(); return; }
+  var alterLink = document.getElementById("tema-css");
+  if (!alterLink) { Q.schnee(); Q.laub(); Q.bretzel(); return; }
+  /* Den href am schon geladenen <link> zu ändern ist wackelig:
+     Firefox schießt onload manchmal gar nicht ab (Blatt im Cache)
+     oder zu früh, und die Farben bleiben die alten bis zum nächsten
+     Klick. Man lässt ein neues <link> geboren werden: jeder Browser
+     lädt es wirklich und malt die Seite gleich beim ersten Klick
+     neu. */
+  var weg = false;
+  var da = function () {
+    if (weg) return;
+    weg = true;
+    Q._temaAttivo = id;
+    if (Q.render) Q.render();
+    Q.schnee();
+    Q.laub();
+    Q.bretzel();
+  };
+  var link = document.createElement("link");
+  link.id = "tema-css";
+  link.rel = "stylesheet";
   /* Das Blatt des Themas kommt nicht an? (alter Deploy, fehlende
      Datei, alter Cache) Keine Seite ohne Stile: zurück zum Thema
      zuvor, und die Glocke sagt, warum. */
   link.onerror = function () {
+    weg = true;
     link.onerror = null;
     var alt = Q.TEMI.filter(function (x) { return x.id === Q._temaAttivo; })[0] || Q.TEMI[0];
     link.setAttribute("href", alt.file);
@@ -382,22 +402,19 @@ Q.applicaTema = function (id) {
     if (Q.notifica) Q.notifica("Das Thema ist nicht angekommen: die Datei fehlt auf der Seite. Wahrscheinlich reicht es, die App neu zu veröffentlichen.");
     if (Q.renderTemi) Q.renderTemi();
   };
-  /* Das Blatt ist wirklich da: alles neu zeichnen, damit die Farben
-     schon beim ersten Klick gelten (und kein erzwungenes Layout,
-     während das Blatt noch unterwegs ist — das mag Firefox nicht). */
-  link.onload = function () {
-    link.onload = null;
-    link.onerror = null;
-    Q._temaAttivo = id;
-    if (Q.render) Q.render();
-    Q.schnee();
-    Q.laub();
-    Q.bretzel();
-  };
+  link.onload = function () { link.onload = null; da(); };
+  var versuche = 0;
+  (function wache() {
+    if (weg) return;
+    var fertig = false;
+    try { fertig = !!(link.sheet && link.sheet.cssRules); } catch (e) { fertig = true; }
+    if (fertig) { da(); return; }
+    if (++versuche > 400) return; /* zehn Sekunden, dann aufhören */
+    setTimeout(wache, 25);
+  })();
   link.setAttribute("href", t.file);
-  Q.schnee();
-  Q.laub();
-  Q.bretzel();
+  alterLink.parentNode.insertBefore(link, alterLink);
+  alterLink.parentNode.removeChild(alterLink);
 };
 
 /* ---------- Schneefall: nur im Weihnachtsthema. Die Flocken sind
