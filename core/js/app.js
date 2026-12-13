@@ -338,7 +338,15 @@ Q.applicaTema = function (id) {
     if (Q.notifica) Q.notifica("Il tema non è arrivato: il file non c'è sul sito. Probabilmente basta ripubblicare l'app.");
     if (Q.renderTemi) Q.renderTemi();
   };
-  link.onload = function () { link.onload = null; link.onerror = null; Q._temaAttivo = id; };
+  /* Il foglio è arrivato davvero: si ridisegna tutto, così i colori
+     valgono al primo clic (e niente layout forzato mentre il foglio
+     è ancora in viaggio, che a Firefox non piace). */
+  link.onload = function () {
+    link.onload = null;
+    link.onerror = null;
+    Q._temaAttivo = id;
+    if (Q.render) Q.render();
+  };
   link.setAttribute("href", t.file);
 };
 /* Il blocco :root del tema attivo, preso dal foglio caricato:
@@ -366,8 +374,8 @@ Q.scegliTema = function (id) {
     Q.SCHRIFT_SLOTS.forEach(function (s) { localStorage.removeItem("quaderno-schrift-" + s.id); });
   } catch (e) {}
   Q.schriftenAnwenden();
-  Q.applicaTema(id);
   Q.render();
+  Q.applicaTema(id);
 };
 /* Il menu resta aperto dopo la scelta, per paragonare i temi:
    si chiude solo con un clic fuori, come la campanella. */

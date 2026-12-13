@@ -382,7 +382,18 @@ Q.applicaTema = function (id) {
     if (Q.notifica) Q.notifica("Das Thema ist nicht angekommen: die Datei fehlt auf der Seite. Wahrscheinlich reicht es, die App neu zu veröffentlichen.");
     if (Q.renderTemi) Q.renderTemi();
   };
-  link.onload = function () { link.onload = null; link.onerror = null; Q._temaAttivo = id; };
+  /* Das Blatt ist wirklich da: alles neu zeichnen, damit die Farben
+     schon beim ersten Klick gelten (und kein erzwungenes Layout,
+     während das Blatt noch unterwegs ist — das mag Firefox nicht). */
+  link.onload = function () {
+    link.onload = null;
+    link.onerror = null;
+    Q._temaAttivo = id;
+    if (Q.render) Q.render();
+    Q.schnee();
+    Q.laub();
+    Q.bretzel();
+  };
   link.setAttribute("href", t.file);
   Q.schnee();
   Q.laub();
@@ -517,8 +528,8 @@ Q.scegliTema = function (id) {
     Q.SCHRIFT_SLOTS.forEach(function (s) { localStorage.removeItem("notizbuch-schrift-" + s.id); });
   } catch (e) {}
   Q.schriftenAnwenden();
-  Q.applicaTema(id);
   Q.render();
+  Q.applicaTema(id);
 };
 /* Das Menü bleibt nach der Wahl offen, um die Themen zu
    vergleichen: es schließt nur mit einem Klick außerhalb, wie die
