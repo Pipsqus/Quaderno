@@ -767,15 +767,16 @@ Q.viewPercorso = function () {
 
   var html = avviso + noStore + noLezioni + benvenuto;
 
-  /* Il percorso sta come un libro: le categorie sono i suoi
-     segnalibri — sporgono dal bordo del libro e corrono lungo il
-     suo fianco in giù; quella scelta sporge di più e si colora.
-     Tutti i segnalibri sono larghi uguali e si arrotondano in
-     basso; l'incavo in cima lo dipingiamo come triangolo, così le
-     punte in basso restano rotonde. I segnalibri stanno sopra la
-     cornice degli argomenti, perché nessuna riga li tagli. Nessun
-     titolo sopra: i segnalibri stessi dicono che cosa c'è nel
-     libro. */
+  /* Il percorso è un libro vero: copertina di pelle con cornice
+     incisa, due pagine divise dalla gola (l'ombra al centro), i
+     bordi dei fogli impilati sotto, le testatine in maiuscoletto e
+     il filo di pagina in fondo. Le categorie sono i segnalibri
+     nastro: sporgono dalla copertina, hanno la punta a V tagliata
+     in fondo e la sfumatura della stoffa; quello scelto scende di
+     più e si colora. A sinistra l'indice della categoria, a destra
+     il capitolo aperto; finché non si sceglie niente, a destra c'è
+     il tassello ex libris. Nessun titolo sopra: i segnalibri già
+     dicono che cosa c'è nel libro. */
   var griffe = "";
   Q.CATEGORIE.forEach(function (c2) {
     var attiva = c2.id === Q.pfadTab();
@@ -784,10 +785,11 @@ Q.viewPercorso = function () {
       ' onclick="Q.waehlePfadTab(\'' + c2.id + '\')"' +
       ' style="display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;' +
       'font-family:inherit;font-weight:600;font-size:16px;text-align:center;width:126px;height:150px;box-sizing:border-box;' +
-      'padding:' + (attiva ? "30px 10px 34px" : "13px 8px 44px") + ';cursor:pointer;border:none;' +
+      'padding:' + (attiva ? "32px 10px 44px" : "15px 8px 56px") + ';cursor:pointer;border:none;' +
       'margin-top:' + (attiva ? "-42px" : "-32px") + ';align-self:flex-start;' +
-      'position:relative;z-index:2;border-radius:0 0 10px 10px;' +
-      'background:' + (attiva ? "var(--accent)" : "var(--bg-soft)") + ";" +
+      'position:relative;z-index:2;' +
+      'clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 13px),0 100%);' +
+      'background:linear-gradient(90deg,rgba(0,0,0,.13),rgba(255,255,255,.07) 24%,rgba(0,0,0,0) 45%,rgba(0,0,0,0) 60%,rgba(255,255,255,.07) 80%,rgba(0,0,0,.13)),' + (attiva ? "var(--accent)" : "var(--bg-soft)") + ';"' +
       'color:' + (attiva ? "var(--accent-ink)" : "var(--ink)") + ';">' +
       '<svg viewBox="0 0 18 8" aria-hidden="true" style="position:absolute;top:0;left:50%;transform:translateX(-50%);width:18px;height:8px;pointer-events:none"><path d="M0 0 H18 L9 8 Z" fill="var(--bg)"/></svg>' +
       '<span style="display:inline-flex;width:16px;height:16px">' + (c2.icona || "") + "</span>" +
@@ -795,10 +797,6 @@ Q.viewPercorso = function () {
       '<span style="font-size:11px;font-weight:400;padding:1px 8px;border-radius:999px;' +
       'background:' + (attiva ? "var(--accent-ink)" : "var(--line)") + ";color:" + (attiva ? "var(--accent)" : "var(--ink)") + ';">' + n + "</span></button>";
   });
-
-  html += '<div class="card"><div style="display:flex;align-items:flex-start;gap:6px;flex-wrap:wrap;row-gap:28px">' +
-    '<div role="tablist" style="display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap">' + griffe + "</div></div>" +
-    (Q.LEZIONI.length ? "" : '<p class="hint">' + Q.i("Le lezioni aggiunte compariranno qui sotto i loro argomenti.") + "</p>");
 
   var renderArgomenti = function (lista) {
     var h = "";
@@ -847,8 +845,11 @@ Q.viewPercorso = function () {
   if (gruppi) {
     espandi = '<button class="btn' + (Q.tuttiGruppiAperti(cat.id) ? "" : " ghost") + '" style="font-size:12.5px;padding:5px 12px;margin:0" onclick="Q.espandiGruppi(\'' + cat.id + '\')">Espandi tutto</button>';
   }
-  var sinistra = '<div class="cat percorso-sinistra" style="flex:1 1 330px;min-width:280px">' +
-    '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 10px">' +
+
+  /* Pagina sinistra: l'indice della categoria aperta. */
+  var sinistra = '<div class="foglio foglio-sin">' +
+    '<div class="testatina"><i></i><span>Quaderno · Percorso</span><i></i></div>' +
+    '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px">' +
     '<p class="cat-sub" style="margin:0;flex:1 1 220px">' + Q.esc(cat.sotto) + "</p>" +
     espandi + "</div>" +
     (cat.literatur ? '<p class="cat-sub" style="margin:-4px 0 10px;font-size:12.5px;opacity:.85"><b>Letteratura:</b> ' + Q.esc(cat.literatur).replace(/\|/g, " · ") + "</p>" : "");
@@ -864,28 +865,69 @@ Q.viewPercorso = function () {
   } else {
     sinistra += renderArgomenti(argomenti);
   }
-  sinistra += "</div>";
+  sinistra += '<div class="filo-pagina"><i></i><span>❦</span><i></i></div></div>';
 
-  /* A destra il contenuto della lezione scelta, solo dopo un clic
-     a sinistra; sugli schermi stretti la colonna scende sotto la
-     lista. */
+  /* Pagina destra: il capitolo aperto, con il titolo da capitolo
+     (centrato, col fiorone sotto); finché non si sceglie niente, il
+     tassello ex libris tiene il posto. */
   var scelta = null;
   argomenti.forEach(function (r) { if (r.chiave === Q.ui().aperta) scelta = r; });
-  var destra = "";
+  var destra = '<div class="foglio foglio-des">' +
+    '<div class="testatina"><i></i><span>' + Q.esc(scelta ? scelta.titolo : cat.titolo) + "</span><i></i></div>";
   if (scelta) {
     var ls = Q.lezioniDiArgomento(scelta.chiave);
-    destra = '<h4 style="margin:0 0 4px;font-family:var(--schrift-h, Georgia, serif);font-size:19px">' + Q.esc(scelta.titolo) + "</h4>";
+    destra += '<div class="capo"><h4>' + Q.esc(scelta.titolo) + '</h4><div class="capo-filo">❦</div></div>';
     ls.forEach(function (x, ord) { destra += Q.corpoLezione(x, scelta.chiave, ls.length > 1, ord); });
     if (!ls.length) destra += '<p class="hint" style="margin:6px 0 0">Per questo argomento non c\'è ancora nessuna lezione importata.</p>';
   } else {
-    destra = '<p class="hint" style="margin:0">' + Q.i("Clicca a sinistra una lezione, per vederne il contenuto qui.") + "</p>";
+    destra += '<div class="tassello"><div class="tassello-orn">❦</div><b>Quaderno</b>' +
+      '<p class="hint" style="margin:8px 0 0">' + Q.i("Clicca a sinistra una lezione, per vederne il contenuto qui.") + "</p></div>";
   }
+  destra += '<div class="filo-pagina"><i></i><span>❦</span><i></i></div></div>';
 
-  html += '<style>@media (max-width:700px){' +
-    '.percorso-sinistra{min-width:0 !important;flex:1 1 190px !important}' +
-    '.percorso-destra{order:3 !important;flex:1 1 100% !important}}</style>';
-  html += '<div style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap">' + sinistra +
-    '<div class="cat percorso-destra" style="flex:1.4 1 360px;min-width:280px">' + destra + "</div></div>";
+  var css =
+    ".libro{position:relative}" +
+    ".libro-quaderno{position:relative;border-radius:16px;padding:0 16px 20px;" +
+    "background:linear-gradient(150deg,rgba(0,0,0,.16),rgba(0,0,0,.03)),linear-gradient(160deg,var(--line),var(--bg-soft));" +
+    "box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -3px 9px rgba(0,0,0,.18),0 12px 30px rgba(0,0,0,.15)}" +
+    ".libro-quaderno::before{content:'';position:absolute;inset:6px;border-radius:12px;pointer-events:none;border:1px solid var(--accent);opacity:.32}" +
+    ".libro-fogli{position:relative;display:flex;align-items:stretch;background:var(--card);border-radius:3px 9px 9px 3px;" +
+    "box-shadow:0 2px 5px rgba(0,0,0,.2),0 10px 26px rgba(0,0,0,.14)}" +
+    ".libro-fogli::after{content:'';position:absolute;left:14px;right:14px;bottom:-5px;height:5px;border-radius:0 0 7px 7px;" +
+    "background:repeating-linear-gradient(0deg,var(--line) 0 1px,var(--card) 1px 2.5px);opacity:.95}" +
+    ".foglio{flex:1 1 0;min-width:0;padding:16px 20px 20px;position:relative}" +
+    ".foglio-sin{border-radius:8px 0 0 8px}" +
+    ".foglio-des{border-radius:0 8px 8px 0}" +
+    ".foglio-sin::after{content:'';position:absolute;top:0;right:0;bottom:0;width:30px;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,.08))}" +
+    ".foglio-des::before{content:'';position:absolute;top:0;left:0;bottom:0;width:30px;pointer-events:none;background:linear-gradient(270deg,rgba(0,0,0,0),rgba(0,0,0,.08))}" +
+    ".cervo{flex:0 0 14px;background:linear-gradient(90deg,rgba(0,0,0,.17),rgba(0,0,0,.05) 45%,rgba(0,0,0,.05) 55%,rgba(0,0,0,.17))}" +
+    ".testatina{display:flex;align-items:center;gap:10px;margin:2px 0 12px;color:var(--muted);font-family:var(--schrift-h,Georgia,serif);font-size:11.5px;letter-spacing:.18em;text-transform:uppercase}" +
+    ".testatina i{flex:1;height:1px;background:linear-gradient(90deg,rgba(0,0,0,0),var(--line))}" +
+    ".testatina i:last-child{background:linear-gradient(90deg,var(--line),rgba(0,0,0,0))}" +
+    ".testatina span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+    ".capo{text-align:center;margin:2px 0 16px}" +
+    ".capo h4{margin:0;font-family:var(--schrift-h,Georgia,serif);font-size:21px;font-weight:normal;color:var(--ink)}" +
+    ".capo-filo{margin-top:7px;color:var(--accent);font-size:13px}" +
+    ".filo-pagina{display:flex;align-items:center;gap:10px;margin-top:16px;color:var(--muted);font-size:12px;font-family:var(--schrift-h,Georgia,serif)}" +
+    ".filo-pagina i{flex:1;height:1px;background:linear-gradient(90deg,rgba(0,0,0,0),var(--line))}" +
+    ".filo-pagina i:last-child{background:linear-gradient(90deg,var(--line),rgba(0,0,0,0))}" +
+    ".tassello{border:1.5px solid var(--line);border-radius:8px;padding:26px 18px 22px;margin:26px auto 0;max-width:320px;text-align:center;background:var(--bg-soft)}" +
+    ".tassello-orn{color:var(--accent);font-size:18px;margin-bottom:6px}" +
+    ".tassello b{font-family:var(--schrift-h,Georgia,serif);font-size:20px;font-weight:normal;letter-spacing:.08em;color:var(--ink)}" +
+    "@media (max-width:760px){" +
+    ".libro-fogli{flex-direction:column}" +
+    ".cervo{flex:0 0 10px;background:linear-gradient(180deg,rgba(0,0,0,.17),rgba(0,0,0,.05) 45%,rgba(0,0,0,.05) 55%,rgba(0,0,0,.17))}" +
+    ".foglio-sin::after,.foglio-des::before{display:none}" +
+    ".foglio{padding:14px 14px 18px}" +
+    "}";
+
+  html += '<style>' + css + "</style>";
+  html += '<div class="card">';
+  html += Q.LEZIONI.length ? "" : '<p class="hint">' + Q.i("Le lezioni aggiunte compariranno nel libro, sotto i loro argomenti.") + "</p>";
+  html += '<div class="libro"><div class="libro-quaderno">' +
+    '<div role="tablist" style="display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap;row-gap:30px;padding:0 12px">' + griffe + "</div>" +
+    '<div class="libro-fogli">' + sinistra + '<div class="cervo" aria-hidden="true"></div>' + destra + "</div>" +
+    "</div></div>";
   return html + "</div>";
 };
 
