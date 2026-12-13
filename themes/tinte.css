@@ -46,7 +46,7 @@ body::before {
 }
 
 
-body[data-vista="wiederholen"]::before {
+body[data-vista="ripasso"]::before {
   background-position: -100px -30px, left -40px top 22%, right 6% bottom -40px, left 8% bottom 12%, right 28% top 6%;
 }
 
@@ -56,12 +56,12 @@ body[data-vista="verben"]::before {
 }
 
 
-body[data-vista="entdecken"]::before {
+body[data-vista="scopri"]::before {
   background-position: right -60px top -40px, left -30px bottom 24%, right 18% top 34%, left 28% top 10%, right 38% bottom -50px;
 }
 
 
-body[data-vista="werkzeuge"]::before {
+body[data-vista="strumenti"]::before {
   background-position: left -50px top 12%, right -70px bottom -30px, left 40% bottom 4%, right 8% top 24%, left 12% top 38%;
 }
 

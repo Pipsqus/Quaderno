@@ -221,24 +221,7 @@ Q.FORMATO = [
   "[/EXERCISE]"
 ].join("\n");
 
-Q.SCHWIERIGKEITEN = [
-  { id: "leicht", nome: "Leicht", kurz: "Unterstützend und geduldig." },
-  { id: "mittel", nome: "Mittel", kurz: "Hilft und fordert." },
-  { id: "schwer", nome: "Schwer", kurz: "Fordert Präzision, korrigiert alles." }
-];
 
-Q.schwierigkeit = function () {
-  try { return localStorage.getItem("notizbuch-schwierigkeit") || "mittel"; }
-  catch (e) { return "mittel"; }
-};
-
-Q.waehleSchwierigkeit = function (id) {
-  try {
-    if (Q.SCHWIERIGKEITEN.some(function (s) { return s.id === id; })) localStorage.setItem("notizbuch-schwierigkeit", id);
-    else localStorage.removeItem("notizbuch-schwierigkeit");
-  } catch (e) {}
-  if (Q.render) Q.render();
-};
 
 /* Der Tutor denkt in Englisch (bessere Befolgsquote bei dichten
    Anweisungen), aber ALLES, was er dem Lernenden schreibt, bleibt
@@ -300,13 +283,13 @@ Q.tutorHeader = function () {
     "[GERMAN LESSON CONTEXT]",
     p.eroeffnung,
     "",
-    regionen[Q.region()] || regionen.de,
+    regionen[Q.varieta()] || regionen.de,
     "",
     {
       normal: "Language register: normal standard German — clear, natural Hochdeutsch of everyday life and writing. When a word or construction is strongly colloquial or strongly elevated, mark it as such in passing.",
       akademisch: "Language register: gehoben, academic. Write elevated, precise, written-style German — the register of essays, lectures and serious newspapers — and hold the student to the same register. Rare words get a brief German explanation right away.",
       alltag: "Language register: everyday German (Alltag). Teach and speak in relaxed, spoken German the way educated people actually talk, still correct. When the written standard differs noticeably from what you said, give the standard form in passing; the grammar in the exercises stays standard."
-    }[Q.register()] || "Language register: normal standard German — clear, natural Hochdeutsch of everyday life and writing. When a word or construction is strongly colloquial or strongly elevated, mark it as such in passing.",
+    }[Q.registro()] || "Language register: normal standard German — clear, natural Hochdeutsch of everyday life and writing. When a word or construction is strongly colloquial or strongly elevated, mark it as such in passing.",
     "",
     "Length first: the student answers exactly " + n + " times in this lesson; this prompt does not count. In the reply that follows student answer " + n + ", deliver the lesson block, answer any open question thoroughly, and end the lesson. Keep up the pace: no early close, no dragging. Every reply gives the student many different inputs to think about — teaching content, examples, usage notes, culture — and enough of it that the student has something to chew on before answering. A one-liner with a single question is not a reply.",
     "",

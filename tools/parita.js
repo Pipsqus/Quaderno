@@ -79,11 +79,24 @@ console.log("Lingue:");
   MIGRATI.forEach(function (f) {
     ok(html.indexOf("../core/js/" + f) !== -1, lingua + " aggancia ../core/js/" + f);
   });
-  /* resta solo l'app: in it sta in core, in de ancora finche non migra. */
-  var viaApp = usaCore ? "../core/js/app.js" : "app/js/app.js";
+  /* resta solo l'app: sta in core per entrambe; il tedesco porta
+   anche il dizionario Q.T, prima dell'engine. */
+  var viaApp = "../core/js/app.js";
   ok(html.indexOf(viaApp) !== -1, lingua + " carica " + viaApp);
-  if (!usaCore) ok(html.indexOf("app/js/alias.js") !== -1,
-     "de carica app/js/alias.js (il ponte dei nomi, dopo l'archivio)");
+  ok(fs.existsSync(path.join(RADICE, "core", "js", "app.js")), "core/js/app.js");
+  ok(!fs.existsSync(path.join(RADICE, "it", "app", "js", "app.js")),
+     "it/app/js NON contiene piu app.js (usa ../core)");
+  ok(!fs.existsSync(path.join(RADICE, "de", "app", "js", "app.js")),
+     "de/app/js NON contiene piu app.js (usa ../core)");
+  ok(!fs.existsSync(path.join(RADICE, "de", "app", "js", "alias.js")),
+     "de/app/js NON contiene piu alias.js (il ponte dei nomi va in pensione)");
+  if (!usaCore) {
+    ok(html.indexOf("app/js/dizionario.js") !== -1,
+       "de carica app/js/dizionario.js (il dizionario di Q.T)");
+    var dizPos = html.indexOf("app/js/dizionario.js");
+    var appPos = html.indexOf("../core/js/app.js");
+    ok(dizPos !== -1 && dizPos < appPos, "de: dizionario.js sta prima di core/js/app.js");
+  }
   MIGRATI.forEach(function (f) {
     ok(html.indexOf("app/js/" + f) === -1, lingua + " NON carica piu app/js/" + f);
   });

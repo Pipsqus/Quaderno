@@ -10,7 +10,17 @@
    traduzione). Chiave senza traduzione? Resta l'italiano: così
    l'app italiana non ha bisogno di nessun dizionario. */
 Q.DIZIONARIO = Q.DIZIONARIO || {};
-Q.T = function (chiave) { return Q.DIZIONARIO[chiave] || chiave; };
+Q.T = function (chiave) { var d = Q.DIZIONARIO; return (d && d[chiave]) || chiave; };
+
+/* Il prefisso delle impostazioni: ogni quaderno le sue (niveau,
+   tema, tempo…). Deriva dalla patente di lingua; senza patente,
+   "quaderno". */
+function chiaveImp() { return (Q.LINGUA && Q.LINGUA.chiave) || "quaderno"; }
+/* Il codice della voce del browser (it-IT, de-DE…). */
+function voceCodice() {
+  var id = (Q.LINGUA && Q.LINGUA.id) || "it";
+  return id + "-" + id.toUpperCase();
+}
 
 Q.esc = function (s) {
   return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -79,8 +89,8 @@ Q.toccaLessico = function (el) { el.classList.toggle("aperto"); };
 
 Q.vista = "percorso";
 Q.TABS = [
-  ["percorso", "Percorso"], ["ripasso", "Ripasso"],
-  ["verbi", "Verbi"], ["scopri", "Scopri"], ["strumenti", "Strumenti"]
+  ["percorso", Q.T("Percorso")], ["ripasso", Q.T("Ripasso")],
+  ["verbi", Q.T("Verbi")], ["scopri", Q.T("Scopri")], ["strumenti", Q.T("Strumenti")]
 ];
 
 /* ---------- guscio ---------- */
@@ -99,7 +109,7 @@ Q.renderNav = function () {
     '<span aria-hidden="true" style="flex:0 0 44px;margin-left:auto"></span>' + schede +
     '<span id="ingranaggio-huelle" style="position:relative;display:inline-block;flex:0 0 44px;margin-right:auto;box-sizing:border-box">' +
     '<div role="button" tabindex="0" aria-expanded="' + (Q.menuOffen ? "true" : "false") + '"' +
-    ' title="Impostazioni: livello, difficoltà, registro, risposte"' +
+    Q.T(' title="Impostazioni: livello, difficoltà, registro, risposte"') +
     ' onclick="Q.menUmschalten()" style="cursor:pointer;width:44px;box-sizing:border-box;padding:10px 0 8px;text-align:center;font-size:23px;line-height:1;color:' +
     (Q.menuOffen ? "var(--ink)" : "var(--muted)") + '">⚙</div>' +
     (Q.menuOffen ? Q.menUInhalt() : "") + "</span>";
@@ -124,59 +134,61 @@ Q.menUmschalten = function () { Q.menuOffen = !Q.menuOffen; if (Q.render) Q.rend
 
 Q.NIVEAUS = ["A1", "A2", "B1", "B2", "C1", "C2"];
 Q.niveau = function () {
-  try { return localStorage.getItem("quaderno-niveau") || "B2"; } catch (e) { return "B2"; }
+  try { return localStorage.getItem(chiaveImp()+"-niveau") || "B2"; } catch (e) { return "B2"; }
 };
 Q.waehleNiveau = function (nv) {
-  try { if (Q.NIVEAUS.indexOf(nv) >= 0) localStorage.setItem("quaderno-niveau", nv); } catch (e) {}
+  try { if (Q.NIVEAUS.indexOf(nv) >= 0) localStorage.setItem(chiaveImp()+"-niveau", nv); } catch (e) {}
   if (Q.render) Q.render();
 };
 
 /* Difficoltà: il carattere del tutore, dal piano alla sfida. */
-Q.SCHWIERIGKEITEN = [
-  { id: "facile",   nome: "Facile",   kurz: "Ti aiuta con pazienza." },
-  { id: "media",    nome: "Media",    kurz: "Aiuta e stimola." },
-  { id: "difficile", nome: "Difficile", kurz: "Chiede precisione, corregge tutto." }
+Q.SCHWIERIGKEITEN = (Q.LINGUA && Q.LINGUA.schwierigkeiten) || [
+  { id: "facile",   nome: Q.T("Facile"),   kurz: Q.T("Ti aiuta con pazienza.") },
+  { id: "media",    nome: Q.T("Media"),    kurz: Q.T("Aiuta e stimola.") },
+  { id: "difficile", nome: Q.T("Difficile"), kurz: Q.T("Chiede precisione, corregge tutto.") }
 ];
 Q.schwierigkeit = function () {
-  try { return localStorage.getItem("quaderno-schwierigkeit") || "media"; }
+  try { return localStorage.getItem(chiaveImp()+"-schwierigkeit") || ((Q.LINGUA && Q.LINGUA.difficolta) || "media"); }
   catch (e) { return "media"; }
 };
 Q.waehleSchwierigkeit = function (id) {
   try {
-    if (Q.SCHWIERIGKEITEN.some(function (s) { return s.id === id; })) localStorage.setItem("quaderno-schwierigkeit", id);
-    else localStorage.removeItem("quaderno-schwierigkeit");
+    if (Q.SCHWIERIGKEITEN.some(function (s) { return s.id === id; })) localStorage.setItem(chiaveImp()+"-schwierigkeit", id);
+    else localStorage.removeItem(chiaveImp()+"-schwierigkeit");
   } catch (e) {}
   if (Q.render) Q.render();
 };
 
 /* Varietà: la tinta regionale dell'italiano che il tutore usa e
    mette negli esempi. Di default l'italiano comune, senza tinte. */
-Q.VARIETA = [
+Q.VARIETA = (Q.LINGUA && Q.LINGUA.varieta) || [
   { id: "standard", nome: "Standard", kurz: "l'italiano comune, senza tinte locali" },
   { id: "nord",     nome: "Nord",     kurz: "tinta dell'italiano regionale settentrionale" },
   { id: "centro",   nome: "Centro",   kurz: "tinta dell'italiano regionale centrale" },
   { id: "sud",      nome: "Sud",      kurz: "tinta dell'italiano regionale meridionale" }
 ];
 Q.varieta = function () {
-  try { return localStorage.getItem("quaderno-varieta") || "standard"; } catch (e) { return "standard"; }
+  var prima = (Q.LINGUA && Q.LINGUA.varietaPrima) || "standard";
+  try { return localStorage.getItem(chiaveImp()+"-varieta") || prima; } catch (e) { return prima; }
 };
 Q.waehleVarieta = function (id) {
-  try { if (Q.VARIETA.some(function (v) { return v.id === id; })) localStorage.setItem("quaderno-varieta", id); } catch (e) {}
+  try { if (Q.VARIETA.some(function (v) { return v.id === id; })) localStorage.setItem(chiaveImp()+"-varieta", id); } catch (e) {}
   if (Q.render) Q.render();
 };
 
 /* Registro: come parla il tutore e cosa pretende da me. Dal basso
    verso l'alto. */
-Q.REGISTER = [
-  { id: "quotidiano", nome: "Quotidiano", kurz: "di chi parla, ogni giorno" },
-  { id: "normale",    nome: "Normale",    kurz: "lo standard di scritto e parlato" },
-  { id: "accademico", nome: "Accademico", kurz: "alto e preciso" }
+Q.REGISTER = (Q.LINGUA && Q.LINGUA.registri) || [
+  { id: "quotidiano", nome: Q.T("Quotidiano"), kurz: Q.T("di chi parla, ogni giorno") },
+  { id: "normale",    nome: Q.T("Normale"),    kurz: Q.T("lo standard di scritto e parlato") },
+  { id: "accademico", nome: Q.T("Accademico"), kurz: Q.T("alto e preciso") }
 ];
 Q.registro = function () {
-  try { return localStorage.getItem("quaderno-registro") || "normale"; } catch (e) { return "normale"; }
+  var prima = (Q.LINGUA && Q.LINGUA.registroPrima) || "normale";
+  try { return localStorage.getItem(chiaveImp()+"-registro") || prima; } catch (e) { return prima; }
 };
 Q.waehleRegistro = function (id) {
-  try { if (Q.REGISTER.some(function (r) { return r.id === id; })) localStorage.setItem("quaderno-registro", id); } catch (e) {}
+  try { if (Q.REGISTER.some(function (r) { return r.id === id; })) localStorage.setItem(chiaveImp()+"-registro", id); } catch (e) {}
   if (Q.render) Q.render();
 };
 
@@ -184,14 +196,14 @@ Q.waehleRegistro = function (id) {
    blocco. Contate esatte, dette alla lettera nel blocco del tutore. */
 Q.tempo = function () {
   try {
-    var t = parseInt(localStorage.getItem("quaderno-tempo"), 10);
+    var t = parseInt(localStorage.getItem(chiaveImp()+"-tempo"), 10);
     return t >= 1 && t <= 6 ? t : 2;
   } catch (e) { return 2; }
 };
 Q.waehleTempo = function (valore) {
   var t = parseInt(valore, 10);
   if (!(t >= 1 && t <= 6)) t = 2;
-  try { localStorage.setItem("quaderno-tempo", String(t)); } catch (e) {}
+  try { localStorage.setItem(chiaveImp()+"-tempo", String(t)); } catch (e) {}
   if (Q.render) Q.render();
 };
 /* Le frecce accanto al numero: bersaglio grande, restano in 1–6. */
@@ -208,14 +220,14 @@ Q.menUInhalt = function () {
   }).join("");
   var registri = Q.REGISTER.map(function (r) {
     var a = r.id === Q.registro();
-    return '<div role="button" tabindex="0" title="' + Q.esc(r.kurz) + '" onclick="Q.waehleRegistro(\'' + r.id + '\')" style="cursor:pointer;text-align:center;padding:6px 0;' +
+    return '<div role="button" tabindex="0" title="' + Q.esc(r.kurz) + Q.T('" onclick="Q.waehleRegistro(\'') + r.id + '\')" style="cursor:pointer;text-align:center;padding:6px 0;' +
       'border:1px solid ' + (a ? "var(--accent)" : "var(--line)") + ';border-radius:8px;' +
       'background:' + (a ? "var(--accent)" : "transparent") + ';color:' + (a ? "var(--accent-ink)" : "var(--ink)") +
       ';font-weight:600;font-size:12px">' + Q.esc(r.nome) + "</div>";
   }).join("");
   var varieta = Q.VARIETA.map(function (v) {
     var a = v.id === Q.varieta();
-    return '<div role="button" tabindex="0" title="' + Q.esc(v.kurz) + '" onclick="Q.waehleVarieta(\'' + v.id + '\')" style="cursor:pointer;text-align:center;padding:6px 0;' +
+    return '<div role="button" tabindex="0" title="' + Q.esc(v.kurz) + Q.T('" onclick="Q.waehleVarieta(\'') + v.id + '\')" style="cursor:pointer;text-align:center;padding:6px 0;' +
       'border:1px solid ' + (a ? "var(--accent)" : "var(--line)") + ';border-radius:8px;' +
       'background:' + (a ? "var(--accent)" : "transparent") + ';color:' + (a ? "var(--accent-ink)" : "var(--ink)") +
       ';font-weight:600;font-size:12.5px">' + Q.esc(v.nome) + "</div>";
@@ -228,25 +240,25 @@ Q.menUInhalt = function () {
       '<div style="font-weight:700;font-size:13.5px">' + Q.esc(sv.nome) + "</div>" +
       '<div style="font-size:12px;opacity:.8">' + Q.esc(sv.kurz) + "</div></div>";
   }).join("");
-  return '<div style="position:absolute;top:calc(100% - 8px);right:0;z-index:90;background:var(--card);color:var(--ink);' +
+  return Q.T('<div style="position:absolute;top:calc(100% - 8px);right:0;z-index:90;background:var(--card);color:var(--ink);') +
     'border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.28);padding:14px;min-width:230px">' +
-    '<div style="font-weight:700;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em">Livello</div>' +
+    Q.T('<div style="font-weight:700;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em">Livello</div>') +
     '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px">' + chips + "</div>" +
-    '<div style="font-weight:700;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:14px">Difficoltà del tutore</div>' +
+    Q.T('<div style="font-weight:700;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:14px">Difficoltà del tutore</div>') +
     diff +
-    '<div style="font-weight:700;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:14px">Registro</div>' +
+    Q.T('<div style="font-weight:700;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:14px">Registro</div>') +
     '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px">' + registri + "</div>" +
-    '<div style="font-weight:700;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:14px">Varietà</div>' +
+    Q.T('<div style="font-weight:700;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:14px">Varietà</div>') +
     '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:8px">' + varieta + "</div>" +
     '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px">' +
-      '<div><div style="font-weight:700;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em">Risposte per lezione</div>' +
-      '<div style="font-size:12px;opacity:.8">le mie risposte, poi arriva il blocco</div></div>' +
+      Q.T('<div><div style="font-weight:700;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em">Risposte per lezione</div>') +
+      Q.T('<div style="font-size:12px;opacity:.8">le mie risposte, poi arriva il blocco</div></div>') +
       '<div style="display:flex;align-items:center;gap:6px">' +
-        '<div role="button" tabindex="0" title="Meno" onclick="Q.tempoSchritt(-1)"' +
-        ' style="cursor:pointer;width:36px;height:36px;line-height:33px;text-align:center;font-size:21px;font-weight:700;user-select:none;border:1px solid var(--line);border-radius:9px;background:var(--bg-soft);color:var(--ink)">−</div>' +
+        Q.T('<div role="button" tabindex="0" title="Meno" onclick="Q.tempoSchritt(-1)"') +
+        Q.T(' style="cursor:pointer;width:36px;height:36px;line-height:33px;text-align:center;font-size:21px;font-weight:700;user-select:none;border:1px solid var(--line);border-radius:9px;background:var(--bg-soft);color:var(--ink)">−</div>') +
         '<input type="number" min="1" max="6" step="1" value="' + Q.tempo() + '" onchange="Q.waehleTempo(this.value)"' +
         ' style="width:44px;flex:0 0 44px;padding:7px 2px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);font-size:15px;text-align:center;appearance:textfield">' +
-        '<div role="button" tabindex="0" title="Più" onclick="Q.tempoSchritt(1)"' +
+        Q.T('<div role="button" tabindex="0" title="Più" onclick="Q.tempoSchritt(1)"') +
         ' style="cursor:pointer;width:36px;height:36px;line-height:33px;text-align:center;font-size:21px;font-weight:700;user-select:none;border:1px solid var(--line);border-radius:9px;background:var(--bg-soft);color:var(--ink)">+</div>' +
       "</div>" +
     "</div>" +
@@ -304,16 +316,126 @@ Q.render = function () {
    CSS restati in cache non devono più arrivare. */
 /* Il registro è in core/js/temi.js: un elenco solo per
    tutti i quaderni, ognuno prende le sue lingue. */
-Q.TEMI = Q.temiDi("it");
+Q.TEMI = Q.temiDi((Q.LINGUA && Q.LINGUA.id) || "it");
 Q.tema = function () {
-  try { return localStorage.getItem("quaderno-tema") || "oliva"; } catch (e) { return "oliva"; }
+  try { return localStorage.getItem(chiaveImp()+"-tema") || (Q.TEMI[0] && Q.TEMI[0].id) || "oliva"; }
+  catch (e) { return (Q.TEMI[0] && Q.TEMI[0].id) || "oliva"; }
 };
 Q._temaAttivo = Q._temaAttivo || Q.TEMI[0].id;
+
+/* ---------- le stagioni: spettacoli legati ai temi ----------
+   Neve al Natale, foglie d'autunno, bretzel in Baviera: il tema
+   li chiama, da soli si tolgono. E l'invito al Natale, una
+   stagione sì e una no, arriva dalla campanella. */
+Q.schnee = function () {
+  var alt = document.getElementById("schnee");
+  var gewuenscht = false;
+  try { gewuenscht = Q.tema() === "weihnachten" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { gewuenscht = Q.tema() === "weihnachten"; }
+  if (!gewuenscht) { if (alt) alt.remove(); return; }
+  if (alt || !document.body) return;
+  var w = document.createElement("div");
+  w.id = "schnee";
+  w.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden";
+  for (var i = 0; i < 34; i++) {
+    var f = document.createElement("span");
+    var groesse = (2 + Math.random() * 3).toFixed(1);
+    f.style.cssText = "position:absolute;top:-10px;border-radius:50%;background:#ffffff;" +
+      "width:" + groesse + "px;height:" + groesse + "px;" +
+      "box-shadow:0 0 4px rgba(255,255,255,.55);" +
+      "left:" + (Math.random() * 100).toFixed(2) + "%;" +
+      "opacity:" + (0.45 + Math.random() * 0.45).toFixed(2) + ";" +
+      "animation:q-schnee " + (9 + Math.random() * 9).toFixed(1) + "s linear " + (-Math.random() * 18).toFixed(1) + "s infinite;" +
+      "will-change:transform";
+    w.appendChild(f);
+  }
+  document.body.appendChild(w);
+  if (!Q._schneeStil) {
+    Q._schneeStil = true;
+    var st = document.createElement("style");
+    st.textContent = "@keyframes q-schnee { 0% { transform: translate3d(0, -12px, 0) } 50% { transform: translate3d(26px, 55vh, 0) } 100% { transform: translate3d(-14px, 110vh, 0) } }";
+    document.head.appendChild(st);
+  }
+}
+Q.laub = function () {
+  var alt = document.getElementById("laub");
+  var gewuenscht = false;
+  try { gewuenscht = Q.tema() === "herbst" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { gewuenscht = Q.tema() === "herbst"; }
+  if (!gewuenscht) { if (alt) alt.remove(); return; }
+  if (alt || !document.body) return;
+  var w = document.createElement("div");
+  w.id = "laub";
+  w.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden";
+  var farben = ["#b35c2a", "#9c481a", "#c98a2e", "#8a6a1e", "#a04a20"];
+  for (var i = 0; i < 16; i++) {
+    var f = document.createElement("span");
+    var g = (7 + Math.random() * 7).toFixed(1);
+    f.style.cssText = "position:absolute;top:-16px;width:" + g + "px;height:" + g + "px;" +
+      "background:" + farben[i % farben.length] + ";" +
+      "border-radius:72% 0 72% 0;" +
+      "left:" + (Math.random() * 100).toFixed(2) + "%;" +
+      "opacity:" + (0.5 + Math.random() * 0.4).toFixed(2) + ";" +
+      "animation:q-laub " + (11 + Math.random() * 10).toFixed(1) + "s linear " + (-Math.random() * 20).toFixed(1) + "s infinite;" +
+      "will-change:transform";
+    w.appendChild(f);
+  }
+  document.body.appendChild(w);
+  if (!Q._laubStil) {
+    Q._laubStil = true;
+    var st = document.createElement("style");
+    st.textContent = "@keyframes q-laub { 0% { transform: translate3d(0, -16px, 0) rotate(0deg) } 50% { transform: translate3d(-38px, 55vh, 0) rotate(210deg) } 100% { transform: translate3d(24px, 110vh, 0) rotate(440deg) } }";
+    document.head.appendChild(st);
+  }
+}
+Q.bretzel = function () {
+  var alt = document.getElementById("bretzel");
+  var gewuenscht = false;
+  try { gewuenscht = Q.tema() === "bayern" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { gewuenscht = Q.tema() === "bayern"; }
+  if (!gewuenscht) { if (alt) alt.remove(); return; }
+  if (alt || !document.body) return;
+  var w = document.createElement("div");
+  w.id = "bretzel";
+  w.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden";
+  var brez = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 460 455'%3E%3Cdefs%3E%3Cmask id='h'%3E%3Crect width='460' height='455' fill='white'/%3E%3Cpath d='M0 0 C0 3.9 -0.17 4.78 -1.98 7.95 C-2.4 8.71 -2.82 9.46 -3.25 10.24 C-3.7 11.05 -4.16 11.86 -4.62 12.69 C-9.44 21.53 -13.1 30.37 -16 40 C-16.32 41.04 -16.63 42.09 -16.96 43.16 C-25.47 74.3 -22.33 107.65 -6.54 135.83 C-1.49 144.4 4.88 152.08 12 159 C10.62 162.09 9.05 164.2 6.65 166.58 C5.97 167.26 5.29 167.94 4.59 168.64 C3.49 169.72 3.49 169.72 2.37 170.83 C1.62 171.58 0.86 172.33 0.09 173.1 C-2.31 175.49 -4.72 177.87 -7.12 180.25 C-8.75 181.87 -10.38 183.49 -12.01 185.11 C-16 189.08 -20 193.04 -24 197 C-28.46 195.35 -31.69 193.04 -35.25 189.94 C-35.82 189.44 -36.39 188.95 -36.98 188.44 C-64.15 164.77 -82.77 130.5 -85.75 94.25 C-87.33 69.53 -83.5 47.12 -66.69 27.88 C-47.96 7.88 -27.18 -0.66 0 0 Z' transform='translate(170,104)' fill='black'/%3E%3Cpath d='M0 0 C20.37 -1.07 41.07 4.22 56.73 17.88 C57.48 18.58 58.23 19.28 59 20 C60.28 21.16 60.28 21.16 61.58 22.34 C74.06 34.16 81.57 49.23 85 66 C85.18 66.75 85.37 67.51 85.56 68.28 C88.74 87.88 84.88 109.59 78 128 C77.74 128.7 77.48 129.39 77.22 130.11 C69.68 150.1 58.64 166.47 44 182 C43.42 182.62 42.83 183.25 42.23 183.89 C37.65 188.65 32.67 193.58 27 197 C23.47 196.62 21.78 195.15 19.33 192.67 C18.63 191.97 17.93 191.27 17.21 190.55 C16.47 189.79 15.72 189.03 14.95 188.25 C14.18 187.47 13.41 186.7 12.62 185.9 C10.15 183.42 7.7 180.93 5.25 178.44 C3.58 176.76 1.91 175.07 0.25 173.39 C-3.84 169.27 -7.93 165.14 -12 161 C-10.39 157.6 -8.56 155.34 -5.94 152.62 C16.33 128.21 22.33 97.81 20.9 65.66 C19.51 44.44 11.59 23.18 0.19 5.36 C-0.2 4.58 -0.6 3.8 -1 3 C-0.67 2.01 -0.34 1.02 0 0 Z' transform='translate(286,104)' fill='black'/%3E%3C/mask%3E%3C/defs%3E%3Cg mask='url(%23h)'%3E%3Cpath fill='%23DC6E1E' d='M55.38 88.81 C41.3 104.99 31.19 123.48 25 144 C24.53 145.57 24.53 145.57 24.04 147.16 C10.84 195.44 24.66 248 48.52 290.49 C52.54 297.32 57.19 303.71 62 310 C63.12 311.47 63.12 311.47 64.27 312.97 C72.37 323.17 81.35 333.29 91.38 341.64 C93.74 343.62 95.86 345.79 98 348 C97.55 348.41 97.11 348.82 96.64 349.25 C89.91 355.68 84.8 362.52 83.63 372.01 C83.41 382.44 86.01 391.82 93.33 399.54 C101.2 406.43 109.1 408.51 119.47 408.3 C129.79 407.42 135.88 402.09 143 395 C143.6 394.41 144.19 393.82 144.8 393.22 C148.9 389.17 152.96 385.1 157 381 C157.64 381.18 158.28 381.36 158.93 381.54 C161.95 382.38 164.97 383.19 168 384 C169.06 384.29 169.06 384.29 170.15 384.58 C201.21 392.99 235.29 396.05 267 389 C267.74 388.84 268.48 388.69 269.24 388.53 C277.81 386.72 286.1 384.48 294.36 381.54 C297.57 380.88 298.26 381.32 301 383 C302.4 384.27 303.74 385.59 305.05 386.96 C305.81 387.74 306.57 388.52 307.36 389.33 C308.94 390.97 310.52 392.61 312.09 394.26 C319.1 401.44 325.98 407.28 336.3 408.34 C347.02 408.46 355.19 406.66 363.18 399.2 C370.58 390.28 373.01 380.32 372 369 C370.2 362.42 366.24 357.22 362 352 C360.67 350.33 359.33 348.67 358 347 C359.67 345.48 361.33 343.96 363 342.44 C363.5 341.98 364.01 341.52 364.53 341.04 C367.31 338.51 370.12 336.04 373 333.62 C404.69 305.87 424.97 263.78 433 223 C433.15 222.28 433.3 221.56 433.45 220.82 C441.42 181.55 435.14 139.68 413.54 105.73 C391.19 72.14 357.85 50.43 318.69 41.69 C299.81 38.49 279.64 38.65 261 43 C259.73 43.29 258.46 43.58 257.14 43.88 C249.16 45.86 241.7 48.55 234.14 51.73 C232.59 52.36 232.59 52.36 231 53 C230.34 53.28 229.68 53.55 229 53.84 C225.71 54.1 223.24 52.68 220.25 51.38 C161.68 26.93 98.16 42.95 55.38 88.81 Z'/%3E%3Cpath fill='%23BE5001' d='M0 0 C9.16 0.04 17.36 2.36 24 9 C24.33 10.61 24.59 12.24 24.81 13.88 C25.49 17.59 25.73 18.72 28.44 21.5 C29.28 22 30.13 22.49 31 23 C34 25 34 25 34.96 28.43 C35.25 29.91 35.54 31.39 35.81 32.88 C42.79 66.58 57.21 95.95 81 121 C81.47 121.5 81.94 122 82.42 122.52 C94.12 134.97 107.35 144.32 122 153 C122.73 153.48 123.47 153.96 124.22 154.45 C127.43 156.59 127.43 156.59 131.12 156.56 C133.19 154.96 133.19 154.96 135.06 152.31 C138 150 138 150 140.55 149.97 C142.48 150.2 144.41 150.45 146.33 150.72 C149.73 151.08 152.01 150.65 155 149 C156.79 145.67 156.25 140.74 156 137 C155.78 136.36 155.56 135.73 155.33 135.07 C155 133 155 133 155.98 131.42 C156.76 130.66 156.76 130.66 157.55 129.88 C158.13 129.3 158.71 128.72 159.31 128.13 C159.95 127.51 160.59 126.9 161.25 126.27 C161.89 125.63 162.54 124.99 163.2 124.33 C165.27 122.29 167.35 120.27 169.44 118.25 C170.84 116.87 172.24 115.49 173.64 114.11 C177.08 110.73 180.54 107.36 184 104 C182.37 99.78 179.22 97.04 176.03 93.98 C174.81 92.78 173.58 91.58 172.36 90.38 C170.45 88.51 168.53 86.65 166.61 84.8 C145.56 64.45 128.84 38.69 127.89 8.54 C127.88 5.69 127.91 2.85 128 0 C140.03 0.45 148.02 3.99 157 12 C161 16.39 161 16.39 161 19 C160.18 19.56 159.35 20.11 158.5 20.69 C155.66 22.84 155.66 22.84 155.44 26.5 C155.77 29.97 155.77 29.97 157.5 32.44 C160.05 34.39 160.05 34.39 163.81 33.56 C165.92 33.44 165.92 33.44 168 34 C170.14 36.52 171.65 39.15 173.26 42.03 C175.36 45.61 177.88 48.44 180.71 51.44 C182 53 182 53 182 55 C182.66 55 183.32 55 184 55 C184 55.66 184 56.32 184 57 C184.99 57.33 185.98 57.66 187 58 C188.69 59.44 188.69 59.44 190 61 C190 61.66 190 62.32 190 63 C190.66 63 191.32 63 192 63 C192 63.66 192 64.32 192 65 C192.64 65.27 193.28 65.54 193.94 65.81 C196 67 196 67 197 70 C198.32 70.68 199.66 71.35 201 72 C203.25 74 203.25 74 205 76 C205 76.66 205 77.32 205 78 C205.56 78.23 206.11 78.45 206.69 78.69 C210.32 80.75 213.23 83.41 215.06 87.19 C216.27 89.53 217.6 90.04 220 91 C220 91.66 220 92.32 220 93 C220.66 93 221.32 93 222 93 C222 93.66 222 94.32 222 95 C222.66 95 223.32 95 224 95 C224 95.66 224 96.32 224 97 C224.6 97.26 225.19 97.52 225.81 97.78 C228.18 99.1 229.38 100.39 231.06 102.5 C233.01 104.94 234.33 106.22 237 108 C237 108.66 237 109.32 237 110 C237.99 110.33 238.98 110.66 240 111 C241.71 112.62 243.37 114.29 245 116 C245.76 116.72 246.53 117.44 247.31 118.19 C249 120 249 120 249 122 C249.66 122 250.32 122 251 122 C251 122.66 251 123.32 251 124 C251.66 124 252.32 124 253 124 C253 124.66 253 125.32 253 126 C253.99 126.33 254.98 126.66 256 127 C256 127.66 256 128.32 256 129 C256.99 129.33 257.98 129.66 259 130 C259 130.66 259 131.32 259 132 C259.66 132 260.32 132 261 132 C260.83 132.66 260.67 133.32 260.5 134 C259.73 138.63 258.86 144.72 261 149 C264.96 151.07 267.75 151.07 272.12 150.5 C277.67 149.78 277.67 149.78 281 152 C281 152.66 281 153.32 281 154 C281.66 154 282.32 154 283 154 C283 154.66 283 155.32 283 156 C283.66 156 284.32 156 285 156 C287.62 158.37 287.62 158.37 290 161 C290 161.66 290 162.32 290 163 C291.32 163.66 292.64 164.32 294 165 C294 165.66 294 166.32 294 167 C294.56 167.21 295.11 167.41 295.69 167.62 C298.86 169.51 300.69 172.15 303 175 C303.99 175.66 304.98 176.32 306 177 C306 177.66 306 178.32 306 179 C306.99 179.33 307.98 179.66 309 180 C309 180.66 309 181.32 309 182 C309.55 182.23 310.1 182.45 310.67 182.69 C313.69 184.39 315.81 186.55 318.25 189 C319.59 190.33 319.59 190.33 320.95 191.69 C323 194 323 194 323 196 C323.99 196.33 324.98 196.66 326 197 C326 197.66 326 198.32 326 199 C326.56 199.21 327.11 199.41 327.69 199.62 C330.26 201.15 331.73 203.01 333.56 205.34 C336.06 208.23 339.04 210.59 342 213 C341.63 215.54 341.34 216.71 339.36 218.41 C338.69 218.81 338.01 219.21 337.31 219.62 C336.65 220.03 335.98 220.43 335.3 220.85 C326.87 225.06 316.86 225.67 307.88 222.69 C300.02 219.03 293.55 212.04 287.99 205.51 C283.07 199.41 283.07 199.41 276.11 196.77 C272.91 197.57 270.04 198.72 267 200 C264.59 200.7 262.18 201.37 259.75 202 C258.49 202.34 257.24 202.67 255.95 203.02 C220.57 212.07 181.13 210.54 146.56 199.11 C145.62 198.81 144.69 198.51 143.73 198.2 C142.91 197.92 142.09 197.64 141.24 197.35 C138.37 196.9 137.39 197.38 135 199 C133.55 200.34 132.16 201.74 130.8 203.18 C130.01 204 129.21 204.83 128.38 205.69 C126.73 207.42 125.08 209.16 123.44 210.9 C115.71 218.87 107.76 224.08 96.44 224.31 C86.97 224.22 79.79 221.7 72.82 215.2 C65.41 206.25 63.06 196.35 64 185 C65.75 178.42 69.76 173.21 74 168 C74.72 167.1 75.44 166.2 76.19 165.27 C76.79 164.52 77.38 163.77 78 163 C76.33 161.48 74.67 159.96 73 158.44 C72.5 157.98 71.99 157.52 71.47 157.04 C68.69 154.51 65.88 152.04 63 149.62 C26.55 117.7 4.24 66.74 0 19 C-0.29 12.66 -0.19 6.34 0 0 Z' transform='translate(20,184)'/%3E%3Cpath fill='%23BE5000' d='M0 0 C-0.34 0.58 -0.67 1.17 -1.02 1.77 C-2.46 5.05 -1.71 7.57 -1 11 C0.16 12.36 0.16 12.36 3.31 12.44 C7.25 12.4 7.25 12.4 9.44 9 C9.95 8.01 10.47 7.02 11 6 C11.89 6.58 11.89 6.58 12.79 7.16 C17.42 10.25 17.42 10.25 22.69 10.5 C23.83 9.76 23.83 9.76 25 9 C26.09 8.46 27.19 7.93 28.31 7.38 C29.2 6.92 30.09 6.47 31 6 C31.8 7.48 31.8 7.48 32.62 9 C34.69 12.29 34.69 12.29 38.06 12.56 C40.91 12.16 40.91 12.16 42.94 11 C44.69 7.69 43.58 4.64 43 1 C44 -1 44 -1 46.7 -1.96 C50.46 -3 54.23 -4 58 -5 C58.98 -5.31 59.96 -5.61 60.98 -5.93 C87.12 -13.36 117.47 -6.29 140.87 6.33 C164.14 19.52 184.61 42.88 192 69 C192.95 77.31 193.03 85.07 188 92 C187.3 93.05 186.6 94.1 185.88 95.19 C180.38 101.38 172.89 103.22 165 104 C164.84 102.71 164.68 101.41 164.52 100.08 C163.17 89.79 161.49 80.46 157 71 C156.51 69.92 156.02 68.85 155.51 67.74 C151.25 59.12 145.76 52.7 139 46 C138.38 45.34 137.75 44.69 137.11 44.01 C126.94 34.07 112.66 28.83 99 26 C97.81 25.71 97.81 25.71 96.59 25.41 C90.18 24.39 83.48 24.86 77 25 C76.15 25.02 75.29 25.03 74.41 25.05 C65.01 25.68 55.25 29.67 47 34 C47.65 37.87 49.5 40.55 51.62 43.81 C59.77 56.61 65.16 68.58 64 84 C63.13 87.1 61.88 89.41 60 92 C59.3 93.05 58.6 94.1 57.88 95.19 C52.38 101.38 44.89 103.22 37 104 C36.84 102.71 36.68 101.41 36.52 100.08 C34.46 84.36 29.8 71.73 22 58 C21.34 58 20.68 58 20 58 C18.55 60.64 17.12 63.29 15.69 65.94 C15.08 67.04 15.08 67.04 14.46 68.17 C9.86 76.74 7.6 84.94 6.31 94.56 C6.12 95.93 6.12 95.93 5.92 97.33 C5.61 99.55 5.3 101.78 5 104 C-3.51 103.39 -9.85 101.38 -15.89 95 C-22.24 86.84 -22.96 79.09 -22 69 C-20.84 64.7 -19.06 60.94 -17 57 C-16.34 55.7 -15.68 54.4 -15.03 53.1 C-9.85 43.04 -9.85 43.04 -6.75 39.25 C-4.69 37.08 -4.69 37.08 -5 34 C-27.69 24.06 -49.1 21.83 -72.69 30.25 C-91.53 37.93 -107.14 53.03 -115.6 71.49 C-120.03 82.03 -121.68 92.69 -123 104 C-131.51 103.39 -137.85 101.38 -143.89 95 C-150.24 86.84 -150.96 79.09 -150 69 C-148.84 64.7 -147.05 60.95 -145 57 C-144.43 55.82 -143.86 54.63 -143.27 53.41 C-130.24 26.99 -107.65 8.36 -80.44 -2.38 C-78.64 -2.95 -76.82 -3.49 -75 -4 C-73.75 -4.37 -72.5 -4.74 -71.21 -5.12 C-47.01 -11.69 -23.3 -7.84 0 0 Z' transform='translate(207,80)'/%3E%3Cpath fill='%23BE5101' d='M0 0 C1.38 24.28 -3.67 48.28 -12 71 C-12.23 71.66 -12.47 72.33 -12.71 73.01 C-19.42 92.12 -29.68 109.99 -42 126 C-43.12 127.47 -43.12 127.47 -44.26 128.96 C-52.78 139.7 -62.27 150.42 -73 159 C-74.49 160.21 -74.49 160.21 -76 161.44 C-76.99 162.21 -76.99 162.21 -78 163 C-81.67 161.46 -83.99 159.25 -86.77 156.43 C-88.1 155.09 -88.1 155.09 -89.46 153.71 C-90.38 152.78 -91.3 151.84 -92.25 150.88 C-93.19 149.92 -94.14 148.97 -95.09 148.01 C-97.4 145.68 -99.7 143.34 -102 141 C-98.9 137.86 -95.75 134.85 -92.44 131.94 C-63.28 105.73 -45.76 74.03 -36.3 36.15 C-36.07 35.27 -35.85 34.38 -35.62 33.47 C-35.23 31.93 -34.85 30.38 -34.49 28.84 C-33.24 23.86 -31.36 22.63 -27 20 C-25.08 17.35 -25 15.96 -24.94 12.62 C-23.69 7.82 -21.62 6.75 -17.47 4.29 C-11.33 1.09 -7.03 -0.15 0 0 Z' transform='translate(436,184)'/%3E%3Cpath fill='%23DB6D1D' d='M0 0 C2.84 1.29 4.88 2.64 7.06 4.86 C7.61 5.42 8.16 5.98 8.73 6.55 C9.29 7.13 9.86 7.71 10.44 8.31 C11.28 9.17 11.28 9.17 12.13 10.04 C13.19 11.11 14.25 12.19 15.3 13.27 C17.52 15.53 19.76 17.76 22 20 C29.67 27.67 37.33 35.33 45 43 C44 45 44 45 41.91 45.78 C14.68 52.66 -15.89 52.27 -43 45 C-41.41 41.12 -38.91 38.68 -35.95 35.75 C-35.21 35.01 -35.21 35.01 -34.45 34.26 C-32.86 32.69 -31.28 31.13 -29.69 29.56 C-28.63 28.52 -27.57 27.47 -26.52 26.42 C-24.56 24.48 -22.61 22.55 -20.65 20.62 C-18.09 18.09 -15.54 15.55 -13 13 C-8.67 8.67 -4.33 4.33 0 0 Z' transform='translate(227,310)'/%3E%3Cpath fill='%23BE5101' d='M0 0 C1.18 16.07 -3 32.6 -10 47 C-10.32 47.65 -10.63 48.3 -10.96 48.97 C-16.65 60.38 -23.99 69.99 -33 79 C-37.04 78.79 -39.05 76.29 -41.77 73.53 C-43.1 72.18 -43.1 72.18 -44.46 70.8 C-45.84 69.38 -45.84 69.38 -47.25 67.94 C-48.19 66.98 -49.14 66.02 -50.09 65.06 C-52.4 62.71 -54.7 60.36 -57 58 C-56.62 57.49 -56.23 56.98 -55.83 56.45 C-52.81 52.42 -49.79 48.38 -46.81 44.31 C-46.16 43.42 -45.51 42.53 -44.83 41.61 C-42.94 39.03 -42.94 39.03 -41.51 36.17 C-40.76 35.1 -40.76 35.1 -40 34 C-37.98 33.97 -35.96 33.94 -33.94 34.06 C-31.78 34.16 -31.78 34.16 -29.5 32.44 C-27.4 29.02 -27.37 26.93 -28 23 C-30.36 20.53 -30.36 20.53 -33 19 C-29.78 11.4 -23.75 6.18 -16.39 2.8 C-10.69 0.56 -6.1 -0.46 0 0 Z' transform='translate(308,184)'/%3E%3C/g%3E%3C/svg%3E\")";
+  for (var i = 0; i < 6; i++) {
+    var b = document.createElement("span");
+    var g = (14 + Math.random() * 8).toFixed(1);
+    b.style.cssText = "position:absolute;top:-36px;width:" + g + "px;height:" + g + "px;" +
+      "background:" + brez + " no-repeat center / contain;" +
+      "left:" + (Math.random() * 100).toFixed(2) + "%;" +
+      "opacity:" + (0.45 + Math.random() * 0.35).toFixed(2) + ";" +
+      "animation:q-bretzel " + (15 + Math.random() * 12).toFixed(1) + "s linear " + (-Math.random() * 25).toFixed(1) + "s infinite;" +
+      "will-change:transform";
+    w.appendChild(b);
+  }
+  document.body.appendChild(w);
+  if (!Q._bretzelStil) {
+    Q._bretzelStil = true;
+    var st = document.createElement("style");
+    st.textContent = "@keyframes q-bretzel { 0% { transform: translate3d(0,-36px,0) rotate(-12deg) } 50% { transform: translate3d(-28px,55vh,0) rotate(9deg) } 100% { transform: translate3d(20px,110vh,0) rotate(-10deg) } }";
+    document.head.appendChild(st);
+  }
+}
+Q.weihnachtenZeit = function () {
+  try {
+    var d = new Date(), m = d.getMonth(), t = d.getDate();
+    return (m === 11 && t >= 10) || (m === 0 && t <= 10);
+  } catch (e) { return false; }
+}
+Q.weihnachtenSaison = function () {
+  try { var d = new Date(); return d.getMonth() === 0 ? d.getFullYear() - 1 : d.getFullYear(); }
+  catch (e) { return 0; }
+}
+Q.togliWeihnachtenEinladung = function () {
+  Q.stato.weihnachtenEinladung = Q.weihnachtenSaison();
+  Q.salvaStato();
+  Q.render();
+}
+
 Q.applicaTema = function (id) {
   var t = Q.TEMI[0];
   Q.TEMI.forEach(function (x) { if (x.id === id) t = x; });
   var vecchio = document.getElementById("tema-css");
-  if (!vecchio) return;
+  if (!vecchio) { Q.schnee(); Q.laub(); Q.bretzel(); return; }
   /* Cambiare l'href sul <link> già caricato è fragile: Firefox a
      volte non spara onload (foglio già in cache) o lo spara prima
      che il foglio valga davvero, e i colori restano quelli di prima
@@ -325,6 +447,9 @@ Q.applicaTema = function (id) {
     sparito = true;
     Q._temaAttivo = id;
     if (Q.render) Q.render();
+    Q.schnee();
+    Q.laub();
+    Q.bretzel();
   };
   var link = document.createElement("link");
   link.id = "tema-css";
@@ -337,8 +462,8 @@ Q.applicaTema = function (id) {
     link.onerror = null;
     var prima = Q.TEMI.filter(function (x) { return x.id === Q._temaAttivo; })[0] || Q.TEMI[0];
     link.setAttribute("href", prima.file);
-    try { localStorage.setItem("quaderno-tema", Q._temaAttivo); } catch (e) {}
-    if (Q.notifica) Q.notifica("Il tema non è arrivato: il file non c'è sul sito. Probabilmente basta ripubblicare l'app.");
+    try { localStorage.setItem(chiaveImp()+"-tema", Q._temaAttivo); } catch (e) {}
+    if (Q.notifica) Q.notifica(Q.T("Il tema non è arrivato: il file non c'è sul sito. Probabilmente basta ripubblicare l'app."));
     if (Q.renderTemi) Q.renderTemi();
   };
   link.onload = function () { link.onload = null; arrivato(); };
@@ -374,10 +499,10 @@ Q.temaRadice = function () {
 };
 Q.scegliTema = function (id) {
   try {
-    localStorage.setItem("quaderno-tema", id);
+    localStorage.setItem(chiaveImp()+"-tema", id);
     /* Tema nuovo, caratteri nuovi: le scelte dagli Strumenti valgono
        solo finché non si clicca un altro tema. */
-    Q.SCHRIFT_SLOTS.forEach(function (s) { localStorage.removeItem("quaderno-schrift-" + s.id); });
+    Q.SCHRIFT_SLOTS.forEach(function (s) { localStorage.removeItem(chiaveImp()+"-schrift-" + s.id); });
   } catch (e) {}
   Q.schriftenAnwenden();
   Q.render();
@@ -409,16 +534,17 @@ Q.renderTemi = function () {
       "</svg>";
   };
   var h = '<div style="position:relative;display:flex;align-items:center">' +
-    '<button title="Tema: ' + Q.esc(corrente.nome) + '" aria-label="Cambia tema" onclick="Q.toggleMenuTemi()"' +
+    Q.T('<button title="Tema: ') + Q.esc(corrente.nome) + Q.T('" aria-label="Cambia tema" onclick="Q.toggleMenuTemi()"') +
     ' style="background:none;border:none;padding:2px;cursor:pointer;line-height:0;color:var(--muted)">' +
     pallino(corrente, true) + "</button>";
   if (Q._menuTemi) {
     h += '<div onclick="Q.chiudiTemi()" style="position:fixed;inset:0;z-index:55"></div>';
     h += '<div style="position:absolute;top:calc(100% + 8px);right:0;z-index:60;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:6px;min-width:132px;box-shadow:0 6px 18px rgba(0,0,0,.35)">';
     Q.TEMI.forEach(function (t) {
+      if (t.id === "weihnachten" && !Q.weihnachtenZeit()) return;
       var attivo = t.id === Q.tema();
       h += '<div onclick="Q.scegliTema(\'' + t.id + '\')" title="' + Q.esc(t.nome) + '"' +
-        ' style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;cursor:pointer;font-size:14.5px;white-space:nowrap;color:' +
+        Q.T(' style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;cursor:pointer;font-size:14.5px;white-space:nowrap;color:') +
         (attivo ? "var(--accent)" : "var(--ink)") + ';background:' + (attivo ? "var(--bg-soft)" : "none") + '">' +
         '<svg width="11" height="11" viewBox="0 0 11 11" style="flex:0 0 auto"><circle cx="5.5" cy="5.5" r="4.5" fill="' + t.colore + '"/></svg>' +
         Q.esc(t.nome) + "</div>";
@@ -434,7 +560,7 @@ Q.renderTemi = function () {
    propri (OFL, self-hosted) stanno in schriften.css, disponibile in
    ogni tema; @font-face non carica nulla da sé. */
 Q.SCHRIFTEN = [
-  { id: "standard",    nome: "Tema",         stack: null },
+  { id: "standard",    nome: Q.T("Tema"),         stack: null },
   { id: "georgia",     nome: "Georgia",      stack: "Georgia, serif" },
   { id: "garamond",    nome: "EB Garamond",  stack: '"EB Garamond", Georgia, serif' },
   { id: "cormorant",   nome: "Cormorant",    stack: '"Cormorant", Georgia, serif' },
@@ -451,12 +577,12 @@ Q.SCHRIFTEN = [
   { id: "futura",      nome: "Futura",       stack: 'Futura, "Century Gothic", "Trebuchet MS", sans-serif' }
 ];
 Q.SCHRIFT_SLOTS = [
-  { id: "titolo",      nome: "Titolo",      varName: "--font-titel", fonten: ["standard", "unifraktur", "pirata", "cinzel", "staatliches", "cormorant", "garamond", "caveat", "didot", "bahnschrift"] },
-  { id: "intestazioni", nome: "Intestazioni", varName: "--schrift-h", fonten: ["standard", "georgia", "garamond", "cormorant", "cinzel", "didot", "palatino", "optima", "staatliches", "bahnschrift"] },
-  { id: "testo",       nome: "Testo",       varName: "--schrift-t",  fonten: ["standard", "georgia", "garamond", "palatino", "charter", "optima", "bahnschrift", "futura"] }
+  { id: "titolo",      nome: Q.T("Titolo"),      varName: "--font-titel", fonten: ["standard", "unifraktur", "pirata", "cinzel", "staatliches", "cormorant", "garamond", "caveat", "didot", "bahnschrift"] },
+  { id: "intestazioni", nome: Q.T("Intestazioni"), varName: "--schrift-h", fonten: ["standard", "georgia", "garamond", "cormorant", "cinzel", "didot", "palatino", "optima", "staatliches", "bahnschrift"] },
+  { id: "testo",       nome: Q.T("Testo"),       varName: "--schrift-t",  fonten: ["standard", "georgia", "garamond", "palatino", "charter", "optima", "bahnschrift", "futura"] }
 ];
 Q.schrift = function (slot) {
-  try { return localStorage.getItem("quaderno-schrift-" + slot) || ""; } catch (e) { return ""; }
+  try { return localStorage.getItem(chiaveImp()+"-schrift-" + slot) || ""; } catch (e) { return ""; }
 };
 Q.schriftenAnwenden = function () {
   if (!document.documentElement || !document.documentElement.style) return;
@@ -469,8 +595,8 @@ Q.schriftenAnwenden = function () {
 };
 Q.waehleSchrift = function (slot, id) {
   try {
-    if (id) localStorage.setItem("quaderno-schrift-" + slot, id);
-    else localStorage.removeItem("quaderno-schrift-" + slot);
+    if (id) localStorage.setItem(chiaveImp()+"-schrift-" + slot, id);
+    else localStorage.removeItem(chiaveImp()+"-schrift-" + slot);
   } catch (e) {}
   Q.schriftenAnwenden();
   if (Q.render) Q.render();
@@ -516,13 +642,17 @@ Q.animazioni = function () {
 Q.renderNotifiche = function () {
   var el = document.getElementById("notifiche");
   if (!el) return;
-  var n = (Q.stato.notifiche || []).length + ((Q.stato.lezioniDaBackup || 0) >= 5 ? 1 : 0);
+  /* l'invito al Natale arriva una stagione sì e una no, finché
+     non lo si manda via o si prende il tema */
+  var invitoNatale = Q.weihnachtenZeit() && Q.tema() !== "weihnachten" &&
+    (Q.stato.weihnachtenEinladung || 0) !== Q.weihnachtenSaison();
+  var n = (Q.stato.notifiche || []).length + ((Q.stato.lezioniDaBackup || 0) >= 5 ? 1 : 0) + (invitoNatale ? 1 : 0);
   var aperto = Q._menuNotifiche !== false;
   var inChiusura = Q._menuNotifiche === "chiusura";
   var campanella = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
     '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
-  var h = '<button title="Avvisi" aria-label="Avvisi" onclick="Q.toggleNotifiche()"' +
-    ' style="background:none;border:none;padding:9px;margin:-9px;cursor:pointer;line-height:0;border-radius:10px;color:' +
+  var h = Q.T('<button title="Avvisi" aria-label="Avvisi" onclick="Q.toggleNotifiche()"') +
+    Q.T(' style="background:none;border:none;padding:9px;margin:-9px;cursor:pointer;line-height:0;border-radius:10px;color:') +
     (n ? "var(--accent)" : "var(--muted)") + '">' + campanella + "</button>";
   if (n) h += '<span style="font-size:11.5px;color:var(--accent);margin-left:3px">' + n + "</span>";
   if (aperto) {
@@ -532,18 +662,28 @@ Q.renderNotifiche = function () {
     var riga = function (testo, idx) {
       return '<div style="display:flex;gap:8px;align-items:flex-start;padding:6px 0;font-size:13.5px;line-height:1.5;color:var(--ink);border-bottom:1px solid var(--line)">' +
         '<span style="flex:1">' + Q.esc(testo) + '</span>' +
-        (idx < 0 ? "" : '<button title="Togli" onclick="Q.togliNotifica(' + idx + ')"' +
+        (idx < 0 ? "" : Q.T('<button title="Togli" onclick="Q.togliNotifica(') + idx + ')"' +
           ' style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:15px;line-height:1;padding:5px 7px;margin:-4px -6px 0 0;border-radius:8px">✕</button>') +
         "</div>";
     };
     var corpo = "";
     if ((Q.stato.lezioniDaBackup || 0) >= 5) {
-      corpo += riga("Sono " + Q.stato.lezioniDaBackup + " le lezioni nuove dall'ultima copia di sicurezza: salvala quando puoi.", -1);
+      corpo += riga(Q.T("Sono ") + Q.stato.lezioniDaBackup + Q.T(" le lezioni nuove dall'ultima copia di sicurezza: salvala quando puoi."), -1);
+    }
+    if (invitoNatale) {
+      corpo += '<div style="display:flex;gap:8px;align-items:flex-start;padding:6px 0;font-size:13.5px;line-height:1.5;color:var(--ink);border-bottom:1px solid var(--line)">' +
+        '<span style="flex:1">' +
+        Q.T('<b style="display:block;text-align:center;font-size:14.5px;letter-spacing:.02em;margin:2px 0 4px">Tempo di Natale</b>') +
+        Q.T('<span style="display:block;text-align:justify">Dal 10 dicembre al 10 gennaio il tema Natale accende luci, neve e un bosco di abeti. Provalo, se ti va.</span>') +
+        Q.T('<button class="btn ghost" style="font-size:12.5px;padding:4px 12px;margin:6px 0 0" onclick="Q.chiudiNotifiche(); Q.scegliTema(\'weihnachten\')">Provalo</button></span>') +
+        Q.T('<button title="Nascondi fino al prossimo Natale" onclick="Q.togliWeihnachtenEinladung()"') +
+        ' style="background:none;border:none;color:var(--rosso);cursor:pointer;font-size:15px;line-height:1;padding:5px 7px;margin:-4px -6px 0 0;border-radius:8px">✕</button>' +
+        "</div>";
     }
     (Q.stato.notifiche || []).forEach(function (a, i) { corpo += riga(a.t, i); });
     h += '<div style="position:absolute;top:calc(100% + 8px);right:0;z-index:60;background:var(--bg-soft);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:250px;max-width:300px;box-shadow:0 6px 18px rgba(0,0,0,.35);text-align:left' +
-      (inChiusura ? ';animation:q-vanisce .14s ease-out forwards;pointer-events:none' : "") + '">' +
-      (corpo || '<div style="font-size:13.5px;color:var(--muted);padding:4px 0">Tutto a posto.</div>') +
+      (inChiusura ? Q.T(';animation:q-vanisce .14s ease-out forwards;pointer-events:none') : "") + '">' +
+      (corpo || Q.T('<div style="font-size:13.5px;color:var(--muted);padding:4px 0">Tutto a posto.</div>')) +
       "</div>";
   }
   el.innerHTML = h;
@@ -563,7 +703,7 @@ Q.ripassatePerLezione = function (titolo) {
 Q._ui = null;
 Q.ui = function () {
   if (!Q._ui) {
-    try { Q._ui = JSON.parse(localStorage.getItem("quaderno-ui") || "{}"); } catch (e) { Q._ui = {}; }
+    try { Q._ui = JSON.parse(localStorage.getItem(chiaveImp()+"-ui") || "{}"); } catch (e) { Q._ui = {}; }
     if (!Q._ui.v || Q._ui.v < 3) {
       Q._ui.v = 3;
       if (!Q._ui.cat) Q._ui.cat = { grammatica: true, cultura: true, scienza: true, vivo: true };
@@ -574,7 +714,7 @@ Q.ui = function () {
   }
   return Q._ui;
 };
-Q.uiSalva = function () { try { localStorage.setItem("quaderno-ui", JSON.stringify(Q._ui)); } catch (e) {} };
+Q.uiSalva = function () { try { localStorage.setItem(chiaveImp()+"-ui", JSON.stringify(Q._ui)); } catch (e) {} };
 Q.toggleApri = function (chiave) {
   Q.ui().aperta = (Q.ui().aperta === chiave) ? "" : chiave;
   Q.uiSalva(); Q.render();
@@ -719,22 +859,22 @@ Q.dataFatto = function (chiave) {
   if (Q.quotaRaggiunta(chiave)) {
     Q.stato.quotaFatto = Q.stato.quotaFatto || {};
     if (!Q.stato.quotaFatto[chiave]) { Q.stato.quotaFatto[chiave] = Date.now(); Q.salvaStato(); }
-    return new Date(Q.stato.quotaFatto[chiave]).toLocaleDateString("it-IT");
+    return new Date(Q.stato.quotaFatto[chiave]).toLocaleDateString(voceCodice());
   }
   var v = Q.stato.lezioniViste[chiave];
   if (!v) return "";
-  return new Date(typeof v === "number" ? v : parseInt(v, 10)).toLocaleDateString("it-IT");
+  return new Date(typeof v === "number" ? v : parseInt(v, 10)).toLocaleDateString(voceCodice());
 };
 
 Q.viewPercorso = function () {
   var tot = Object.keys(Q.stato.carte).length;
 
   var noStore = Q.storageOK ? "" :
-    '<div class="notice"><b>Attenzione:</b> ' + Q.i("i progressi qui si perdono: salva una copia in <b>Strumenti</b> e rimettila al ritorno.") + "</div>";
+    Q.T('<div class="notice"><b>Attenzione:</b> ') + Q.i(Q.T("i progressi qui si perdono: salva una copia in <b>Strumenti</b> e rimettila al ritorno.")) + "</div>";
   var noLezioni = Q.LEZIONI.length ? "" :
-    '<div class="notice"><b>' + Q.i("Nessun file lezione trovato.") + '</b> La cartella <b>lezioni/</b> deve stare accanto a index.html e contenere file chiamati lezione-01.js, lezione-02.js, … ' +
-    Q.i("Oppure trascina qui i file delle lezioni: restano nei tuoi progressi.") +
-    (Q.diagnostica.length ? '<span class="hint">Dettaglio tentativi: ' + Q.esc(Q.diagnostica.join(" · ")) + "</span>" : "") +
+    '<div class="notice"><b>' + Q.i(Q.T("Nessun file lezione trovato.")) + Q.T('</b> La cartella <b>lezioni/</b> deve stare accanto a index.html e contenere file chiamati lezione-01.js, lezione-02.js, … ') +
+    Q.i(Q.T("Oppure trascina qui i file delle lezioni: restano nei tuoi progressi.")) +
+    (Q.diagnostica.length ? Q.T('<span class="hint">Dettaglio tentativi: ') + Q.esc(Q.diagnostica.join(" · ")) + "</span>" : "") +
     "</div>";
 
   var avviso = "";
@@ -745,10 +885,10 @@ Q.viewPercorso = function () {
 
   var benvenuto = "";
   if (!tot) {
-    benvenuto = '<div class="card"><h3>Benvenuto</h3>' +
-      '<div class="session-lesson"><b>1.</b> ' + Q.i("Clicca un argomento per copiare il blocco per il tutore.") + "</div>" +
-      '<div class="session-lesson"><b>2.</b> ' + Q.i("Incolla la lezione del tutore in <b>Strumenti</b> e premi <b>Importa la lezione</b>.") + "</div>" +
-      '<div class="session-lesson"><b>3.</b> ' + Q.i("Ogni giorno: <b>Ripasso</b>.") + "</div>" +
+    benvenuto = Q.T('<div class="card"><h3>Benvenuto</h3>') +
+      '<div class="session-lesson"><b>1.</b> ' + Q.i(Q.T("Clicca un argomento per copiare il blocco per il tutore.")) + "</div>" +
+      '<div class="session-lesson"><b>2.</b> ' + Q.i(Q.T("Incolla la lezione del tutore in <b>Strumenti</b> e premi <b>Importa la lezione</b>.")) + "</div>" +
+      '<div class="session-lesson"><b>3.</b> ' + Q.i(Q.T("Ogni giorno: <b>Ripasso</b>.")) + "</div>" +
       "</div>";
   }
 
@@ -764,7 +904,7 @@ Q.viewPercorso = function () {
   var gruppi = Q.gruppiDi(cat.id);
   var espandi = "";
   if (gruppi) {
-    espandi = '<button class="btn' + (Q.tuttiGruppiAperti(cat.id) ? "" : " ghost") + '" style="font-size:12.5px;padding:5px 12px;margin:0" onclick="Q.espandiGruppi(\'' + cat.id + '\')">Espandi tutto</button>';
+    espandi = '<button class="btn' + (Q.tuttiGruppiAperti(cat.id) ? "" : " ghost") + '" style="font-size:12.5px;padding:5px 12px;margin:0" onclick="Q.espandiGruppi(\'' + cat.id + Q.T('\')">Espandi tutto</button>');
   }
 
   var renderArgomenti = function (lista) {
@@ -773,8 +913,8 @@ Q.viewPercorso = function () {
       var ls = Q.lezioniDiArgomento(r.chiave);
       var fatto = Q.isFatto(r.chiave);
       var cls = ls.length ? (fatto ? "done" : "has") : "";
-      var badge = fatto ? '<span class="badge">fatto</span>'
-                  : (ls.length ? '<span class="badge gold">in corso</span>' : '<span class="badge grey">da fare</span>');
+      var badge = fatto ? Q.T('<span class="badge">fatto</span>')
+                  : (ls.length ? '<span class="badge gold">in corso</span>' : Q.T('<span class="badge grey">da fare</span>'));
       var fre = ls.length ? '<span class="freccia">' + (Q.ui().aperta === r.chiave ? "▾" : "▸") + "</span>" : "";
       /* numero, freccia e anche lo spazio fra loro aprono le
          lezioni: il clic sta sul contenitore, non sui pezzi */
@@ -786,21 +926,21 @@ Q.viewPercorso = function () {
         var vere = ls.filter(function (x) { return !Q.lezioneEsempio(x); });
         meta = '<br><span style="color:var(--muted);font-size:12.5px">';
         if (vere.length === 1 && !Q.stessoTitolo(vere[0].titolo, r.titolo)) meta += Q.esc(vere[0].titolo) + " · ";
-        else if (vere.length > 1) meta += vere.length + " lezioni · ";
+        else if (vere.length > 1) meta += vere.length + Q.T(" lezioni · ");
         if (fatto) {
-          meta += a.parole + " parole · " + a.regole + " regole · " + a.esercizi + " esercizi";
+          meta += a.parole + Q.T(" parole · ") + a.regole + Q.T(" regole · ") + a.esercizi + Q.T(" esercizi");
         } else {
-          meta += "quota: " + a.parole + "/" + Q.QUOTA.parole + " parole · " +
-            a.regole + "/" + Q.QUOTA.regole + " regole · " +
-            a.esercizi + "/" + Q.QUOTA.esercizi + " esercizi";
+          meta += Q.T("quota: ") + a.parole + "/" + Q.QUOTA.parole + Q.T(" parole · ") +
+            a.regole + "/" + Q.QUOTA.regole + Q.T(" regole · ") +
+            a.esercizi + "/" + Q.QUOTA.esercizi + Q.T(" esercizi");
         }
-        if (rip) meta += " · ripassata " + rip + (rip === 1 ? " volta" : " volte");
+        if (rip) meta += Q.T(" · ripassata ") + rip + (rip === 1 ? Q.T(" volta") : Q.T(" volte"));
         meta += "</span>";
       }
       h += '<div class="roadmap-item ' + cls + '"><div class="numwrap' + (ls.length ?
-        ' cliccabile" data-tip="Apri le lezioni sotto" onclick="Q.toggleApri(\'' + Q.esc(r.chiave) + '\')' : "") + '">' +
+        Q.T(' cliccabile" data-tip="Apri le lezioni sotto" onclick="Q.toggleApri(\'') + Q.esc(r.chiave) + '\')' : "") + '">' +
         num + fre + "</div>" +
-        '<div class="t"><b class="lezione-link" data-tip="Fai questa lezione col tutore" onclick="Q.copiaLezione(\'' + Q.esc(r.chiave) + '\', this)">' + Q.esc(r.titolo) + "</b>" + meta + "</div>" + badge + "</div>";
+        Q.T('<div class="t"><b class="lezione-link" data-tip="Fai questa lezione col tutore" onclick="Q.copiaLezione(\'') + Q.esc(r.chiave) + '\', this)">' + Q.esc(r.titolo) + "</b>" + meta + "</div>" + badge + "</div>";
     });
     return h;
   };
@@ -808,7 +948,7 @@ Q.viewPercorso = function () {
   var indice = '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px">' +
     '<p class="cat-sub" style="margin:0;flex:1 1 220px">' + Q.esc(cat.sotto) + "</p>" +
     espandi + "</div>" +
-    (cat.literatur ? '<p class="cat-sub" style="margin:-4px 0 10px;font-size:12.5px;opacity:.85"><b>Letteratura:</b> ' + Q.esc(cat.literatur).replace(/\|/g, " · ") + "</p>" : "");
+    (cat.literatur ? Q.T('<p class="cat-sub" style="margin:-4px 0 10px;font-size:12.5px;opacity:.85"><b>Letteratura:</b> ') + Q.esc(cat.literatur).replace(/\|/g, " · ") + "</p>" : "");
   if (gruppi) {
     gruppi.forEach(function (g) {
       var dentro = argomenti.filter(function (r) { return r.gruppo === g.id; });
@@ -829,16 +969,16 @@ Q.viewPercorso = function () {
     var ls = Q.lezioniDiArgomento(scelta.chiave);
     capitolo += Q.libroCapo(scelta.titolo);
     ls.forEach(function (x, ord) { capitolo += Q.corpoLezione(x, scelta.chiave, ls.length > 1, ord); });
-    if (!ls.length) capitolo += '<p class="hint" style="margin:6px 0 0">Per questo argomento non c\'è ancora nessuna lezione importata.</p>';
+    if (!ls.length) capitolo += Q.T('<p class="hint" style="margin:6px 0 0">Per questo argomento non c\'è ancora nessuna lezione importata.</p>');
   } else {
-    capitolo += Q.libroTassello("Quaderno", Q.i("Clicca a sinistra una lezione, per vederne il contenuto qui."));
+    capitolo += Q.libroTassello(Q.T("Quaderno"), Q.i(Q.T("Clicca a sinistra una lezione, per vederne il contenuto qui.")));
   }
 
   html += '<style>' + Q.libroCSS() + "</style>";
   html += '<div class="card">';
-  html += Q.LEZIONI.length ? "" : '<p class="hint">' + Q.i("Le lezioni aggiunte compariranno nel libro, sotto i loro argomenti.") + "</p>";
+  html += Q.LEZIONI.length ? "" : '<p class="hint">' + Q.i(Q.T("Le lezioni aggiunte compariranno nel libro, sotto i loro argomenti.")) + "</p>";
   html += Q.libro(Q.libroNastri(),
-    Q.libroPagina("sin", Q.libroTestatina("Quaderno · Percorso"), indice),
+    Q.libroPagina("sin", Q.libroTestatina(Q.T("Quaderno · Percorso")), indice),
     Q.libroPagina("des", Q.libroTestatina(scelta ? scelta.titolo : cat.titolo), capitolo));
   return html + "</div>";
 };
@@ -854,9 +994,9 @@ Q.apriLezioneNuovaPagina = function (chiave, ordine) {
   var arg = "";
   for (var i = 0; i < Q.PERCORSO.length; i++) if (Q.PERCORSO[i].chiave === chiave) { arg = Q.PERCORSO[i].titolo; break; }
   var pb = function (t, sug) {
-    return '<button class="parla" data-tip="' + Q.esc(sug || "Ascolta") + '" data-p="' + Q.esc(t) + '" onclick="qt(this)">&#128266;</button>';
+    return '<button class="parla" data-tip="' + Q.esc(sug || Q.T("Ascolta")) + '" data-p="' + Q.esc(t) + '" onclick="qt(this)">&#128266;</button>';
   };
-  var h = '<!doctype html><html lang="it"><head><meta charset="utf-8"><title>' + Q.esc(l.titolo) + '</title><style>' + Q.temaRadice() +
+  var h = '<!doctype html><html lang="' + ((Q.LINGUA && Q.LINGUA.id) || "it") + '"><head><meta charset="utf-8"><title>' + Q.esc(l.titolo) + '</title><style>' + Q.temaRadice() +
     'body{font-family:var(--schrift-t, Georgia, serif);max-width:720px;margin:32px auto;padding:0 22px;color:var(--ink,#2a2a24);background:var(--bg,#faf7ef);line-height:1.55}' +
     'h1{font-size:26px;margin:0} .meta{color:var(--muted,#8a8272);font-size:14px;margin:4px 0 0}' +
     'h2{font-size:18px;border-bottom:1px solid var(--line,#d8d2c0);padding-bottom:4px;margin:26px 0 8px}' +
@@ -873,24 +1013,24 @@ Q.apriLezioneNuovaPagina = function (chiave, ordine) {
   if (l.grammatica && l.grammatica.length) {
     h += "<h2>Grammatica</h2>";
     l.grammatica.forEach(function (g) {
-      h += '<div class="grammar-item"><b>' + Q.esc(g.titolo) + '</b><div class="example">' + pb(g.regola, "Ascolta la regola") + Q.i(Q.esc(g.regola)) +
-        (g.esempio ? "</div><div>" + pb(g.esempio, "Ascolta l'esempio") + Q.i(Q.esc(g.esempio)) : "") + "</div></div>";
+      h += '<div class="grammar-item"><b>' + Q.esc(g.titolo) + '</b><div class="example">' + pb(g.regola, Q.T("Ascolta la regola")) + Q.i(Q.esc(g.regola)) +
+        (g.esempio ? "</div><div>" + pb(g.esempio, Q.T("Ascolta l'esempio")) + Q.i(Q.esc(g.esempio)) : "") + "</div></div>";
     });
   }
   if (l.vocabolario && l.vocabolario.length) {
     h += "<h2>Vocabolario</h2>";
     l.vocabolario.forEach(function (v) {
-      h += '<div class="vocab-row"><span class="it">' + pb(v.it, "Ascolta la parola") + Q.esc(v.it) +
-        '</span><span class="testo"><span class="def">' + pb(v.def || v.en, "Ascolta la definizione") + Q.i(Q.esc(v.def || v.en)) + "</span>" +
+      h += '<div class="vocab-row"><span class="it">' + pb(v.it, Q.T("Ascolta la parola")) + Q.esc(v.it) +
+        '</span><span class="testo"><span class="def">' + pb(v.def || v.en, Q.T("Ascolta la definizione")) + Q.i(Q.esc(v.def || v.en)) + "</span>" +
         (v.nota ? '<span class="note">' + Q.esc(v.nota) + "</span>" : "") + "</span></div>";
     });
   }
   var esercizi = (l.esercizi || []).filter(function (e) { return e.tipo === "scelta"; });
   if (esercizi.length) {
-    h += "<h2>Esercizi</h2>" + '<p class="escount" id="escount">Risolti 0 su ' + esercizi.length + "</p>";
+    h += "<h2>Esercizi</h2>" + Q.T('<p class="escount" id="escount">Risolti 0 su ') + esercizi.length + "</p>";
     esercizi.forEach(function (e, ei) {
       var detto = Q.dettoPuro(e.domanda);
-      h += '<div class="ex"><div class="q">' + pb(detto, "Ascolta la frase") + (e.html ? e.domanda : Q.esc(e.domanda)) + "</div>" +
+      h += '<div class="ex"><div class="q">' + pb(detto, Q.T("Ascolta la frase")) + (e.html ? e.domanda : Q.esc(e.domanda)) + "</div>" +
         '<div class="ops">' + Q.mescola((e.opzioni || []).slice()).map(function (o) {
           return '<button type="button" class="op"' + (o === e.risposta ? ' data-giusta="1"' : "") + ' onclick="qp(this)">' + Q.esc(o) + "</button>";
         }).join("") + "</div></div>";
@@ -903,7 +1043,7 @@ Q.apriLezioneNuovaPagina = function (chiave, ordine) {
     "Array.prototype.forEach.call(ex.querySelectorAll('.op'),function(o){o.disabled=true;if(o!==b)o.classList.add('spenta');});" +
     "ok++;document.getElementById('escount').textContent='Risolti '+ok+' su '+tot+(ok===tot?' \u2014 tutti giusti.':'');}" +
     "else{b.classList.add('sbagliata');setTimeout(function(){b.classList.remove('sbagliata');},900);}}" +
-    "function qt(b){try{var u=new SpeechSynthesisUtterance(b.dataset.p);u.lang='it-IT';speechSynthesis.speak(u);}catch(e){}}" +
+    "function qt(b){try{var u=new SpeechSynthesisUtterance(b.dataset.p);u.lang='" + voceCodice() + "';speechSynthesis.speak(u);}catch(e){}}" +
     "</scr" + "ipt>" +
     "</body></html>";
   w.document.write(h);
@@ -923,51 +1063,51 @@ Q.corpoLezione = function (l, chiave, multipla, ordine) {
       '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + icona + "</svg>" + testo + "</button>";
   };
   var salti = '<div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0 0 6px">' +
-    '<span style="color:var(--muted);font-size:12.5px">Vai a:</span>' +
-    (l.grammatica && l.grammatica.length ? salto("lp-g-" + sezione, '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>', "Grammatica") : "") +
-    (l.vocabolario && l.vocabolario.length ? salto("lp-w-" + sezione, '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 11h6"/>', "Vocabolario") : "") +
+    Q.T('<span style="color:var(--muted);font-size:12.5px">Vai a:</span>') +
+    (l.grammatica && l.grammatica.length ? salto("lp-g-" + sezione, '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>', Q.T("Grammatica")) : "") +
+    (l.vocabolario && l.vocabolario.length ? salto("lp-w-" + sezione, '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 11h6"/>', Q.T("Vocabolario")) : "") +
     ((l.esercizi || []).some(function (e) { return e.tipo === "scelta" && !Q.esercizioNascosto(e.domanda); })
-      ? salto("lp-u-" + sezione, '<path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/>', "Esercizi") : "") +
+      ? salto("lp-u-" + sezione, '<path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/>', Q.T("Esercizi")) : "") +
     "</div>";
   var h = '<div style="padding:10px 0">' +
     (multipla ? '<p style="font-weight:700;margin:8px 0 2px">' + Q.esc(l.titolo) + "</p>" : "") +
     '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between;margin-bottom:2px">' + salti +
-    '<button class="btn ghost" style="font-size:12.5px;padding:5px 12px;margin:0" onclick="Q.apriLezioneNuovaPagina(\'' + Q.esc(chiave) + '\', ' + (ordine || 0) + ')">Apri in una nuova pagina</button></div>';
+    '<button class="btn ghost" style="font-size:12.5px;padding:5px 12px;margin:0" onclick="Q.apriLezioneNuovaPagina(\'' + Q.esc(chiave) + '\', ' + (ordine || 0) + Q.T(')">Apri in una nuova pagina</button></div>');
   if (l.grammatica && l.grammatica.length) {
-    h += '<h4 id="lp-g-' + sezione + '" style="font-family:var(--schrift-h, Georgia, serif);margin:10px 0 4px">Grammatica</h4>';
+    h += '<h4 id="lp-g-' + sezione + Q.T('" style="font-family:var(--schrift-h, Georgia, serif);margin:10px 0 4px">Grammatica</h4>');
     l.grammatica.forEach(function (g) {
       h += '<div class="grammar-item"><b>' + Q.esc(g.titolo) + "</b>" +
-        '<div class="rule">' + Q.bottoneParla(g.regola, "Ascolta la regola") + Q.i(Q.esc(g.regola)) + "</div>" +
-        (g.esempio ? '<div class="example">' + Q.bottoneParla(g.esempio, "Ascolta l'esempio") + Q.i(Q.esc(g.esempio)) + "</div>" : "") + "</div>";
+        '<div class="rule">' + Q.bottoneParla(g.regola, Q.T("Ascolta la regola")) + Q.i(Q.esc(g.regola)) + "</div>" +
+        (g.esempio ? '<div class="example">' + Q.bottoneParla(g.esempio, Q.T("Ascolta l'esempio")) + Q.i(Q.esc(g.esempio)) + "</div>" : "") + "</div>";
     });
   }
   if (l.vocabolario && l.vocabolario.length) {
-    h += '<h4 id="lp-w-' + sezione + '" style="font-family:var(--schrift-h, Georgia, serif);margin:10px 0 4px">Vocabolario</h4>';
+    h += '<h4 id="lp-w-' + sezione + Q.T('" style="font-family:var(--schrift-h, Georgia, serif);margin:10px 0 4px">Vocabolario</h4>');
     l.vocabolario.forEach(function (v) {
-      h += '<div class="vocab-row"><span class="it">' + Q.bottoneParla(v.it, "Ascolta la parola") + Q.esc(v.it) +
-        '</span><span class="testo"><span class="def">' + Q.bottoneParla(v.def || v.en, "Ascolta la definizione") + Q.i(Q.esc(v.def || v.en)) + "</span>" +
+      h += '<div class="vocab-row"><span class="it">' + Q.bottoneParla(v.it, Q.T("Ascolta la parola")) + Q.esc(v.it) +
+        '</span><span class="testo"><span class="def">' + Q.bottoneParla(v.def || v.en, Q.T("Ascolta la definizione")) + Q.i(Q.esc(v.def || v.en)) + "</span>" +
         (v.nota ? '<span class="note">' + Q.esc(v.nota) + "</span>" : "") + "</span></div>";
     });
   }
   var numScelte = (l.esercizi || []).filter(function (e) { return e.tipo === "scelta" && !Q.esercizioNascosto(e.domanda); }).length;
-  if (numScelte) h += '<h4 id="lp-u-' + sezione + '" style="font-family:var(--schrift-h, Georgia, serif);margin:12px 0 4px">Esercizi (' + numScelte + ')</h4>' + Q.eserciziLezione(l, chiave);
+  if (numScelte) h += '<h4 id="lp-u-' + sezione + Q.T('" style="font-family:var(--schrift-h, Georgia, serif);margin:12px 0 4px">Esercizi (') + numScelte + ')</h4>' + Q.eserciziLezione(l, chiave);
   var a = Q.accumulo(chiave);
-  h += '<p class="hint">Quota dell\'argomento: ' + a.parole + "/" + Q.QUOTA.parole + " parole · " +
-    a.regole + "/" + Q.QUOTA.regole + " regole · " + a.esercizi + "/" + Q.QUOTA.esercizi + " esercizi" +
-    (Q.isFatto(chiave) ? " — raggiunta." : ".") + "</p>";
+  h += Q.T('<p class="hint">Quota dell\'argomento: ') + a.parole + "/" + Q.QUOTA.parole + Q.T(" parole · ") +
+    a.regole + "/" + Q.QUOTA.regole + Q.T(" regole · ") + a.esercizi + "/" + Q.QUOTA.esercizi + Q.T(" esercizi") +
+    (Q.isFatto(chiave) ? Q.T(" — raggiunta.") : ".") + "</p>";
   var m = Q.mancaAllaQuota(chiave), mancano = [];
-  if (m.parole) mancano.push(m.parole + (m.parole === 1 ? " parola" : " parole"));
-  if (m.regole) mancano.push(m.regole + (m.regole === 1 ? " regola" : " regole"));
-  if (m.esercizi) mancano.push(m.esercizi + (m.esercizi === 1 ? " esercizio" : " esercizi"));
+  if (m.parole) mancano.push(m.parole + (m.parole === 1 ? Q.T(" parola") : Q.T(" parole")));
+  if (m.regole) mancano.push(m.regole + (m.regole === 1 ? Q.T(" regola") : Q.T(" regole")));
+  if (m.esercizi) mancano.push(m.esercizi + (m.esercizi === 1 ? Q.T(" esercizio") : Q.T(" esercizi")));
   if (mancano.length) {
-    h += '<p class="hint">Mancano ancora: ' + mancano.join(", ") +
-      ". Anche una lezione leggera aggiunge la sua parte.</p>";
+    h += Q.T('<p class="hint">Mancano ancora: ') + mancano.join(", ") +
+      Q.T(". Anche una lezione leggera aggiunge la sua parte.</p>");
   }
-  if (Q.isFatto(chiave)) h += '<p class="hint">Argomento fatto' + (Q.dataFatto(chiave) ? " il " + Q.esc(Q.dataFatto(chiave)) : "") +
-    ": resta fatto finché c'è il lavoro che l'ha fatto.</p>";
+  if (Q.isFatto(chiave)) h += Q.T('<p class="hint">Argomento fatto') + (Q.dataFatto(chiave) ? Q.T(" il ") + Q.esc(Q.dataFatto(chiave)) : "") +
+    Q.T(": resta fatto finché c'è il lavoro che l'ha fatto.</p>");
   var argLezione = encodeURIComponent(l.titolo).replace(/'/g, "\\'");
-  h += '<button class="btn ghost" style="margin-top:10px" onclick="Q.eliminaLezioneCorrente(\'' + argLezione + '\')">Elimina questa lezione</button>' +
-    '<p class="hint" style="margin-top:4px">Se il tutore ha toppato: la lezione esce dai progressi con tutto quello che ha creato. L\'esportazione fatta dopo non la contiene più.</p>';
+  h += '<button class="btn ghost" style="margin-top:10px" onclick="Q.eliminaLezioneCorrente(\'' + argLezione + Q.T('\')">Elimina questa lezione</button>') +
+    Q.T('<p class="hint" style="margin-top:4px">Se il tutore ha toppato: la lezione esce dai progressi con tutto quello che ha creato. L\'esportazione fatta dopo non la contiene più.</p>');
   return h + "</div>";
 };
 
@@ -985,10 +1125,10 @@ Q.eserciziLezione = function (l, chiave) {
       risolte: {}, sbagliata: {} };
   }
   var s = Q._lezEx, ris = Object.keys(s.risolte).length;
-  var h = '<p class="hint" style="margin:2px 0 6px">Risolti ' + ris + " su " + es.length + (ris === es.length ? " — tutti giusti." : "") + "</p>";
+  var h = Q.T('<p class="hint" style="margin:2px 0 6px">Risolti ') + ris + Q.T(" su ") + es.length + (ris === es.length ? Q.T(" — tutti giusti.") : "") + "</p>";
   s.ordine.forEach(function (i) {
     var e = es[i];
-    h += '<div class="grammar-item"><div class="rule">' + Q.bottoneParla(Q.dettoPuro(e.domanda), "Ascolta la frase") + (e.html ? e.domanda : Q.esc(e.domanda)) + "</div>" +
+    h += '<div class="grammar-item"><div class="rule">' + Q.bottoneParla(Q.dettoPuro(e.domanda), Q.T("Ascolta la frase")) + (e.html ? e.domanda : Q.esc(e.domanda)) + "</div>" +
       '<div class="ex-mini">' + s.opz[i].map(function (o, k) {
         var cl = "";
         if (s.risolte[i]) cl = o === e.risposta ? "giusta" : "spenta";
@@ -997,7 +1137,7 @@ Q.eserciziLezione = function (l, chiave) {
       }).join("") + "</div></div>";
   });
   if (ris === es.length) {
-    h += '<p class="hint">Tutti giusti: questa lezione è a posto.</p>';
+    h += Q.T('<p class="hint">Tutti giusti: questa lezione è a posto.</p>');
   }
   return h;
 };
@@ -1047,7 +1187,7 @@ Q.eliminaCartaCorrente = function () {
   var s = Q._sess;
   if (!s || !s.coda[s.idx] || s.coda[s.idx].tipo !== "carta") return;
   var c = s.coda[s.idx].c;
-  if (!confirm("Eliminare la carta «" + c.it + "»? Per sempre.")) return;
+  if (!confirm(Q.T("Eliminare la carta «") + c.it + Q.T("»? Per sempre."))) return;
   delete Q.stato.carte[Q.normalizza(c.it) + "||" + Q.normalizza(c.def)];
   Q.stato.nascosti.carte[(c.it || "") + "|" + (c.lezione || "")] = true;
   Object.keys(Q.stato.lezioniAdottate || {}).forEach(function (id) {
@@ -1071,7 +1211,7 @@ Q.eliminaEsercizioCorrente = function () {
   var s = Q._sess;
   if (!s || !s.coda[s.idx] || s.coda[s.idx].tipo !== "ex") return;
   var ex = s.coda[s.idx].ex;
-  if (!confirm("Eliminare questo esercizio? Per sempre.")) return;
+  if (!confirm(Q.T("Eliminare questo esercizio? Per sempre."))) return;
   Q.stato.nascosti.esercizi[ex.domanda || ""] = true;
   delete Q.stato.esercizi[ex.domanda];
   Object.keys(Q.stato.lezioniAdottate || {}).forEach(function (id) {
@@ -1095,7 +1235,7 @@ Q.eliminaLezioneCorrente = function (titoloEnc) {
   var l = null;
   Q.LEZIONI.forEach(function (x) { if (x.titolo === titolo) l = x; });
   if (!l) return;
-  if (!confirm("Eliminare «" + l.titolo + "» con le sue carte? Per sempre.")) return;
+  if (!confirm(Q.T("Eliminare «") + l.titolo + Q.T("» con le sue carte? Per sempre."))) return;
   Q.stato.nascosti.lezioni[l.titolo] = true;
   Object.keys(Q.stato.lezioniAdottate || {}).forEach(function (id) {
     if (Q.stato.lezioniAdottate[id] && Q.stato.lezioniAdottate[id].titolo === l.titolo) delete Q.stato.lezioniAdottate[id];
@@ -1173,7 +1313,7 @@ Q.dettoPuro = function (t) {
 
 Q.bottoneParla = function (testo, suggerimento) {
   if (typeof window.speechSynthesis === "undefined") return "";
-  return '<button class="parla" data-tip="' + Q.esc(suggerimento || "Ascolta") +
+  return '<button class="parla" data-tip="' + Q.esc(suggerimento || Q.T("Ascolta")) +
     '" data-parla="' + Q.esc(testo) + '" onclick="event.stopPropagation(); Q.parlaTesto(this)">&#128266;</button>';
 };
 /* Fra le voci italiane del sistema si sceglie la migliore: le
@@ -1183,16 +1323,18 @@ Q.bottoneParla = function (testo, suggerimento) {
    o Premium se il sistema le ha. */
 Q.vociItaliane = function () {
   if (typeof window.speechSynthesis === "undefined") return [];
-  try { return speechSynthesis.getVoices().filter(function (x) { return /^it/i.test(x.lang); }); }
+  var id = (Q.LINGUA && Q.LINGUA.id) || "it";
+  try { return speechSynthesis.getVoices().filter(function (x) {
+    return String(x.lang || "").toLowerCase().indexOf(id) === 0; }); }
   catch (e) { return []; }
 };
 Q.voce = function () {
-  try { return localStorage.getItem("quaderno-voce") || ""; } catch (e) { return ""; }
+  try { return localStorage.getItem(chiaveImp()+"-voce") || ""; } catch (e) { return ""; }
 };
 Q.scegliVoce = function (id) {
   try {
-    if (id) localStorage.setItem("quaderno-voce", id);
-    else localStorage.removeItem("quaderno-voce");
+    if (id) localStorage.setItem(chiaveImp()+"-voce", id);
+    else localStorage.removeItem(chiaveImp()+"-voce");
   } catch (e) {}
   Q.render();
 };
@@ -1228,7 +1370,7 @@ Q.parla = function (testo) {
       .replace(/[«»“”]/g, "'").replace(/[‘’]/g, "'")
       .replace(/[—–]/g, "-").replace(/…/g, "...");
     var u = new SpeechSynthesisUtterance(testo);
-    u.lang = "it-IT";
+    u.lang = voceCodice();
     u.rate = 0.95;
     var v = Q.voceItaliana();
     if (v) u.voice = v;
@@ -1312,12 +1454,12 @@ Q.carteLista = function (s) {
     (gruppi[g] = gruppi[g] || []).push({ i: i, c: it.c });
   });
   var ordine = Q.CATEGORIE.map(function (c) { return c.id; }).concat(["lessico", "altro"]);
-  var html = '<div class="carte-side"><div class="carte-side-h">Le carte</div><div class="carte-scroll">';
+  var html = Q.T('<div class="carte-side"><div class="carte-side-h">Le carte</div><div class="carte-scroll">');
   ordine.forEach(function (g) {
     if (!gruppi[g]) return;
     var titolo = "";
     Q.CATEGORIE.forEach(function (c) { if (c.id === g) titolo = c.titolo; });
-    if (!titolo) titolo = g === "lessico" ? "Lessico del quaderno" : "Altro";
+    if (!titolo) titolo = g === "lessico" ? Q.T("Lessico del quaderno") : Q.T("Altro");
     html += '<h5 class="grp-h">' + Q.esc(titolo) + '<span class="cat-n">' + gruppi[g].length + "</span></h5>" +
       '<div class="carte-gruppo">' + gruppi[g].map(function (x) {
         return '<button class="carta-riga' + (x.i === s.idx ? " corrente" : "") + '" onclick="Q.vaiACarta(' + x.i + ')">' + Q.esc(x.c.it) + "</button>";
@@ -1353,46 +1495,46 @@ Q.viewRipasso = function () {
     var nCarte = Q.carteScadenza().length;
     var nEx = Q.eserciziPronti();
     var mode = function (id, t, n, s1, sn) {
-      return '<div class="mode' + (n ? "" : " vuota") + '" onclick="' + (n ? "Q.inizia('" + id + "')" : "") + '">' +
+      return '<div class="mode' + (n ? "" : Q.T(" vuota")) + '" onclick="' + (n ? "Q.inizia('" + id + "')" : "") + '">' +
         "<h3>" + t + "</h3><span>" + n + " " + (n === 1 ? s1 : sn) + "</span></div>";
     };
     return '<div class="mode-grid">' +
-      mode("carte", "Carte", nCarte, "pronta", "pronte") +
-      mode("ex", "Esercizi", nEx, "pronto", "pronti") +
+      mode("carte", Q.T("Carte"), nCarte, "pronta", "pronte") +
+      mode("ex", Q.T("Esercizi"), nEx, "pronto", "pronti") +
       "</div>" +
       '<div class="studio-grid">' + Q.cardNote() + Q.cardLessico() + "</div>";
   }
   var s = Q._sess;
   if (!s.coda.length) {
     Q._sess = null;
-    return '<div class="empty"><span class="big">&#127807;</span>' + Q.i("Niente in scadenza.") + "</div>";
+    return '<div class="empty"><span class="big">&#127807;</span>' + Q.i(Q.T("Niente in scadenza.")) + "</div>";
   }
   if (s.idx >= s.coda.length) {
     var p = s.giuste + " / " + s.coda.length;
     Q._sess = null;
     return '<div class="empty"><span class="big">' + (s.giuste === s.coda.length ? "&#10003;" : "&#128218;") + "</span><b>" + p + "</b><br>" +
-      '<button class="btn" onclick="Q.vai(\'ripasso\')">Ricomincia</button></div>';
+      Q.T('<button class="btn" onclick="Q.vai(\'ripasso\')">Ricomincia</button></div>');
   }
   var item = s.coda[s.idx];
   var da = item.tipo === "carta" ? (item.c.lezione || "") : (item.lezione || "");
   var html = '<div class="card" style="padding:12px 20px"><div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted)">' +
-    '<button class="linklike" onclick="Q.annulla()">&larr; Indietro</button>' +
+    Q.T('<button class="linklike" onclick="Q.annulla()">&larr; Indietro</button>') +
     "<span>" + (s.idx + 1) + " / " + s.coda.length + "</span><span>" + Q.esc(da) + "</span></div></div>";
   if (item.tipo === "carta") {
     var c = item.c;
     html += '<div class="carte-wrap">' + Q.carteLista(s) + '<div class="carte-studio">' +
-      '<div class="flashcard" id="fc" onclick="Q.rivela()"><div class="front">' + Q.bottoneParla(c.it, "Ascolta la parola") + Q.esc(c.it) + "</div>" +
+      '<div class="flashcard" id="fc" onclick="Q.rivela()"><div class="front">' + Q.bottoneParla(c.it, Q.T("Ascolta la parola")) + Q.esc(c.it) + "</div>" +
       (Q._rivelo
-        ? '<div class="back">' + Q.bottoneParla(c.def, "Ascolta la definizione") + Q.i(Q.esc(c.def)) + "</div>" + (c.nota ? '<div class="cardnote">' + Q.esc(c.nota) + "</div>" : "")
+        ? '<div class="back">' + Q.bottoneParla(c.def, Q.T("Ascolta la definizione")) + Q.i(Q.esc(c.def)) + "</div>" + (c.nota ? '<div class="cardnote">' + Q.esc(c.nota) + "</div>" : "")
         : "") +
       "</div>";
     if (Q._rivelo) {
       html += '<div class="grades">' +
         '<button class="grade no" onclick="Q.valuta(0)">&#10007;</button>' +
         '<button class="grade si" onclick="Q.valuta(2)">&#10003;</button></div>' +
-        '<button class="btn ghost" style="margin:10px 0 0" onclick="Q.avantiSubito()">Avanti &rarr;</button>';
+        Q.T('<button class="btn ghost" style="margin:10px 0 0" onclick="Q.avantiSubito()">Avanti &rarr;</button>');
     }
-    html += '<button class="linklike" style="font-size:12px;color:var(--muted)" onclick="Q.eliminaCartaCorrente()">Elimina la carta</button>';
+    html += Q.T('<button class="linklike" style="font-size:12px;color:var(--muted)" onclick="Q.eliminaCartaCorrente()">Elimina la carta</button>');
     html += "</div></div>";
   } else {
     var ex = item.ex;
@@ -1410,21 +1552,21 @@ Q.viewRipasso = function () {
       var opz = s.opz && s.opz[s.idx] ? s.opz[s.idx] : ex.opzioni;
       html += '<div class="ex-scritta">';
       if (s.fatto && s.scrittoGiusto === false && !s.ripreso) {
-        html += '<p class="esito no">Sbagliato: la risposta era «' + Q.esc(ex.risposta) + "». Prova ancora:</p>" +
+        html += Q.T('<p class="esito no">Sbagliato: la risposta era «') + Q.esc(ex.risposta) + Q.T("». Prova ancora:</p>") +
           '<div class="choices">' + opz.map(function (o, i) {
             return '<label onclick="Q.rispondiRipesco(' + i + ')">' + Q.esc(o) + "</label>";
           }).join("") + "</div>";
       } else if (s.fatto && s.ripreso !== undefined) {
         html += '<p class="esito ' + (s.ripescoGiusto ? "si" : "no") + '">' +
-          (s.ripescoGiusto ? "Recupero riuscito: «" + Q.esc(ex.risposta) + "» — si rivede fra sei mesi."
-                           : "Sbagliato ancora: l'esercizio torna in piscina.") + "</p>";
+          (s.ripescoGiusto ? Q.T("Recupero riuscito: «") + Q.esc(ex.risposta) + Q.T("» — si rivede fra sei mesi.")
+                           : Q.T("Sbagliato ancora: l'esercizio torna in piscina.")) + "</p>";
       } else if (s.fatto) {
-        html += '<p class="esito si">Giusto: «' + Q.esc(ex.risposta) + "»</p>";
+        html += Q.T('<p class="esito si">Giusto: «') + Q.esc(ex.risposta) + "»</p>";
       } else {
-        html += '<p class="hint">Questa volta senza opzioni: scrivi la risposta.</p>' +
-          '<input type="text" id="ex-scritto" autocomplete="off" placeholder="Scrivi la risposta"' +
+        html += Q.T('<p class="hint">Questa volta senza opzioni: scrivi la risposta.</p>') +
+          Q.T('<input type="text" id="ex-scritto" autocomplete="off" placeholder="Scrivi la risposta"') +
           ' onkeydown="if (event.key === &quot;Enter&quot;) { event.preventDefault(); Q.rispondiScritto(); }">' +
-          '<button class="btn" style="margin-top:8px" onclick="Q.rispondiScritto()">Conferma</button>';
+          Q.T('<button class="btn" style="margin-top:8px" onclick="Q.rispondiScritto()">Conferma</button>');
       }
       html += "</div>";
     } else {
@@ -1442,13 +1584,13 @@ Q.viewRipasso = function () {
         }).join("") + "</div>";
     }
     html += '<div style="display:flex;align-items:center;gap:12px;margin:10px 0 0">' +
-      (s.fatto ? '<button class="btn" onclick="Q.avantiSubito()">Avanti &rarr;</button>' : "<span></span>") +
-      '<button class="linklike" style="font-size:12px;color:var(--muted);margin-left:auto" onclick="Q.eliminaEsercizioCorrente()">Elimina l\'esercizio</button></div>';
+      (s.fatto ? Q.T('<button class="btn" onclick="Q.avantiSubito()">Avanti &rarr;</button>') : "<span></span>") +
+      Q.T('<button class="linklike" style="font-size:12px;color:var(--muted);margin-left:auto" onclick="Q.eliminaEsercizioCorrente()">Elimina l\'esercizio</button></div>');
     /* La lezione sotto l'esercizio: apribile anche prima di
        rispondere — si studia, non si fa un test a tempo. */
     var lez = null;
     Q.LEZIONI.forEach(function (l) { if (l.titolo === item.lezione) lez = l; });
-    html += '<details class="ex-lezione" id="ex-lezione"' + (s.fatto ? " open" : "") + '><summary>La lezione</summary>';
+    html += '<details class="ex-lezione" id="ex-lezione"' + (s.fatto ? " open" : "") + Q.T('><summary>La lezione</summary>');
     if (lez && lez.grammatica && lez.grammatica.length) {
       lez.grammatica.forEach(function (g) {
         html += '<div class="grammar-item"><b>' + Q.esc(g.titolo) + "</b>" +
@@ -1456,7 +1598,7 @@ Q.viewRipasso = function () {
           (g.esempio ? '<div class="example">' + Q.i(Q.esc(g.esempio)) + "</div>" : "") + "</div>";
       });
     } else {
-      html += '<p class="hint">Questa lezione non ha note di grammatica.</p>';
+      html += Q.T('<p class="hint">Questa lezione non ha note di grammatica.</p>');
     }
     html += "</details>";
   }
@@ -1596,11 +1738,11 @@ Q.cardNote = function () {
     }
     (l.grammatica || []).forEach(function (g) { (gruppi[cat] = gruppi[cat] || []).push({ l: l, g: g }); });
   });
-  var html = '<div class="card" id="card-note"><h3 style="display:flex;align-items:baseline;gap:12px">Note ' +
-    '<button class="btn' + (Q.tutteNoteAperte() ? "" : " ghost") + '" style="font-size:12.5px;padding:5px 12px;margin:0" onclick="Q.espandiNote()">Espandi tutto</button></h3>' +
-    '<div class="searchbox"><input type="text" placeholder="Cerca nelle note…" oninput="Q.filtraCard(\'card-note\', this.value)"></div>';
+  var html = Q.T('<div class="card" id="card-note"><h3 style="display:flex;align-items:baseline;gap:12px">Note ') +
+    '<button class="btn' + (Q.tutteNoteAperte() ? "" : " ghost") + Q.T('" style="font-size:12.5px;padding:5px 12px;margin:0" onclick="Q.espandiNote()">Espandi tutto</button></h3>') +
+    Q.T('<div class="searchbox"><input type="text" placeholder="Cerca nelle note…" oninput="Q.filtraCard(\'card-note\', this.value)"></div>');
   var cats = Q.CATEGORIE.filter(function (c) { return gruppi[c.id]; });
-  if (!cats.length) html += '<p class="hint">' + Q.i("Le note arrivano con le lezioni.") + "</p>";
+  if (!cats.length) html += '<p class="hint">' + Q.i(Q.T("Le note arrivano con le lezioni.")) + "</p>";
   cats.forEach(function (c) {
     var aperta = Q.notaAperta(c.id);
     var items = gruppi[c.id].map(function (x) {
@@ -1623,9 +1765,9 @@ Q.cardLessico = function () {
     if (!/[A-Z]/.test(lettera)) lettera = "#";
     (gruppi[lettera] = gruppi[lettera] || []).push(e);
   });
-  var html = '<div class="card" id="card-lessico"><h3>Lessico</h3>' +
-    '<div class="searchbox"><input type="text" placeholder="Cerca nel lessico…" oninput="Q.filtraCard(\'card-lessico\', this.value)"></div>' +
-    '<p class="hint">' + Q.i("Le parole delle tue lezioni: il significato al passaggio del mouse.") + "</p>";
+  var html = Q.T('<div class="card" id="card-lessico"><h3>Lessico</h3>') +
+    Q.T('<div class="searchbox"><input type="text" placeholder="Cerca nel lessico…" oninput="Q.filtraCard(\'card-lessico\', this.value)"></div>') +
+    '<p class="hint">' + Q.i(Q.T("Le parole delle tue lezioni: il significato al passaggio del mouse.")) + "</p>";
   Object.keys(gruppi).sort().forEach(function (L) {
     html += '<div class="note-gruppo lessico-gruppo"><h4 class="lessico-lettera">' + L + '</h4><div class="lessico-parole">' +
       gruppi[L].map(function (e) {
@@ -1711,39 +1853,47 @@ Q.bloccoTutor = function (perChiave) {
   var nEx = Math.min(18, 6 + fatte.length);
   var recenti = Q.LEZIONI.filter(function (l) { return !Q.lezioneEsempio(l); }).slice(-3).map(function (l) { return l.titolo; });
   var righe = Q.tutorHeader().split("\n");
-  righe.push("- Roadmap topics already completed: " + (fatte.length ? fatte.join(", ") : "none yet"));
+  righe.push(Q.T("- Roadmap topics already completed: ") + (fatte.length ? fatte.join(", ") : "none yet"));
   if (perChiave) {
     righe.push("- Suggested topic for today: " + (Q.titoloChiave(perChiave) || perChiave) + " (key: " + perChiave + ", level: " + Q.livelloChiave(perChiave) + ")");
-    righe.push("- Focus the whole lesson on this topic.");
+    righe.push(Q.T("- Focus the whole lesson on this topic."));
     var acc = Q.accumulo(perChiave), man = Q.mancaAllaQuota(perChiave), mancano = [];
     if (man.parole) mancano.push(man.parole + " more vocabulary words");
-    if (man.regole) mancano.push(man.regole + " more grammar points");
-    if (man.esercizi) mancano.push(man.esercizi + " more pooled exercises");
-    righe.push("- Progress on this topic so far: " + acc.lezioni + " lesson(s), " + acc.parole + "/" + Q.QUOTA.parole +
-      " words, " + acc.regole + "/" + Q.QUOTA.regole + " grammar points, " + acc.esercizi + "/" + Q.QUOTA.esercizi +
-      " pooled exercises. Topics take several lessons to complete: each new lesson must ADD, not repeat — new angles, new words, deeper rules.");
-    righe.push("- What this topic still needs to count as complete: " + (mancano.length ?
-      mancano.join(", ") + ". Run the lesson as usual; just tilt the LESSON BLOCK toward what is missing — more GRAMMAR entries if grammar points are short, more EXERCISES if exercises are short — and do not pad the block with exercises just because they are easy to produce." :
-      "nothing, the quota is full — go deeper or pick a new angle if we keep working on it."));
+    if (man.regole) mancano.push(man.regole + Q.T(" more grammar points"));
+    if (man.esercizi) mancano.push(man.esercizi + Q.T(" more pooled exercises"));
+    righe.push(Q.T("- Progress on this topic so far: ") + acc.lezioni + " lesson(s), " + acc.parole + "/" + Q.QUOTA.parole +
+      " words, " + acc.regole + "/" + Q.QUOTA.regole + Q.T(" grammar points, ") + acc.esercizi + "/" + Q.QUOTA.esercizi +
+      Q.T(" pooled exercises. Topics take several lessons to complete: each new lesson must ADD, not repeat — new angles, new words, deeper rules."));
+    righe.push(Q.T("- What this topic still needs to count as complete: ") + (mancano.length ?
+      mancano.join(", ") + Q.T(". Run the lesson as usual; just tilt the LESSON BLOCK toward what is missing — more GRAMMAR entries if grammar points are short, more EXERCISES if exercises are short — and do not pad the block with exercises just because they are easy to produce.") :
+      Q.T("nothing, the quota is full — go deeper or pick a new angle if we keep working on it.")));
   } else {
     var chi = Q.argomentoDelGiorno();
-    righe.push("- Suggested topic for today: " + (chi ? (Q.titoloChiave(chi) || chi) + " (key: " + chi + ", level: " + Q.livelloChiave(chi) + ")" : "free choice — roadmap complete, review and extend"));
+    righe.push("- Suggested topic for today: " + (chi ? (Q.titoloChiave(chi) || chi) + " (key: " + chi + ", level: " + Q.livelloChiave(chi) + ")" : Q.T("free choice — roadmap complete, review and extend")));
   }
-  righe.push("- Level calibration: pitch EVERYTHING at the CEFR band given in the header above — it is the level chosen in my app's settings and the single source of truth. Every sentence you write to me, every example, and every exercise must stay inside that band: no band-hopping to sound rich. A word or construction above the band may appear only if you explain it in Italian on the spot. In the lesson block, set level: to exactly that band.");
+  righe.push(Q.T("- Level calibration: pitch EVERYTHING at the CEFR band given in the header above — it is the level chosen in my app's settings and the single source of truth. Every sentence you write to me, every example, and every exercise must stay inside that band: no band-hopping to sound rich. A word or construction above the band may appear only if you explain it in Italian on the spot. In the lesson block, set level: to exactly that band."));
+  /* i riferimenti di categoria: il pacchetto della lingua li
+     porta (il Notizbuch ha la sua biblioteca); senza, la riga tace */
+  var consigliato = perChiave || Q.argomentoDelGiorno();
+  var catLit = null;
+  Q.PERCORSO.forEach(function (r) { if (r.chiave === consigliato) catLit = r.cat; });
+  var letteratura = "";
+  Q.CATEGORIE.forEach(function (c) { if (c.id === catLit && c.literatur) letteratura = c.literatur; });
+  if (letteratura) righe.push(Q.T("- Authoritative references for this field (academic literature; treat them as the canon of this discipline and prefer them over generic web results when grounding the lesson): ") + letteratura.replace(/\|/g, "; "));
   righe.push("- All roadmap keys, by category: " + Q.CATEGORIE.map(function (cat) {
     return cat.id + " [" + Q.PERCORSO.filter(function (r) { return r.cat === cat.id; })
       .map(function (r) { return r.chiave + " (" + r.livello + ")"; }).join(", ") + "]";
   }).join(" | "));
-  righe.push("- Reviews due now: " + scad.length + (scad.length ? " (weave these into the lesson naturally: " +
+  righe.push("- Reviews due now: " + scad.length + (scad.length ? Q.T(" (weave these into the lesson naturally: ") +
     scad.slice(0, 6).map(function (c) { return c.it; }).join("; ") + ")" : ""));
   righe.push("- Weakest words: " + (deboli.length ? deboli.map(function (c) { return c.it + " (" + (c.def || c.en) + ")"; }).join("; ") : "none recorded yet"));
-  righe.push("- Exercises to include in the lesson block: " + nEx + " (mostly type choice, each with its pool of at least 8 wrong answers; fill-blank and translate-en-it / translate-it-en are welcome too. Italian only, grammar in use, never word meanings. An exercise without its pool does not count and leaves the lesson too thin to register). This target grows as I complete topics, so I keep producing more.");
-  righe.push("- Recent lessons: " + (recenti.length ? recenti.join(" | ") : "none yet"));
+  righe.push(Q.T("- Exercises to include in the lesson block: ") + nEx + Q.T(" (mostly type choice, each with its pool of at least 8 wrong answers; fill-blank and translate-en-it / translate-it-en are welcome too. Italian only, grammar in use, never word meanings. An exercise without its pool does not count and leaves the lesson too thin to register). This target grows as I complete topics, so I keep producing more."));
+  righe.push(Q.T("- Recent lessons: ") + (recenti.length ? recenti.join(" | ") : "none yet"));
   righe.push("- Today: " + Q.oggi());
-  righe.push("Start now with step 1. The lesson block comes only at the end.");
-  righe.push("[/ITALIANO — TUTOR LESSON CONTEXT]");
+  righe.push(Q.T("Start now with step 1. The lesson block comes only at the end."));
+  righe.push(Q.T("[/ITALIANO — TUTOR LESSON CONTEXT]"));
   righe.push("");
-  righe.push("--- END OF BLOCK ---");
+  righe.push(Q.T("--- END OF BLOCK ---"));
   return righe.join("\n");
 };
 
@@ -1752,7 +1902,7 @@ Q.copiaLezione = function (chiave, el) {
     if (!el) return;
     var vecchio = el.getAttribute("data-originale") || el.textContent;
     el.setAttribute("data-originale", vecchio);
-    el.textContent = ok ? "blocco copiato ✓" : "copia non riuscita";
+    el.textContent = ok ? Q.T("blocco copiato ✓") : Q.T("copia non riuscita");
     setTimeout(function () { el.textContent = el.getAttribute("data-originale"); }, 2000);
   });
 };
@@ -1762,30 +1912,30 @@ Q.viewStrumenti = function () {
   /* Le schede si affiancano: su uno schermo largo bastano due
      colonne e Strumenti si legge tutto senza scorrere. */
   return '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(430px,1fr));gap:0 18px;align-items:start">' +
-    '<div class="card"><h3>Importa la lezione</h3>' +
-    '<div class="session-lesson"><b>1.</b> ' + Q.i("Incolla qui sotto il blocco della lezione.") + "</div>" +
-    '<div class="session-lesson"><b>2.</b> ' + Q.i("Premi <b>Importa la lezione</b>: entra subito nei tuoi progressi.") + "</div>" +
+    Q.T('<div class="card"><h3>Importa la lezione</h3>') +
+    '<div class="session-lesson"><b>1.</b> ' + Q.i(Q.T("Incolla qui sotto il blocco della lezione.")) + "</div>" +
+    '<div class="session-lesson"><b>2.</b> ' + Q.i(Q.T("Premi <b>Importa la lezione</b>: entra subito nei tuoi progressi.")) + "</div>" +
     '<textarea id="paste-area" placeholder="[LESSON]&#10;title: …&#10;…&#10;[/EXERCISE]"></textarea>' +
     '<div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap">' +
-    '<button class="btn" onclick="Q.importaBlocco()">Importa la lezione</button>' +
-    '<button class="btn ghost" onclick="Q.scaricaLezione()">Scarica la lezione come capsula</button></div>' +
+    Q.T('<button class="btn" onclick="Q.importaBlocco()">Importa la lezione</button>') +
+    Q.T('<button class="btn ghost" onclick="Q.scaricaLezione()">Scarica la lezione come capsula</button></div>') +
     '<div id="parse-result"></div></div>' +
-    '<div class="card"><h3>Il blocco per il tutore</h3>' +
-    '<p class="sub">' + Q.i("L'argomento si cambia nel Percorso. Qui trovi il blocco da incollare nel tutore.") + "</p>" +
-    '<div style="margin:0 0 12px"><b>Difficoltà:</b><div style="margin-top:8px">' + Q.sceltaDifficolta() + "</div></div>" +
+    Q.T('<div class="card"><h3>Il blocco per il tutore</h3>') +
+    '<p class="sub">' + Q.i(Q.T("L'argomento si cambia nel Percorso. Qui trovi il blocco da incollare nel tutore.")) + "</p>" +
+    Q.T('<div style="margin:0 0 12px"><b>Difficoltà:</b><div style="margin-top:8px">') + Q.sceltaDifficolta() + "</div></div>" +
     '<pre class="block" id="tutor-block">' + Q.esc(blocco) + "</pre>" +
-    '<div style="margin-top:12px"><button class="btn" onclick="Q.copia(document.getElementById(\'tutor-block\').textContent, this)">Copia negli appunti</button>' +
-    '<button class="btn ghost" onclick="Q.scaricaTesto(\'blocco-tutore.txt\', document.getElementById(\'tutor-block\').textContent)">Scarica come .txt</button></div>' +
+    Q.T('<div style="margin-top:12px"><button class="btn" onclick="Q.copia(document.getElementById(\'tutor-block\').textContent, this)">Copia negli appunti</button>') +
+    Q.T('<button class="btn ghost" onclick="Q.scaricaTesto(\'blocco-tutore.txt\', document.getElementById(\'tutor-block\').textContent)">Scarica come .txt</button></div>') +
     "</div>" +
-    '<div class="card"><h3>La voce</h3>' +
-    '<p class="sub">' + Q.i("La voce che legge le parole. «Automatica» è la migliore del computer.") + "</p>" +
+    Q.T('<div class="card"><h3>La voce</h3>') +
+    '<p class="sub">' + Q.i(Q.T("La voce che legge le parole. «Automatica» è la migliore del computer.")) + "</p>" +
     '<select class="voce-scelta" onchange="Q.scegliVoceN(parseInt(this.value, 10))">' +
-    '<option value="-1"' + (Q.voce() ? "" : " selected") + '>Automatica (la migliore installata)</option>' +
+    '<option value="-1"' + (Q.voce() ? "" : " selected") + Q.T('>Automatica (la migliore installata)</option>') +
     Q.vociItaliane().map(function (v, i) {
       return '<option value="' + i + '"' + ((v.voiceURI || v.name) === Q.voce() ? " selected" : "") + ">" + Q.esc(v.name) + "</option>";
     }).join("") +
     "</select>" +
-    (Q.vociItaliane().length ? "" : '<p class="hint">Nessuna voce trovata: ricarica la pagina.</p>') +
+    (Q.vociItaliane().length ? "" : Q.T('<p class="hint">Nessuna voce trovata: ricarica la pagina.</p>')) +
     "</div>" +
     Q.cardCaratteri() +
     Q.cardAdottate() +
@@ -1815,8 +1965,8 @@ Q.sceltaDifficolta = function (compatto) {
 /* La scheda dei caratteri: un rigo di chip per slot, ognuno scritto
    col suo font. "Tema" restituisce la scelta al tema. */
 Q.cardCaratteri = function () {
-  var h = '<div class="card"><h3>I caratteri</h3>' +
-    '<p class="sub">' + Q.i("Il carattere di titolo, intestazioni e testo — sopra a tutti i temi. «Tema» lascia decidere al tema.") + "</p>";
+  var h = Q.T('<div class="card"><h3>I caratteri</h3>') +
+    '<p class="sub">' + Q.i(Q.T("Il carattere di titolo, intestazioni e testo — sopra a tutti i temi. «Tema» lascia decidere al tema.")) + "</p>";
   h += Q.SCHRIFT_SLOTS.map(function (slot) {
     var chips = Q.SCHRIFTEN.filter(function (f) { return slot.fonten.indexOf(f.id) >= 0; }).map(function (f) {
       var attivo = (Q.schrift(slot.id) || "standard") === f.id;
@@ -1836,65 +1986,65 @@ Q.cardCaratteri = function () {
 Q.cardAdottate = function () {  var adottate = Q.stato.lezioniAdottate || {};
   var chiavi = Object.keys(adottate);
   if (!chiavi.length) return "";
-  var html = '<div class="card"><h3>Lezioni adottate</h3>' +
-    '<p class="sub">' + Q.i("Lezioni entrate trascinando: vivono qui, dentro i progressi.") + "</p>";
+  var html = Q.T('<div class="card"><h3>Lezioni adottate</h3>') +
+    '<p class="sub">' + Q.i(Q.T("Lezioni entrate trascinando: vivono qui, dentro i progressi.")) + "</p>";
   chiavi.forEach(function (id) {
     var l = adottate[id];
     html += '<div class="roadmap-item"><div class="t"><b>' + Q.esc(l.titolo) + "</b>" +
       (l.argomento ? '<br><span style="color:var(--muted);font-size:12.5px">' + Q.esc(Q.titoloArgomento(l.argomento)) + "</span>" : "") + "</div>" +
-      '<button class="btn ghost" onclick="Q.chiediRimuoviAdottata(\'' + Q.esc(id) + '\')">Rimuovi</button></div>';
+      '<button class="btn ghost" onclick="Q.chiediRimuoviAdottata(\'' + Q.esc(id) + Q.T('\')">Rimuovi</button></div>');
   });
   return html + "</div>";
 };
 
 Q.chiediRimuoviAdottata = function (id) {
-  if (!confirm("Togliere questa lezione? Le carte restano.")) return;
+  if (!confirm(Q.T("Togliere questa lezione? Le carte restano."))) return;
   Q.rimuoviAdottata(id);
   Q.render();
 };
 
 Q.cardBackup = function () {
-  return '<div class="card"><h3>Copie di sicurezza</h3>' +
+  return Q.T('<div class="card"><h3>Copie di sicurezza</h3>') +
     '<p class="sub">' + (Q.storageOK
-      ? Q.i("Tutto si salva da solo. Scarica una copia ogni tanto: dentro c'è tutto.")
-      : Q.i("Questo browser non ricorda: salva una copia a ogni sessione.")) + "</p>" +
-    '<div style="margin:14px 0"><button class="btn" style="font-size:15px;padding:10px 18px" onclick="Q.esportaBackup()">Salva una copia dei progressi</button></div>' +
-    '<button class="btn ghost" onclick="Q.copia(JSON.stringify(Q.stato), this, function (ok) { if (ok) { Q.stato.lezioniDaBackup = 0; Q.salvaStato(); } })">Copia il testo di riserva</button>' +
-    '<h3 style="margin-top:22px">Rimetti tutto a posto</h3>' +
-    '<p class="sub">' + Q.i("Importa la tua copia per ripristinare lo stato dell'applicazione.") + "</p>" +
+      ? Q.i(Q.T("Tutto si salva da solo. Scarica una copia ogni tanto: dentro c'è tutto."))
+      : Q.i(Q.T("Questo browser non ricorda: salva una copia a ogni sessione."))) + "</p>" +
+    Q.T('<div style="margin:14px 0"><button class="btn" style="font-size:15px;padding:10px 18px" onclick="Q.esportaBackup()">Salva una copia dei progressi</button></div>') +
+    Q.T('<button class="btn ghost" onclick="Q.copia(JSON.stringify(Q.stato), this, function (ok) { if (ok) { Q.stato.lezioniDaBackup = 0; Q.salvaStato(); } })">Copia il testo di riserva</button>') +
+    Q.T('<h3 style="margin-top:22px">Rimetti tutto a posto</h3>') +
+    '<p class="sub">' + Q.i(Q.T("Importa la tua copia per ripristinare lo stato dell'applicazione.")) + "</p>" +
     '<input type="file" id="import-file" accept=".json,application/json" style="font-size:13px;margin-bottom:10px">' +
-    '<textarea id="import-area" style="min-height:110px" placeholder="…o incolla qui il testo della copia"></textarea>' +
-    '<div style="margin-top:10px"><button class="btn" onclick="Q.importa()">Ripristina la copia</button></div>' +
-    '<h3 style="margin-top:22px">Azioni irreversibili</h3>' +
-    '<p class="sub">' + Q.i("Cancella tutto, per sempre. Prima l'app scarica una copia.") + "</p>" +
-    '<button class="btn danger" onclick="Q.azzeraTutto()">Azzera tutto</button></div>';
+    Q.T('<textarea id="import-area" style="min-height:110px" placeholder="…o incolla qui il testo della copia"></textarea>') +
+    Q.T('<div style="margin-top:10px"><button class="btn" onclick="Q.importa()">Ripristina la copia</button></div>') +
+    Q.T('<h3 style="margin-top:22px">Azioni irreversibili</h3>') +
+    '<p class="sub">' + Q.i(Q.T("Cancella tutto, per sempre. Prima l'app scarica una copia.")) + "</p>" +
+    Q.T('<button class="btn danger" onclick="Q.azzeraTutto()">Azzera tutto</button></div>');
 };
 
 Q.importaBlocco = function () {
   var box = document.getElementById("parse-result");
   var t = document.getElementById("paste-area").value;
   if (!t.trim()) {
-    box.innerHTML = '<div class="notice">Il blocco non c’è ancora: incollalo qui sopra, poi importa.</div>';
+    box.innerHTML = Q.T('<div class="notice">Il blocco non c’è ancora: incollalo qui sopra, poi importa.</div>');
     return;
   }
   var esito = Q.adottaTesto(t);
   if (esito.ripristinata) {
-    box.innerHTML = '<div class="notice"><b>Copia ripristinata:</b> tutto torna com\'era.</div>';
+    box.innerHTML = Q.T('<div class="notice"><b>Copia ripristinata:</b> tutto torna com\'era.</div>');
     document.getElementById("paste-area").value = "";
     Q.render();
     return;
   }
   if (esito.errore || (!esito.aggiunte && !esito.aggiornate)) {
-    box.innerHTML = '<div class="notice">' + Q.esc(esito.errore || "Nessuna lezione riconosciuta nel blocco.") +
-      '<p class="hint">' + Q.i("È il testo che il tutore scrive alla fine. Copialo tutto.") + "</p></div>";
+    box.innerHTML = '<div class="notice">' + Q.esc(esito.errore || Q.T("Nessuna lezione riconosciuta nel blocco.")) +
+      '<p class="hint">' + Q.i(Q.T("È il testo che il tutore scrive alla fine. Copialo tutto.")) + "</p></div>";
     return;
   }
   var l = Q.parseBlocco(t);
   var parti = [];
-  if (l.vocabolario.length) parti.push(l.vocabolario.length + (l.vocabolario.length === 1 ? " parola" : " parole"));
+  if (l.vocabolario.length) parti.push(l.vocabolario.length + (l.vocabolario.length === 1 ? Q.T(" parola") : Q.T(" parole")));
   if (l.grammatica.length) parti.push(l.grammatica.length + (l.grammatica.length === 1 ? " nota" : " note"));
-  if (l.esercizi.length) parti.push(l.esercizi.length + (l.esercizi.length === 1 ? " esercizio" : " esercizi"));
-  box.innerHTML = '<div class="notice"><b>Lezione ' + (esito.aggiornate ? "aggiornata" : "adottata") + ":</b> " + Q.esc(l.titolo) +
+  if (l.esercizi.length) parti.push(l.esercizi.length + (l.esercizi.length === 1 ? Q.T(" esercizio") : Q.T(" esercizi")));
+  box.innerHTML = Q.T('<div class="notice"><b>Lezione ') + (esito.aggiornate ? "aggiornata" : "adottata") + ":</b> " + Q.esc(l.titolo) +
     (parti.length ? " · " + Q.esc(parti.join(" · ")) : "") + "</div>";
   document.getElementById("paste-area").value = "";
   Q.render();
@@ -1904,24 +2054,24 @@ Q.scaricaLezione = function () {
   var box = document.getElementById("parse-result");
   var l = Q.parseBlocco(document.getElementById("paste-area").value);
   if (!l.vocabolario.length && !l.grammatica.length && !l.esercizi.length) {
-    box.innerHTML = '<div class="notice">Nulla di riconosciuto: la capsula non è scaricata. Un blocco lezione deve contenere almeno una sezione [VOCAB], [GRAMMAR] o [EXERCISE].</div>';
+    box.innerHTML = Q.T('<div class="notice">Nulla di riconosciuto: la capsula non è scaricata. Un blocco lezione deve contenere almeno una sezione [VOCAB], [GRAMMAR] o [EXERCISE].</div>');
     return;
   }
   var num = Math.min(99, Q.maxLezioneNum + 1);
   var pad = num < 10 ? "0" : "";
-  var nome = "lezione-" + pad + num + ".js";
+  var nome = ((Q.LINGUA && Q.LINGUA.nomeLezione) || "lezione") + "-" + pad + num + ".js";
   Q.scaricaTesto(nome, Q.lezioneToJS(l));
-  box.innerHTML = '<div class="notice"><b>Capsula scaricata:</b> ' + Q.esc(nome) + " — " + Q.esc(l.titolo) + " · " + l.vocabolario.length +
-    " parole · " + l.grammatica.length + " note di grammatica · " + l.esercizi.length + " esercizi" +
+  box.innerHTML = Q.T('<div class="notice"><b>Capsula scaricata:</b> ') + Q.esc(nome) + " — " + Q.esc(l.titolo) + " · " + l.vocabolario.length +
+    Q.T(" parole · ") + l.grammatica.length + Q.T(" note di grammatica · ") + l.esercizi.length + Q.T(" esercizi") +
     (l.problemi.length ? "<br>" + Q.esc(l.problemi.join(" ")) : "") +
-    '<p class="hint">' + Q.i("La lezione intera in un file: tenilo da parte, o trascinalo qui per importarlo.") + "</p></div>";
+    '<p class="hint">' + Q.i(Q.T("La lezione intera in un file: tenilo da parte, o trascinalo qui per importarlo.")) + "</p></div>";
 };
 
 Q.copia = function (testo, btn, callback) {
   function fatto(ok) {
     if (btn) {
-      btn.textContent = ok ? "Copiato ✓" : "Copia non riuscita: seleziona il testo e copia a mano";
-      setTimeout(function () { btn.textContent = "Copia negli appunti"; }, 2500);
+      btn.textContent = ok ? Q.T("Copiato ✓") : Q.T("Copia non riuscita: seleziona il testo e copia a mano");
+      setTimeout(function () { btn.textContent = Q.T("Copia negli appunti"); }, 2500);
     }
     if (callback) callback(ok);
   }
@@ -1943,8 +2093,8 @@ Q.importa = function () {
   var testo = document.getElementById("import-area").value;
   var fallito = function (problemi) {
     alert(problemi && problemi.length
-      ? "Riserva rifiutata:\n- " + problemi.slice(0, 8).join("\n- ") + (problemi.length > 8 ? "\n- … e altri " + (problemi.length - 8) : "")
-      : "Non sembra una copia di riserva valida.");
+      ? Q.T("Riserva rifiutata:\n- ") + problemi.slice(0, 8).join("\n- ") + (problemi.length > 8 ? Q.T("\n- … e altri ") + (problemi.length - 8) : "")
+      : Q.T("Non sembra una copia di riserva valida."));
   };
   if (file && file.files && file.files[0]) {
     var r = new FileReader();
@@ -1953,7 +2103,7 @@ Q.importa = function () {
   } else if (testo.trim()) {
     if (Q.importaBackup(testo, fallito)) { Q.vai("percorso"); }
   } else {
-    alert("Scegli un file, o incolla prima il testo della riserva.");
+    alert(Q.T("Scegli un file, o incolla prima il testo della riserva."));
   }
 };
 
@@ -1962,10 +2112,10 @@ Q.azzeraTutto = function () {
   var vuoto = !Object.keys(Q.stato.carte).length && !Object.keys(Q.stato.lezioniViste).length &&
     !Q.stato.tentativi.length && !Object.keys(a).length;
   if (vuoto) {
-    if (!confirm("Cancellare TUTTO? Non si può annullare.")) return;
+    if (!confirm(Q.T("Cancellare TUTTO? Non si può annullare."))) return;
   } else {
     Q.esportaBackup();
-    if (!confirm("La copia è scaricata: conservala. Cancellare TUTTO? Non si può annullare.")) return;
+    if (!confirm(Q.T("La copia è scaricata: conservala. Cancellare TUTTO? Non si può annullare."))) return;
   }
   Q.stato = Q.statoFresco();
   Q.salvaStato();
@@ -2008,19 +2158,19 @@ Q.initDrag = function () {
     Array.prototype.forEach.call(files, function (f) {
       Q.leggiFileDrop(f, function (testo) {
         if (testo == null) {
-          errori.push(f.name + ": non leggibile");
+          errori.push(f.name + Q.T(": non leggibile"));
         } else {
           var es = Q.adottaTesto(testo);
           if (es.errore) errori.push(f.name + ": " + es.errore);
           else if (es.ripristinata) { ripristinata = true; fatte.push(f.name); }
-          else fatte.push(f.name + (es.aggiunte ? "" : " (aggiornata)"));
+          else fatte.push(f.name + (es.aggiunte ? "" : Q.T(" (aggiornata)")));
         }
         if (--daLeggere === 0) {
           var msg = "";
-          if (ripristinata) msg = "Copia di sicurezza ripristinata: tutto torna com'era.";
-          else if (fatte.length === 1) msg = "Lezione adottata: " + fatte[0] + ". Ora vive nei tuoi progressi.";
-          else if (fatte.length > 1) msg = "Lezioni adottate: " + fatte.join(", ") + ". Ora vivono nei tuoi progressi.";
-          if (errori.length) msg += (msg ? " " : "") + "Non adottate: " + errori.join("; ") + ".";
+          if (ripristinata) msg = Q.T("Copia di sicurezza ripristinata: tutto torna com'era.");
+          else if (fatte.length === 1) msg = Q.T("Lezione adottata: ") + fatte[0] + Q.T(". Ora vive nei tuoi progressi.");
+          else if (fatte.length > 1) msg = Q.T("Lezioni adottate: ") + fatte.join(", ") + Q.T(". Ora vivono nei tuoi progressi.");
+          if (errori.length) msg += (msg ? " " : "") + Q.T("Non adottate: ") + errori.join("; ") + ".";
           if (msg) { Q._avviso = msg; Q.vai("percorso"); }
         }
       });
@@ -2040,13 +2190,15 @@ Q._scopri = null;
 Q.scopriUnTentativo = function (t) {
   return new Promise(function (ris, rej) {
     var ctl = (typeof AbortController === "function") ? new AbortController() : null;
-    var scad = setTimeout(function () { if (ctl) ctl.abort(); rej(new Error("tempo scaduto")); }, t.tempo || 8000);
-    fetch(t.url, ctl ? { signal: ctl.signal } : {})
+    var scad = setTimeout(function () { if (ctl) ctl.abort(); rej(new Error(Q.T("tempo scaduto"))); }, t.tempo || 8000);
+    var chiamata = { headers: t.testa || {} };
+    if (ctl) chiamata.signal = ctl.signal;
+    fetch(t.url, chiamata)
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
       .then(function (testo) {
         clearTimeout(scad);
         if (t.json) {
-          try { testo = JSON.parse(testo).contents || ""; } catch (e) { throw new Error("risposta non leggibile"); }
+          try { testo = JSON.parse(testo).contents || ""; } catch (e) { throw new Error(Q.T("risposta non leggibile")); }
         }
         ris(testo);
       })
@@ -2064,7 +2216,7 @@ Q.scopriUnTentativo = function (t) {
    riprova con la pagina intera. */
 Q.scopriWikizionario = function () {
   return Q.scopriSezioneWikizionario().catch(function (e1) {
-    if (typeof console !== "undefined" && console.warn) console.warn("Scopri: sezione non presa, si prova la pagina intera:", e1 && e1.message);
+    if (typeof console !== "undefined" && console.warn) console.warn(Q.T("Scopri: sezione non presa, si prova la pagina intera:"), e1 && e1.message);
     return Q.scopriPaginaIntera();
   });
 };
@@ -2084,7 +2236,7 @@ Q.scopriSezioneWikizionario = function () {
     return Q.scopriUnTentativo({ url: sezione, tempo: 15000 }).then(function (t2) {
       var d2 = JSON.parse(t2);
       var html = d2 && d2.parse && d2.parse.text;
-      if (!html) throw new Error("risposta inattesa");
+      if (!html) throw new Error(Q.T("risposta inattesa"));
       var p = Q.scopriParseWikizionario(html);
       if (!p) throw new Error("parola non trovata");
       return [p];
@@ -2097,7 +2249,7 @@ Q.scopriPaginaIntera = function () {
   return Q.scopriUnTentativo({ url: api, tempo: 20000 }).then(function (testo) {
     var dati = JSON.parse(testo);
     var html = dati && dati.parse && dati.parse.text;
-    if (!html) throw new Error("risposta inattesa");
+    if (!html) throw new Error(Q.T("risposta inattesa"));
     var p = Q.scopriParseWikizionario(html);
     if (!p) throw new Error("parola non trovata");
     return [p];
@@ -2136,7 +2288,7 @@ Q.scopriParseWikizionario = function (html) {
   }
   var parola = Q.scopriDecodifica(slug.replace(/_/g, " ")).trim();
   if (!parola) return null;
-  return { parola: parola, slug: slug, url: "https://it.wiktionary.org/wiki/" + slug,
+  return { parola: parola, slug: slug, url: "https://" + ((Q.LINGUA && Q.LINGUA.id) || "it") + ".wiktionary.org/wiki/" + slug,
            fonte: "Wikizionario", spiega: Q.scopriSpiega(sezione, parola) };
 };
 
@@ -2144,15 +2296,16 @@ Q.scopriParseWikizionario = function (html) {
    in italiano, la prima lista ordinata (quella sotto "Nome",
    "Nome proprio", "Verbo"…), e solo il suo primo punto. */
 Q.scopriDefinizione = function (slug) {
-  if (!slug) return Promise.reject(new Error("nessuna parola"));
-  var url = "https://it.wiktionary.org/w/api.php?action=parse&page=" + encodeURIComponent(slug) +
+  if (!slug) return Promise.reject(new Error(Q.T("nessuna parola")));
+  var wikiz = "https://" + ((Q.LINGUA && Q.LINGUA.id) || "it") + ".wiktionary.org";
+  var url = wikiz + "/w/api.php?action=parse&page=" + encodeURIComponent(slug) +
     "&prop=text&format=json&formatversion=2&origin=*&redirects=1";
   return Q.scopriUnTentativo({ url: url, tempo: 15000 }).then(function (testo) {
     var dati = JSON.parse(testo);
     var html = dati && dati.parse && dati.parse.text;
-    if (!html) throw new Error("risposta inattesa");
+    if (!html) throw new Error(Q.T("risposta inattesa"));
     var def = Q.scopriPrimaDefinizione(html);
-    if (!def) throw new Error("nessuna definizione");
+    if (!def) throw new Error(Q.T("nessuna definizione"));
     return def;
   });
 };
@@ -2162,7 +2315,8 @@ Q.scopriPrimaDefinizione = function (html) {
   /* la sezione in italiano, fino alla lingua dopo */
   var mh = null, m, reH = /<h([234])[^>]*>[\s\S]*?<\/h\1>/g;
   while ((m = reH.exec(h))) {
-    if (/^\s*italiano\s*$/i.test(m[0].replace(/<[^>]*>/g, " "))) { mh = m; break; }
+    var nomeLingua = (Q.LINGUA && Q.LINGUA.id) === "de" ? "deutsch" : "italiano";
+    if (new RegExp("^\\s*" + nomeLingua + "\\s*$", "i").test(m[0].replace(/<[^>]*>/g, " "))) { mh = m; break; }
   }
   /* senza la sezione in italiano meglio niente: la voce potrebbe
      essere solo in altre lingue */
@@ -2195,6 +2349,8 @@ Q.scopriDecodifica = function (s) {
   return String(s || "")
     .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
+    .replace(/&auml;/g, "ä").replace(/&ouml;/g, "ö").replace(/&uuml;/g, "ü").replace(/&szlig;/g, "ß")
+    .replace(/&Auml;/g, "Ä").replace(/&Ouml;/g, "Ö").replace(/&Uuml;/g, "Ü")
     .replace(/&agrave;/g, "à").replace(/&egrave;|&eacute;/g, "è").replace(/&igrave;/g, "ì")
     .replace(/&ograve;/g, "ò").replace(/&ugrave;/g, "ù")
     .replace(/&#(\d+);/g, function (_, n) { return String.fromCharCode(+n); });
@@ -2255,19 +2411,84 @@ Q.SCOPRI_FALLBACK = ["meriggiare", "sfumatura", "menzogna", "bozzolo",
   "timpano", "ardesia", "zattera", "grinta", "astuzia", "capanna",
   "mulino", "crogiolo"];
 
+/* La lista del Notizbuch: parole tedesche, ognuna alla sua
+   pagina del Wiktionary. */
+Q.SCOPRI_FALLBACK_DE = ["Sehnsucht", "Fernweh", "Alltag", "Ehrgeiz", "Gelassenheit", "Torschlusspanik",
+  "Zeitgefühl", "Heimweh", "Vorfreude", "Geduld", "Neugier", "Zweifel",
+  "Entschlossenheit", "Wanderlust", "Geborgenheit", "Schmetterling", "Blumenkohl", "Kartoffel",
+  "Brötchen", "Spaziergang", "Feierabend", "Wochenende", "Handschuh", "Fernseher",
+  "Kühlschrank", "Wattwurm", "Leuchtturm", "Herberge", "Mühle", "Zäsur"];
+
 Q.scopriFallback = function () {
   var g = Q.oggi(), n = 0;
   for (var i = 0; i < g.length; i++) n = (n * 31 + g.charCodeAt(i)) % 100000;
-  return [Q.SCOPRI_FALLBACK[n % Q.SCOPRI_FALLBACK.length],
-          Q.SCOPRI_FALLBACK[(n + 7) % Q.SCOPRI_FALLBACK.length]].map(function (p) {
-    return { parola: p, url: "https://www.treccani.it/vocabolario/" + p + "/",
-             fonte: "Treccani (elenco locale)" };
+  var tedesco = (Q.LINGUA && Q.LINGUA.id) === "de";
+  var lista = tedesco ? Q.SCOPRI_FALLBACK_DE : Q.SCOPRI_FALLBACK;
+  return [lista[n % lista.length], lista[(n + 7) % lista.length]].map(function (p) {
+    return { parola: p,
+             url: tedesco ? "https://de.wiktionary.org/wiki/" + encodeURIComponent(p)
+                          : "https://www.treccani.it/vocabolario/" + p + "/",
+             fonte: tedesco ? Q.T(Q.T("Treccani (elenco locale)")) : Q.T("Treccani (elenco locale)") };
   });
 };
 
+/* Il DWDS: il miglior vocabolario del tedesco, prima fonte
+   della spiegazione. Il varco dello stesso dominio
+   (functions/dwds) fa da messaggero, perché il DWDS non manda
+   intestazioni CORS. Se il varco sta male o non conosce la
+   parola, resta il Wikizionario. */
+Q.scopriDwds = function (parola) {
+  if (!parola) return Promise.reject(new Error(Q.T("nessuna parola")));
+  var url = "/dwds/api/wb/snippet?format=json&q=" + encodeURIComponent(parola);
+  return Q.scopriUnTentativo({ url: url, tempo: 12000, testa: { "X-Notizbuch": "1" } }).then(function (testo) {
+    var dati = JSON.parse(testo);
+    if (!Array.isArray(dati)) throw new Error(Q.T("risposta inattesa"));
+    for (var i = 0; i < dati.length; i++) {
+      var lista = dati[i] && dati[i].bedeutungen;
+      if (lista && lista.length) return lista.slice(0, 2).join(" · ");
+    }
+    throw new Error(Q.T("nessuna definizione"));
+  });
+};
+
+/* Il caso del DWDS: otto parole a caso del giorno. Le parole di
+   una lettera e le sigle (x, J, WG…) non sono parole di oggi. */
+Q.scopriZufall = function (n) {
+  var url = "/dwds/api/wb/zufall?tag=" + Q.oggi() + "&n=" + (n || 8);
+  return Q.scopriUnTentativo({ url: url, tempo: 15000, testa: { "X-Notizbuch": "1" } }).then(function (testo) {
+    var dati = JSON.parse(testo);
+    if (!Array.isArray(dati)) throw new Error(Q.T("risposta inattesa"));
+    return dati.filter(function (e) {
+      return e && e.lemma && String(e.lemma).trim().length >= 3;
+    });
+  });
+};
+
+/* Il percorso delle parole viste: ogni parola col suo giorno,
+   un anno in silenzio — poi il caso la può riproporre. Solo il
+   caso ubbidisce: la lista locale è piccola, si svuoterebbe. */
+Q.scopriVerlauf = function () {
+  try {
+    var lista = JSON.parse(localStorage.getItem(chiaveImp()+"-scopri-verlauf") || "[]");
+    if (!Array.isArray(lista)) return [];
+    var confine = new Date(Q.oggi());
+    confine.setDate(confine.getDate() - 365);
+    return lista.filter(function (e) { return e && e.wort && new Date(e.tag) >= confine; });
+  } catch (e) { return []; }
+};
+
+Q.scopriVerlaufMerken = function (parole) {
+  try {
+    var lista = Q.scopriVerlauf();
+    parole.forEach(function (p) {
+      if (p && p.parola) lista.push({ wort: String(p.parola).toLowerCase(), tag: Q.oggi() });
+    });
+    localStorage.setItem(chiaveImp()+"-scopri-verlauf", JSON.stringify(lista));
+  } catch (e) {}
+};
 Q.scopriCache = function () {
   try {
-    var c = JSON.parse(localStorage.getItem("quaderno-scopri") || "null");
+    var c = JSON.parse(localStorage.getItem(chiaveImp()+"-scopri") || "null");
     /* v 2: le cache delle versioni vecchie (anche con la data di
        oggi) non valgono piu'. E le cache di riserva (web giu')
        non restano: al via successiva si riprova il web. */
@@ -2277,6 +2498,7 @@ Q.scopriCache = function () {
 };
 
 Q.scopriCarica = function () {
+  var tedesco = (Q.LINGUA && Q.LINGUA.id) === "de";
   if (typeof fetch !== "function") {
     /* senza rete niente cache: le parole locali si mostrano e
        al prossimo avvio si riprova il web */
@@ -2284,15 +2506,69 @@ Q.scopriCarica = function () {
     if (Q.vista === "scopri") Q.render();
     return;
   }
+  if (tedesco) {
+    /* Entrambe le parole le sceglie il caso del DWDS — parole
+       che da un anno non si vedevano; se non basta, entra la
+       lista locale. Le spiegazioni arrivano prima dal DWDS,
+       poi dal Wikizionario. */
+    var percorsi = Q.scopriVerlauf().map(function (e) { return e.wort; });
+    Q.scopriZufall(12).catch(function (e) {
+      if (typeof console !== "undefined" && console.warn) console.warn(Q.T(Q.T("Scopri: il Wikizionario non risponde:")), e && e.message);
+      return [];
+    }).then(function (candidati) {
+      var fresche = candidati.filter(function (k) {
+        return percorsi.indexOf(String(k.lemma).toLowerCase()) < 0;
+      });
+      var parole = [];
+      for (var i = 0; i < 2; i++) {
+        if (!fresche.length) break;
+        var k = fresche.splice(Math.floor(Math.random() * fresche.length), 1)[0];
+        parole.push({ parola: k.lemma, url: k.url || ("https://www.dwds.de/wb/" + encodeURIComponent(k.lemma)), fonte: "DWDS" });
+      }
+      var libere = Q.scopriFallback().filter(function (f) {
+        return !parole.some(function (w) { return w.parola.toLowerCase() === f.parola.toLowerCase(); });
+      });
+      while (parole.length < 2 && libere.length) parole.push(libere.shift());
+      if (!parole.length) {
+        /* l'inciuccio non si ricorda: appena l'app riparte, la
+           richiesta si rifà da sola */
+        Q._scopri = "errore";
+        try { localStorage.removeItem(chiaveImp()+"-scopri"); } catch (e) {}
+        if (Q.vista === "scopri") Q.render();
+        return;
+      }
+      Q._scopri = null;
+      try { localStorage.setItem(chiaveImp()+"-scopri", JSON.stringify({ v: 2, giorno: Q.oggi(), parole: parole, fallback: false })); } catch (e) {}
+      Q.scopriVerlaufMerken(parole);
+      if (Q.vista === "scopri") Q.render();
+      parole.forEach(function (p, idx) {
+        if (typeof fetch !== "function") return;
+        Q.scopriDwds(p.parola)
+          .catch(function () { return Q.scopriDefinizione(p.parola); })
+          .then(function (def) {
+            p.spiega = def;
+            try {
+              var c = Q.scopriCache();
+              if (c && c.parole[idx] && c.parole[idx].parola === p.parola) {
+                c.parole[idx].spiega = def;
+                localStorage.setItem(chiaveImp()+"-scopri", JSON.stringify(c));
+              }
+            } catch (e) {}
+            if (Q.vista === "scopri") Q.render();
+          }, function () {});
+      });
+    });
+    return;
+  }
   Q.scopriWikizionario().catch(function (e) {
-    if (typeof console !== "undefined" && console.warn) console.warn("Scopri: il Wikizionario non risponde:", e && e.message);
+    if (typeof console !== "undefined" && console.warn) console.warn(Q.T("Scopri: il Wikizionario non risponde:"), e && e.message);
     return [];
   }).then(function (web) {
     if (!web.length) {
       /* l'inciuccio non si ricorda: appena l'app riparte, la
          richiesta al Wikizionario si rifà da sola */
       Q._scopri = "errore";
-      try { localStorage.removeItem("quaderno-scopri"); } catch (e) {}
+      try { localStorage.removeItem(chiaveImp()+"-scopri"); } catch (e) {}
       if (Q.vista === "scopri") Q.render();
       return;
     }
@@ -2302,7 +2578,7 @@ Q.scopriCarica = function () {
     });
     var parole = [p].concat(libere.slice(0, 2 - 1));
     Q._scopri = null;
-    try { localStorage.setItem("quaderno-scopri", JSON.stringify({ v: 2, giorno: Q.oggi(), parole: parole, fallback: false })); } catch (e) {}
+    try { localStorage.setItem(chiaveImp()+"-scopri", JSON.stringify({ v: 2, giorno: Q.oggi(), parole: parole, fallback: false })); } catch (e) {}
     if (Q.vista === "scopri") Q.render();
     /* la definizione completa arriva un attimo dopo e rinfresca
        la scheda; se non arriva, resta il riassunto del box */
@@ -2312,7 +2588,7 @@ Q.scopriCarica = function () {
         var c = Q.scopriCache();
         if (c && c.parole[0] && c.parole[0].parola === p.parola) {
           c.parole[0].spiega = def;
-          localStorage.setItem("quaderno-scopri", JSON.stringify(c));
+          localStorage.setItem(chiaveImp()+"-scopri", JSON.stringify(c));
         }
       } catch (e) {}
       if (Q.vista === "scopri") Q.render();
@@ -2330,21 +2606,23 @@ Q.scopriAvvia = function () {
 
 Q.scopriRiprova = function () {
   Q._scopri = null;
-  try { localStorage.removeItem("quaderno-scopri"); } catch (e) {}
+  try { localStorage.removeItem(chiaveImp()+"-scopri"); } catch (e) {}
   Q.render();
 };
 
 Q.scopriCard = function (parole, fallback) {
+  var tedesco = (Q.LINGUA && Q.LINGUA.id) === "de";
   var coda = fallback
-    ? '<p class="hint">' + Q.i("Il Wikizionario non risponde: parole dall'elenco locale.") + ' <button class="btn ghost" style="font-size:12.5px;padding:5px 12px;margin:0" onclick="Q.scopriRiprova()">Riprova</button></p>'
+    ? '<p class="hint">' + Q.i(Q.T(Q.T("Il Wikizionario non risponde: parole dall'elenco locale."))) + ' <button class="btn ghost" style="font-size:12.5px;padding:5px 12px;margin:0" onclick="Q.scopriRiprova()">' + Q.T(Q.T("Riprova")) + '</button></p>'
     : "";
-  return '<div class="card"><h3>Parole di oggi</h3>' +
+  var sorgenti = tedesco ? "" :
     '<p class="sub scopri-sorgenti">' + Q.i("Parole da ") +
     '<a href="https://it.wiktionary.org/wiki/Pagina_principale" target="_blank" rel="noopener noreferrer">Wikizionario</a>' + Q.i(" e dal ") +
-    '<a href="https://www.treccani.it/" target="_blank" rel="noopener noreferrer">vocabolario Treccani</a>.</p>' +
+    '<a href="https://www.treccani.it/" target="_blank" rel="noopener noreferrer">vocabolario Treccani</a>.</p>';
+  return '<div class="card"><h3>' + Q.T(Q.T("Parole di oggi")) + '</h3>' + sorgenti +
     '<div class="scopri-griglia">' + parole.map(function (p) {
       return '<div class="scopri-parola"><span class="scopri-fonte">' + Q.esc(p.fonte) + "</span>" +
-        '<div class="scopri-voce">' + Q.bottoneParla(p.parola, "Ascolta la parola") + '<a href="' + Q.esc(p.url) + '" target="_blank" rel="noopener noreferrer">' + Q.esc(p.parola) + "</a></div>" +
+        '<div class="scopri-voce">' + Q.bottoneParla(p.parola, Q.T(Q.T("Ascolta la parola"))) + '<a href="' + Q.esc(p.url) + '" target="_blank" rel="noopener noreferrer">' + Q.esc(p.parola) + "</a></div>" +
         (p.spiega ? '<div class="scopri-spiega">' + Q.esc(p.spiega) + "</div>" : "") +
         "</div>";
     }).join("") + "</div>" + coda + "</div>";
@@ -2359,7 +2637,7 @@ Q.viewScopri = function () {
   else if (Q._scopri === "errore") scheda = Q.scopriCard(Q.scopriFallback(), true);
   else {
     if (Q._scopri !== "in corso") { Q._scopri = "in corso"; Q.scopriCarica(); }
-    scheda = '<div class="card"><h3>Parole di oggi</h3><p class="hint">' + Q.i("Le cerco sul web… un momento.") + "</p></div>";
+    scheda = Q.T('<div class="card"><h3>Parole di oggi</h3><p class="hint">') + Q.i(Q.T("Le cerco sul web… un momento.")) + "</p></div>";
   }
   return '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:0 18px;align-items:start">' +
     scheda + Q.cardFalsi() + "</div>";
@@ -2410,7 +2688,12 @@ Q.boot = function () {
     Q.caricaLezioni(function () {
     Q.pulisciEsempi();
     Q.LEZIONI.filter(function (l) { return !Q.lezioneEsempio(l); }).forEach(function (l) { Q.aggiungiCarte(l); });
-    Q.vai(Q.VISTE[Q.ui().vista] ? Q.ui().vista : "percorso");
+    /* le viste avevano nomi diversi nei quaderni piu' vecchi:
+       i nori storici tornano alle viste di oggi */
+    var vecchie = { pfad: "percorso", wiederholen: "ripasso", entdecken: "scopri", werkzeuge: "strumenti" };
+    var vista = Q.ui().vista;
+    if (vista && vecchie[vista]) { Q.ui().vista = vecchie[vista]; Q.uiSalva(); vista = Q.ui().vista; }
+    Q.vai(Q.VISTE[vista] ? vista : "percorso");
     });
   });
 };

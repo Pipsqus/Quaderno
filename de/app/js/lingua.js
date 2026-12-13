@@ -70,5 +70,28 @@ Q.LINGUA = {
     opzioniMancanti: function (i) { return "Übung " + i + ": Optionen fehlen"; },
     poolNonValido: function (i) { return "Übung " + i + ": pool ungültig"; },
     traVirgolette: function (s) { return "„" + s + "“"; }
-  }
+  },
+  /* ---- Die Listen des Tutors: Schwierigkeit, Register, Region.
+     Die Engine in core/js zeigt diese, wenn sie da sind; ihre
+     italienischen bleiben sonst. Die erste id ist der Anfangswert. ---- */
+  schwierigkeiten: [
+    { id: "leicht", nome: "Leicht", kurz: "Unterstützend und geduldig." },
+    { id: "mittel", nome: "Mittel", kurz: "Hilft und fordert." },
+    { id: "schwer", nome: "Schwer", kurz: "Fordert Präzision, korrigiert alles." }
+  ],
+  difficolta: "mittel",
+
+  registri: [
+    { id: "alltag",     nome: "Alltag",     kurz: "locker, wie gesprochen" },
+    { id: "normal",     nome: "Normal",     kurz: "Standard von Alltag und Schrift" },
+    { id: "akademisch", nome: "Akademisch", kurz: "gehoben und präzise" }
+  ],
+  registroPrima: "normal",
+
+  varieta: [
+    { id: "de", nome: "Deutschland", kurz: "Bundesdeutsches Hochdeutsch" },
+    { id: "at", nome: "Österreich",  kurz: "österreichisches Hochdeutsch" },
+    { id: "ch", nome: "Schweiz",     kurz: "schweizer Hochdeutsch, ss statt ß" }
+  ],
+  varietaPrima: "de"
 };
