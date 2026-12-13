@@ -17,7 +17,7 @@
       ".libro-quaderno::before{content:'';position:absolute;inset:6px;border-radius:12px;pointer-events:none;border:1px solid var(--accent);opacity:.5}" +
       ".libro-nastri{position:absolute;top:0;left:12px;right:12px;z-index:5;display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap;row-gap:30px}" +
       ".libro-nastri button{pointer-events:auto}" +
-      ".libro-fogli{position:relative;display:flex;align-items:stretch;background:var(--card);border-radius:3px 9px 9px 3px;" +
+      ".libro-fogli{position:relative;display:flex;align-items:stretch;background:var(--card);border-radius:3px 9px 9px 3px;margin-top:30px;" +
       "box-shadow:0 3px 8px rgba(0,0,0,.3),0 14px 34px rgba(0,0,0,.26)}" +
       ".libro-fogli::after{content:'';position:absolute;left:14px;right:14px;bottom:-5px;height:5px;border-radius:0 0 7px 7px;" +
       "background:repeating-linear-gradient(0deg,var(--line) 0 1px,var(--card) 1px 2.5px);opacity:.95}" +
@@ -41,7 +41,8 @@
       ".tassello-orn{color:var(--accent);font-size:18px;margin-bottom:6px}" +
       ".tassello b{font-family:var(--schrift-h,Georgia,serif);font-size:20px;font-weight:normal;letter-spacing:.08em;color:var(--ink)}" +
       "@media (max-width:760px){" +
-      ".libro-fogli{flex-direction:column}" +
+      ".libro-nastri{position:static;justify-content:center}" +
+      ".libro-fogli{flex-direction:column;margin-top:0}" +
       ".cervo{flex:0 0 10px;background:linear-gradient(180deg,rgba(0,0,0,.26),rgba(0,0,0,.07) 45%,rgba(0,0,0,.07) 55%,rgba(0,0,0,.26))}" +
       ".foglio-sin::after,.foglio-des::before{display:none}" +
       ".foglio{padding:14px 14px 18px}" +
@@ -57,10 +58,10 @@
       var n = Q.PERCORSO.filter(function (r) { return r.cat === c2.id; }).length;
       h += '<button type="button" role="tab" aria-selected="' + attiva + '" data-tip="' + Q.esc(c2.titolo) + '"' +
         ' onclick="Q.waehlePfadTab(\'' + c2.id + '\')"' +
-        ' style="display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;' +
-        'font-family:inherit;font-weight:600;font-size:16px;text-align:center;width:126px;height:150px;box-sizing:border-box;' +
-        'padding:' + (attiva ? "32px 10px 44px" : "15px 8px 56px") + ';cursor:pointer;border:none;' +
-        'margin-top:' + (attiva ? "-42px" : "-32px") + ';align-self:flex-start;' +
+        ' style="display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;' +
+        'font-family:inherit;font-weight:600;font-size:13.5px;text-align:center;width:112px;height:76px;box-sizing:border-box;' +
+        'padding:' + (attiva ? "12px 8px 7px" : "6px 6px 13px") + ';cursor:pointer;border:none;' +
+        'margin-top:' + (attiva ? "-44px" : "-34px") + ';align-self:flex-start;' +
         'position:relative;z-index:2;' +
         'clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 13px),0 100%);' +
         'background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 16%,rgba(0,0,0,0) 72%,rgba(0,0,0,.18)),' +
@@ -69,7 +70,7 @@
         '<svg viewBox="0 0 18 8" aria-hidden="true" style="position:absolute;top:0;left:50%;transform:translateX(-50%);width:18px;height:8px;pointer-events:none"><path d="M0 0 H18 L9 8 Z" fill="var(--bg)"/></svg>' +
         '<span style="display:inline-flex;width:16px;height:16px">' + (c2.icona || "") + "</span>" +
         '<span style="line-height:1.2">' + Q.esc(c2.titolo) + "</span>" +
-        '<span style="font-size:11px;font-weight:400;padding:1px 8px;border-radius:999px;' +
+        '<span style="font-size:10.5px;font-weight:400;padding:1px 7px;border-radius:999px;' +
         'background:' + (attiva ? "var(--accent-ink)" : "var(--line)") + ";color:" + (attiva ? "var(--accent)" : "var(--ink)") + ';">' + n + "</span></button>";
     });
     return h;
@@ -102,9 +103,13 @@
   };
 
   /* La rilegatura: copertina, nastri, le due pagine e la gola.
-     I nastri pendono SOPRA il libro (posizione assoluta): non
-     spingono piu le pagine in giu, si sovrappongono a quel che
-     c'e — la versione definitiva si cucira dopo. */
+     I nastri sono cuciti per bene: brevi linguette che spuntano
+     poco sopra il taglio superiore della copertina e vi affondano
+     sopra, sulla pelle — la copertina tiene un margine (sotto di
+     loro) e le pagine cominciano dopo: non coprono nulla e il
+     libro non scivola piu in fondo alla pagina. Su schermo stretto
+     la fila dei nastri torna nel flusso: anche a capo, non nasconde
+     nulla. */
   Q.libro = function (nastri, sinistra, destra) {
     return '<div class="libro"><div class="libro-quaderno">' +
       '<div class="libro-nastri" role="tablist">' + nastri + "</div>" +
