@@ -27,7 +27,7 @@ core/           the engine + shared infrastructure, one copy for every language
   js/srs.js     spaced repetition
   js/storage.js capsules, backups, IndexedDB mirror
   css/base-it.css / base-de.css   shared page structure + fallback palette
-temi/           every theme as a tiny palette file (+ its own extra rules)
+themes/           every theme as a tiny palette file (+ its own extra rules)
 fonts/          shared OFL fonts, plus schriften.css (the single @font-face list)
 fonts/          shared OFL fonts (referenced by absolute /fonts/ paths)
 functions/      Cloudflare Pages functions (DWDS proxy for the German Scopri)

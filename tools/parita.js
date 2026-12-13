@@ -130,7 +130,7 @@ console.log("Temi:");
       ok(h.indexOf("../core/js/libro.js") !== -1, c[0] + " aggancia ../core/js/libro.js");
       ok(h.indexOf("../core/css/" + c[1]) !== -1, c[0] + " carica " + c[1]);
       ok(h.indexOf("/fonts/schriften.css") !== -1, c[0] + " carica /fonts/schriften.css");
-      ok(h.indexOf("/temi/") !== -1, c[0] + " carica il tema da /temi/");
+      ok(h.indexOf("/themes/") !== -1, c[0] + " carica il tema da /themes/");
     });
     ok(!fs.existsSync(path.join(RADICE, "it", "app", "styles")), "it/app/styles non c'e piu (temi in /temi)");
     ok(!fs.existsSync(path.join(RADICE, "de", "app", "styles")), "de/app/styles non c'e piu (temi in /temi)");

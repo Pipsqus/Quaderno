@@ -1,6 +1,6 @@
 /* ============================================================
    TACCUIVO — struttura comune del Quaderno (base-it).
-   Le variabili del tema arrivano da /temi/<tema>.css; il :root
+   Le variabili del tema arrivano da /themes/<tema>.css; il :root
    qui sotto è il ripiego (Oliva) se il tema non arriva.
    ============================================================ */
 :root {
