@@ -1,9 +1,9 @@
 /* ============================================================
    TACCUIVO — struttura comune dei quaderni (base).
-   Qui sta solo la struttura che tutte le lingue condividono:
-   le variabili di ripiego e le poche regole di lingua stanno
-   in un piccolo <style> dentro l'index di ogni quaderno, e le
-   variabili dei temi arrivano da /themes/<tema>.css.
+   Qui sta tutta la struttura che tutte le lingue condividono:
+   nell'index di ogni quaderno restano solo le variabili di
+   ripiego del tema di casa; le variabili dei temi arrivano
+   da /themes/<tema>.css.
    ============================================================ */
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -12,6 +12,10 @@ body {
   font-family: var(--schrift-t, Inter, "Helvetica Neue", system-ui, sans-serif);
   background: var(--bg); color: var(--ink); min-height: 100vh; font-size: 17px;
 }
+
+header { background: var(--bg-soft); border-bottom: 1px solid var(--line); padding: 14px 28px 10px; }
+
+header h1 { font-family: var(--font-titel, Georgia, serif); font-size: clamp(38px, 6vw, 50px); line-height: 1.05; letter-spacing: .02em; display: inline; }
 
 header h1::after { content: "."; color: var(--accent); }
 
@@ -74,7 +78,39 @@ textarea { min-height: 220px; resize: vertical; line-height: 1.5; }
 
 .vocab-row .note { display: block; color: var(--muted); font-size: 13.5px; }
 
+.vocab-row .it { font-family: var(--schrift-t, Georgia, serif); font-weight: 700; color: var(--accent); flex: 0 1 34%; min-width: 130px; overflow-wrap: anywhere; hyphens: auto; }
+
+.vocab-row .testo { flex: 1; min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
+
 .grammar-item { border-left: 3px solid var(--accent); padding: 6px 0 6px 14px; margin: 14px 0; }
+
+.grammar-item b { font-family: var(--schrift-t, Georgia, serif); font-size: 17.5px; overflow-wrap: anywhere; hyphens: auto; }
+
+.grammar-item .rule { font-size: 15.5px; margin: 4px 0; line-height: 1.55; overflow-wrap: anywhere; hyphens: auto; }
+
+.grammar-item .example { font-style: italic; font-family: var(--schrift-t, Georgia, serif); color: var(--verde); font-size: 15.5px; overflow-wrap: anywhere; hyphens: auto; }
+
+.ok { background: rgba(143, 191, 159, .12); color: var(--verde); border-color: var(--verde); }
+
+.bad { background: rgba(200, 106, 122, .12); color: var(--rosso); border-color: var(--rosso); }
+
+.badge { font-size: 12px; padding: 3px 11px; border-radius: 20px; background: rgba(143, 191, 159, .16); color: var(--verde); white-space: nowrap; }
+
+.badge.gold { background: rgba(212, 175, 106, .14); color: var(--accent); }
+
+.badge.grey { background: rgba(163, 148, 168, .12); color: var(--muted); }
+
+.block-wrap { background: var(--bg-soft); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+
+pre.block {
+  background: var(--bg-soft); color: var(--ink); border: 1px solid var(--line); border-radius: 16px; padding: 16px;
+  font-family: "SF Mono", Consolas, monospace; font-size: 13.5px; line-height: 1.6;
+  white-space: pre-wrap; max-height: 340px; overflow: auto;
+}
+
+.notice { background: rgba(212, 175, 106, .08); border: 1px solid rgba(212, 175, 106, .35); border-radius: 13px; padding: 12px 14px; font-size: 15px; margin: 14px 0; line-height: 1.55; }
+
+.notice.ok { background: rgba(143, 191, 159, .1); border-color: rgba(143, 191, 159, .4); color: var(--verde); }
 
 .flashcard {
   background: var(--card); border: 1px solid var(--accent); border-radius: 18px;
@@ -315,7 +351,7 @@ details summary { cursor: pointer; font-weight: 600; font-size: 15px; }
    Le sezioni pesano in colonne (--colonne: 2 = metà larghezza):
    l'Indicativo prende le prime due, il Congiuntivo sta accanto.
    Sotto i 760px ogni sezione torna intera: niente nascosto. */
-.verb-main { flex: 1 1 480px; min-width: 0; display: flex; flex-wrap: wrap; gap: 0 18px; align-items: flex-start; }
+.verb-main { flex: 1 1 620px; min-width: 0; display: flex; flex-wrap: wrap; gap: 0 18px; align-items: flex-start; }
 
 .verb-sec { flex: 0 1 calc(var(--colonne, 1) * 25%); min-width: 0; }
 

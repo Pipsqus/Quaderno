@@ -6,8 +6,10 @@
 <meta name="color-scheme" content="only light">
 <title>Notizbuch</title>
 <link rel="icon" type="image/svg+xml" href="app/icon.svg">
-<link rel="stylesheet" href="../../core/css/base.css?v=3">
-  <!-- le variabili di ripiego e le poche regole di questa lingua -->
+<link rel="stylesheet" href="../../core/css/base.css?v=4">
+  <!-- Nur die Ausweichvariablen des Hausthemas: bis das echte
+       Thema da ist, und für die nebenbei geöffneten Seiten.
+       Alle gemeinsamen Regeln stehen in core/css/base.css. -->
   <style>
 :root {
   color-scheme: only light;
@@ -25,46 +27,6 @@
   --font-titel: "Cinzel", "Palatino Linotype", Palatino, Georgia, serif;
   --flag: linear-gradient(90deg, #1a1a1a, #dd0000, #ffce00);
 }
-
-header { background: var(--bg-soft); border-bottom: 1px solid var(--line); padding: 14px 28px 10px; }
-
-header h1 { font-family: var(--font-titel, Georgia, serif); font-size: clamp(38px, 6vw, 50px); line-height: 1.05; letter-spacing: .02em; display: inline; }
-
-.vocab-row .it { font-family: var(--schrift-t, Georgia, serif); font-weight: 700; color: var(--accent); flex: 0 1 34%; min-width: 130px; overflow-wrap: anywhere; hyphens: auto; }
-
-.vocab-row .testo { flex: 1; min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
-
-.grammar-item b { font-family: var(--schrift-t, Georgia, serif); font-size: 17.5px; overflow-wrap: anywhere; hyphens: auto; }
-
-.grammar-item .rule { font-size: 15.5px; margin: 4px 0; line-height: 1.55; overflow-wrap: anywhere; hyphens: auto; }
-
-.grammar-item .example { font-style: italic; font-family: var(--schrift-t, Georgia, serif); color: var(--verde); font-size: 15.5px; overflow-wrap: anywhere; hyphens: auto; }
-
-.ok { background: rgba(143, 191, 159, .12); color: var(--verde); border-color: var(--verde); }
-
-.bad { background: rgba(200, 106, 122, .12); color: var(--rosso); border-color: var(--rosso); }
-
-.badge { font-size: 12px; padding: 3px 11px; border-radius: 20px; background: rgba(143, 191, 159, .16); color: var(--verde); white-space: nowrap; }
-
-.badge.gold { background: rgba(212, 175, 106, .14); color: var(--accent); }
-
-.badge.grey { background: rgba(163, 148, 168, .12); color: var(--muted); }
-
-.block-wrap {
-  background: var(--bg-soft); border: 1px solid var(--line); border-radius: 16px; overflow: hidden;
-}
-
-pre.block {
-  color: var(--ink); padding: 16px;
-  font-family: "SF Mono", Consolas, monospace; font-size: 13.5px; line-height: 1.6;
-  white-space: pre-wrap; max-height: 340px; overflow: auto;
-}
-
-.notice { background: rgba(212, 175, 106, .08); border: 1px solid rgba(212, 175, 106, .35); border-radius: 13px; padding: 12px 14px; font-size: 15px; margin: 14px 0; line-height: 1.55; }
-
-.notice.ok { background: rgba(143, 191, 159, .1); border-color: rgba(143, 191, 159, .4); color: var(--verde); }
-
-.verb-main { flex: 1 1 620px; min-width: 0; }
   </style>
 
 <link rel="stylesheet" href="/fonts/schriften.css?v=2">
@@ -84,17 +46,17 @@ pre.block {
 <nav id="nav" style="justify-content:center"></nav>
 <main id="app"><div class="empty">Wird geladen…</div></main>
 
-<script src="app/js/lingua.js?v=56"></script>
-<script src="app/js/roadmap.js?v=56"></script>
-<script src="../../core/js/parser.js?v=56"></script>
-<script src="../../core/js/srs.js?v=56"></script>
-<script src="../../core/js/storage.js?v=56"></script>
-<script src="../../core/js/lessico.js"></script>
-<script src="app/js/dizionario.js?v=56"></script>
-<script src="app/js/verbi.js?v=56"></script>
-<script src="app/js/falsi.js?v=56"></script>
-<script src="../../core/js/temi.js"></script>
-<script src="../../core/js/libro.js"></script>
-<script src="../../core/js/app.js?v=56"></script>
+<script src="app/js/lingua.js?v=57"></script>
+<script src="app/js/roadmap.js?v=57"></script>
+<script src="../../core/js/parser.js?v=57"></script>
+<script src="../../core/js/srs.js?v=57"></script>
+<script src="../../core/js/storage.js?v=57"></script>
+<script src="../../core/js/lessico.js?v=57"></script>
+<script src="app/js/dizionario.js?v=57"></script>
+<script src="app/js/verbi.js?v=57"></script>
+<script src="app/js/falsi.js?v=57"></script>
+<script src="../../core/js/temi.js?v=57"></script>
+<script src="../../core/js/libro.js?v=57"></script>
+<script src="../../core/js/app.js?v=57"></script>
 </body>
 </html>
