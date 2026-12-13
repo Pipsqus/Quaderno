@@ -5,14 +5,73 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Quaderno</title>
 <link rel="icon" type="image/svg+xml" href="app/icon.svg">
-<link rel="stylesheet" href="../../core/css/base-it.css?v=1">
+<link rel="stylesheet" href="../../core/css/base.css?v=1">
+  <!-- le variabili di ripiego e le poche regole di questa lingua -->
+  <style>
+:root {
+  --bg: #1c2116;
+  --bg-soft: #161b10;
+  --card: #2a3121;
+  --ink: #f2efdc;
+  --muted: #aeb49c;
+  --line: #4a5439;
+  --accent: #d3a75f;
+  --accent-ink: #241d10;
+  --verde: #a3b86a;
+  --rosso: #d07a5e;
+  --blu: #8ba0b8;
+  --flag: linear-gradient(90deg, #0d8a46, #f5f2ec, #c8383d);
+  color-scheme: only light;
+  --font-titel: Georgia, serif;
+}
+
+header { background: var(--bg-soft); border-bottom: 1px solid var(--line); padding: 26px 28px 18px; }
+
+header h1 { font-family: var(--font-titel, Georgia, serif); font-size: 34px; letter-spacing: .02em; display: inline; }
+
+.vocab-row .it { font-family: var(--schrift-t, Georgia, serif); font-weight: 700; color: var(--accent); flex: 0 1 34%; min-width: 130px; }
+
+.vocab-row .testo { flex: 1; min-width: 0; }
+
+.grammar-item b { font-family: var(--schrift-t, Georgia, serif); font-size: 17.5px; }
+
+.grammar-item .rule { font-size: 15.5px; margin: 4px 0; line-height: 1.55; }
+
+.grammar-item .example { font-style: italic; font-family: var(--schrift-t, Georgia, serif); color: var(--verde); font-size: 15.5px; }
+
+.ok { background: rgba(163, 184, 106, .12); color: var(--verde); border-color: var(--verde); }
+
+.bad { background: rgba(208, 122, 94, .12); color: var(--rosso); border-color: var(--rosso); }
+
+.badge { font-size: 12px; padding: 3px 11px; border-radius: 20px; background: rgba(163, 184, 106, .16); color: var(--verde); white-space: nowrap; }
+
+.badge.gold { background: rgba(211, 167, 95, .16); color: var(--accent); }
+
+.badge.grey { background: rgba(174, 180, 156, .12); color: var(--muted); }
+
+pre.block {
+  background: var(--bg-soft); color: var(--ink); border: 1px solid var(--line); border-radius: 16px; padding: 16px;
+  font-family: "SF Mono", Consolas, monospace; font-size: 13.5px; line-height: 1.6;
+  white-space: pre-wrap; max-height: 340px; overflow: auto;
+}
+
+.notice { background: rgba(211, 167, 95, .08); border: 1px solid rgba(211, 167, 95, .35); border-radius: 13px; padding: 12px 14px; font-size: 15px; margin: 14px 0; line-height: 1.55; }
+
+.notice.ok { background: rgba(163, 184, 106, .1); border-color: rgba(163, 184, 106, .4); color: var(--verde); }
+
+.verb-cols { flex: 1 1 620px; min-width: 0; }
+
+.vcol h4, .verb-formi h4 { font-family: var(--schrift-t, Georgia, serif); font-size: 17px; margin: 14px 0 6px; }
+
+.vtense h5, .verb-formi h5 { margin: 0 0 4px; font-size: 17px; color: var(--accent); font-weight: 600; }
+
+.vrow { display: flex; justify-content: space-between; gap: 10px; padding: 2.5px 0; border-bottom: 1px dotted var(--line); }
+
+.vper { color: var(--muted); font-size: 12.5px; }
+  </style>
+
 <link rel="stylesheet" href="/fonts/schriften.css?v=2">
 <link rel="stylesheet" id="tema-css" href="/themes/oliva.css?v=4">
-<!-- Temi alternativi: sostituisci la riga qui sopra con una di queste
-<link rel="stylesheet" id="tema-css" href="/themes/carta.css?v=4">
-<link rel="stylesheet" id="tema-css" href="/themes/caffe.css?v=4">
-<link rel="stylesheet" id="tema-css" href="/themes/vespro.css?v=4">
--->
 </head>
 <body>
 <header>
@@ -30,9 +89,9 @@
 
 <script src="app/js/lingua.js"></script>
 <script src="app/js/roadmap.js"></script>
-<script src="app/js/lessico.js"></script>
 <script src="../../core/js/parser.js"></script>
 <script src="../../core/js/srs.js"></script>
+<script src="../../core/js/lessico.js"></script>
 <script src="../../core/js/storage.js"></script>
 <script src="app/js/verbi.js"></script>
 <script src="app/js/falsi.js"></script>

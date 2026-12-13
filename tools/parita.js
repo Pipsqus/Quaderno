@@ -132,10 +132,8 @@ console.log("Temi:");
       var esiste = fs.existsSync(path.join(RADICE, ass.replace(/^\//, "")));
       ok(esiste, ass + (esiste ? "" : "  MANCANTE!"));
     });
-    ["core/css/base-it.css", "core/css/base-de.css"].forEach(function (b) {
-      ok(fs.existsSync(path.join(RADICE, b)), b + " esiste");
-    });
-    [["notebooks/it/index.html", "base-it.css"], ["notebooks/de/index.html", "base-de.css"]].forEach(function (c) {
+    ok(fs.existsSync(path.join(RADICE, "core/css/base.css")), "core/css/base.css esiste (unica copia)");
+    [["notebooks/it/index.html", "base.css"], ["notebooks/de/index.html", "base.css"]].forEach(function (c) {
       var h = fs.existsSync(path.join(RADICE, c[0])) ? fs.readFileSync(path.join(RADICE, c[0]), "utf8") : "";
       ok(h.indexOf("../core/js/temi.js") !== -1, c[0] + " aggancia ../core/js/temi.js");
       ok(h.indexOf("../core/js/libro.js") !== -1, c[0] + " aggancia ../core/js/libro.js");
