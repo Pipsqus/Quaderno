@@ -365,7 +365,7 @@ details summary { cursor: pointer; font-weight: 600; font-size: 15px; }
 
 .vnota { margin: 0; }
 
-.vtense h5 { margin: 0 0 4px; font-size: 16px; color: var(--accent); font-weight: 600; }
+.vtense h5 { margin: 0 0 4px; font-size: 18px; color: var(--accent); font-weight: 600; }
 
 .vrow { display: flex; justify-content: space-between; gap: 10px; padding: 2.5px 0; border-bottom: 1px dotted var(--line); }
 

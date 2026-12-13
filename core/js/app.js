@@ -2709,8 +2709,8 @@ Q.scopriCard = function (parole, fallback) {
    La lingua dà la griglia già in ordine (verbiGriglia): una lista
    di tessere che scorrono in 4 colonne — presente, passato, e
    accanto il congiuntivo, riga per riga, come nel vecchio quaderno
-   tedesco. Ogni tessera porta sopra, in piccolo, il nome del modo
-   (ma non se il titolo lo dice già); su un telefono la griglia
+   tedesco. Ogni tessera porta sopra, in piccolo, il nome del modo,
+   e il tempo in oro; su un telefono la griglia
    scende a due colonne, poi a una: niente resta nascosto. */
 Q.viewVerbi = function () {
   var v = null;
@@ -2724,7 +2724,7 @@ Q.viewVerbi = function () {
     if (b.nota) return '<p class="hint vnota">' + Q.T(b.nota) + "</p>";
     var ps = b.persone || Q.verbiPersone();
     var h = '<div class="vtense">' +
-      (b.modo && (!b.titolo || b.titolo.indexOf(b.modo) === -1) ? '<span class="vmodo">' + b.modo + "</span>" : "") +
+      (b.modo ? '<span class="vmodo">' + b.modo + "</span>" : "") +
       (b.titolo ? "<h5>" + b.titolo + "</h5>" : "");
     for (var i = 0; i < ps.length && i < b.forme.length; i++)
       h += '<div class="vrow"><span class="vper">' + ps[i] + '</span><span class="vform">' + Q.esc(b.forme[i]) + "</span></div>";

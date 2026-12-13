@@ -323,7 +323,9 @@ Q.verbiPersone = function () { return ["ich", "du", "er/sie/es", "wir", "ihr", "
    Konjunktiv auf den ersten beiden Zeilen, dann der Imperativ.
    Infinite Formen schließen als normale Zellen ab. Die Reihen
    bleiben ausgerichtet: Präsens über Konjunktiv I, Präteritum
-   über Konjunktiv II, Futur über dem Imperativ. */
+   über Konjunktiv II, Futur über dem Imperativ. Jede Zelle trägt
+   klein den Modus und in Gold die kurze Zeit — so sehen alle
+   Zellen gleich aus, in beiden Heften. */
 Q.verbiGriglia = function (v, C) {
   var t = function (modo, titolo, forme, persone) {
     return persone ? { modo: modo, titolo: titolo, forme: forme, persone: persone } : { modo: modo, titolo: titolo, forme: forme };
@@ -332,18 +334,18 @@ Q.verbiGriglia = function (v, C) {
   var g = [
     t("Indikativ", "Präsens", v.t.pres),
     t("Indikativ", "Perfekt", C.perf),
-    t("Konjunktiv", "Konjunktiv I", v.t.KI),
-    t("Konjunktiv", "Konjunktiv I Perfekt", C.kiPerf),
+    t("Konjunktiv", "I", v.t.KI),
+    t("Konjunktiv", "I Perfekt", C.kiPerf),
 
     t("Indikativ", "Präteritum", v.t.prät),
     t("Indikativ", "Plusquamperfekt", C.plus),
-    t("Konjunktiv", "Konjunktiv II", v.t.konj2),
-    t("Konjunktiv", "Konjunktiv II Perfekt", C.konj2Perf),
+    t("Konjunktiv", "II", v.t.konj2),
+    t("Konjunktiv", "II Perfekt", C.konj2Perf),
 
     t("Indikativ", "Futur I", C.fut1),
     t("Indikativ", "Futur II", C.fut2)
   ];
-  if (v.t.impr) g.push(t("Imperativ", "", v.t.impr, persImp));
+  if (v.t.impr) g.push(t("", "Imperativ", v.t.impr, persImp));
   else g.push({ nota: "Ohne Imperativ." });
   g.push(
     t("", "Infinitiv", [v.inf, "zu " + v.inf, C.infPerf], ["Gegenwart", "zu-Infinitiv", "Vergangenheit"]),
