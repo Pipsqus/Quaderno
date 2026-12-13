@@ -11,7 +11,10 @@
   * { box-sizing: border-box; }
   body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
          font-family: Georgia, "Times New Roman", serif; text-align: center; padding: 40px 24px;
-         background: radial-gradient(120% 130% at 50% 38%, #6d4e38 0%, #54392a 48%, #37251a 100%); }
+         background:
+           radial-gradient(52% 42% at 50% 36%, rgba(255,208,140,.36), rgba(255,205,140,.14) 46%, rgba(255,208,140,0) 72%),
+           radial-gradient(46% 34% at 66% 14%, rgba(255,228,176,.13), rgba(255,228,176,0) 70%),
+           radial-gradient(120% 130% at 50% 38%, #7d5a3c 0%, #5b3f2c 48%, #332015 100%); }
   /* pelle: una grana finissima sopra la tinta */
   body::before { content: ""; position: fixed; inset: 0; pointer-events: none;
     background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/></svg>"); }
