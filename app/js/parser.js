@@ -13,6 +13,9 @@ Q.normalizzaBlocco = function (t) {
   s = s.replace(/^\s*```[a-zA-Z]*\s*$/gm, "");
   s = s.replace(/\s*\[(LESSON|VOCAB|GRAMMAR|EXERCISE)\]/g, "\n[$1]");
   s = s.replace(/\s*\[\/(LESSON|VOCAB|GRAMMAR|EXERCISE)\]/g, "\n[/$1]");
+  /* Certi tutori salutano con una recinzione plurale che nel formato
+     non esiste: [/EXERCISES] e amici volano via. */
+  s = s.replace(/\s*\[\/(EXERCISES|GRAMMARS|VOCABS)\]/gi, "");
   s = s.replace(/([^\n|])\s+((?:title|topic|level|type|q|a|options|rule|example)\s*:)/g, "$1\n$2");
   return s;
 };
@@ -57,13 +60,14 @@ Q.parseBlocco = function (text) {
         continue;
       }
       if (x.type === "choice") {
-        var opz = (x.options || "").split(";;").map(function (s) { return s.trim(); }).filter(Boolean);
-        if (opz.indexOf(x.a) === -1) opz.push(x.a);
-        if (opz.length < 2) { out.problemi.push("A choice exercise needs at least two options:"); continue; }
         /* La scorta di sbagliate: molte, simili alla risposta giusta;
            l'app ne mostra 4 a caso a ogni giro, così non si impara
-           la posizione. */
+           la posizione. Il pool basta da solo: le lezioni dei tutori
+           non portano una options-riga, solo pool. */
         var scorta = (x.pool || "").split(";;").map(function (s) { return s.trim(); }).filter(Boolean);
+        var opz = (x.options || "").split(";;").map(function (s) { return s.trim(); }).filter(Boolean).concat(scorta);
+        if (opz.indexOf(x.a) === -1) opz.push(x.a);
+        if (opz.length < 2) { out.problemi.push("A choice exercise needs at least two options:"); continue; }
         out.esercizi.push({ tipo: "scelta", domanda: x.q, risposta: x.a, opzioni: opz, pool: scorta });
       } else if (x.type === "translate-it-en") {
         out.esercizi.push({ tipo: "traduzione", direzione: "it-en", domanda: x.q, risposta: x.a });
