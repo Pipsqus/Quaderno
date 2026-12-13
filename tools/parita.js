@@ -29,8 +29,8 @@ function jsIn(dir) {
 }
 var tutti = [].concat(
   jsIn(path.join(RADICE, "core")),
-  jsIn(path.join(RADICE, "it", "app")),
-  jsIn(path.join(RADICE, "de", "app")),
+  jsIn(path.join(RADICE, "notebooks", "it", "app")),
+  jsIn(path.join(RADICE, "notebooks", "de", "app")),
   jsIn(path.join(RADICE, "functions"))
 );
 console.log("Sintassi (" + tutti.length + " file JS):");
@@ -51,7 +51,7 @@ var MIGRATI = ["parser.js", "srs.js", "storage.js"];
 ok(fs.existsSync(path.join(RADICE, "core", "js")), "core/js esiste");
 ENGINE.forEach(function (f) {
   ok(fs.existsSync(path.join(RADICE, "core", "js", f)), "core/js/" + f);
-  ok(!fs.existsSync(path.join(RADICE, "it", "app", "js", f)),
+  ok(!fs.existsSync(path.join(RADICE, "notebooks", "it", "app", "js", f)),
      "it/app/js NON contiene piu " + f + " (usa ../core)");
 });
 ["it", "de"].forEach(function (lingua) {
@@ -65,8 +65,8 @@ ENGINE.forEach(function (f) {
 console.log("Lingue:");
 [["it", true], ["de", false]].forEach(function (coppia) {
   var lingua = coppia[0], usaCore = coppia[1];
-  var idx = path.join(RADICE, lingua, "index.html");
-  ok(fs.existsSync(idx), lingua + "/index.html esiste");
+  var idx = path.join(RADICE, "notebooks", lingua, "index.html");
+  ok(fs.existsSync(idx), "notebooks/" + lingua + "/index.html esiste");
   if (!fs.existsSync(idx)) return;
   var html = fs.readFileSync(idx, "utf8");
   /* La patente della lingua viene prima di tutto l'engine. */
@@ -84,11 +84,11 @@ console.log("Lingue:");
   var viaApp = "../core/js/app.js";
   ok(html.indexOf(viaApp) !== -1, lingua + " carica " + viaApp);
   ok(fs.existsSync(path.join(RADICE, "core", "js", "app.js")), "core/js/app.js");
-  ok(!fs.existsSync(path.join(RADICE, "it", "app", "js", "app.js")),
+  ok(!fs.existsSync(path.join(RADICE, "notebooks", "it", "app", "js", "app.js")),
      "it/app/js NON contiene piu app.js (usa ../core)");
-  ok(!fs.existsSync(path.join(RADICE, "de", "app", "js", "app.js")),
+  ok(!fs.existsSync(path.join(RADICE, "notebooks", "de", "app", "js", "app.js")),
      "de/app/js NON contiene piu app.js (usa ../core)");
-  ok(!fs.existsSync(path.join(RADICE, "de", "app", "js", "alias.js")),
+  ok(!fs.existsSync(path.join(RADICE, "notebooks", "de", "app", "js", "alias.js")),
      "de/app/js NON contiene piu alias.js (il ponte dei nomi va in pensione)");
   if (!usaCore) {
     ok(html.indexOf("app/js/dizionario.js") !== -1,
@@ -104,7 +104,7 @@ console.log("Lingue:");
 
 /* ---------- 3a. le patenti delle lingue ---------- */
 console.log("Patenti:");
-[["it/app/js/lingua.js", "it"], ["de/app/js/lingua.js", "de"]].forEach(function (coppia) {
+[["notebooks/it/app/js/lingua.js", "it"], ["notebooks/de/app/js/lingua.js", "de"]].forEach(function (coppia) {
   var f = path.join(RADICE, coppia[0]);
   ok(fs.existsSync(f), coppia[0] + " esiste");
   if (fs.existsSync(f)) {
@@ -135,7 +135,7 @@ console.log("Temi:");
     ["core/css/base-it.css", "core/css/base-de.css"].forEach(function (b) {
       ok(fs.existsSync(path.join(RADICE, b)), b + " esiste");
     });
-    [["it/index.html", "base-it.css"], ["de/index.html", "base-de.css"]].forEach(function (c) {
+    [["notebooks/it/index.html", "base-it.css"], ["notebooks/de/index.html", "base-de.css"]].forEach(function (c) {
       var h = fs.existsSync(path.join(RADICE, c[0])) ? fs.readFileSync(path.join(RADICE, c[0]), "utf8") : "";
       ok(h.indexOf("../core/js/temi.js") !== -1, c[0] + " aggancia ../core/js/temi.js");
       ok(h.indexOf("../core/js/libro.js") !== -1, c[0] + " aggancia ../core/js/libro.js");
@@ -143,8 +143,8 @@ console.log("Temi:");
       ok(h.indexOf("/fonts/schriften.css") !== -1, c[0] + " carica /fonts/schriften.css");
       ok(h.indexOf("/themes/") !== -1, c[0] + " carica il tema da /themes/");
     });
-    ok(!fs.existsSync(path.join(RADICE, "it", "app", "styles")), "it/app/styles non c'e piu (temi in /temi)");
-    ok(!fs.existsSync(path.join(RADICE, "de", "app", "styles")), "de/app/styles non c'e piu (temi in /temi)");
+    ok(!fs.existsSync(path.join(RADICE, "notebooks", "it", "app", "styles")), "it/app/styles non c'e piu (temi in /temi)");
+    ok(!fs.existsSync(path.join(RADICE, "notebooks", "de", "app", "styles")), "de/app/styles non c'e piu (temi in /temi)");
   }
 }
 
@@ -164,7 +164,7 @@ ok(fs.existsSync(path.join(RADICE, "fonts")), "fonts/ alla radice");
 console.log("Radice:");
 var redir = path.join(RADICE, "_redirects");
 ok(fs.existsSync(redir) && fs.readFileSync(redir, "utf8").indexOf("/it/app/:splat") !== -1,
-   "_redirects porta i vecchi URL su /it/");
+   "_redirects porta i vecchi URL su /notebooks/it/");
 var head = path.join(RADICE, "_headers");
 ok(fs.existsSync(head) && fs.readFileSync(head, "utf8").indexOf("de.wiktionary.org") !== -1,
    "_headers copre anche le fonti tedesche");
