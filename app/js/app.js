@@ -140,6 +140,22 @@ Q.waehleSchwierigkeit = function (id) {
   if (Q.render) Q.render();
 };
 
+/* Varietà: la tinta regionale dell'italiano che il tutore usa e
+   mette negli esempi. Di default l'italiano comune, senza tinte. */
+Q.VARIETA = [
+  { id: "standard", nome: "Standard", kurz: "l'italiano comune, senza tinte locali" },
+  { id: "nord",     nome: "Nord",     kurz: "tinta dell'italiano regionale settentrionale" },
+  { id: "centro",   nome: "Centro",   kurz: "tinta dell'italiano regionale centrale" },
+  { id: "sud",      nome: "Sud",      kurz: "tinta dell'italiano regionale meridionale" }
+];
+Q.varieta = function () {
+  try { return localStorage.getItem("quaderno-varieta") || "standard"; } catch (e) { return "standard"; }
+};
+Q.waehleVarieta = function (id) {
+  try { if (Q.VARIETA.some(function (v) { return v.id === id; })) localStorage.setItem("quaderno-varieta", id); } catch (e) {}
+  if (Q.render) Q.render();
+};
+
 /* Registro: come parla il tutore e cosa pretende da me. Dal basso
    verso l'alto. */
 Q.REGISTER = [
@@ -188,6 +204,13 @@ Q.menUInhalt = function () {
       'background:' + (a ? "var(--accent)" : "transparent") + ';color:' + (a ? "var(--accent-ink)" : "var(--ink)") +
       ';font-weight:600;font-size:12px">' + Q.esc(r.nome) + "</div>";
   }).join("");
+  var varieta = Q.VARIETA.map(function (v) {
+    var a = v.id === Q.varieta();
+    return '<div role="button" tabindex="0" title="' + Q.esc(v.kurz) + '" onclick="Q.waehleVarieta(\'' + v.id + '\')" style="cursor:pointer;text-align:center;padding:6px 0;' +
+      'border:1px solid ' + (a ? "var(--accent)" : "var(--line)") + ';border-radius:8px;' +
+      'background:' + (a ? "var(--accent)" : "transparent") + ';color:' + (a ? "var(--accent-ink)" : "var(--ink)") +
+      ';font-weight:600;font-size:12.5px">' + Q.esc(v.nome) + "</div>";
+  }).join("");
   var diff = Q.SCHWIERIGKEITEN.map(function (sv) {
     var a = sv.id === Q.schwierigkeit();
     return '<div role="button" tabindex="0" onclick="Q.waehleSchwierigkeit(\'' + sv.id + '\')" style="cursor:pointer;padding:8px 10px;' +
@@ -204,6 +227,8 @@ Q.menUInhalt = function () {
     diff +
     '<div style="font-weight:700;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:14px">Registro</div>' +
     '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px">' + registri + "</div>" +
+    '<div style="font-weight:700;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:14px">Varietà</div>' +
+    '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:8px">' + varieta + "</div>" +
     '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px">' +
       '<div><div style="font-weight:700;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em">Risposte per lezione</div>' +
       '<div style="font-size:12px;opacity:.8">le mie risposte, poi arriva il blocco</div></div>' +
@@ -226,11 +251,39 @@ Q.vai = function (v) {
   Q.menuOffen = false; Q.vista = v; Q.ui().vista = v; Q.uiSalva(); Q.render(); window.scrollTo(0, 0);
 };
 
+/* Le casche che scorrono in dentro (come il blocco per il tutore)
+   conservano il loro posto quando un'impostazione ricostruisce la
+   pagina: il nuovo albergo sostituisce i nodi, la posizione va
+   rimessa a mano. */
+Q.salvaScorrimenti = function (radice) {
+  var lista = [];
+  if (!radice || !radice.querySelectorAll) return lista;
+  var tutti = radice.querySelectorAll("*");
+  for (var i = 0; i < tutti.length; i++) {
+    if (tutti[i].scrollTop > 0) lista.push({ i: i, top: tutti[i].scrollTop });
+  }
+  return lista;
+};
+Q.ripristinaScorrimenti = function (radice, lista) {
+  if (!radice || !radice.querySelectorAll || !lista || !lista.length) return;
+  var tutti = radice.querySelectorAll("*");
+  lista.forEach(function (e) { if (tutti[e.i]) tutti[e.i].scrollTop = e.top; });
+};
+
 Q.render = function () {
+  /* Cliccare un'impostazione ricostruisce la pagina: il salto in
+     cima non c'entra — il posto resta dove era. */
+  var y = (typeof window.scrollY === "number") ? window.scrollY :
+    (document.documentElement ? document.documentElement.scrollTop : 0);
+  var app = document.getElementById("app");
+  var dentro = Q.salvaScorrimenti(app);
+  if (document.body) document.body.setAttribute("data-vista", Q.vista);
   Q.renderNav();
   Q.renderTemi();
   Q.renderNotifiche();
-  document.getElementById("app").innerHTML = Q.VISTE[Q.vista]();
+  app.innerHTML = Q.VISTE[Q.vista]();
+  Q.ripristinaScorrimenti(document.getElementById("app"), dentro);
+  if (y > 0 && typeof window.scrollTo === "function") window.scrollTo(0, y);
   if (Q.vista === "strumenti" && Q._blocco) {
     var ta = document.getElementById("paste-area");
     if (ta && !ta.value) ta.value = Q._blocco;
@@ -1643,6 +1696,7 @@ Q.viewStrumenti = function () {
     '<div id="parse-result"></div></div>' +
     '<div class="card"><h3>Il blocco per il tutore</h3>' +
     '<p class="sub">' + Q.i("L'argomento si cambia nel Percorso. Qui trovi il blocco da incollare nel tutore.") + "</p>" +
+    '<div style="margin:0 0 12px"><b>Difficoltà:</b><div style="margin-top:8px">' + Q.sceltaDifficolta() + "</div></div>" +
     '<pre class="block" id="tutor-block">' + Q.esc(blocco) + "</pre>" +
     '<div style="margin-top:12px"><button class="btn" onclick="Q.copia(document.getElementById(\'tutor-block\').textContent, this)">Copia negli appunti</button>' +
     '<button class="btn ghost" onclick="Q.scaricaTesto(\'blocco-tutore.txt\', document.getElementById(\'tutor-block\').textContent)">Scarica come .txt</button></div>' +
@@ -1661,6 +1715,25 @@ Q.viewStrumenti = function () {
     Q.cardAdottate() +
     Q.cardBackup() +
     "</div>";
+};
+
+/* La difficoltà fuori dall'ingranaggio: nel blocco per il tutore
+   si cambia anche lì, senza aprire il menu. */
+Q.sceltaDifficolta = function (compatto) {
+  var cur = Q.schwierigkeit();
+  var t = '<div style="display:flex;gap:8px;flex-wrap:wrap">';
+  Q.SCHWIERIGKEITEN.forEach(function (s) {
+    var attiva = s.id === cur;
+    t += '<button type="button" onclick="Q.waehleSchwierigkeit(\'' + s.id + '\')" title="' + Q.esc(s.kurz) + '"' +
+      ' style="' + (compatto ? '' : 'flex:1 1 150px;') + 'cursor:pointer;font-family:inherit;text-align:' + (compatto ? 'center' : 'left') + ';' +
+      'border-radius:10px;padding:' + (compatto ? '7px 16px' : '9px 13px') + ';' +
+      'border:1.5px solid ' + (attiva ? 'var(--accent)' : 'var(--line)') + ';' +
+      'background:' + (attiva ? 'var(--accent)' : 'var(--bg-soft)') + ';' +
+      'color:' + (attiva ? 'var(--accent-ink)' : 'var(--ink)') + ';font-weight:600;">' +
+      '<span style="font-size:14.5px">' + Q.esc(s.nome) + '</span>' +
+      (compatto ? '' : '<br><span style="font-size:11.5px;font-weight:400;opacity:.8">' + Q.esc(s.kurz) + '</span>') + '</button>';
+  });
+  return t + '</div>';
 };
 
 /* La scheda dei caratteri: un rigo di chip per slot, ognuno scritto
