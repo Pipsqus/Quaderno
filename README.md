@@ -1,69 +1,67 @@
-# Quaderno
+# Quaderno · Notizbuch — monorepo
 
-Working repo for **Quaderno**, an offline Italian study app that pairs with an AI tutor.
+One codebase, two language apps. **Quaderno** (Italian) and **Notizbuch** (German)
+are the same study app that pairs with an AI tutor, sharing a single engine and
+dividing only what truly differs per language.
 
-It's a plain static website: real files, no build step, no packaging. Download or clone
-the repo and open **index.html** in a browser — it works offline in any modern browser.
-(To use it from any device, host the folder anywhere static: GitHub Pages, Netlify Drop, …)
+Still a plain static website: real files, no build step, no packaging. Host the
+folder anywhere static (Cloudflare Pages does it, functions included) or open
+`it/index.html` / `de/index.html` straight from disk.
 
-- `index.html` — the app page
-- `app/` — everything the page loads: `js/` (roadmap data, spaced-repetition engine, tutor-block parser, storage, verb tables, interface), `style.css` and `styles/` (the four themes; oliva is the default), `icon.svg`
-- `lezioni/` — lesson files (`lezione-NN.js`); new lessons from the tutor also arrive by drag-and-drop
-- `installa-voce.sh` — one-shot installer for the local Piper TTS voice (see below)
-- `README.txt` — manuale in italiano
-- `_headers` — security headers for static hosts (CSP and friends)
+## Layout
+
+```
+index.html      landing page: choose a language
+it/             Quaderno — the Italian app
+  index.html    the app page (loads the engine from ../core)
+  app/js/       language pack: roadmap, lessico, verbi, falsi amici
+  app/styles/   the themes (palette + shared classes), schriften.css
+  esempi/       demo lesson capsules
+  lezioni/      lesson capsules (lezione-NN.js)
+  README.txt    manuale in italiano
+de/             Notizbuch — the German app (currently self-contained, see Phase 2)
+core/           the engine, shared by every language
+  js/app.js     interface, views, exercises, tutor block
+  js/parser.js  lesson-block parser
+  js/srs.js     spaced repetition
+  js/storage.js capsules, backups, IndexedDB mirror
+fonts/          shared OFL fonts (referenced by absolute /fonts/ paths)
+functions/      Cloudflare Pages functions (DWDS proxy for the German Scopri)
+tools/parita.js the parity guard — run `node tools/parita.js` after every change
+_headers        security headers (CSP covers both languages' sources)
+_redirects      old root URLs (Quaderno pre-monorepo) → /it/…, so pinned tabs keep working
+```
+
+## How the languages work
+
+The engine speaks Italian as its **source language**: every string in `core/`
+is Italian, and `Q.T(key)` returns a translation from `Q.DIZIONARIO` when a
+language pack provides one, falling back to the key itself. So the Italian app
+needs no dictionary at all, and a new language is just a new folder of content
+packs — no engine changes.
+
+## Parity
+
+`node tools/parita.js` verifies the structure: syntax of every JS file, that the
+engine lives only in `core/` and that each language hooks it correctly, shared
+fonts, redirects and headers. It exits non-zero on drift. Run it (plus the test
+harnesses) after every change — divergence between the languages is a build
+failure, not a surprise discovered months later.
+
+## Phase 2 (planned)
+
+- Extract Notizbuch's German strings into `de/app/js/dizionario-de.js` and put
+  `/de` on the shared `core/` engine (today `/de` is a faithful self-contained
+  copy of the old Notizbuch app).
+- Port the remaining Notizbuch novelties into the engine: the Scopri extras
+  (DWDS proxy + word history) and the redesigned verb view.
+- The DWDS proxy (`functions/dwds`) serves `/dwds/…` from the site root; any
+  future language pack that needs a server-side mediator adds a sibling there.
 
 ## Security model
 
-Lesson files are **data capsules**: the lesson travels as JSON inside a single
-string literal (`window.LEZIONI.push("…")`), so a lesson file cannot contain
-executable code by construction. On `http(s)` — including any static host —
-files are read with `fetch` and parsed strictly: **lesson code is never
-executed**. (Only on `file://`, where browsers block `fetch` of local files,
-does the legacy `<script>` loading remain, since there it is the only way to
-read a local file.)
-
-- Anything that is not exactly the capsule format is **rejected whole** —
-  dragged-in files are never run and never repaired.
-- Backup imports are validated field-by-field (`Q.lezionePura`); a backup with
-  unexpected fields (e.g. a smuggled `html` flag) is refused with the reasons.
-- `_headers` pins a CSP: script/style sources to the site itself, network
-  access only to the Wikimedia APIs used by the audio and word-of-the-day
-  features.
-
-## Voce (text to speech)
-
-The 🔊 buttons speak through the browser's speech synthesis. On Linux that means
-**Speech Dispatcher**, whose stock voices are poor — so Quaderno works best with a
-local **Piper** voice. One command sets everything up (Debian/Ubuntu, needs sudo):
-
-```bash
-./installa-voce.sh
-```
-
-It installs `piper-tts` via pipx, downloads the Italian voices
-(`it_IT-riccardo-x_low`, `it_IT-serena-high`, `it_IT-paola-medium`) into
-`~/.local/share/piper-voices/`, writes the Speech Dispatcher module
-(`/etc/speech-dispatcher/modules/piper-generic.conf`), registers it and makes it
-the **default** module — Firefox only lists voices of the default module, so this
-step is what makes the voices appear in Strumenti. Then it restarts
-`speech-dispatcher.socket` and speaks a test line. Restart Firefox completely
-(`killall firefox`) and pick the voice in Strumenti ("Automatica" prefers the best
-one installed).
-
-Notes:
-
-- To add a voice: find its name with
-  `~/.local/share/pipx/venvs/piper-tts/bin/python3 -m piper.download_voices`,
-  add a `SLOT:voice-name` entry to the `VOCI` list at the top of the script
-  (slots: `MALE1..MALE3`, `FEMALE1..FEMALE3`), and rerun it.
-- If the audio dies after a few quick 🔊 clicks (each one spawns a fresh piper
-  process, and canceling mid-synthesis can wedge the module): run
-  `./installa-voce.sh ripara`, then restart Firefox.
-- Single words additionally use real human recordings from Wikimedia Commons
-  when available; Piper covers everything else, fully offline.
-- Chromium loads Speech Dispatcher voices from all modules; Firefox only from the
-  default one — that's why the script sets the default instead of just adding the
-  module (see [Firefox bug 1907786](https://bugzilla.mozilla.org/show_bug.cgi?id=1907786)).
-
-Each round of changes lands as direct edits to these files.
+Unchanged: lesson files are **data capsules** — JSON inside a single string
+literal (`window.LEZIONI.push("…")`), so a lesson file cannot contain executable
+code by construction. Imports are strict (reject, never clean); backups are
+whitelisted; the CSP lives in `_headers` and covers both languages' network
+sources.

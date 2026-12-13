@@ -1,7 +1,16 @@
 /* ============================================================
-   Quaderno — app: navigazione, viste, esercizi, collegamento
-   col tutore. Tutto l'interfaccia è in italiano.
+   Quaderno — engine: navigazione, viste, esercizi, collegamento
+   col tutore. Condivisa da tutte le lingue; la lingua arriva dai
+   pacchetti (percorso, lessico, testi) e dalle chiavi Q.T.
    ============================================================ */
+
+/* ---------- lingua: le chiavi sono le frasi italiane ----------
+   L'engine scrive le frasi in italiano; un pacchetto lingua le
+   può sostituire riempiendo Q.DIZIONARIO (chiave italiana →
+   traduzione). Chiave senza traduzione? Resta l'italiano: così
+   l'app italiana non ha bisogno di nessun dizionario. */
+Q.DIZIONARIO = Q.DIZIONARIO || {};
+Q.T = function (chiave) { return Q.DIZIONARIO[chiave] || chiave; };
 
 Q.esc = function (s) {
   return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
