@@ -220,14 +220,14 @@ Q.menUInhalt = function () {
   }).join("");
   var registri = Q.REGISTER.map(function (r) {
     var a = r.id === Q.registro();
-    return '<div role="button" tabindex="0" title="' + Q.esc(r.kurz) + Q.T('" onclick="Q.waehleRegistro(\'') + r.id + '\')" style="cursor:pointer;text-align:center;padding:6px 0;' +
+    return '<div role="button" tabindex="0" title="' + Q.esc(r.kurz) + '" onclick="Q.waehleRegistro(\'' + r.id + '\')" style="cursor:pointer;text-align:center;padding:6px 0;' +
       'border:1px solid ' + (a ? "var(--accent)" : "var(--line)") + ';border-radius:8px;' +
       'background:' + (a ? "var(--accent)" : "transparent") + ';color:' + (a ? "var(--accent-ink)" : "var(--ink)") +
       ';font-weight:600;font-size:12px">' + Q.esc(r.nome) + "</div>";
   }).join("");
   var varieta = Q.VARIETA.map(function (v) {
     var a = v.id === Q.varieta();
-    return '<div role="button" tabindex="0" title="' + Q.esc(v.kurz) + Q.T('" onclick="Q.waehleVarieta(\'') + v.id + '\')" style="cursor:pointer;text-align:center;padding:6px 0;' +
+    return '<div role="button" tabindex="0" title="' + Q.esc(v.kurz) + '" onclick="Q.waehleVarieta(\'' + v.id + '\')" style="cursor:pointer;text-align:center;padding:6px 0;' +
       'border:1px solid ' + (a ? "var(--accent)" : "var(--line)") + ';border-radius:8px;' +
       'background:' + (a ? "var(--accent)" : "transparent") + ';color:' + (a ? "var(--accent-ink)" : "var(--ink)") +
       ';font-weight:600;font-size:12.5px">' + Q.esc(v.nome) + "</div>";
@@ -240,7 +240,7 @@ Q.menUInhalt = function () {
       '<div style="font-weight:700;font-size:13.5px">' + Q.esc(sv.nome) + "</div>" +
       '<div style="font-size:12px;opacity:.8">' + Q.esc(sv.kurz) + "</div></div>";
   }).join("");
-  return Q.T('<div style="position:absolute;top:calc(100% - 8px);right:0;z-index:90;background:var(--card);color:var(--ink);') +
+  return '<div style="position:absolute;top:calc(100% - 8px);right:0;z-index:90;background:var(--card);color:var(--ink);' +
     'border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.28);padding:14px;min-width:230px">' +
     Q.T('<div style="font-weight:700;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em">Livello</div>') +
     '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px">' + chips + "</div>" +
@@ -255,7 +255,7 @@ Q.menUInhalt = function () {
       Q.T('<div style="font-size:12px;opacity:.8">le mie risposte, poi arriva il blocco</div></div>') +
       '<div style="display:flex;align-items:center;gap:6px">' +
         Q.T('<div role="button" tabindex="0" title="Meno" onclick="Q.tempoSchritt(-1)"') +
-        Q.T(' style="cursor:pointer;width:36px;height:36px;line-height:33px;text-align:center;font-size:21px;font-weight:700;user-select:none;border:1px solid var(--line);border-radius:9px;background:var(--bg-soft);color:var(--ink)">−</div>') +
+        ' style="cursor:pointer;width:36px;height:36px;line-height:33px;text-align:center;font-size:21px;font-weight:700;user-select:none;border:1px solid var(--line);border-radius:9px;background:var(--bg-soft);color:var(--ink)">−</div>' +
         '<input type="number" min="1" max="6" step="1" value="' + Q.tempo() + '" onchange="Q.waehleTempo(this.value)"' +
         ' style="width:44px;flex:0 0 44px;padding:7px 2px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);font-size:15px;text-align:center;appearance:textfield">' +
         Q.T('<div role="button" tabindex="0" title="Più" onclick="Q.tempoSchritt(1)"') +
@@ -431,61 +431,72 @@ Q.togliWeihnachtenEinladung = function () {
   Q.render();
 }
 
+/* Ogni tema ha il suo <link>, tutti nati alla prima chiamata e
+   tenuti carichi: cambiare tema è solo un paio di flag «disabled».
+   Niente rete al clic, niente attese, niente lampi: il foglio nuovo
+   subentra nello stesso istante in cui il vecchio esce — un
+   aggiornamento di stile, non un ricaricamento. E se si cambia
+   tema in fretta non c'è più nessuna corsa: i fogli non cambiano
+   mai indirizzo, quindi nessun vecchio polling può riaccendere un
+   tema già andato. */
+Q._fogliTema = {};
 Q.applicaTema = function (id) {
   var t = Q.TEMI[0];
   Q.TEMI.forEach(function (x) { if (x.id === id) t = x; });
+  if (!document.head || !document.createElement) { Q.schnee(); Q.laub(); Q.bretzel(); return; }
+  /* Il link nato con la pagina (quello di index.html) viene
+     adottato come foglio del suo tema, così il primo disegno non
+     salta: gli altri temi nascono adesso, tutti precaricati. */
   var vecchio = document.getElementById("tema-css");
-  if (!vecchio) { Q.schnee(); Q.laub(); Q.bretzel(); return; }
-  /* Cambiare l'href sul <link> già caricato è fragile: Firefox a
-     volte non spara onload (foglio già in cache) o lo spara prima
-     che il foglio valga davvero, e i colori restano quelli di prima
-     fino al clic dopo. Si fa nascere un <link> nuovo: ogni browser
-     lo carica davvero e ridisegna la pagina al primo clic. */
-  var sparito = false;
-  var arrivato = function () {
-    if (sparito) return;
-    sparito = true;
-    Q._temaAttivo = id;
-    if (Q.render) Q.render();
-    Q.schnee();
-    Q.laub();
-    Q.bretzel();
-  };
-  var link = document.createElement("link");
-  link.id = "tema-css";
-  link.rel = "stylesheet";
-  /* Il foglio del tema non arriva? (deploy vecchio, file assente,
-     cache marcia) Niente pagina senza stili: si torna al tema che
-     c'era prima, e la campanella spiega il perché. */
-  link.onerror = function () {
-    sparito = true;
-    link.onerror = null;
-    var prima = Q.TEMI.filter(function (x) { return x.id === Q._temaAttivo; })[0] || Q.TEMI[0];
-    link.setAttribute("href", prima.file);
-    try { localStorage.setItem(chiaveImp()+"-tema", Q._temaAttivo); } catch (e) {}
-    if (Q.notifica) Q.notifica(Q.T("Il tema non è arrivato: il file non c'è sul sito. Probabilmente basta ripubblicare l'app."));
-    if (Q.renderTemi) Q.renderTemi();
-  };
-  link.onload = function () { link.onload = null; arrivato(); };
-  var tentativi = 0;
-  (function guarda() {
-    if (sparito) return;
-    var pronto = false;
-    try { pronto = !!(link.sheet && link.sheet.cssRules); } catch (e) { pronto = true; }
-    if (pronto) { arrivato(); return; }
-    if (++tentativi > 400) return; /* dieci secondi, poi si lascia perdere */
-    setTimeout(guarda, 25);
-  })();
-  link.setAttribute("href", t.file);
-  vecchio.parentNode.insertBefore(link, vecchio);
-  vecchio.parentNode.removeChild(vecchio);
+  if (vecchio) {
+    var uguale = function (u) { return String(u || "").split("?")[0].split("#")[0]; };
+    Q.TEMI.forEach(function (x) {
+      if (!Q._fogliTema[x.id] && uguale(vecchio.getAttribute("href")) === uguale(x.file)) Q._fogliTema[x.id] = vecchio;
+    });
+  }
+  Q.TEMI.forEach(function (x) {
+    if (Q._fogliTema[x.id]) return;
+    var f = document.createElement("link");
+    f.rel = "stylesheet";
+    /* Il foglio del tema non arriva? (deploy vecchio, file assente,
+       cache marcia) Se quel tema era acceso, si torna al tema di
+       casa e la campanella spiega il perché. */
+    f.onerror = function () {
+      if (Q._temaAttivo !== x.id) return;
+      var prima = Q.TEMI.filter(function (y) { return y.id !== x.id; })[0] || Q.TEMI[0];
+      try { localStorage.setItem(chiaveImp()+"-tema", prima.id); } catch (e) {}
+      if (Q.notifica) Q.notifica(Q.T("Il tema non è arrivato: il file non c'è sul sito. Probabilmente basta ripubblicare l'app."));
+      Q.applicaTema(prima.id);
+    };
+    document.head.appendChild(f);
+    f.setAttribute("href", x.file);
+    f.disabled = true; /* nato acceso per un battito, poi spento: nessun
+                          lampo visibile, ma il download parte di sicuro */
+    Q._fogliTema[x.id] = f;
+  });
+  Q._temaAttivo = t.id;
+  Q.TEMI.forEach(function (x) {
+    var f = Q._fogliTema[x.id];
+    if (f) f.disabled = (x.id !== t.id);
+  });
+  if (Q.render) Q.render();
+  Q.schnee();
+  Q.laub();
+  Q.bretzel();
 };
 /* Il blocco :root del tema attivo, preso dal foglio caricato:
    serve alle pagine aperte a parte (la lezione in una nuova
    pagina), che altrimenti resterebbero della luce fissa. */
 Q.temaRadice = function () {
   try {
-    var fogli = document.styleSheets;
+    /* Il tema attivo si conosce: il suo foglio è il primo in cui si
+       guarda; se non parla (ancora vuoto, o non agganciato), si
+       passa in rassegna i fogli della pagina come prima. */
+    var attivo = Q._fogliTema && Q._fogliTema[Q._temaAttivo];
+    var fogli = [];
+    if (attivo && attivo.sheet) fogli.push(attivo.sheet);
+    var tutti = document.styleSheets;
+    for (var j = 0; j < tutti.length; j++) fogli.push(tutti[j]);
     for (var i = 0; i < fogli.length; i++) {
       var regole = fogli[i] && fogli[i].cssRules;
       if (!regole) continue;
@@ -534,7 +545,7 @@ Q.renderTemi = function () {
       "</svg>";
   };
   var h = '<div style="position:relative;display:flex;align-items:center">' +
-    Q.T('<button title="Tema: ') + Q.esc(corrente.nome) + Q.T('" aria-label="Cambia tema" onclick="Q.toggleMenuTemi()"') +
+    '<button title="' + Q.esc(Q.T("Tema: ") + corrente.nome) + '" aria-label="' + Q.esc(Q.T("Cambia tema")) + '" onclick="Q.toggleMenuTemi()"' +
     ' style="background:none;border:none;padding:2px;cursor:pointer;line-height:0;color:var(--muted)">' +
     pallino(corrente, true) + "</button>";
   if (Q._menuTemi) {
@@ -544,7 +555,7 @@ Q.renderTemi = function () {
       if (t.id === "weihnachten" && !Q.weihnachtenZeit()) return;
       var attivo = t.id === Q.tema();
       h += '<div onclick="Q.scegliTema(\'' + t.id + '\')" title="' + Q.esc(t.nome) + '"' +
-        Q.T(' style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;cursor:pointer;font-size:14.5px;white-space:nowrap;color:') +
+        ' style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;cursor:pointer;font-size:14.5px;white-space:nowrap;color:' +
         (attivo ? "var(--accent)" : "var(--ink)") + ';background:' + (attivo ? "var(--bg-soft)" : "none") + '">' +
         '<svg width="11" height="11" viewBox="0 0 11 11" style="flex:0 0 auto"><circle cx="5.5" cy="5.5" r="4.5" fill="' + t.colore + '"/></svg>' +
         Q.esc(t.nome) + "</div>";
@@ -651,8 +662,10 @@ Q.renderNotifiche = function () {
   var inChiusura = Q._menuNotifiche === "chiusura";
   var campanella = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
     '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
+  /* La campanella è un cerchio pieno, visibile su ogni tema:
+     disco del colore della carta, bordo sottile, icona al centro. */
   var h = Q.T('<button title="Avvisi" aria-label="Avvisi" onclick="Q.toggleNotifiche()"') +
-    Q.T(' style="background:none;border:none;padding:9px;margin:-9px;cursor:pointer;line-height:0;border-radius:10px;color:') +
+    ' style="width:32px;height:32px;padding:0;margin:0;border:1px solid var(--line);border-radius:50%;background:var(--card);cursor:pointer;line-height:0;display:inline-flex;align-items:center;justify-content:center;color:' +
     (n ? "var(--accent)" : "var(--muted)") + '">' + campanella + "</button>";
   if (n) h += '<span style="font-size:11.5px;color:var(--accent);margin-left:3px">' + n + "</span>";
   if (aperto) {
@@ -662,7 +675,7 @@ Q.renderNotifiche = function () {
     var riga = function (testo, idx) {
       return '<div style="display:flex;gap:8px;align-items:flex-start;padding:6px 0;font-size:13.5px;line-height:1.5;color:var(--ink);border-bottom:1px solid var(--line)">' +
         '<span style="flex:1">' + Q.esc(testo) + '</span>' +
-        (idx < 0 ? "" : Q.T('<button title="Togli" onclick="Q.togliNotifica(') + idx + ')"' +
+        (idx < 0 ? "" : '<button title="' + Q.esc(Q.T("Togli")) + '" onclick="Q.togliNotifica(' + idx + ')"' +
           ' style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:15px;line-height:1;padding:5px 7px;margin:-4px -6px 0 0;border-radius:8px">✕</button>') +
         "</div>";
     };
@@ -682,7 +695,7 @@ Q.renderNotifiche = function () {
     }
     (Q.stato.notifiche || []).forEach(function (a, i) { corpo += riga(a.t, i); });
     h += '<div style="position:absolute;top:calc(100% + 8px);right:0;z-index:60;background:var(--bg-soft);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:250px;max-width:300px;box-shadow:0 6px 18px rgba(0,0,0,.35);text-align:left' +
-      (inChiusura ? Q.T(';animation:q-vanisce .14s ease-out forwards;pointer-events:none') : "") + '">' +
+      (inChiusura ? ';animation:q-vanisce .14s ease-out forwards;pointer-events:none' : "") + '">' +
       (corpo || Q.T('<div style="font-size:13.5px;color:var(--muted);padding:4px 0">Tutto a posto.</div>')) +
       "</div>";
   }
@@ -1758,12 +1771,27 @@ Q.cardNote = function () {
   return html + "</div>";
 };
 
+/* Sotto quale lettera una parola si archivia: la parola con l'articolo
+   (der Koffer, die Reise) vale per la K e la R, non per la D. Ogni
+   lingua dichiara i suoi articoli; chi non li ha archivia per la
+   parola intera. La parola resta scritta per intero, con l'articolo. */
+Q.chiaveLessico = function (parola) {
+  var p = Q.normalizza(parola);
+  if (Q.LINGUA && Q.LINGUA.articoli) p = p.replace(Q.LINGUA.articoli, "");
+  return p;
+};
 Q.cardLessico = function () {
   var gruppi = {};
   Q.lessicoVivo().forEach(function (e) {
-    var lettera = Q.normalizza(e.parola).charAt(0).toUpperCase();
+    var lettera = Q.chiaveLessico(e.parola).charAt(0).toUpperCase();
     if (!/[A-Z]/.test(lettera)) lettera = "#";
     (gruppi[lettera] = gruppi[lettera] || []).push(e);
+  });
+  Object.keys(gruppi).forEach(function (L) {
+    gruppi[L].sort(function (a, b) {
+      var ka = Q.chiaveLessico(a.parola), kb = Q.chiaveLessico(b.parola);
+      return ka < kb ? -1 : (ka > kb ? 1 : 0);
+    });
   });
   var html = Q.T('<div class="card" id="card-lessico"><h3>Lessico</h3>') +
     Q.T('<div class="searchbox"><input type="text" placeholder="Cerca nel lessico…" oninput="Q.filtraCard(\'card-lessico\', this.value)"></div>') +

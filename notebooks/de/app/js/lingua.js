@@ -32,6 +32,11 @@ Q.LINGUA = {
 
   /* ---- Slug: das Ausweichwort und die Buchstabenfaltung ---- */
   parolaVuota: "lektion",
+
+  /* ---- Artikel: was beim Einsortieren ins Lexikon nicht zählt.
+     Der Koffer steht unter K, die Reise unter R — geschrieben
+     bleiben sie mit Artikel, sortiert ohne. ---- */
+  articoli: /^(der|die|das|des|dem|den|ein|eine|einen|einem|einer)\s+/,
   piegaSlug: function (s) {
     return String(s)
       .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue")
