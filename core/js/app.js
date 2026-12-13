@@ -2720,6 +2720,12 @@ Q.viewVerbi = function () {
   var C = Q.composti(v);
   var cap = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };
   var celle = Q.verbiGriglia(v, C);
+  /* La lingua può chiedere un giro a capo (aCapo): le forme
+     indefinite cominciano su una riga tutta loro, sotto la griglia
+     dei tempi, invece di attaccarsi all'ultimo modo. */
+  var taglio = -1;
+  celle.forEach(function (b, i) { if (taglio === -1 && b.aCapo) taglio = i; });
+  var griglia = taglio === -1 ? [celle] : [celle.slice(0, taglio), celle.slice(taglio)];
   var cella = function (b) {
     if (b.nota) return '<p class="hint vnota">' + Q.T(b.nota) + "</p>";
     var ps = b.persone || Q.verbiPersone();
@@ -2748,7 +2754,7 @@ Q.viewVerbi = function () {
     '<div class="verb-side"><div class="verb-chips">' + chips + "</div>" +
     '<p class="hint" style="font-size:11.5px;margin:8px 0 0">' + Q.T("* irregolare") + "</p></div>" +
     '<div class="verb-main">' +
-    '<div class="verb-griglia">' + celle.map(cella).join("") + "</div>" +
+    griglia.map(function (g) { return '<div class="verb-griglia">' + g.map(cella).join("") + "</div>"; }).join("") +
     "</div></div>" +
     (typeof Q.verbiSuggeri === "function" ? Q.verbiSuggeri(v, C) : "") +
     "</div>";

@@ -348,7 +348,7 @@ Q.verbiGriglia = function (v, C) {
   if (v.t.impr) g.push(t("Imperativ", "Gegenwart", v.t.impr, persImp));
   else g.push({ nota: "Ohne Imperativ." });
   g.push(
-    t("", "Infinitiv", [v.inf, "zu " + v.inf, C.infPerf], ["Gegenwart", "zu-Infinitiv", "Vergangenheit"]),
+    { modo: "", titolo: "Infinitiv", forme: [v.inf, "zu " + v.inf, C.infPerf], persone: ["Gegenwart", "zu-Infinitiv", "Vergangenheit"], aCapo: true },
     t("", "Partizip", [(v.pI || v.t.pI || "-").trim(), v.pp], ["Partizip I", "Partizip II"])
   );
   return g;

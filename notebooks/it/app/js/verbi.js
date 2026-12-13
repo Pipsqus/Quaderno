@@ -522,7 +522,7 @@ Q.verbiGriglia = function (v, C) {
   if (v.t.impr) g.push(t("Imperativo", "Presente", v.t.impr, persImp));
   else g.push({ nota: "Senza imperativo." });
   g.push(
-    t("", "Infinito", [v.inf, C.infPassato], ["presente", "passato"]),
+    { modo: "", titolo: "Infinito", forme: [v.inf, C.infPassato], persone: ["presente", "passato"], aCapo: true },
     t("", "Participio", [v.ppt || "-", v.pp], ["presente", "passato"]),
     t("", "Gerundio", [v.ger, C.gerPassato], ["presente", "passato"])
   );
