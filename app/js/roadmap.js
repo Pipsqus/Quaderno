@@ -113,6 +113,9 @@ Q.GRUPPI_GRAMM = [
   { id: "pronomi", titolo: "Pronomi e particelle" },
   { id: "frase",   titolo: "Frase e discorso" }
 ];
+/* I gruppi di una categoria: solo la grammatica ne ha; per le
+   altre la risposta è null, e la lista resta un'unica colonna. */
+Q.gruppiDi = function (catId) { return catId === "grammatica" ? Q.GRUPPI_GRAMM : null; };
 
 /* Il contratto del blocco lezione fra il tutore e Quaderno.
    Il tutore lo produce solo alla FINE della lezione. */
