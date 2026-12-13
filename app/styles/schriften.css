@@ -1,0 +1,18 @@
+/* Die eigenen Schriften, alle OFL-lizenziert und selbst gehostet:
+   hier geladen, damit sie in JEDEM Thema zur Verfuegung stehen,
+   auch wenn der User sie in den Werkzeugen waehlt. @font-face
+   laedt nichts von selbst; erst ein passendes Element tut das. */
+@font-face { font-family: "UnifrakturMaguntia"; src: url("/fonts/unifrakturmaguntia/UnifrakturMaguntia-Book.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "UnifrakturMaguntia"; src: url("/fonts/unifrakturmaguntia/UnifrakturMaguntia-Book.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Caveat"; src: url("/fonts/caveat/Caveat-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Caveat"; src: url("/fonts/caveat/Caveat-Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Cinzel"; src: url("/fonts/cinzel/Cinzel-Regular.otf") format("opentype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Cinzel"; src: url("/fonts/cinzel/Cinzel-Regular.otf") format("opentype"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Staatliches"; src: url("/fonts/staatliches/Staatliches-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Staatliches"; src: url("/fonts/staatliches/Staatliches-Regular.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Cormorant"; src: url("/fonts/cormorant/Cormorant-Medium.otf") format("opentype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Cormorant"; src: url("/fonts/cormorant/Cormorant-Medium.otf") format("opentype"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "EB Garamond"; src: url("/fonts/ebgaramond/EBGaramond-Regular.otf") format("opentype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "EB Garamond"; src: url("/fonts/ebgaramond/EBGaramond-Regular.otf") format("opentype"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Pirata One"; src: url("/fonts/pirata-one/PirataOne-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Pirata One"; src: url("/fonts/pirata-one/PirataOne-Regular.ttf") format("truetype"); font-weight: 700; font-display: swap; }

@@ -102,23 +102,23 @@ Q.render = function () {
 };
 
 /* ---------- tema: si cambia in Strumenti e resta salvato ----------
-   Il ?v=2 sui fogli obbliga il browser a ricaricarli: i vecchi
+   Il ?v=3 sui fogli obbliga il browser a ricaricarli: i vecchi
    CSS restati in cache non devono più arrivare. */
 Q.TEMI = [
-  { id: "oliva",     nome: "Oliva",     file: "app/styles/oliva.css?v=2",     colore: "#8a9a5b" },
-  { id: "carta",     nome: "Carta",     file: "app/style.css?v=2",            colore: "#b98d4f" },
-  { id: "caffe",     nome: "Caffè",     file: "app/styles/caffe.css?v=2",     colore: "#a47148" },
-  { id: "vespro",    nome: "Vespro",    file: "app/styles/vespro.css?v=2",    colore: "#7d5f96" },
-  { id: "lago",      nome: "Lago",      file: "app/styles/lago.css?v=2",      colore: "#6fa89a" },
-  { id: "notte",     nome: "Notte",     file: "app/styles/notte.css?v=2",     colore: "#8496c4" },
-  { id: "salvia",    nome: "Salvia",    file: "app/styles/salvia.css?v=2",    colore: "#a3b18a" },
-  { id: "ruggine",   nome: "Ruggine",   file: "app/styles/ruggine.css?v=2",   colore: "#b86b4a" },
-  { id: "abete",     nome: "Abete",     file: "app/styles/abete.css?v=2",     colore: "#6f9973" },
-  { id: "carnevale", nome: "Carnevale", file: "app/styles/carnevale.css?v=2", colore: "#ff4fa3" },
-  { id: "sakura",    nome: "Sakura",    file: "app/styles/sakura.css?v=2",    colore: "#c2556b" },
-  { id: "carbone",   nome: "Carbone",   file: "app/styles/carbone.css?v=2",   colore: "#6e6a61" },
-  { id: "ardesia",   nome: "Ardesia",   file: "app/styles/ardesia.css?v=2",   colore: "#7f93ad" },
-  { id: "miele",     nome: "Miele",     file: "app/styles/miele.css?v=2",     colore: "#d9a441" }
+  { id: "oliva",     nome: "Oliva",     file: "app/styles/oliva.css?v=3",     colore: "#8a9a5b" },
+  { id: "carta",     nome: "Carta",     file: "app/style.css?v=3",            colore: "#b98d4f" },
+  { id: "caffe",     nome: "Caffè",     file: "app/styles/caffe.css?v=3",     colore: "#a47148" },
+  { id: "vespro",    nome: "Vespro",    file: "app/styles/vespro.css?v=3",    colore: "#7d5f96" },
+  { id: "lago",      nome: "Lago",      file: "app/styles/lago.css?v=3",      colore: "#6fa89a" },
+  { id: "notte",     nome: "Notte",     file: "app/styles/notte.css?v=3",     colore: "#8496c4" },
+  { id: "salvia",    nome: "Salvia",    file: "app/styles/salvia.css?v=3",    colore: "#a3b18a" },
+  { id: "ruggine",   nome: "Ruggine",   file: "app/styles/ruggine.css?v=3",   colore: "#b86b4a" },
+  { id: "abete",     nome: "Abete",     file: "app/styles/abete.css?v=3",     colore: "#6f9973" },
+  { id: "carnevale", nome: "Carnevale", file: "app/styles/carnevale.css?v=3", colore: "#ff4fa3" },
+  { id: "sakura",    nome: "Sakura",    file: "app/styles/sakura.css?v=3",    colore: "#c2556b" },
+  { id: "carbone",   nome: "Carbone",   file: "app/styles/carbone.css?v=3",   colore: "#6e6a61" },
+  { id: "ardesia",   nome: "Ardesia",   file: "app/styles/ardesia.css?v=3",   colore: "#7f93ad" },
+  { id: "miele",     nome: "Miele",     file: "app/styles/miele.css?v=3",     colore: "#d9a441" }
 ];
 Q.tema = function () {
   try { return localStorage.getItem("quaderno-tema") || "oliva"; } catch (e) { return "oliva"; }
@@ -147,7 +147,13 @@ Q.temaRadice = function () {
   return "";
 };
 Q.scegliTema = function (id) {
-  try { localStorage.setItem("quaderno-tema", id); } catch (e) {}
+  try {
+    localStorage.setItem("quaderno-tema", id);
+    /* Tema nuovo, caratteri nuovi: le scelte dagli Strumenti valgono
+       solo finché non si clicca un altro tema. */
+    Q.SCHRIFT_SLOTS.forEach(function (s) { localStorage.removeItem("quaderno-schrift-" + s.id); });
+  } catch (e) {}
+  Q.schriftenAnwenden();
   Q.applicaTema(id);
   Q.render();
 };
@@ -194,6 +200,54 @@ Q.renderTemi = function () {
     h += "</div>";
   }
   el.innerHTML = h + "</div>";
+};
+
+/* ---------- caratteri: titolo, intestazioni, testo ----------
+   Si scelgono negli Strumenti; la scelta sta sopra al tema.
+   «Tema» toglie la scelta: allora decide il tema. I font veri e
+   propri (OFL, self-hosted) stanno in schriften.css, disponibile in
+   ogni tema; @font-face non carica nulla da sé. */
+Q.SCHRIFTEN = [
+  { id: "standard",    nome: "Tema",         stack: null },
+  { id: "georgia",     nome: "Georgia",      stack: "Georgia, serif" },
+  { id: "garamond",    nome: "EB Garamond",  stack: '"EB Garamond", Georgia, serif' },
+  { id: "cormorant",   nome: "Cormorant",    stack: '"Cormorant", Georgia, serif' },
+  { id: "didot",       nome: "Didot",        stack: 'Didot, "Bodoni 72", "Bodoni MT", "Times New Roman", serif' },
+  { id: "palatino",    nome: "Palatino",     stack: '"Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif' },
+  { id: "charter",     nome: "Charter",      stack: 'Charter, "Bitstream Charter", Cambria, Georgia, serif' },
+  { id: "optima",      nome: "Optima",       stack: 'Optima, "Segoe UI", sans-serif' },
+  { id: "cinzel",      nome: "Cinzel",       stack: '"Cinzel", Georgia, serif' },
+  { id: "staatliches", nome: "Staatliches",  stack: '"Staatliches", Futura, sans-serif' },
+  { id: "unifraktur",  nome: "Unifraktur",   stack: '"UnifrakturMaguntia", Georgia, serif' },
+  { id: "pirata",      nome: "Pirata One",   stack: '"Pirata One", Georgia, serif' },
+  { id: "caveat",      nome: "Caveat",       stack: '"Caveat", "Segoe Print", cursive' },
+  { id: "bahnschrift", nome: "Bahnschrift",  stack: 'Bahnschrift, "DIN Alternate", Arial, sans-serif' },
+  { id: "futura",      nome: "Futura",       stack: 'Futura, "Century Gothic", "Trebuchet MS", sans-serif' }
+];
+Q.SCHRIFT_SLOTS = [
+  { id: "titolo",      nome: "Titolo",      varName: "--font-titel", fonten: ["standard", "unifraktur", "pirata", "cinzel", "staatliches", "cormorant", "garamond", "caveat", "didot", "bahnschrift"] },
+  { id: "intestazioni", nome: "Intestazioni", varName: "--schrift-h", fonten: ["standard", "georgia", "garamond", "cormorant", "cinzel", "didot", "palatino", "optima", "staatliches", "bahnschrift"] },
+  { id: "testo",       nome: "Testo",       varName: "--schrift-t",  fonten: ["standard", "georgia", "garamond", "palatino", "charter", "optima", "bahnschrift", "futura"] }
+];
+Q.schrift = function (slot) {
+  try { return localStorage.getItem("quaderno-schrift-" + slot) || ""; } catch (e) { return ""; }
+};
+Q.schriftenAnwenden = function () {
+  if (!document.documentElement || !document.documentElement.style) return;
+  var st = document.documentElement.style;
+  Q.SCHRIFT_SLOTS.forEach(function (s) {
+    var e = Q.SCHRIFTEN.filter(function (f) { return f.id === Q.schrift(s.id); })[0];
+    if (e && e.stack) st.setProperty(s.varName, e.stack);
+    else st.removeProperty(s.varName);
+  });
+};
+Q.waehleSchrift = function (slot, id) {
+  try {
+    if (id) localStorage.setItem("quaderno-schrift-" + slot, id);
+    else localStorage.removeItem("quaderno-schrift-" + slot);
+  } catch (e) {}
+  Q.schriftenAnwenden();
+  if (Q.render) Q.render();
 };
 
 /* ---------- avvisetti: niente popups, solo una campanella ---------- */
@@ -1471,9 +1525,29 @@ Q.viewStrumenti = function () {
     "</select>" +
     (Q.vociItaliane().length ? "" : '<p class="hint">Nessuna voce trovata: ricarica la pagina.</p>') +
     "</div>" +
+    Q.cardCaratteri() +
     Q.cardAdottate() +
     Q.cardBackup() +
     "</div>";
+};
+
+/* La scheda dei caratteri: un rigo di chip per slot, ognuno scritto
+   col suo font. "Tema" restituisce la scelta al tema. */
+Q.cardCaratteri = function () {
+  var h = '<div class="card"><h3>I caratteri</h3>' +
+    '<p class="sub">' + Q.i("Il carattere di titolo, intestazioni e testo — sopra a tutti i temi. «Tema» lascia decidere al tema.") + "</p>";
+  h += Q.SCHRIFT_SLOTS.map(function (slot) {
+    var chips = Q.SCHRIFTEN.filter(function (f) { return slot.fonten.indexOf(f.id) >= 0; }).map(function (f) {
+      var attivo = (Q.schrift(slot.id) || "standard") === f.id;
+      return '<button type="button" onclick="Q.waehleSchrift(\'' + slot.id + '\', \'' + (f.id === "standard" ? "" : f.id) + '\')"' +
+        ' style="cursor:pointer;font-family:' + (f.stack || "inherit").replace(/"/g, "&quot;") + ';text-align:center;border-radius:10px;padding:7px 13px;' +
+        'border:1.5px solid ' + (attivo ? "var(--accent)" : "var(--line)") + ';' +
+        'background:' + (attivo ? "var(--accent)" : "var(--bg-soft)") + ';' +
+        'color:' + (attivo ? "var(--accent-ink)" : "var(--ink)") + ';font-weight:600;font-size:14.5px">' + Q.esc(f.nome) + "</button>";
+    }).join("");
+    return '<div style="margin:12px 0 0"><b>' + slot.nome + ':</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">' + chips + "</div></div>";
+  }).join("");
+  return h + "</div>";
 };
 
 /* Le lezioni adottate col trascinamento vivono nei progressi:
@@ -2042,6 +2116,7 @@ Q.pulisciEsempi = function () {
 
 Q.boot = function () {
   Q.applicaTema(Q.tema());
+  Q.schriftenAnwenden();
   Q.animazioni();
   /* Le voci del sistema arrivano anche dopo il via: se l'utente
      guarda la lista in Strumenti, si aggiornano da sole. */

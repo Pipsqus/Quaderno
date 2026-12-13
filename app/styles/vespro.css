@@ -15,15 +15,17 @@
   --rosso: #c86a7a;
   --blu: #8ba0b8;
   --flag: linear-gradient(90deg, #0d8a46, #f5f2ec, #c8383d);
+  color-scheme: only light;
+  --font-titel: Georgia, serif;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
-  font-family: Inter, "Helvetica Neue", system-ui, sans-serif;
+  font-family: var(--schrift-t, Inter, "Helvetica Neue", system-ui, sans-serif);
   background: var(--bg); color: var(--ink); min-height: 100vh; font-size: 17px;
 }
 
 header { background: var(--bg-soft); border-bottom: 1px solid var(--line); padding: 26px 28px 18px; }
-header h1 { font-family: Georgia, serif; font-size: 34px; letter-spacing: .02em; display: inline; }
+header h1 { font-family: var(--font-titel, Georgia, serif); font-size: 34px; letter-spacing: .02em; display: inline; }
 header h1::after { content: "."; color: var(--accent); }
 
 nav { display: flex; flex-wrap: wrap; gap: 2px; background: var(--bg-soft); padding: 0 16px; border-bottom: 1px solid var(--line); }
@@ -41,7 +43,7 @@ footer { text-align: center; padding: 18px 0 30px; }
 
 
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px; margin: 0 0 18px; }
-.card h3 { font-family: Georgia, serif; font-size: 24px; margin-bottom: 10px; }
+.card h3 { font-family: var(--schrift-h, Georgia, serif); font-size: 24px; margin-bottom: 10px; }
 .card p.sub { color: var(--muted); font-size: 15px; margin-bottom: 12px; line-height: 1.6; }
 
 button.btn {
@@ -64,27 +66,27 @@ textarea { min-height: 220px; resize: vertical; line-height: 1.5; }
 
 .vocab-row { display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
 .vocab-row:last-child { border-bottom: none; }
-.vocab-row .it { font-family: Georgia, serif; font-weight: 700; color: var(--accent); flex: 0 1 34%; min-width: 130px; }
+.vocab-row .it { font-family: var(--schrift-t, Georgia, serif); font-weight: 700; color: var(--accent); flex: 0 1 34%; min-width: 130px; }
 .vocab-row .testo { flex: 1; min-width: 0; }
 .vocab-row .def { display: block; font-size: 15.5px; }
 .vocab-row .note { display: block; color: var(--muted); font-size: 13.5px; }
 
 .grammar-item { border-left: 3px solid var(--accent); padding: 6px 0 6px 14px; margin: 14px 0; }
-.grammar-item b { font-family: Georgia, serif; font-size: 17.5px; }
+.grammar-item b { font-family: var(--schrift-t, Georgia, serif); font-size: 17.5px; }
 .grammar-item .rule { font-size: 15.5px; margin: 4px 0; line-height: 1.55; }
-.grammar-item .example { font-style: italic; font-family: Georgia, serif; color: var(--verde); font-size: 15.5px; }
+.grammar-item .example { font-style: italic; font-family: var(--schrift-t, Georgia, serif); color: var(--verde); font-size: 15.5px; }
 
 .flashcard {
   background: var(--card); border: 1px solid var(--accent); border-radius: 18px;
   padding: 48px 24px; text-align: center; margin: 18px 0; min-height: 230px;
   display: flex; flex-direction: column; justify-content: center; cursor: pointer;
 }
-.flashcard .front { font-family: Georgia, serif; font-size: 40px; font-weight: 700; }
-.flashcard .back { font-family: Georgia, serif; font-size: 27px; color: var(--accent); margin-top: 18px; }
+.flashcard .front { font-family: var(--schrift-t, Georgia, serif); font-size: 40px; font-weight: 700; }
+.flashcard .back { font-family: var(--schrift-t, Georgia, serif); font-size: 27px; color: var(--accent); margin-top: 18px; }
 .flashcard .cardnote { color: var(--muted); font-size: 15px; margin-top: 8px; font-style: italic; }
 
 
-.ex-q { font-family: Georgia, serif; font-size: 23px; margin: 14px 0; line-height: 1.5; }
+.ex-q { font-family: var(--schrift-t, Georgia, serif); font-size: 23px; margin: 14px 0; line-height: 1.5; }
 .choices label {
   display: block; padding: 13px 16px; border: 1px solid var(--line); border-radius: 13px;
   margin: 8px 0; cursor: pointer; background: var(--bg-soft); font-size: 16.5px;
@@ -137,7 +139,7 @@ details summary { cursor: pointer; font-weight: 600; font-size: 15px; }
 .lessico:hover::after, .lessico.aperto::after { display: block; }
 
 /* ---------- scheda Lessico: raggruppamento alfabetico ---------- */
-.lessico-gruppo h4 { margin: 16px 0 6px; font-family: Georgia, serif; font-size: 19px; }
+.lessico-gruppo h4 { margin: 16px 0 6px; font-family: var(--schrift-h, Georgia, serif); font-size: 19px; }
 .lessico-parole { display: flex; flex-wrap: wrap; gap: 10px; }
 .lessico-parole .lessico { font-size: 16.5px; }
 
@@ -175,7 +177,7 @@ details summary { cursor: pointer; font-weight: 600; font-size: 15px; }
 /* ---------- percorso: quattro categorie affiancate ---------- */
 .cat-grid { display: flex; flex-wrap: wrap; gap: 14px; }
 .cat { flex: 1 1 300px; min-width: 280px; border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; background: var(--bg-soft); }
-.cat h4 { font-family: Georgia, serif; font-size: 20px; margin-bottom: 2px; }
+.cat h4 { font-family: var(--schrift-h, Georgia, serif); font-size: 20px; margin-bottom: 2px; }
 .cat-sub { color: var(--muted); font-size: 12.5px; margin-bottom: 8px; line-height: 1.45; }
 .cat .roadmap-item { padding: 9px 0; border-bottom: 1px solid var(--line); }
 .cat .roadmap-item:last-child { border-bottom: none; }
@@ -191,7 +193,7 @@ details summary { cursor: pointer; font-weight: 600; font-size: 15px; }
 }
 .mode:hover { border-color: var(--accent); transform: translateY(-2px); }
 .mode:active { transform: translateY(0); filter: brightness(1.06); }
-.mode h3 { font-family: Georgia, serif; font-size: 26px; margin-bottom: 6px; }
+.mode h3 { font-family: var(--schrift-h, Georgia, serif); font-size: 26px; margin-bottom: 6px; }
 .mode span { color: var(--muted); font-size: 14.5px; }
 .mode.vuota { opacity: .4; cursor: default; }
 .mode.vuota:hover { border-color: var(--line); transform: none; }
@@ -237,7 +239,7 @@ details summary { cursor: pointer; font-weight: 600; font-size: 15px; }
 .verb-cols { display: flex; flex-wrap: wrap; gap: 26px; }
 .vcol { flex: 1 1 300px; min-width: 280px; }
 .vcol-formi { flex: 0 1 220px; min-width: 190px; }
-.vcol h4, .verb-formi h4 { font-family: Georgia, serif; font-size: 17px; margin: 14px 0 6px; }
+.vcol h4, .verb-formi h4 { font-family: var(--schrift-t, Georgia, serif); font-size: 17px; margin: 14px 0 6px; }
 .vtense { margin-bottom: 12px; }
 .vtense h5, .verb-formi h5 { margin: 0 0 4px; font-size: 17px; color: var(--accent); font-weight: 600; }
 .vrow { display: flex; justify-content: space-between; gap: 10px; padding: 2.5px 0; border-bottom: 1px dotted var(--line); }
@@ -253,7 +255,7 @@ details summary { cursor: pointer; font-weight: 600; font-size: 15px; }
 .studio-grid .card h3 { margin-top: 0; }
 header { text-align: center; }
 nav { justify-content: center; }
-nav button { font-family: Georgia, serif; font-weight: 600; letter-spacing: .04em; font-size: 15.5px; }
+nav button { font-family: var(--schrift-h, Georgia, serif); font-weight: 600; letter-spacing: .04em; font-size: 15.5px; }
 
 
 /* ---------- trascina e rilascia ---------- */
@@ -263,19 +265,19 @@ body.drag-over::after {
   display: flex; align-items: center; justify-content: center; text-align: center;
   padding: 30px;
   background: rgba(18, 15, 11, .74); color: #f5f2ec;
-  font-family: Georgia, serif; font-size: 21px; line-height: 1.5;
+  font-family: var(--schrift-t, Georgia, serif); font-size: 21px; line-height: 1.5;
   pointer-events: none;
   border: 3px dashed var(--accent);
 }
 
 /* --- gruppi di grammatica, lista delle carte, tema --- */
-.grp-h { display: flex; align-items: baseline; gap: 9px; margin: 18px 0 4px; font-family: Georgia, serif; font-size: 16px; cursor: pointer; user-select: none; }
+.grp-h { display: flex; align-items: baseline; gap: 9px; margin: 18px 0 4px; font-family: var(--schrift-h, Georgia, serif); font-size: 16px; cursor: pointer; user-select: none; }
 .grp-tools { margin: 12px 0 2px; }
 .num.no-lezione { cursor: default; }
 .carte-wrap { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
 .carte-side { flex: 0 1 270px; min-width: 230px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px 12px; overflow: hidden; }
 .carte-scroll { max-height: 500px; overflow-y: auto; border-radius: 10px; }
-.carte-side-h { font-family: Georgia, serif; font-size: 17px; margin: 0 0 4px; }
+.carte-side-h { font-family: var(--schrift-h, Georgia, serif); font-size: 17px; margin: 0 0 4px; }
 .carte-side .grp-h { cursor: default; margin: 12px 0 4px; font-size: 15px; }
 .carte-gruppo { display: flex; flex-direction: column; }
 .carta-riga { background: none; border: none; text-align: left; font-family: inherit; font-size: 14px; color: var(--ink); padding: 7px 8px; border-radius: 10px; cursor: pointer; }
@@ -291,7 +293,7 @@ body.drag-over::after {
 .scopri-griglia { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 4px; }
 .scopri-parola { flex: 1 1 300px; border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; background: var(--bg-soft); }
 .scopri-fonte { font-size: 12px; color: var(--muted); }
-.scopri-voce { font-family: Georgia, serif; font-size: 26px; margin: 6px 0 12px; }
+.scopri-voce { font-family: var(--schrift-h, Georgia, serif); font-size: 26px; margin: 6px 0 12px; }
 .scopri-voce a { color: inherit; text-decoration: none; }
 .scopri-voce a:hover { text-decoration: underline; }
 .scopri-spiega { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
