@@ -2706,9 +2706,12 @@ Q.scopriCard = function (parole, fallback) {
 
 /* ---------- verbi: una vista sola per tutte le lingue ----------
    La coniugazione è fatta dalla lingua (verbi.js); il disegno no.
-   Ogni tempo è una tessera: persona a sinistra, forma allineata a
-   destra. Le tessere si affiancano dove c'è spazio e vanno a capo
-   da sole — su un telefono, una per riga, senza niente nascosto. */
+   La lingua dà la griglia già in ordine (verbiGriglia): una lista
+   di tessere che scorrono in 4 colonne — presente, passato, e
+   accanto il congiuntivo, riga per riga, come nel vecchio quaderno
+   tedesco. Ogni tessera porta sopra, in piccolo, il nome del modo
+   (ma non se il titolo lo dice già); su un telefono la griglia
+   scende a due colonne, poi a una: niente resta nascosto. */
 Q.viewVerbi = function () {
   var v = null;
   Q.VERBI.forEach(function (x) { if (x.inf === Q._verbo) v = x; });
@@ -2716,10 +2719,13 @@ Q.viewVerbi = function () {
   if (!v) v = Q.VERBI[0];
   var C = Q.composti(v);
   var cap = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };
-  var sezioni = Q.verbiSezioni(v, C);
-  var blocco = function (b) {
+  var celle = Q.verbiGriglia(v, C);
+  var cella = function (b) {
+    if (b.nota) return '<p class="hint vnota">' + Q.T(b.nota) + "</p>";
     var ps = b.persone || Q.verbiPersone();
-    var h = '<div class="vtense">' + (b.titolo ? "<h5>" + b.titolo + "</h5>" : "");
+    var h = '<div class="vtense">' +
+      (b.modo && (!b.titolo || b.titolo.indexOf(b.modo) === -1) ? '<span class="vmodo">' + b.modo + "</span>" : "") +
+      (b.titolo ? "<h5>" + b.titolo + "</h5>" : "");
     for (var i = 0; i < ps.length && i < b.forme.length; i++)
       h += '<div class="vrow"><span class="vper">' + ps[i] + '</span><span class="vform">' + Q.esc(b.forme[i]) + "</span></div>";
     return h + "</div>";
@@ -2742,17 +2748,7 @@ Q.viewVerbi = function () {
     '<div class="verb-side"><div class="verb-chips">' + chips + "</div>" +
     '<p class="hint" style="font-size:11.5px;margin:8px 0 0">' + Q.T("* irregolare") + "</p></div>" +
     '<div class="verb-main">' +
-    sezioni.map(function (s) {
-      /* La lingua pesa le sezioni (colonne: 2 = metà larghezza):
-         l'Indicativo prende due colonne e il Congiuntivo sta
-         accanto, come nella vista vecchia — ma in tessere che
-         vanno a capo da sole sul telefono. */
-      var h2 = '<div class="verb-sec"' + (s.colonne ? ' style="--colonne:' + s.colonne + '"' : "") + ">" +
-        (s.titolo ? "<h4>" + s.titolo + "</h4>" : "") +
-        '<div class="verb-tessere">' + s.blocchi.map(blocco).join("") + "</div>" +
-        (s.nota ? '<p class="hint">' + Q.T(s.nota) + "</p>" : "");
-      return h2 + "</div>";
-    }).join("") +
+    '<div class="verb-griglia">' + celle.map(cella).join("") + "</div>" +
     "</div></div>" +
     (typeof Q.verbiSuggeri === "function" ? Q.verbiSuggeri(v, C) : "") +
     "</div>";

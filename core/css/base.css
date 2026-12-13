@@ -347,21 +347,23 @@ details summary { cursor: pointer; font-weight: 600; font-size: 15px; }
 
 .verb-chips button.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 
-/* --- verbi: una tessera per tempo, per tutte le lingue ---
-   Le sezioni pesano in colonne (--colonne: 2 = metà larghezza):
-   l'Indicativo prende le prime due, il Congiuntivo sta accanto.
-   Sotto i 760px ogni sezione torna intera: niente nascosto. */
-.verb-main { flex: 1 1 620px; min-width: 0; display: flex; flex-wrap: wrap; gap: 0 18px; align-items: flex-start; }
+/* --- verbi: una griglia sola, quattro colonne di tempi ---
+   L'ordine lo dà la lingua (verbiGriglia): le prime due colonne
+   sono di indicativo, le altre due del modo che tocca, riga per
+   riga allineate come nel vecchio quaderno. Ogni tessera porta
+   in piccolo il nome del modo. Sul telefono la griglia scende a
+   due colonne, poi a una: niente resta nascosto. */
+.verb-main { flex: 1 1 620px; min-width: 0; }
 
-.verb-sec { flex: 0 1 calc(var(--colonne, 1) * 25%); min-width: 0; }
+.verb-griglia { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 20px; align-items: start; }
 
-@media (max-width: 760px) { .verb-sec { flex-basis: 100%; } }
+@media (max-width: 980px) { .verb-griglia { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-.verb-sec h4 { font-family: var(--schrift-t, Georgia, serif); font-size: 17px; margin: 14px 0 6px; }
+@media (max-width: 560px) { .verb-griglia { grid-template-columns: 1fr; } }
 
-.verb-tessere { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr)); gap: 14px 24px; align-items: start; }
+.vmodo { display: block; font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 1px; }
 
-.verb-tessere .vtense { min-width: 0; }
+.vnota { margin: 0; }
 
 .vtense h5 { margin: 0 0 4px; font-size: 16px; color: var(--accent); font-weight: 600; }
 

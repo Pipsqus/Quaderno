@@ -489,35 +489,44 @@ Q.verboCustomExtra = function () {
     '<input type="checkbox" id="verbo-isc"' + (Q._verboCustomIsc ? " checked" : "") + ' style="width:auto"> forma -isc (finire)</label>';
 };
 
-Q.verbiSezioni = function (v, C) {
-  var b = function (titolo, forme, persone) {
-    return persone ? { titolo: titolo, forme: forme, persone: persone } : { titolo: titolo, forme: forme };
+/* La griglia in ordine, riga per riga: le prime due colonne sono
+   di indicativo, le altre due del modo che tocca — congiuntivo
+   sulle prime due righe, poi condizionale, poi imperativo. Le
+   forme indefinite (infinito, participio, gerundio) chiudono la
+   griglia come tessere normali. Il motore le scorre in 4 colonne
+   e allinea le righe: presente sopra congiuntivo presente, ecc. */
+Q.verbiGriglia = function (v, C) {
+  var t = function (modo, titolo, forme, persone) {
+    return persone ? { modo: modo, titolo: titolo, forme: forme, persone: persone } : { modo: modo, titolo: titolo, forme: forme };
   };
   var persImp = ["tu", "lei", "noi", "voi", "loro"];
-  /* colonne: il peso della sezione (2 = metà pagina). L'Indicativo
-     prende le prime due colonne, il Congiuntivo sta accanto. */
-  return [
-    { titolo: "Indicativo", colonne: 2, blocchi: [
-      b("Presente", v.t.pres), b("Passato prossimo", C.prossimo),
-      b("Imperfetto", v.t.imp), b("Trapassato prossimo", C.trapassato),
-      b("Passato remoto", v.t.rem), b("Trapassato remoto", C.trapassatoRemoto),
-      b("Futuro semplice", v.t.fut), b("Futuro anteriore", C.futuroAnteriore)
-    ]},
-    { titolo: "Congiuntivo", colonne: 2, blocchi: [
-      b("Presente", v.t.cpres), b("Passato", C.congPassato),
-      b("Imperfetto", v.t.cimp), b("Trapassato", C.congTrapassato)
-    ]},
-    { titolo: "Condizionale", colonne: 2, blocchi: [
-      b("Presente", v.t.cond), b("Composto", C.condComposto)
-    ]},
-    { titolo: "Imperativo", colonne: 2, blocchi: v.t.impr ? [b("Presente", v.t.impr, persImp)] : [],
-      nota: v.t.impr ? "" : "Senza imperativo." },
-    { titolo: "", colonne: 4, blocchi: [
-      b("Infinito", [v.inf, C.infPassato], ["presente", "passato"]),
-      b("Participio", [v.ppt || "-", v.pp], ["presente", "passato"]),
-      b("Gerundio", [v.ger, C.gerPassato], ["presente", "passato"])
-    ]}
+  var g = [
+    t("Indicativo", "Presente", v.t.pres),
+    t("Indicativo", "Passato prossimo", C.prossimo),
+    t("Congiuntivo", "Presente", v.t.cpres),
+    t("Congiuntivo", "Passato", C.congPassato),
+
+    t("Indicativo", "Imperfetto", v.t.imp),
+    t("Indicativo", "Trapassato prossimo", C.trapassato),
+    t("Congiuntivo", "Imperfetto", v.t.cimp),
+    t("Congiuntivo", "Trapassato", C.congTrapassato),
+
+    t("Indicativo", "Passato remoto", v.t.rem),
+    t("Indicativo", "Trapassato remoto", C.trapassatoRemoto),
+    t("Condizionale", "Presente", v.t.cond),
+    t("Condizionale", "Composto", C.condComposto),
+
+    t("Indicativo", "Futuro semplice", v.t.fut),
+    t("Indicativo", "Futuro anteriore", C.futuroAnteriore)
   ];
+  if (v.t.impr) g.push(t("Imperativo", "Presente", v.t.impr, persImp));
+  else g.push({ nota: "Senza imperativo." });
+  g.push(
+    t("", "Infinito", [v.inf, C.infPassato], ["presente", "passato"]),
+    t("", "Participio", [v.ppt || "-", v.pp], ["presente", "passato"]),
+    t("", "Gerundio", [v.ger, C.gerPassato], ["presente", "passato"])
+  );
+  return g;
 };
 
 Q.verbiSuggeri = function (v, C) {

@@ -318,30 +318,38 @@ Q.coniugaCustom = function () {
    Struktur der Zeiten und die Personen — Sachen der Sprache. */
 Q.verbiPersone = function () { return ["ich", "du", "er/sie/es", "wir", "ihr", "sie/Sie"]; };
 
-Q.verbiSezioni = function (v, C) {
-  var b = function (titolo, forme, persone) {
-    return persone ? { titolo: titolo, forme: forme, persone: persone } : { titolo: titolo, forme: forme };
+/* Die Reihenfolge der alten Tabelle, Reihe für Reihe: die ersten
+   zwei Spalten Indikativ, die anderen zwei der Reihe nach —
+   Konjunktiv auf den ersten beiden Zeilen, dann der Imperativ.
+   Infinite Formen schließen als normale Zellen ab. Die Reihen
+   bleiben ausgerichtet: Präsens über Konjunktiv I, Präteritum
+   über Konjunktiv II, Futur über dem Imperativ. */
+Q.verbiGriglia = function (v, C) {
+  var t = function (modo, titolo, forme, persone) {
+    return persone ? { modo: modo, titolo: titolo, forme: forme, persone: persone } : { modo: modo, titolo: titolo, forme: forme };
   };
   var persImp = ["du", "Sie", "wir", "ihr"];
-  /* colonne: il peso della sezione (2 = metà pagina), come nella
-     vecchia griglia: Indikativ a sinistra, Konjunktiv accanto. */
-  return [
-    { titolo: "Indikativ", colonne: 2, blocchi: [
-      b("Präsens", v.t.pres), b("Perfekt", C.perf),
-      b("Präteritum", v.t.prät), b("Plusquamperfekt", C.plus),
-      b("Futur I", C.fut1), b("Futur II", C.fut2)
-    ]},
-    { titolo: "Konjunktiv", colonne: 2, blocchi: [
-      b("Konjunktiv I", v.t.KI), b("Konjunktiv I Perfekt", C.kiPerf),
-      b("Konjunktiv II", v.t.konj2), b("Konjunktiv II Perfekt", C.konj2Perf)
-    ]},
-    { titolo: "Imperativ", colonne: 2, blocchi: v.t.impr ? [b("", v.t.impr, persImp)] : [],
-      nota: v.t.impr ? "" : "Ohne Imperativ." },
-    { titolo: "", colonne: 2, blocchi: [
-      b("Infinitiv", [v.inf, "zu " + v.inf, C.infPerf], ["Gegenwart", "zu-Infinitiv", "Vergangenheit"]),
-      b("Partizip", [(v.pI || v.t.pI || "-").trim(), v.pp], ["Partizip I", "Partizip II"])
-    ]}
+  var g = [
+    t("Indikativ", "Präsens", v.t.pres),
+    t("Indikativ", "Perfekt", C.perf),
+    t("Konjunktiv", "Konjunktiv I", v.t.KI),
+    t("Konjunktiv", "Konjunktiv I Perfekt", C.kiPerf),
+
+    t("Indikativ", "Präteritum", v.t.prät),
+    t("Indikativ", "Plusquamperfekt", C.plus),
+    t("Konjunktiv", "Konjunktiv II", v.t.konj2),
+    t("Konjunktiv", "Konjunktiv II Perfekt", C.konj2Perf),
+
+    t("Indikativ", "Futur I", C.fut1),
+    t("Indikativ", "Futur II", C.fut2)
   ];
+  if (v.t.impr) g.push(t("Imperativ", "", v.t.impr, persImp));
+  else g.push({ nota: "Ohne Imperativ." });
+  g.push(
+    t("", "Infinitiv", [v.inf, "zu " + v.inf, C.infPerf], ["Gegenwart", "zu-Infinitiv", "Vergangenheit"]),
+    t("", "Partizip", [(v.pI || v.t.pI || "-").trim(), v.pp], ["Partizip I", "Partizip II"])
+  );
+  return g;
 };
 
 Q.verbiSuggeri = function (v, C) {
