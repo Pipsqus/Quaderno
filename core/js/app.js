@@ -441,20 +441,26 @@ Q.togliWeihnachtenEinladung = function () {
    tema già andato. */
 Q._fogliTema = {};
 Q.applicaTema = function (id) {
+  /* Il tema si cerca in tutto il registro (TEMI_TUTTI), non solo
+     nell'elenco della lingua: anche i temi «esotici» dell'altro
+     quaderno, scelti dal menu, devono poter accendersi. */
   var t = Q.TEMI[0];
   Q.TEMI.forEach(function (x) { if (x.id === id) t = x; });
+  if (t.id !== id) Q.TEMI_TUTTI.forEach(function (x) { if (x.id === id) t = x; });
   if (!document.head || !document.createElement) { Q.schnee(); Q.laub(); Q.bretzel(); return; }
   /* Il link nato con la pagina (quello di index.html) viene
      adottato come foglio del suo tema, così il primo disegno non
-     salta: gli altri temi nascono adesso, tutti precaricati. */
+     salta: gli altri temi nascono adesso, tutti precaricati —
+     anche quelli dell'altro quaderno, così un tema esotico cambia
+     all'istante, senza rete al clic. */
   var vecchio = document.getElementById("tema-css");
   if (vecchio) {
     var uguale = function (u) { return String(u || "").split("?")[0].split("#")[0]; };
-    Q.TEMI.forEach(function (x) {
+    Q.TEMI_TUTTI.forEach(function (x) {
       if (!Q._fogliTema[x.id] && uguale(vecchio.getAttribute("href")) === uguale(x.file)) Q._fogliTema[x.id] = vecchio;
     });
   }
-  Q.TEMI.forEach(function (x) {
+  Q.TEMI_TUTTI.forEach(function (x) {
     if (Q._fogliTema[x.id]) return;
     var f = document.createElement("link");
     f.rel = "stylesheet";
@@ -475,7 +481,7 @@ Q.applicaTema = function (id) {
     Q._fogliTema[x.id] = f;
   });
   Q._temaAttivo = t.id;
-  Q.TEMI.forEach(function (x) {
+  Q.TEMI_TUTTI.forEach(function (x) {
     var f = Q._fogliTema[x.id];
     if (f) f.disabled = (x.id !== t.id);
   });
@@ -524,6 +530,7 @@ Q.scegliTema = function (id) {
 Q.chiudiTemi = function () {
   if (!Q._menuTemi) return;
   Q._menuTemi = false;
+  Q._temiEsotici = false;
   Q.render();
 };
 
@@ -531,18 +538,58 @@ Q.chiudiTemi = function () {
    tema attivo; un clic apre l'elenco di tutti, che resta aperto
    finché non si clicca fuori. */
 Q._menuTemi = false;
+Q._temiEsotici = false;
 Q.toggleMenuTemi = function () {
   Q._menuTemi = !Q._menuTemi;
+  if (Q._menuTemi) Q._temiEsotici = false; /* appena aperto: le nostre */
+  Q.render();
+};
+/* Dal menu si aprono anche i temi dell'altro quaderno: le nostre
+   liste si richiudono sopra, quelle straniere si mostrano sotto. */
+Q.toggleTemiEsotici = function () {
+  Q._temiEsotici = !Q._temiEsotici;
   Q.render();
 };
 Q.renderTemi = function () {
   var el = document.getElementById("tema-scelta");
   if (!el) return;
-  var corrente = Q.TEMI.filter(function (t) { return t.id === Q.tema(); })[0] || Q.TEMI[0];
+  /* Anche un tema esotico acceso deve mostrare il suo pallino:
+     il corrente si cerca prima tra i nostri, poi in tutto il
+     registro. */
+  var corrente = Q.TEMI.filter(function (t) { return t.id === Q.tema(); })[0] ||
+    Q.TEMI_TUTTI.filter(function (t) { return t.id === Q.tema(); })[0] || Q.TEMI[0];
   var pallino = function (t, attivo) {
     return '<svg width="15" height="15" viewBox="0 0 15 15">' +
       '<circle cx="7.5" cy="7.5" r="5" fill="' + t.colore + '" stroke="' + (attivo ? "currentColor" : "transparent") + '" stroke-width="1.6"/>' +
       "</svg>";
+  };
+  /* I temi dell'altro quaderno: quelli che il nostro elenco non ha.
+     Le due liste si chiamano con le parole del dizionario. */
+  var esotici = Q.TEMI_TUTTI.filter(function (t) {
+    return !Q.TEMI.some(function (n) { return n.id === t.id; });
+  });
+  var aggettivi = { it: "italiani", de: "tedeschi" };
+  var lingua = (Q.LINGUA && Q.LINGUA.id) || "it";
+  var altra = "";
+  esotici.forEach(function (t) { if (!altra && t.lingue) altra = t.lingue[0]; });
+  var chiaveNativi = "Temi " + (aggettivi[lingua] || lingua);
+  var chiaveEsotici = "Temi " + (aggettivi[altra] || altra || lingua);
+  var voce = function (t) {
+    if (t.id === "weihnachten" && !Q.weihnachtenZeit()) return "";
+    var attivo = t.id === Q.tema();
+    return '<div onclick="Q.scegliTema(\'' + t.id + '\')" title="' + Q.esc(Q.T(t.nome)) + '"' +
+      ' style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;cursor:pointer;font-size:14.5px;white-space:nowrap;color:' +
+      (attivo ? "var(--accent)" : "var(--ink)") + ';background:' + (attivo ? "var(--bg-soft)" : "none") + '">' +
+      '<svg width="11" height="11" viewBox="0 0 11 11" style="flex:0 0 auto"><circle cx="5.5" cy="5.5" r="4.5" fill="' + t.colore + '"/></svg>' +
+      Q.esc(Q.T(t.nome)) + "</div>";
+  };
+  /* L'intestazione di una lista: ➤ in punta quando è chiusa,
+     girato in giù quando è aperta. Un clic rimette la nostra lista. */
+  var riga = function (chiave, aperta) {
+    return '<div onclick="Q.toggleTemiEsotici()" title="' + Q.esc(Q.T(chiave)) + '"' +
+      ' style="display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:8px;cursor:pointer;font-size:12.5px;color:var(--muted);white-space:nowrap;user-select:none">' +
+      '<span style="display:inline-block;line-height:1;flex:0 0 auto' + (aperta ? ";transform:rotate(90deg)" : "") + '">➤</span>' +
+      Q.esc(Q.T(chiave)) + "</div>";
   };
   var h = '<div style="position:relative;display:flex;align-items:center">' +
     '<button title="' + Q.esc(Q.T("Tema: ") + Q.T(corrente.nome)) + '" aria-label="' + Q.esc(Q.T("Cambia tema")) + '" onclick="Q.toggleMenuTemi()"' +
@@ -551,15 +598,16 @@ Q.renderTemi = function () {
   if (Q._menuTemi) {
     h += '<div onclick="Q.chiudiTemi()" style="position:fixed;inset:0;z-index:55"></div>';
     h += '<div style="position:absolute;top:calc(100% + 8px);right:0;z-index:60;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:6px;min-width:132px;box-shadow:0 6px 18px rgba(0,0,0,.35)">';
-    Q.TEMI.forEach(function (t) {
-      if (t.id === "weihnachten" && !Q.weihnachtenZeit()) return;
-      var attivo = t.id === Q.tema();
-      h += '<div onclick="Q.scegliTema(\'' + t.id + '\')" title="' + Q.esc(Q.T(t.nome)) + '"' +
-        ' style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;cursor:pointer;font-size:14.5px;white-space:nowrap;color:' +
-        (attivo ? "var(--accent)" : "var(--ink)") + ';background:' + (attivo ? "var(--bg-soft)" : "none") + '">' +
-        '<svg width="11" height="11" viewBox="0 0 11 11" style="flex:0 0 auto"><circle cx="5.5" cy="5.5" r="4.5" fill="' + t.colore + '"/></svg>' +
-        Q.esc(t.nome) + "</div>";
-    });
+    if (Q._temiEsotici && esotici.length) {
+      /* Le nostre si raccogliono sopra (➤ in punta), le straniere
+         si aprono sotto (➤ in giù) con la lista per intero. */
+      h += riga(chiaveNativi, false);
+      h += riga(chiaveEsotici, true);
+      esotici.forEach(function (t) { h += voce(t); });
+    } else {
+      Q.TEMI.forEach(function (t) { h += voce(t); });
+      if (esotici.length) h += riga(chiaveEsotici, false);
+    }
     h += "</div>";
   }
   el.innerHTML = h + "</div>";
@@ -2695,7 +2743,12 @@ Q.viewVerbi = function () {
     '<p class="hint" style="font-size:11.5px;margin:8px 0 0">' + Q.T("* irregolare") + "</p></div>" +
     '<div class="verb-main">' +
     sezioni.map(function (s) {
-      var h2 = '<div class="verb-sec">' + (s.titolo ? "<h4>" + s.titolo + "</h4>" : "") +
+      /* La lingua pesa le sezioni (colonne: 2 = metà larghezza):
+         l'Indicativo prende due colonne e il Congiuntivo sta
+         accanto, come nella vista vecchia — ma in tessere che
+         vanno a capo da sole sul telefono. */
+      var h2 = '<div class="verb-sec"' + (s.colonne ? ' style="--colonne:' + s.colonne + '"' : "") + ">" +
+        (s.titolo ? "<h4>" + s.titolo + "</h4>" : "") +
         '<div class="verb-tessere">' + s.blocchi.map(blocco).join("") + "</div>" +
         (s.nota ? '<p class="hint">' + Q.T(s.nota) + "</p>" : "");
       return h2 + "</div>";

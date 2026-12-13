@@ -323,19 +323,21 @@ Q.verbiSezioni = function (v, C) {
     return persone ? { titolo: titolo, forme: forme, persone: persone } : { titolo: titolo, forme: forme };
   };
   var persImp = ["du", "Sie", "wir", "ihr"];
+  /* colonne: il peso della sezione (2 = metà pagina), come nella
+     vecchia griglia: Indikativ a sinistra, Konjunktiv accanto. */
   return [
-    { titolo: "Indikativ", blocchi: [
+    { titolo: "Indikativ", colonne: 2, blocchi: [
       b("Präsens", v.t.pres), b("Perfekt", C.perf),
       b("Präteritum", v.t.prät), b("Plusquamperfekt", C.plus),
       b("Futur I", C.fut1), b("Futur II", C.fut2)
     ]},
-    { titolo: "Konjunktiv", blocchi: [
+    { titolo: "Konjunktiv", colonne: 2, blocchi: [
       b("Konjunktiv I", v.t.KI), b("Konjunktiv I Perfekt", C.kiPerf),
       b("Konjunktiv II", v.t.konj2), b("Konjunktiv II Perfekt", C.konj2Perf)
     ]},
-    { titolo: "Imperativ", blocchi: v.t.impr ? [b("", v.t.impr, persImp)] : [],
+    { titolo: "Imperativ", colonne: 2, blocchi: v.t.impr ? [b("", v.t.impr, persImp)] : [],
       nota: v.t.impr ? "" : "Ohne Imperativ." },
-    { titolo: "", blocchi: [
+    { titolo: "", colonne: 2, blocchi: [
       b("Infinitiv", [v.inf, "zu " + v.inf, C.infPerf], ["Gegenwart", "zu-Infinitiv", "Vergangenheit"]),
       b("Partizip", [(v.pI || v.t.pI || "-").trim(), v.pp], ["Partizip I", "Partizip II"])
     ]}

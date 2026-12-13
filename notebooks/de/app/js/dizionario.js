@@ -17,6 +17,8 @@ Q.DIZIONARIO = {
  "Cambia tema": "Thema wechseln",
  "Togli": "Entfernen",
  "Tema": "Thema",
+ "Temi italiani": "Italienische Themen",
+ "Temi tedeschi": "Deutsche Themen",
  " title=\"Impostazioni: livello, difficoltà, registro, risposte\"": " title=\"Einstellungen: Niveau, Schwierigkeit, Region, Tempo\"",
  "<div><div style=\"font-weight:700;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em\">Risposte per lezione</div>": "<div><div style=\"font-weight:700;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em\">Antworten pro Lektion</div>",
  "<div style=\"font-size:12px;opacity:.8\">le mie risposte, poi arriva il blocco</div></div>": "<div style=\"font-size:12px;opacity:.8\">meine Antworten, dann kommt der Block</div></div>",

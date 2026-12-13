@@ -494,23 +494,25 @@ Q.verbiSezioni = function (v, C) {
     return persone ? { titolo: titolo, forme: forme, persone: persone } : { titolo: titolo, forme: forme };
   };
   var persImp = ["tu", "lei", "noi", "voi", "loro"];
+  /* colonne: il peso della sezione (2 = metà pagina). L'Indicativo
+     prende le prime due colonne, il Congiuntivo sta accanto. */
   return [
-    { titolo: "Indicativo", blocchi: [
+    { titolo: "Indicativo", colonne: 2, blocchi: [
       b("Presente", v.t.pres), b("Passato prossimo", C.prossimo),
       b("Imperfetto", v.t.imp), b("Trapassato prossimo", C.trapassato),
       b("Passato remoto", v.t.rem), b("Trapassato remoto", C.trapassatoRemoto),
       b("Futuro semplice", v.t.fut), b("Futuro anteriore", C.futuroAnteriore)
     ]},
-    { titolo: "Congiuntivo", blocchi: [
+    { titolo: "Congiuntivo", colonne: 2, blocchi: [
       b("Presente", v.t.cpres), b("Passato", C.congPassato),
       b("Imperfetto", v.t.cimp), b("Trapassato", C.congTrapassato)
     ]},
-    { titolo: "Condizionale", blocchi: [
+    { titolo: "Condizionale", colonne: 2, blocchi: [
       b("Presente", v.t.cond), b("Composto", C.condComposto)
     ]},
-    { titolo: "Imperativo", blocchi: v.t.impr ? [b("Presente", v.t.impr, persImp)] : [],
+    { titolo: "Imperativo", colonne: 2, blocchi: v.t.impr ? [b("Presente", v.t.impr, persImp)] : [],
       nota: v.t.impr ? "" : "Senza imperativo." },
-    { titolo: "", blocchi: [
+    { titolo: "", colonne: 4, blocchi: [
       b("Infinito", [v.inf, C.infPassato], ["presente", "passato"]),
       b("Participio", [v.ppt || "-", v.pp], ["presente", "passato"]),
       b("Gerundio", [v.ger, C.gerPassato], ["presente", "passato"])

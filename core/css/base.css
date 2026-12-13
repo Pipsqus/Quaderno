@@ -311,14 +311,21 @@ details summary { cursor: pointer; font-weight: 600; font-size: 15px; }
 
 .verb-chips button.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 
-/* --- verbi: una tessera per tempo, per tutte le lingue --- */
-.verb-main { flex: 1 1 480px; min-width: 0; }
+/* --- verbi: una tessera per tempo, per tutte le lingue ---
+   Le sezioni pesano in colonne (--colonne: 2 = metà larghezza):
+   l'Indicativo prende le prime due, il Congiuntivo sta accanto.
+   Sotto i 760px ogni sezione torna intera: niente nascosto. */
+.verb-main { flex: 1 1 480px; min-width: 0; display: flex; flex-wrap: wrap; gap: 0 18px; align-items: flex-start; }
+
+.verb-sec { flex: 0 1 calc(var(--colonne, 1) * 25%); min-width: 0; }
+
+@media (max-width: 760px) { .verb-sec { flex-basis: 100%; } }
 
 .verb-sec h4 { font-family: var(--schrift-t, Georgia, serif); font-size: 17px; margin: 14px 0 6px; }
 
-.verb-tessere { display: flex; flex-wrap: wrap; gap: 16px 30px; align-items: flex-start; }
+.verb-tessere { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr)); gap: 14px 24px; align-items: start; }
 
-.verb-tessere .vtense { flex: 1 1 250px; min-width: 0; margin-bottom: 0; }
+.verb-tessere .vtense { min-width: 0; }
 
 .vtense h5 { margin: 0 0 4px; font-size: 16px; color: var(--accent); font-weight: 600; }
 
