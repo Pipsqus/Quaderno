@@ -311,19 +311,22 @@ details summary { cursor: pointer; font-weight: 600; font-size: 15px; }
 
 .verb-chips button.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 
-.verb-cols { display: flex; flex-wrap: wrap; gap: 26px; }
+/* --- verbi: una tessera per tempo, per tutte le lingue --- */
+.verb-main { flex: 1 1 480px; min-width: 0; }
 
-.vcol { flex: 1 1 300px; min-width: 280px; }
+.verb-sec h4 { font-family: var(--schrift-t, Georgia, serif); font-size: 17px; margin: 14px 0 6px; }
 
-.vcol-formi { flex: 0 1 220px; min-width: 190px; }
+.verb-tessere { display: flex; flex-wrap: wrap; gap: 16px 30px; align-items: flex-start; }
 
-.vtense { margin-bottom: 12px; }
+.verb-tessere .vtense { flex: 1 1 250px; min-width: 0; margin-bottom: 0; }
+
+.vtense h5 { margin: 0 0 4px; font-size: 16px; color: var(--accent); font-weight: 600; }
+
+.vrow { display: flex; justify-content: space-between; gap: 10px; padding: 2.5px 0; border-bottom: 1px dotted var(--line); }
+
+.vper { color: var(--muted); font-size: 12.5px; }
 
 .vform { font-weight: 600; text-align: right; }
-
-.verb-formi { display: flex; flex-wrap: wrap; gap: 26px; margin-top: 8px; border-top: 1px solid var(--line); padding-top: 4px; }
-
-.verb-formi > div { flex: 1 1 160px; }
 
 .cat-grid { gap: 22px; }
 
@@ -383,11 +386,6 @@ body.drag-over::after {
 .carte-studio { flex: 1 1 320px; min-width: 0; }
 
 .tema-chips { display: flex; flex-wrap: wrap; gap: 10px; }
-
-/* --- verbi: tempi affiancati a coppie --- */
-.vcoppia { display: flex; flex-wrap: wrap; gap: 0 26px; }
-
-.vcoppia .vtense { flex: 1 1 42%; }
 
 /* --- scopri: le parole del giorno --- */
 .scopri-griglia { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 4px; }

@@ -545,7 +545,7 @@ Q.renderTemi = function () {
       "</svg>";
   };
   var h = '<div style="position:relative;display:flex;align-items:center">' +
-    '<button title="' + Q.esc(Q.T("Tema: ") + corrente.nome) + '" aria-label="' + Q.esc(Q.T("Cambia tema")) + '" onclick="Q.toggleMenuTemi()"' +
+    '<button title="' + Q.esc(Q.T("Tema: ") + Q.T(corrente.nome)) + '" aria-label="' + Q.esc(Q.T("Cambia tema")) + '" onclick="Q.toggleMenuTemi()"' +
     ' style="background:none;border:none;padding:2px;cursor:pointer;line-height:0;color:var(--muted)">' +
     pallino(corrente, true) + "</button>";
   if (Q._menuTemi) {
@@ -554,7 +554,7 @@ Q.renderTemi = function () {
     Q.TEMI.forEach(function (t) {
       if (t.id === "weihnachten" && !Q.weihnachtenZeit()) return;
       var attivo = t.id === Q.tema();
-      h += '<div onclick="Q.scegliTema(\'' + t.id + '\')" title="' + Q.esc(t.nome) + '"' +
+      h += '<div onclick="Q.scegliTema(\'' + t.id + '\')" title="' + Q.esc(Q.T(t.nome)) + '"' +
         ' style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;cursor:pointer;font-size:14.5px;white-space:nowrap;color:' +
         (attivo ? "var(--accent)" : "var(--ink)") + ';background:' + (attivo ? "var(--bg-soft)" : "none") + '">' +
         '<svg width="11" height="11" viewBox="0 0 11 11" style="flex:0 0 auto"><circle cx="5.5" cy="5.5" r="4.5" fill="' + t.colore + '"/></svg>' +
@@ -2654,6 +2654,56 @@ Q.scopriCard = function (parole, fallback) {
         (p.spiega ? '<div class="scopri-spiega">' + Q.esc(p.spiega) + "</div>" : "") +
         "</div>";
     }).join("") + "</div>" + coda + "</div>";
+};
+
+/* ---------- verbi: una vista sola per tutte le lingue ----------
+   La coniugazione è fatta dalla lingua (verbi.js); il disegno no.
+   Ogni tempo è una tessera: persona a sinistra, forma allineata a
+   destra. Le tessere si affiancano dove c'è spazio e vanno a capo
+   da sole — su un telefono, una per riga, senza niente nascosto. */
+Q.viewVerbi = function () {
+  var v = null;
+  Q.VERBI.forEach(function (x) { if (x.inf === Q._verbo) v = x; });
+  if (!v && Q._verboCustom === Q._verbo) v = Q.verboCostruito(Q._verboCustom);
+  if (!v) v = Q.VERBI[0];
+  var C = Q.composti(v);
+  var cap = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };
+  var sezioni = Q.verbiSezioni(v, C);
+  var blocco = function (b) {
+    var ps = b.persone || Q.verbiPersone();
+    var h = '<div class="vtense">' + (b.titolo ? "<h5>" + b.titolo + "</h5>" : "");
+    for (var i = 0; i < ps.length && i < b.forme.length; i++)
+      h += '<div class="vrow"><span class="vper">' + ps[i] + '</span><span class="vform">' + Q.esc(b.forme[i]) + "</span></div>";
+    return h + "</div>";
+  };
+  var chips = Q.VERBI.map(function (x) {
+    var irregolare = !x.regolare;
+    return '<button class="' + (x.inf === v.inf ? "active" : "") + '" onclick="Q.scegliVerbo(\'' + x.inf + '\')">' +
+      Q.esc(cap(x.inf)) + (irregolare ? "<sup>*</sup>" : "") + "</button>";
+  }).join("");
+  var h = '<div class="card"><h3>' + Q.T("Verbo: ") + Q.esc(cap(v.inf)) +
+    '<span class="badge' + (v.regolare ? " grey" : "") + '" style="margin-left:10px">' + (v.regolare ? Q.T("regolare") : Q.T("irregolare")) + "</span></h3>" +
+    '<div class="verb-custom">' +
+    '<input type="text" id="verbo-nuovo" placeholder="' + Q.esc(Q.T("Un altro verbo")) + '" value="' + Q.esc(Q._verboCustom) + '" ' +
+    'onkeydown="if (event.key === \'Enter\') Q.coniugaCustom()">' +
+    '<button class="btn ghost" onclick="Q.coniugaCustom()">' + Q.T("Coniuga") + "</button>" +
+    (typeof Q.verboCustomExtra === "function" ? Q.verboCustomExtra() : "") +
+    (Q._verboCustomErr ? '<p class="hint" style="color:var(--rosso);font-size:12px;flex-basis:100%;margin:4px 0 0">' + Q.esc(Q._verboCustomErr) + "</p>" : "") +
+    "</div>" +
+    '<div class="verb-layout">' +
+    '<div class="verb-side"><div class="verb-chips">' + chips + "</div>" +
+    '<p class="hint" style="font-size:11.5px;margin:8px 0 0">' + Q.T("* irregolare") + "</p></div>" +
+    '<div class="verb-main">' +
+    sezioni.map(function (s) {
+      var h2 = '<div class="verb-sec">' + (s.titolo ? "<h4>" + s.titolo + "</h4>" : "") +
+        '<div class="verb-tessere">' + s.blocchi.map(blocco).join("") + "</div>" +
+        (s.nota ? '<p class="hint">' + Q.T(s.nota) + "</p>" : "");
+      return h2 + "</div>";
+    }).join("") +
+    "</div></div>" +
+    (typeof Q.verbiSuggeri === "function" ? Q.verbiSuggeri(v, C) : "") +
+    "</div>";
+  return h;
 };
 
 Q.viewScopri = function () {

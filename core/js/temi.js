@@ -36,7 +36,10 @@ Q.TEMI_TUTTI = [
   { id: "kaffeehaus",     nome: "Kaffeehaus",    file: "/themes/kaffeehaus.css?v=57",     colore: "#6f4a2f", lingue: ["de"] },
   { id: "nordsee",        nome: "Nordsee",       file: "/themes/nordsee.css?v=57",        colore: "#4f8f96", lingue: ["de"] },
   { id: "bayern",         nome: "Bayern",        file: "/themes/bayern.css?v=57",         colore: "#2657a8", lingue: ["de"] },
-  { id: "weihnachten",    nome: "Weihnachten",   file: "/themes/weihnachten.css?v=57",    colore: "#d9a441", lingue: ["de"] },
+  /* Il Natale non è di una lingua: durante la stagione si mostra in
+     tutti i quaderni (il menu lo nasconde fuori stagione), e il
+     nome si riveste con Q.T: Natale qui, Weihnachten là. */
+  { id: "weihnachten",    nome: "Natale",       file: "/themes/weihnachten.css?v=57",    colore: "#d9a441" },
   { id: "maerchen",       nome: "Märchen",       file: "/themes/maerchen.css?v=57",       colore: "#7c2430", lingue: ["de"] },
   { id: "sternwarte",     nome: "Sternwarte",    file: "/themes/sternwarte.css?v=57",     colore: "#d4b05f", lingue: ["de"] },
   { id: "bauhaus",        nome: "Bauhaus",       file: "/themes/bauhaus.css?v=57",        colore: "#cf3a2b", lingue: ["de"] },

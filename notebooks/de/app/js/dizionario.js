@@ -5,6 +5,14 @@
    Una chiave che manca non rompe niente: resta l’italiano. */
 window.Q = window.Q || {};
 Q.DIZIONARIO = {
+ "Natale": "Weihnachten",
+ "Senza imperativo.": "Ohne Imperativ.",
+ "irregolare": "stark/unregelmäßig",
+ "regolare": "schwach",
+ "* irregolare": "* stark oder unregelmäßig",
+ "Un altro verbo": "Ein anderes Verbum",
+ "Coniuga": "Konjugieren",
+ "Verbo: ": "Verbum: ",
  "Tema: ": "Thema: ",
  "Cambia tema": "Thema wechseln",
  "Togli": "Entfernen",

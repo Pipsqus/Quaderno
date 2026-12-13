@@ -480,78 +480,48 @@ Q.coniugaCustom = function () {
   Q.render();
 };
 
-Q.viewVerbi = function () {
-  var v = null;
-  Q.VERBI.forEach(function (x) { if (x.inf === Q._verbo) v = x; });
-  if (!v && Q._verboCustom === Q._verbo) v = Q.verboCostruito(Q._verboCustom);
-  if (!v) v = Q.VERBI[0];
-  var C = Q.composti(v);
-  var pers = ["io", "tu", "lui/lei", "noi", "voi", "loro"];
-  var persImp = ["tu", "lei", "noi", "voi", "loro"];
+/* La vista è una sola, in core/js/app.js: qui c'è solo la struttura
+   dei tempi e le persone, che sono fatti della lingua. */
+Q.verbiPersone = function () { return ["io", "tu", "lui/lei", "noi", "voi", "loro"]; };
 
-  var blocco = function (titolo, forme, persone) {
-    var h = '<div class="vtense"><h5>' + titolo + "</h5>";
-    var ps = persone || pers;
-    for (var i = 0; i < ps.length; i++) {
-      h += '<div class="vrow"><span class="vper">' + ps[i] + '</span><span class="vform">' + Q.esc(forme[i]) + "</span></div>";
-    }
-    return h + "</div>";
+Q.verboCustomExtra = function () {
+  return '<label style="display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted);cursor:pointer">' +
+    '<input type="checkbox" id="verbo-isc"' + (Q._verboCustomIsc ? " checked" : "") + ' style="width:auto"> forma -isc (finire)</label>';
+};
+
+Q.verbiSezioni = function (v, C) {
+  var b = function (titolo, forme, persone) {
+    return persone ? { titolo: titolo, forme: forme, persone: persone } : { titolo: titolo, forme: forme };
   };
+  var persImp = ["tu", "lei", "noi", "voi", "loro"];
+  return [
+    { titolo: "Indicativo", blocchi: [
+      b("Presente", v.t.pres), b("Passato prossimo", C.prossimo),
+      b("Imperfetto", v.t.imp), b("Trapassato prossimo", C.trapassato),
+      b("Passato remoto", v.t.rem), b("Trapassato remoto", C.trapassatoRemoto),
+      b("Futuro semplice", v.t.fut), b("Futuro anteriore", C.futuroAnteriore)
+    ]},
+    { titolo: "Congiuntivo", blocchi: [
+      b("Presente", v.t.cpres), b("Passato", C.congPassato),
+      b("Imperfetto", v.t.cimp), b("Trapassato", C.congTrapassato)
+    ]},
+    { titolo: "Condizionale", blocchi: [
+      b("Presente", v.t.cond), b("Composto", C.condComposto)
+    ]},
+    { titolo: "Imperativo", blocchi: v.t.impr ? [b("Presente", v.t.impr, persImp)] : [],
+      nota: v.t.impr ? "" : "Senza imperativo." },
+    { titolo: "", blocchi: [
+      b("Infinito", [v.inf, C.infPassato], ["presente", "passato"]),
+      b("Participio", [v.ppt || "-", v.pp], ["presente", "passato"]),
+      b("Gerundio", [v.ger, C.gerPassato], ["presente", "passato"])
+    ]}
+  ];
+};
 
-  var chips = Q.VERBI.map(function (x) {
-    var irregolare = !x.regolare;
-    return '<button class="' + (x.inf === v.inf ? "active" : "") + '" onclick="Q.scegliVerbo(\'' + x.inf + '\')">' +
-      Q.esc(x.inf.charAt(0).toUpperCase() + x.inf.slice(1)) + (irregolare ? "<sup>*</sup>" : "") + "</button>";
-  }).join("");
-
-  var coppia = function (b1, b2) { return '<div class="vcoppia">' + b1 + b2 + "</div>"; };
-
-  var h = '<div class="card"><h3>Verbo: ' + Q.esc(v.inf.charAt(0).toUpperCase() + v.inf.slice(1)) +
-    '<span class="badge' + (v.regolare ? " grey" : "") + '" style="margin-left:10px">' + (v.regolare ? "regolare" : "irregolare") + "</span></h3>" +
-    '<div class="verb-custom">' +
-    '<input type="text" id="verbo-nuovo" placeholder="Un altro verbo" value="' + Q.esc(Q._verboCustom) + '" ' +
-    'onkeydown="if (event.key === \'Enter\') Q.coniugaCustom()">' +
-    '<button class="btn ghost" onclick="Q.coniugaCustom()">Coniuga</button>' +
-    '<label style="display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted);cursor:pointer">' +
-    '<input type="checkbox" id="verbo-isc"' + (Q._verboCustomIsc ? " checked" : "") + ' style="width:auto"> forma -isc (finire)</label>' +
-    (Q._verboCustomErr ? '<p class="hint" style="color:var(--rosso);font-size:12px;flex-basis:100%;margin:4px 0 0">' + Q.esc(Q._verboCustomErr) + "</p>" : "") +
-    "</div>" +
-    '<div class="verb-layout">' +
-    '<div class="verb-side"><div class="verb-chips">' + chips + "</div>" +
-    '<p class="hint" style="font-size:11.5px;margin:8px 0 0">* irregolare</p></div>' +
-    '<div class="verb-cols">' +
-    '<div class="vcol">' +
-      "<h4>Indicativo</h4>" +
-      coppia(blocco("Presente", v.t.pres), blocco("Passato prossimo", C.prossimo)) +
-      coppia(blocco("Imperfetto", v.t.imp), blocco("Trapassato prossimo", C.trapassato)) +
-      coppia(blocco("Passato remoto", v.t.rem), blocco("Trapassato remoto", C.trapassatoRemoto)) +
-      coppia(blocco("Futuro semplice", v.t.fut), blocco("Futuro anteriore", C.futuroAnteriore)) +
-      "</div>" +
-    '<div class="vcol">' +
-      "<h4>Congiuntivo</h4>" +
-      coppia(blocco("Presente", v.t.cpres), blocco("Passato", C.congPassato)) +
-      coppia(blocco("Imperfetto", v.t.cimp), blocco("Trapassato", C.congTrapassato)) +
-      "<h4>Condizionale</h4>" +
-      coppia(blocco("Presente", v.t.cond), blocco("Composto", C.condComposto)) +
-      "<h4>Imperativo</h4>" +
-      (v.t.impr ? blocco("Presente", v.t.impr, persImp) : '<p class="hint">Senza imperativo.</p>') +
-      "</div></div></div>" +
-    '<div class="verb-formi">' +
-    "<div><h5>Infinito</h5>" +
-      '<div class="vrow"><span class="vper">presente</span><span class="vform">' + Q.esc(v.inf) + "</span></div>" +
-      '<div class="vrow"><span class="vper">passato</span><span class="vform">' + Q.esc(C.infPassato) + "</span></div></div>" +
-    "<div><h5>Participio</h5>" +
-      '<div class="vrow"><span class="vper">presente</span><span class="vform">' + Q.esc(v.ppt || "-") + "</span></div>" +
-      '<div class="vrow"><span class="vper">passato</span><span class="vform">' + Q.esc(v.pp) + "</span></div></div>" +
-    "<div><h5>Gerundio</h5>" +
-      '<div class="vrow"><span class="vper">presente</span><span class="vform">' + Q.esc(v.ger) + "</span></div>" +
-      '<div class="vrow"><span class="vper">passato</span><span class="vform">' + Q.esc(C.gerPassato) + "</span></div></div>" +
-    "</div>" +
-    (C.nota ? '<p class="hint">' + Q.esc(C.nota) + "</p>" : "") +
+Q.verbiSuggeri = function (v, C) {
+  return (C.nota ? '<p class="hint">' + Q.esc(C.nota) + "</p>" : "") +
     (v.suMisura ? '<p class="hint">Costruito con le regole della sua famiglia (ausiliare ' +
       (v.rifl ? "essere: verbo riflessivo" : "avere") +
       "); i participi irregolari famosi sono riconosciuti (scelto, scritto, rotto, preso…). " +
-      "Se una forma non quadra, il verbo è irregolare.</p>" : "") +
-    "</div>";
-  return h;
+      "Se una forma non quadra, il verbo è irregolare.</p>" : "");
 };

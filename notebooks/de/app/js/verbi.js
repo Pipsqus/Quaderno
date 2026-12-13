@@ -314,106 +314,37 @@ Q.coniugaCustom = function () {
   Q.render();
 };
 
-Q.viewVerbi = function () {
-  var v = null;
-  Q.VERBI.forEach(function (x) { if (x.inf === Q._verbo) v = x; });
-  if (!v && Q._verboCustom === Q._verbo) v = Q.verboCostruito(Q._verboCustom);
-  if (!v) v = Q.VERBI[0];
-  var C = Q.composti(v);
-  var pers = ["ich", "du", "er/sie/es", "wir", "ihr", "sie/Sie"];
+/* Die Sicht ist eine einzige, in core/js/app.js: hier steht nur die
+   Struktur der Zeiten und die Personen — Sachen der Sprache. */
+Q.verbiPersone = function () { return ["ich", "du", "er/sie/es", "wir", "ihr", "sie/Sie"]; };
+
+Q.verbiSezioni = function (v, C) {
+  var b = function (titolo, forme, persone) {
+    return persone ? { titolo: titolo, forme: forme, persone: persone } : { titolo: titolo, forme: forme };
+  };
   var persImp = ["du", "Sie", "wir", "ihr"];
+  return [
+    { titolo: "Indikativ", blocchi: [
+      b("Präsens", v.t.pres), b("Perfekt", C.perf),
+      b("Präteritum", v.t.prät), b("Plusquamperfekt", C.plus),
+      b("Futur I", C.fut1), b("Futur II", C.fut2)
+    ]},
+    { titolo: "Konjunktiv", blocchi: [
+      b("Konjunktiv I", v.t.KI), b("Konjunktiv I Perfekt", C.kiPerf),
+      b("Konjunktiv II", v.t.konj2), b("Konjunktiv II Perfekt", C.konj2Perf)
+    ]},
+    { titolo: "Imperativ", blocchi: v.t.impr ? [b("", v.t.impr, persImp)] : [],
+      nota: v.t.impr ? "" : "Ohne Imperativ." },
+    { titolo: "", blocchi: [
+      b("Infinitiv", [v.inf, "zu " + v.inf, C.infPerf], ["Gegenwart", "zu-Infinitiv", "Vergangenheit"]),
+      b("Partizip", [(v.pI || v.t.pI || "-").trim(), v.pp], ["Partizip I", "Partizip II"])
+    ]}
+  ];
+};
 
-  /* Alles steht in einem einzigen Raster: vier Spalten für das
-     Indikativ, vier für den Konjunktiv, dieselben Zeilen für
-     beide — so bleibt Präteritum über Konjunktiv II und Futur
-     über dem Imperativ, Zeile für Zeile. Auf schmalen Bild-
-     schirmen rutscht eine Hälfte unter die andere. */
-  var vgstil = '<style>' +
-    '.vgrid8{display:grid;grid-template-columns:64px minmax(76px,1fr) 64px minmax(88px,1.15fr) 16px 64px minmax(76px,1fr) 64px minmax(88px,1.15fr);column-gap:8px;align-items:baseline}' +
-    '.vg-i{grid-column:1/5;grid-row:1;text-align:center;text-transform:uppercase;letter-spacing:.05em}.vg-k{grid-column:6/10;grid-row:1;text-align:center;text-transform:uppercase;letter-spacing:.05em}' +
-    '.vg-l1{grid-column:1/3}.vg-l2{grid-column:3/5}.vg-r1{grid-column:6/8}.vg-r2{grid-column:8/10}' +
-    '.vg-pl{grid-column:1}.vg-fl{grid-column:2}.vg-pl2{grid-column:3}.vg-fl2{grid-column:4}' +
-    '.vg-pr{grid-column:6}.vg-fr{grid-column:7}.vg-pr2{grid-column:8}.vg-fr2{grid-column:9}' +
-    '.vg-inf{grid-column:8/10;grid-row:16/19}.vg-part{grid-column:8/10;grid-row:19/22}' +
-    '@media(max-width:900px){' +
-    '.vgrid8{grid-template-columns:64px minmax(76px,1fr) 64px minmax(88px,1.15fr)}' +
-    '.vgrid8>*{grid-row:auto;grid-column:auto}' +
-    '.vg-k{display:none}' +
-    '.vg-i,.vg-l1,.vg-l2,.vg-r1,.vg-r2{grid-column:1/5}' +
-    '.vg-inf,.vg-part{grid-column:2/5}' +
-    '.vg-pl,.vg-pr,.vg-pl2,.vg-pr2{grid-column:1}' +
-    '.vg-fl,.vg-fr,.vg-fl2,.vg-fr2{grid-column:2/5}}' +
-    '</style>';
-
-  var kopf = function (kl, titel, reihe) {
-    return '<h5 class="' + kl + '" style="grid-row:' + reihe + ';color:var(--accent);font-size:15px;letter-spacing:.02em;font-weight:600;margin:5px 0 4px">' + titel + "</h5>";
-  };
-  var zper = function (kl, wer, reihe) {
-    return '<span class="' + kl + ' vper" style="grid-row:' + reihe + ';padding:2.5px 0;border-bottom:1px dotted var(--line)">' + wer + "</span>";
-  };
-  var zform = function (kl, form, reihe) {
-    return '<span class="' + kl + ' vform" style="grid-row:' + reihe + ';padding:2.5px 0;border-bottom:1px dotted var(--line);text-align:left">' + Q.esc(form) + "</span>";
-  };
-  var paar = function (halfe, t1, f1, t2, f2, kopfR) {
-    var kl = halfe === "l" ? ["vg-pl", "vg-fl", "vg-pl2", "vg-fl2"] : ["vg-pr", "vg-fr", "vg-pr2", "vg-fr2"];
-    var hk = halfe === "l" ? ["vg-l1", "vg-l2"] : ["vg-r1", "vg-r2"];
-    var h = kopf(hk[0], t1, kopfR) + kopf(hk[1], t2, kopfR);
-    for (var i = 0; i < pers.length; i++) {
-      var r = kopfR + 1 + i;
-      h += zper(kl[0], pers[i], r) + zform(kl[1], f1[i], r) + zper(kl[2], pers[i], r) + zform(kl[3], f2[i], r);
-    }
-    return h;
-  };
-
-  var chips = Q.VERBI.map(function (x) {
-    var irregolare = !x.regolare;
-    return '<button class="' + (x.inf === v.inf ? "active" : "") + '" onclick="Q.scegliVerbo(\'' + x.inf + '\')">' +
-      Q.esc(x.inf.charAt(0).toUpperCase() + x.inf.slice(1)) + (irregolare ? "<sup>*</sup>" : "") + "</button>";
-  }).join("");
-
-  var h = '<div class="card"><h3>Verbum: ' + Q.esc(v.inf.charAt(0).toUpperCase() + v.inf.slice(1)) +
-    '<span class="badge' + (v.regolare ? " grey" : "") + '" style="margin-left:10px">' + (v.regolare ? "schwach" : "stark/unregelmäßig") + "</span></h3>" +
-    '<div class="verb-custom">' +
-    '<input type="text" id="verbo-nuovo" placeholder="Ein anderes Verbum" value="' + Q.esc(Q._verboCustom) + '" ' +
-    'onkeydown="if (event.key === \'Enter\') Q.coniugaCustom()">' +
-    '<button class="btn ghost" onclick="Q.coniugaCustom()">Konjugieren</button>' +
-    (Q._verboCustomErr ? '<p class="hint" style="color:var(--rosso);font-size:12px;flex-basis:100%;margin:4px 0 0">' + Q.esc(Q._verboCustomErr) + "</p>" : "") +
-    "</div>" +
-    '<div class="verb-layout">' +
-    '<div class="verb-side"><div class="verb-chips">' + chips + "</div>" +
-    '<p class="hint" style="font-size:11.5px;margin:8px 0 0">* stark oder unregelmäßig</p></div>' +
-    '<div class="verb-main">' + vgstil +
-    '<div class="vgrid8">' +
-      '<h4 class="vg-i" style="grid-row:1;font-family:var(--schrift-h, Georgia, serif);font-size:22px;margin:14px 0 10px">Indikativ</h4>' +
-      '<h4 class="vg-k" style="grid-row:1;font-family:var(--schrift-h, Georgia, serif);font-size:22px;margin:14px 0 10px">Konjunktiv</h4>' +
-      paar("l", "Präsens", v.t.pres, "Perfekt", C.perf, 2) +
-      paar("l", "Präteritum", v.t.prät, "Plusquamperfekt", C.plus, 9) +
-      paar("l", "Futur I", C.fut1, "Futur II", C.fut2, 16) +
-      paar("r", "Konjunktiv I", v.t.KI, "Konjunktiv I Perfekt", C.kiPerf, 2) +
-      paar("r", "Konjunktiv II", v.t.konj2, "Konjunktiv II Perfekt", C.konj2Perf, 9) +
-      (v.t.impr
-        ? (function () {
-            var kopfMo = 'font-family:var(--schrift-h, Georgia, serif);font-size:22px;text-transform:uppercase;letter-spacing:.05em;text-align:center;font-weight:600;margin:14px 0 10px';
-            var ih = '<h4 style="grid-column:6/8;grid-row:16;' + kopfMo + '">Imperativ</h4>';
-            for (var i = 0; i < persImp.length; i++) {
-              ih += zper("vg-pr", persImp[i], 17 + i) + zform("vg-fr", v.t.impr[i], 17 + i);
-            }
-            return ih;
-          })()
-        : '<p class="hint" style="grid-column:6/8;grid-row:16">Ohne Imperativ.</p>') +
-      '<div class="vg-inf"><h4 style="font-family:var(--schrift-h, Georgia, serif);font-size:22px;text-transform:uppercase;letter-spacing:.05em;text-align:center;font-weight:600;margin:14px 0 10px">Infinitiv</h4>' +
-      '<div class="vrow" style="display:block;padding:3px 0"><span class="vper" style="display:block;font-size:11.5px;opacity:.75;border-bottom:none;padding:0">Gegenwart</span> <span class="vform" style="display:block;text-align:left;border-bottom:none;padding:1px 0 0">' + Q.esc(v.inf) + "</span></div>" +
-      '<div class="vrow" style="display:block;padding:3px 0"><span class="vper" style="display:block;font-size:11.5px;opacity:.75;border-bottom:none;padding:0">zu-Infinitiv</span> <span class="vform" style="display:block;text-align:left;border-bottom:none;padding:1px 0 0">' + Q.esc("zu " + v.inf) + "</span></div>" +
-      '<div class="vrow" style="display:block;padding:3px 0"><span class="vper" style="display:block;font-size:11.5px;opacity:.75;border-bottom:none;padding:0">Vergangenheit</span> <span class="vform" style="display:block;text-align:left;border-bottom:none;padding:1px 0 0">' + Q.esc(C.infPerf) + "</span></div></div>" +
-      '<div class="vg-part"><h4 style="font-family:var(--schrift-h, Georgia, serif);font-size:22px;text-transform:uppercase;letter-spacing:.05em;text-align:center;font-weight:600;margin:14px 0 10px">Partizip</h4>' +
-      '<div class="vrow" style="display:block;padding:3px 0"><span class="vper" style="display:block;font-size:11.5px;opacity:.75;border-bottom:none;padding:0">Partizip I</span> <span class="vform" style="display:block;text-align:left;border-bottom:none;padding:1px 0 0">' + Q.esc((v.pI || v.t.pI || "-").trim()) + "</span></div>" +
-      '<div class="vrow" style="display:block;padding:3px 0"><span class="vper" style="display:block;font-size:11.5px;opacity:.75;border-bottom:none;padding:0">Partizip II</span> <span class="vform" style="display:block;text-align:left;border-bottom:none;padding:1px 0 0">' + Q.esc(v.pp) + "</span></div></div>" +
-      "</div>" +
-    "</div></div>" +
-    (v.suMisura ? '<p class="hint">Nach den Regeln der schwachen Verben gebaut (Hilfsverb haben' +
-      (v.rifl ? ", reflexives Verbum" : "") +
-      '); die berühmten unregelmäßigen Partizipien werden erkannt (gesprochen, geschrieben, gefunden…). ' +
-      "Wenn eine Form nicht stimmt, ist das Verbum stark.</p>" : "") +
-    "</div>";
-  return h;
+Q.verbiSuggeri = function (v, C) {
+  return (v.suMisura ? '<p class="hint">Nach den Regeln der schwachen Verben gebaut (Hilfsverb haben' +
+    (v.rifl ? ", reflexives Verbum" : "") +
+    '); die berühmten unregelmäßigen Partizipien werden erkannt (gesprochen, geschrieben, gefunden…). ' +
+    "Wenn eine Form nicht stimmt, ist das Verbum stark.</p>" : "");
 };
