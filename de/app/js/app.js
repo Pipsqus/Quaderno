@@ -365,11 +365,25 @@ Q.tema = function () {
     return t;
   } catch (e) { return "preussen"; }
 };
+Q._temaAttivo = Q._temaAttivo || Q.TEMI[0].id;
 Q.applicaTema = function (id) {
   var t = Q.TEMI[0];
   Q.TEMI.forEach(function (x) { if (x.id === id) t = x; });
   var link = document.getElementById("tema-css");
-  if (link) link.setAttribute("href", t.file);
+  if (!link) { Q.schnee(); Q.laub(); Q.bretzel(); return; }
+  /* Das Blatt des Themas kommt nicht an? (alter Deploy, fehlende
+     Datei, alter Cache) Keine Seite ohne Stile: zurück zum Thema
+     zuvor, und die Glocke sagt, warum. */
+  link.onerror = function () {
+    link.onerror = null;
+    var alt = Q.TEMI.filter(function (x) { return x.id === Q._temaAttivo; })[0] || Q.TEMI[0];
+    link.setAttribute("href", alt.file);
+    try { localStorage.setItem("notizbuch-tema", Q._temaAttivo); } catch (e) {}
+    if (Q.notifica) Q.notifica("Das Thema ist nicht angekommen: die Datei fehlt auf der Seite. Wahrscheinlich reicht es, die App neu zu veröffentlichen.");
+    if (Q.renderTemi) Q.renderTemi();
+  };
+  link.onload = function () { link.onload = null; link.onerror = null; Q._temaAttivo = id; };
+  link.setAttribute("href", t.file);
   Q.schnee();
   Q.laub();
   Q.bretzel();

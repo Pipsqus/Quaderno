@@ -72,6 +72,19 @@ console.log("Lingue:");
   }
 });
 
+/* ---------- 3b. ogni tema dell'elenco ha il suo file ---------- */
+console.log("Temi:");
+[["it", "core/js/app.js", "it"], ["de", "de/app/js/app.js", "de"]].forEach(function (coppia) {
+  var js = fs.readFileSync(path.join(RADICE, coppia[1]), "utf8");
+  var file = js.match(/file: "([^"]+)"/g) || [];
+  ok(file.length > 0, coppia[0] + ": elenco temi trovato (" + file.length + " temi)");
+  file.forEach(function (m) {
+    var rel = m.match(/file: "([^"]+)"/)[1].replace(/\?v=[0-9]+$/, "");
+    var esiste = fs.existsSync(path.join(RADICE, coppia[2], rel));
+    ok(esiste, coppia[0] + "/" + rel + (esiste ? "" : "  MANCANTE!"));
+  });
+});
+
 /* ---------- 4. font condivisi ---------- */
 console.log("Font:");
 ok(fs.existsSync(path.join(RADICE, "fonts")), "fonts/ alla radice");

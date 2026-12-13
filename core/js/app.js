@@ -321,11 +321,25 @@ Q.TEMI = [
 Q.tema = function () {
   try { return localStorage.getItem("quaderno-tema") || "oliva"; } catch (e) { return "oliva"; }
 };
+Q._temaAttivo = Q._temaAttivo || Q.TEMI[0].id;
 Q.applicaTema = function (id) {
   var t = Q.TEMI[0];
   Q.TEMI.forEach(function (x) { if (x.id === id) t = x; });
   var link = document.getElementById("tema-css");
-  if (link) link.setAttribute("href", t.file);
+  if (!link) return;
+  /* Il foglio del tema non arriva? (deploy vecchio, file assente,
+     cache marcia) Niente pagina senza stili: si torna al tema che
+     c'era prima, e la campanella spiega il perché. */
+  link.onerror = function () {
+    link.onerror = null;
+    var prima = Q.TEMI.filter(function (x) { return x.id === Q._temaAttivo; })[0] || Q.TEMI[0];
+    link.setAttribute("href", prima.file);
+    try { localStorage.setItem("quaderno-tema", Q._temaAttivo); } catch (e) {}
+    if (Q.notifica) Q.notifica("Il tema non è arrivato: il file non c'è sul sito. Probabilmente basta ripubblicare l'app.");
+    if (Q.renderTemi) Q.renderTemi();
+  };
+  link.onload = function () { link.onload = null; link.onerror = null; Q._temaAttivo = id; };
+  link.setAttribute("href", t.file);
 };
 /* Il blocco :root del tema attivo, preso dal foglio caricato:
    serve alle pagine aperte a parte (la lezione in una nuova
