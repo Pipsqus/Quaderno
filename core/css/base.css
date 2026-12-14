@@ -494,3 +494,256 @@ body.drag-over::after {
 .verb-custom input[type=text] { width: 190px; max-width: 60vw; box-sizing: border-box; font-size: 13.5px; }
 
 .verb-custom .btn { font-size: 12.5px; padding: 5px 12px; }
+
+/* ============================================================
+   IL LIBRO DEL PERCORSO
+   Copertina di pelle, due pagine, gola, taglio, segnalibri sul
+   taglio. Tutto si veste delle variabili del tema: nessun tema
+   deve sapere com'è fatto un libro.
+   ============================================================ */
+
+.libro { position: relative; margin: 0 0 18px; padding-right: 24px; }
+
+.libro-copertina {
+  position: relative;
+  padding: 10px 12px 12px 10px;
+  border-radius: 12px 16px 16px 12px;
+  background: var(--bg-soft);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .05), transparent 22%, rgba(0, 0, 0, .22)),
+    color-mix(in srgb, var(--bg-soft) 62%, #1a130d);
+  box-shadow: 0 26px 60px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .06);
+}
+
+/* la cucitura della copertina */
+.libro-copertina::before {
+  content: ""; position: absolute; inset: 5px; border-radius: 9px 13px 13px 9px;
+  border: 1px solid rgba(255, 255, 255, .06);
+  pointer-events: none;
+}
+
+.libro-pagine {
+  position: relative; display: grid; grid-template-columns: 1fr 1fr;
+  background: var(--card);
+  border-radius: 3px 7px 7px 3px;
+  box-shadow:
+    1px 0 0 var(--line), 2px 0 0 var(--card), 3px 0 0 var(--line), 4px 0 0 var(--card),
+    0 1px 0 var(--line), 0 2px 0 var(--card), 0 3px 0 var(--line), 0 4px 0 var(--card),
+    0 12px 26px rgba(0, 0, 0, .28);
+}
+
+.libro .pagina {
+  position: relative;
+  height: clamp(480px, 72vh, 760px);
+  overflow-y: auto;
+  padding: 26px 30px 22px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+.libro .pagina::-webkit-scrollbar { width: 7px; }
+.libro .pagina::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
+
+.libro .pagina-sin {
+  padding-right: 24px; border-radius: 3px 0 0 3px;
+  box-shadow: inset -26px 0 30px -30px rgba(0, 0, 0, .6);
+}
+
+.libro .pagina-des {
+  padding-left: 24px; border-radius: 0 7px 7px 0;
+  box-shadow: inset 26px 0 30px -30px rgba(0, 0, 0, .6);
+}
+
+/* la gola fra le due pagine */
+.libro .gola {
+  position: absolute; top: 6px; bottom: 6px; left: 50%; width: 30px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent, rgba(0, 0, 0, .22) 45%, rgba(0, 0, 0, .28) 50%, rgba(0, 0, 0, .22) 55%, transparent);
+  pointer-events: none; z-index: 2;
+}
+
+/* ---------- i segnalibri sul taglio ---------- */
+.libro .segnalibri {
+  position: absolute; right: -20px; top: 96px; bottom: 96px;
+  display: flex; flex-direction: column; justify-content: center; gap: 12px;
+  z-index: 5;
+}
+
+.libro .nastro {
+  width: 30px; height: 30px; padding: 0; border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 0 9px 9px 0;
+  background: var(--nastro, var(--accent));
+  color: #f4ecdc;
+  box-shadow: 1px 2px 4px rgba(0, 0, 0, .3), inset 0 1px 0 rgba(255, 255, 255, .25);
+  opacity: .78;
+  transition: transform .25s ease, opacity .25s ease, filter .25s ease;
+}
+
+.libro .nastro:hover { opacity: 1; transform: translateX(2px); }
+.libro .nastro.attivo { opacity: 1; transform: translateX(5px); filter: brightness(1.12); }
+.libro .nastro-icona svg { width: 15px; height: 15px; display: block; }
+
+.libro .nastro[data-cat="grammatica"] { --nastro: #8c5a4a; }
+.libro .nastro[data-cat="cultura"]    { --nastro: #5f7a6a; }
+.libro .nastro[data-cat="scienza"]    { --nastro: #6a7a96; }
+.libro .nastro[data-cat="vivo"]       { --nastro: #9a7a3f; }
+
+/* ---------- la pagina dell'indice ---------- */
+.libro .indice-capo { text-align: center; margin: 0 0 16px; }
+.libro .indice-capo .fiorone { color: var(--accent); font-size: 17px; line-height: 1; }
+.libro .indice-capo h4 {
+  font-family: var(--font-titel, Georgia, serif); font-weight: 400;
+  font-size: 24px; letter-spacing: .22em; text-transform: uppercase; margin: 6px 0 10px;
+}
+.libro .indice-filo {
+  height: 5px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); opacity: .7;
+}
+
+.libro .capitoli { margin: 0 0 16px; }
+.libro .capitolo-voce {
+  display: grid; grid-template-columns: 34px 1fr auto; align-items: baseline; gap: 10px;
+  width: 100%; padding: 9px 4px; text-align: left;
+  background: none; border: none; border-bottom: 1px dotted var(--line);
+  color: var(--ink); font-family: inherit; cursor: pointer;
+}
+.libro .capitolo-voce:hover { color: var(--accent); }
+.libro .capitolo-voce.attivo { color: var(--accent); }
+.libro .capitolo-num { font-family: var(--font-titel, Georgia, serif); font-size: 15px; color: var(--muted); letter-spacing: .06em; }
+.libro .capitolo-voce.attivo .capitolo-num { color: var(--accent); }
+.libro .capitolo-nome {
+  font-family: var(--font-titel, Georgia, serif); font-size: 16.5px;
+  letter-spacing: .04em; text-transform: uppercase;
+}
+.libro .capitolo-punti { font-size: 12.5px; color: var(--muted); }
+
+.libro .indice-sotto { color: var(--muted); font-size: 12.5px; margin: 0 0 8px; line-height: 1.45; font-style: italic; }
+.libro .indice-letteratura { color: var(--muted); font-size: 12px; margin: 0 0 10px; line-height: 1.45; opacity: .85; }
+.libro .indice-strumenti { text-align: right; margin: 0 0 2px; }
+
+.libro .grp-h {
+  display: flex; align-items: baseline; gap: 8px; width: 100%;
+  margin: 14px 0 2px; padding: 4px 0;
+  background: none; border: none; border-bottom: 1px solid var(--line);
+  color: var(--ink); font-family: var(--font-titel, Georgia, serif); font-size: 14px;
+  letter-spacing: .08em; text-transform: uppercase; cursor: pointer; text-align: left;
+}
+.libro .grp-n { margin-left: auto; font-size: 12px; color: var(--muted); font-family: inherit; }
+.libro .grp-fre { font-size: 11px; color: var(--muted); }
+
+/* una voce dell'indice */
+.libro .roadmap-item {
+  display: grid; grid-template-columns: 1fr auto; align-items: start;
+  border-bottom: 1px dotted rgba(128, 128, 128, .22);
+}
+.libro .voce-apri {
+  display: grid; grid-template-columns: 26px 1fr auto; align-items: baseline; gap: 8px;
+  width: 100%; padding: 8px 2px; background: none; border: none;
+  color: var(--ink); font-family: inherit; text-align: left; cursor: pointer;
+}
+.libro .voce-apri.spenta { cursor: default; }
+.libro .voce-apri:hover .voce-titolo { color: var(--accent); }
+.libro .num { font-family: var(--font-titel, Georgia, serif); font-size: 13px; color: var(--muted); cursor: inherit; }
+.libro .voce-titolo { font-weight: 600; font-size: 15px; }
+.libro .voce-meta { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+.libro .voce-stato { font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); white-space: nowrap; }
+.libro .voce-stato i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 5px; background: currentColor; vertical-align: 1px; }
+.libro .voce-stato.fatto { color: var(--verde); }
+.libro .voce-stato.corso { color: var(--accent); }
+.libro .voce-copia {
+  background: none; border: none; color: var(--muted); cursor: pointer;
+  padding: 8px 4px; font-size: 14px; font-family: inherit;
+}
+.libro .voce-copia:hover { color: var(--accent); }
+
+/* ---------- la pagina del capitolo ---------- */
+.libro .apertura {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; min-height: 70%; padding: 40px 10px;
+}
+.libro .apertura-icona svg { width: 44px; height: 44px; color: var(--accent); opacity: .55; }
+.libro .apertura h3 {
+  font-family: var(--font-titel, Georgia, serif); font-weight: 400; font-size: 24px;
+  letter-spacing: .1em; text-transform: uppercase; margin: 12px 0 6px;
+}
+.libro .apertura p { color: var(--muted); font-size: 14.5px; font-style: italic; max-width: 34ch; }
+.libro .apertura-filo { color: var(--accent); margin-top: 16px; opacity: .7; }
+
+.libro .torna {
+  background: none; border: none; color: var(--muted); cursor: pointer;
+  padding: 2px 0 8px; font-size: 13px; font-family: inherit;
+}
+.libro .torna:hover { color: var(--accent); }
+.libro .capitolo-titolo {
+  font-family: var(--font-titel, Georgia, serif); font-weight: 400;
+  font-size: 28px; margin: 6px 0 2px;
+}
+.libro .capitolo-filo { color: var(--accent); font-size: 14px; margin: 0 0 12px; }
+
+/* ---------- il foglio che gira ---------- */
+.strato-giro { position: fixed; perspective: 2000px; z-index: 35; pointer-events: none; }
+
+.strato-giro .girante {
+  position: absolute; inset: 0; transform-origin: left center;
+  transform-style: preserve-3d;
+  animation: q-gira 620ms cubic-bezier(.4, .05, .2, 1) forwards;
+}
+
+.strato-giro .faccia {
+  position: absolute; inset: 0; overflow: hidden;
+  backface-visibility: hidden;
+  border-radius: 0 7px 7px 0;
+}
+
+.strato-giro .fronte { background: var(--card); box-shadow: inset 22px 0 30px -26px rgba(0, 0, 0, .8); }
+.strato-giro .retro {
+  transform: rotateY(180deg);
+  background: linear-gradient(90deg, rgba(0, 0, 0, .22), transparent 40%), var(--card);
+}
+.strato-giro .fronte::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent 45%, rgba(0, 0, 0, .35));
+  animation: q-ombra-fronte 620ms ease-in forwards;
+}
+.strato-giro .retro::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, rgba(0, 0, 0, .3), transparent 55%);
+  animation: q-ombra-retro 620ms ease-out forwards;
+}
+
+@keyframes q-gira { from { transform: rotateY(0deg); } to { transform: rotateY(-168deg); } }
+@keyframes q-ombra-fronte { from { opacity: .15; } to { opacity: .85; } }
+@keyframes q-ombra-retro { from { opacity: .85; } to { opacity: .1; } }
+
+/* l'entrata sul telefono */
+.libro .pagina-des.entra { animation: q-entra .32s ease-out; }
+@keyframes q-entra { from { opacity: 0; transform: translateX(8px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .libro .pagina-des.entra { animation: none; }
+}
+
+/* ---------- il telefono: una pagina alla volta ---------- */
+@media (max-width: 900px) {
+  .libro { padding-right: 0; }
+  .libro-copertina { padding: 8px; border-radius: 12px; }
+  .libro-copertina::before { inset: 4px; border-radius: 9px; }
+  .libro-pagine { grid-template-columns: 1fr; border-radius: 3px 3px 7px 7px; }
+
+  .libro .segnalibri {
+    position: static; flex-direction: row; justify-content: center;
+    gap: 8px; padding: 6px 0 10px;
+  }
+  .libro .nastro { width: 38px; height: 28px; border-radius: 8px; opacity: .82; }
+  .libro .nastro:hover, .libro .nastro.attivo { transform: none; }
+
+  .libro .gola { display: none; }
+  .libro .pagina {
+    height: auto; overflow: visible; padding: 16px 16px 20px;
+    border-radius: 3px 3px 7px 7px; box-shadow: none;
+  }
+  .libro .pagina-des { display: none; }
+  .libro[data-foglio="capitolo"] .pagina-sin { display: none; }
+  .libro[data-foglio="capitolo"] .pagina-des { display: block; }
+  .libro .capitolo-titolo { font-size: 24px; }
+}

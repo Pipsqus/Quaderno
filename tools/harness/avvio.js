@@ -55,8 +55,11 @@ function proveComuni(id, Q, amb) {
     amb.documento.getElementById("nav").innerHTML.length > 0);
   prova("five tabs are in the nav",
     (amb.documento.getElementById("nav").innerHTML.match(/Q\.vai\(/g) || []).length === 5);
-  prova("the Percorso page carries the book",
-    /libro-quaderno/.test(amb.documento.getElementById("app").innerHTML));
+  const libroHtml = amb.documento.getElementById("app").innerHTML;
+  prova("the Percorso page carries the book", /libro-copertina/.test(libroHtml));
+  prova("the book shows both pages", /pagina-sin/.test(libroHtml) && /pagina-des/.test(libroHtml));
+  prova("the index lists every category",
+    (libroHtml.match(/class="capitolo-voce/g) || []).length === Q.CATEGORIE.length);
   prova("the sandbox opened with the example lessons",
     amb.finestra.LEZIONI.length >= 2 &&
     amb.finestra.LEZIONI.every(function (l) { return l.esempio === true; }),
@@ -90,6 +93,19 @@ function proveComuni(id, Q, amb) {
   Q.stato.nascosti.lezioni[titolo] = true;
   Q.adottaTesto(capsula);
   prova("re-adopting lifts the old hidden flags", !Q.stato.nascosti.lezioni[titolo]);
+
+  /* il libro gira: cambio di categoria, apertura di un argomento, ritorno */
+  const primaCat = Q.pfadTab();
+  const altra = Q.CATEGORIE.filter(function (c) { return c.id !== primaCat; })[0];
+  Q.waehlePfadTab(altra.id);
+  prova("a thumb tab switches the chapter", Q.pfadTab() === altra.id && Q.ui().aperta === "");
+  Q.waehlePfadTab(primaCat);
+  const chiave = Q.PERCORSO.filter(function (r) { return r.cat === primaCat; })[0].chiave;
+  Q.toggleApri(chiave);
+  prova("a topic opens on the right page",
+    Q.ui().aperta === chiave && /capitolo-titolo/.test(amb.documento.getElementById("app").innerHTML));
+  Q.toggleApri(chiave);
+  prova("and closes back", Q.ui().aperta === "");
 
   /* Every view, checked as a whole: no holes in the text, and every
      inline handler must still be valid JavaScript after a dictionary

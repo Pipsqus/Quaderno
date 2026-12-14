@@ -833,15 +833,23 @@ Q.ui = function () {
 };
 Q.uiSalva = function () { try { localStorage.setItem(chiaveImp()+"-ui", JSON.stringify(Q._ui)); } catch (e) {} };
 Q.toggleApri = function (chiave) {
-  Q.ui().aperta = (Q.ui().aperta === chiave) ? "" : chiave;
-  Q.uiSalva(); Q.render();
+  Q.giraPagina(function () {
+    Q.ui().aperta = (Q.ui().aperta === chiave) ? "" : chiave;
+    Q.uiSalva(); Q.render();
+  });
 };
 /* Il mondo di argomenti scelto: resta memorizzato, come le note. */
 Q.pfadTab = function () {
   var t = Q.ui().pfadTab;
   return Q.CATEGORIE.some(function (c) { return c.id === t; }) ? t : (Q.CATEGORIE[0] || {}).id;
 };
-Q.waehlePfadTab = function (id) { Q.ui().pfadTab = id; Q.uiSalva(); Q.render(); };
+Q.waehlePfadTab = function (id) {
+  Q.giraPagina(function () {
+    Q.ui().pfadTab = id;
+    Q.ui().aperta = "";
+    Q.uiSalva(); Q.render();
+  });
+};
 /* Le note iniziano chiuse: si apre la categoria che serve, e
    "Espandi tutto" le mostra tutte. Con tutto aperto, il bottone
    resta colorato e un altro clic richiude tutto. */
@@ -983,6 +991,162 @@ Q.dataFatto = function (chiave) {
   return new Date(typeof v === "number" ? v : parseInt(v, 10)).toLocaleDateString(voceCodice());
 };
 
+/* ---------- il giro di pagina ----------
+   Quando la pagina di destra cambia, il foglio che lascia si stacca
+   e gira; il contenuto nuovo entra sotto, quando il foglio è di
+   taglio. Chi ha chiesto meno movimento vede solo il cambio. */
+Q._girando = false;
+
+Q.movimentoRidotto = function () {
+  try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; }
+};
+
+Q.giraPagina = function (cambia) {
+  var stretto = false;
+  try { stretto = window.matchMedia("(max-width: 900px)").matches; } catch (e) {}
+  var pagina = document.getElementById("pagina-des");
+  if (!pagina || stretto || Q._girando || Q.movimentoRidotto()) {
+    cambia();
+    if (stretto) Q.entraPagina();
+    return;
+  }
+  var html = pagina.innerHTML;
+  var rect = pagina.getBoundingClientRect();
+  if (!rect || !rect.width || !rect.height) { cambia(); return; }
+  Q._girando = true;
+  cambia();
+
+  var strato = document.createElement("div");
+  strato.className = "strato-giro";
+  strato.setAttribute("aria-hidden", "true");
+  strato.setAttribute("inert", "");
+  strato.style.left = rect.left + "px";
+  strato.style.top = rect.top + "px";
+  strato.style.width = rect.width + "px";
+  strato.style.height = rect.height + "px";
+  strato.innerHTML = '<div class="girante">' +
+    '<div class="faccia fronte">' + html + "</div>" +
+    '<div class="faccia retro"></div></div>';
+  /* niente id doppi, niente tasti dentro il foglio che gira */
+  Array.prototype.forEach.call(strato.querySelectorAll("[id]"), function (el) { el.removeAttribute("id"); });
+  Array.prototype.forEach.call(strato.querySelectorAll("button, a, input, textarea, select, [tabindex]"), function (el) {
+    el.setAttribute("tabindex", "-1");
+  });
+  document.body.appendChild(strato);
+
+  var fine = function () {
+    if (!Q._girando) return;
+    Q._girando = false;
+    if (strato.parentNode) strato.parentNode.removeChild(strato);
+  };
+  strato.addEventListener("animationend", fine);
+  setTimeout(fine, 900);
+};
+
+/* Sul telefono una pagina sola entra dolcemente. */
+Q.entraPagina = function () {
+  var el = document.getElementById("pagina-des");
+  if (!el || Q.movimentoRidotto()) return;
+  el.classList.remove("entra");
+  void el.offsetWidth;
+  el.classList.add("entra");
+};
+
+/* ---------- il libro del Percorso ---------- */
+Q.ROMANI = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
+
+Q.voceIndice = function (r, i) {
+  var ls = Q.lezioniDiArgomento(r.chiave);
+  var fatto = Q.isFatto(r.chiave);
+  var classe = fatto ? "fatto" : (ls.length ? "corso" : "vuoto");
+  var stato = fatto ? Q.T("fatto") : (ls.length ? Q.T("in corso") : Q.T("da fare"));
+  var meta = "";
+  if (ls.length) {
+    var a = Q.accumulo(r.chiave);
+    var rip = ls.reduce(function (n, x) { return n + Q.ripassatePerLezione(x.titolo); }, 0);
+    var vere = ls.filter(function (x) { return !Q.lezioneEsempio(x); });
+    meta = '<span class="voce-meta">';
+    if (vere.length === 1 && !Q.stessoTitolo(vere[0].titolo, r.titolo)) meta += Q.esc(vere[0].titolo) + " · ";
+    else if (vere.length > 1) meta += vere.length + Q.T(" lezioni · ");
+    if (fatto) {
+      meta += a.parole + Q.T(" parole · ") + a.regole + Q.T(" regole · ") + a.esercizi + Q.T(" esercizi");
+    } else {
+      meta += Q.T("quota: ") + a.parole + "/" + Q.QUOTA.parole + Q.T(" parole · ") +
+        a.regole + "/" + Q.QUOTA.regole + Q.T(" regole · ") +
+        a.esercizi + "/" + Q.QUOTA.esercizi + Q.T(" esercizi");
+    }
+    if (rip) meta += Q.T(" · ripassata ") + rip + (rip === 1 ? Q.T(" volta") : Q.T(" volte"));
+    meta += "</span>";
+  }
+  var dentro = '<span class="num">' + (i + 1) + "</span>" +
+    '<span class="voce-testo"><b class="voce-titolo">' + Q.esc(r.titolo) + "</b>" + meta + "</span>" +
+    '<span class="voce-stato ' + classe + '"><i></i>' + stato + "</span>";
+  return '<div class="roadmap-item">' +
+    (ls.length
+      ? '<button class="voce-apri" onclick="Q.toggleApri(\'' + Q.esc(r.chiave) + '\')">' + dentro + "</button>"
+      : '<div class="voce-apri spenta">' + dentro + "</div>") +
+    '<button class="voce-copia" title="' + Q.esc(Q.T("Copia il blocco per il tutore")) + '"' +
+      ' onclick="Q.copiaLezione(\'' + Q.esc(r.chiave) + '\', this)">✎</button>' +
+    "</div>";
+};
+
+Q.paginaIndice = function (cat, argomenti, gruppi) {
+  var h = '<div class="indice-capo"><div class="fiorone">❦</div>' +
+    "<h4>" + Q.T("Indice") + "</h4><div class=\"indice-filo\"></div></div>";
+
+  h += '<div class="capitoli">' + Q.CATEGORIE.map(function (c, i) {
+    var attiva = c.id === cat.id;
+    var quanti = Q.PERCORSO.filter(function (r) { return r.cat === c.id; }).length;
+    return '<button class="capitolo-voce' + (attiva ? " attivo" : "") + '"' + (attiva ? ' aria-current="true"' : "") +
+      ' onclick="Q.waehlePfadTab(\'' + c.id + '\')">' +
+      '<span class="capitolo-num">' + (Q.ROMANI[i] || (i + 1)) + "</span>" +
+      '<span class="capitolo-nome">' + Q.esc(c.titolo) + "</span>" +
+      '<span class="capitolo-punti">' + quanti + "</span></button>";
+  }).join("") + "</div>";
+
+  h += '<div class="indice-categoria">';
+  h += '<p class="indice-sotto">' + Q.esc(cat.sotto) + "</p>";
+  if (cat.literatur) {
+    h += Q.T('<p class="indice-letteratura"><b>Letteratura:</b> ') +
+      Q.esc(cat.literatur).replace(/\|/g, " · ") + "</p>";
+  }
+  if (gruppi) {
+    h += '<div class="indice-strumenti"><button class="linklike" onclick="Q.espandiGruppi(\'' + cat.id + '\')">' +
+      Q.T(Q.tuttiGruppiAperti(cat.id) ? "Chiudi tutto" : "Espandi tutto") + "</button></div>";
+    gruppi.forEach(function (g) {
+      var dentro = argomenti.filter(function (r) { return r.gruppo === g.id; });
+      if (!dentro.length) return;
+      var gAp = Q.gruppoAperto(g.id);
+      h += '<button class="grp-h" onclick="Q.toggleGruppo(\'' + g.id + '\')">' +
+        '<span class="grp-nome">' + Q.esc(g.titolo) + "</span>" +
+        '<span class="grp-n">' + dentro.length + "</span>" +
+        '<span class="grp-fre">' + (gAp ? "▾" : "▸") + "</span></button>";
+      if (gAp) h += dentro.map(function (r, i) { return Q.voceIndice(r, i); }).join("");
+    });
+  } else {
+    h += argomenti.map(function (r, i) { return Q.voceIndice(r, i); }).join("");
+  }
+  return h + "</div></div>";
+};
+
+Q.paginaCapitolo = function (cat, scelta) {
+  if (!scelta) {
+    return '<div class="apertura">' +
+      '<div class="apertura-icona">' + (cat.icona || "") + "</div>" +
+      "<h3>" + Q.esc(cat.titolo) + "</h3>" +
+      "<p>" + Q.T("Clicca a sinistra una lezione, per vederne il contenuto qui.") + "</p>" +
+      '<div class="apertura-filo">❦</div></div>';
+  }
+  var ls = Q.lezioniDiArgomento(scelta.chiave);
+  var h = '<div class="capitolo">' +
+    '<button class="torna" onclick="Q.toggleApri(\'' + Q.esc(scelta.chiave) + '\')">← ' + Q.T("Indice") + "</button>" +
+    '<h3 class="capitolo-titolo">' + Q.esc(scelta.titolo) + "</h3>" +
+    '<div class="capitolo-filo">❦</div>';
+  ls.forEach(function (x, ord) { h += Q.corpoLezione(x, scelta.chiave, ls.length > 1, ord); });
+  if (!ls.length) h += Q.T('<p class="hint" style="margin:6px 0 0">Per questo argomento non c\'è ancora nessuna lezione importata.</p>');
+  return h + "</div>";
+};
+
 Q.viewPercorso = function () {
   var tot = Object.keys(Q.stato.carte).length;
 
@@ -1011,93 +1175,18 @@ Q.viewPercorso = function () {
 
   var html = avviso + noStore + noLezioni + benvenuto;
 
-  /* Il percorso è un libro vero; la meccanica (copertina, pagine,
-     gola, nastri, testatine) sta in core/js/libro.js, uguale per
-     ogni quaderno. Qui si scrivono solo le due pagine, nelle
-     parole di questa lingua: a sinistra l'indice della categoria,
-     a destra il capitolo aperto — o il tassello ex libris. */
   var cat = Q.CATEGORIE.filter(function (c) { return c.id === Q.pfadTab(); })[0] || Q.CATEGORIE[0];
   var argomenti = Q.PERCORSO.filter(function (r) { return r.cat === cat.id; });
   var gruppi = Q.gruppiDi(cat.id);
-  var espandi = "";
-  if (gruppi) {
-    espandi = '<button class="btn' + (Q.tuttiGruppiAperti(cat.id) ? "" : " ghost") + '" style="font-size:12.5px;padding:5px 12px;margin:0" onclick="Q.espandiGruppi(\'' + cat.id + Q.T('\')">Espandi tutto</button>');
-  }
-
-  var renderArgomenti = function (lista) {
-    var h = "";
-    lista.forEach(function (r, i) {
-      var ls = Q.lezioniDiArgomento(r.chiave);
-      var fatto = Q.isFatto(r.chiave);
-      var cls = ls.length ? (fatto ? "done" : "has") : "";
-      var badge = fatto ? Q.T('<span class="badge">fatto</span>')
-                  : (ls.length ? '<span class="badge gold">in corso</span>' : Q.T('<span class="badge grey">da fare</span>'));
-      var fre = ls.length ? '<span class="freccia">' + (Q.ui().aperta === r.chiave ? "▾" : "▸") + "</span>" : "";
-      /* numero, freccia e anche lo spazio fra loro aprono le
-         lezioni: il clic sta sul contenitore, non sui pezzi */
-      var num = '<span class="num">' + (i + 1) + "</span>";
-      var meta = "";
-      if (ls.length) {
-        var a = Q.accumulo(r.chiave);
-        var rip = ls.reduce(function (n, x) { return n + Q.ripassatePerLezione(x.titolo); }, 0);
-        var vere = ls.filter(function (x) { return !Q.lezioneEsempio(x); });
-        meta = '<br><span style="color:var(--muted);font-size:12.5px">';
-        if (vere.length === 1 && !Q.stessoTitolo(vere[0].titolo, r.titolo)) meta += Q.esc(vere[0].titolo) + " · ";
-        else if (vere.length > 1) meta += vere.length + Q.T(" lezioni · ");
-        if (fatto) {
-          meta += a.parole + Q.T(" parole · ") + a.regole + Q.T(" regole · ") + a.esercizi + Q.T(" esercizi");
-        } else {
-          meta += Q.T("quota: ") + a.parole + "/" + Q.QUOTA.parole + Q.T(" parole · ") +
-            a.regole + "/" + Q.QUOTA.regole + Q.T(" regole · ") +
-            a.esercizi + "/" + Q.QUOTA.esercizi + Q.T(" esercizi");
-        }
-        if (rip) meta += Q.T(" · ripassata ") + rip + (rip === 1 ? Q.T(" volta") : Q.T(" volte"));
-        meta += "</span>";
-      }
-      h += '<div class="roadmap-item ' + cls + '"><div class="numwrap' + (ls.length ?
-        Q.T(' cliccabile" data-tip="Apri le lezioni sotto" onclick="Q.toggleApri(\'') + Q.esc(r.chiave) + '\')' : "") + '">' +
-        num + fre + "</div>" +
-        Q.T('<div class="t"><b class="lezione-link" data-tip="Fai questa lezione col tutore" onclick="Q.copiaLezione(\'') + Q.esc(r.chiave) + '\', this)">' + Q.esc(r.titolo) + "</b>" + meta + "</div>" + badge + "</div>";
-    });
-    return h;
-  };
-
-  var indice = '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px">' +
-    '<p class="cat-sub" style="margin:0;flex:1 1 220px">' + Q.esc(cat.sotto) + "</p>" +
-    espandi + "</div>" +
-    (cat.literatur ? Q.T('<p class="cat-sub" style="margin:-4px 0 10px;font-size:12.5px;opacity:.85"><b>Letteratura:</b> ') + Q.esc(cat.literatur).replace(/\|/g, " · ") + "</p>" : "");
-  if (gruppi) {
-    gruppi.forEach(function (g) {
-      var dentro = argomenti.filter(function (r) { return r.gruppo === g.id; });
-      if (!dentro.length) return;
-      var gAp = Q.gruppoAperto(g.id);
-      indice += '<h5 class="grp-h" onclick="Q.toggleGruppo(\'' + g.id + '\')">' + Q.esc(g.titolo) +
-        '<span class="cat-n">' + dentro.length + '</span><span class="cat-fre">' + (gAp ? "▾" : "▸") + "</span></h5>";
-      if (gAp) indice += renderArgomenti(dentro);
-    });
-  } else {
-    indice += renderArgomenti(argomenti);
-  }
-
   var scelta = null;
   argomenti.forEach(function (r) { if (r.chiave === Q.ui().aperta) scelta = r; });
-  var capitolo = "";
-  if (scelta) {
-    var ls = Q.lezioniDiArgomento(scelta.chiave);
-    capitolo += Q.libroCapo(scelta.titolo);
-    ls.forEach(function (x, ord) { capitolo += Q.corpoLezione(x, scelta.chiave, ls.length > 1, ord); });
-    if (!ls.length) capitolo += Q.T('<p class="hint" style="margin:6px 0 0">Per questo argomento non c\'è ancora nessuna lezione importata.</p>');
-  } else {
-    capitolo += Q.libroTassello(Q.T("Quaderno"), Q.i(Q.T("Clicca a sinistra una lezione, per vederne il contenuto qui.")));
-  }
 
-  html += '<style>' + Q.libroCSS() + "</style>";
-  html += '<div class="libro-wrap">';
-  html += Q.LEZIONI.length ? "" : '<p class="hint">' + Q.i(Q.T("Le lezioni aggiunte compariranno nel libro, sotto i loro argomenti.")) + "</p>";
-  html += Q.libro(Q.libroNastri(),
-    Q.libroPagina("sin", "", indice),
-    Q.libroPagina("des", "", capitolo));
-  return html + "</div>";
+  html += Q.libro(
+    Q.libroPagina("sin", Q.paginaIndice(cat, argomenti, gruppi), Q.T("Indice")),
+    Q.libroPagina("des", Q.paginaCapitolo(cat, scelta), scelta ? scelta.titolo : cat.titolo),
+    scelta ? "capitolo" : "indice"
+  );
+  return html;
 };
 
 /* La lezione in una pagina tutta sua: pulita, da leggere o

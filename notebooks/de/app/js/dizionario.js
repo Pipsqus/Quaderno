@@ -5,6 +5,13 @@
    Una chiave che manca non rompe niente: resta l’italiano. */
 window.Q = window.Q || {};
 Q.DIZIONARIO = {
+ "Indice": "Inhalt",
+ "fatto": "fertig",
+ "in corso": "läuft",
+ "da fare": "offen",
+ "Espandi tutto": "Alles aufklappen",
+ "Chiudi tutto": "Alles zuklappen",
+ "Copia il blocco per il tutore": "Kopiere den Block für den Tutor",
  "Natale": "Weihnachten",
  "Senza imperativo.": "Ohne Imperativ.",
  "irregolare": "stark/unregelmäßig",
