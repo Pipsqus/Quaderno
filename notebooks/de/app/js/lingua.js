@@ -107,7 +107,7 @@ Q.LINGUA = {
     scortaDoppia: function (i) { return "Übung " + i + ": die pool-Zeile wiederholt eine Antwort"; },
     traVirgolette: function (s) { return "„" + s + "“"; }
   },
-  /* ---- Die Listen des Tutors: Schwierigkeit, Register, Region.
+  /* ---- Die Listen des Tutors: Schwierigkeit und Region.
      Die Engine in core/js zeigt diese, wenn sie da sind; ihre
      italienischen bleiben sonst. Die erste id ist der Anfangswert. ---- */
   schwierigkeiten: [
@@ -116,13 +116,6 @@ Q.LINGUA = {
     { id: "schwer", nome: "Schwer", kurz: "Fordert Präzision, korrigiert alles." }
   ],
   difficolta: "mittel",
-
-  registri: [
-    { id: "alltag",     nome: "Alltag",     kurz: "locker, wie gesprochen" },
-    { id: "normal",     nome: "Normal",     kurz: "Standard von Alltag und Schrift" },
-    { id: "akademisch", nome: "Akademisch", kurz: "gehoben und präzise" }
-  ],
-  registroPrima: "normal",
 
   varieta: [
     { id: "de", nome: "Deutschland", kurz: "Bundesdeutsches Hochdeutsch" },
@@ -148,12 +141,6 @@ Q.LINGUA = {
       at: "Variety: Austrian Standard German. Use Austrian words (Jänner, Sackerl, Paradeiser), institutions, and places. Note differences from Germany.",
       ch: "Variety: Swiss Standard German. Always ss, never ß. Use Swiss words (Velo, Billett), institutions, and places. Note differences. Dialect only labelled as dialect."
     },
-    varietaPrima: "de",
-    registro: {
-      normal: "Register: normal standard German, clear and natural. Mark strongly colloquial/elevated items in passing.",
-      akademisch: "Register: elevated academic German. Target material in precise written style.",
-      alltag: "Register: everyday spoken German, correct but relaxed. Give the standard written form in passing when it differs. Exercises stay standard."
-    },
-    registroPrima: "normal"
+    varietaPrima: "de"
   }
 };

@@ -157,14 +157,14 @@ function proveComuni(id, Q, amb) {
   prova("the tutor block keeps only the settings level",
     blocchi.every(function (b) {
       return !/level: [ABC][12]/.test(b) && !/\([ABC][12]\)/.test(b) &&
-        b.indexOf("CEFR band " + Q.niveau()) !== -1;
+        b.indexOf("Level " + Q.niveau() + " (") !== -1;
     }));
   prova("the tutor block drops the calibration and completed-topic lines",
     blocchi.every(function (b) {
       return !/Level calibration/.test(b) && !/Roadmap topics already completed/.test(b);
     }));
   prova("the search-first line names the notebook's language",
-    blocchi.every(function (b) { return b.indexOf("high-quality source in " + Q.LINGUA.nome) !== -1; }),
+    blocchi.every(function (b) { return b.indexOf(" in " + Q.LINGUA.nome + " on the suggested topic") !== -1; }),
     Q.LINGUA.nome);
   prova("corrections no longer demand repetition",
     blocchi.every(function (b) { return !/demand it be repeated/.test(b); }));
@@ -216,7 +216,7 @@ function proveComuni(id, Q, amb) {
     blocchi.every(function (b) {
       return /SEARCH FIRST/.test(b) && /NO SOURCE, NO LESSON/.test(b) &&
         /Do not teach from memory/.test(b) && /Do not invent or name an unverified source/.test(b) &&
-        /in context: where it fits the topic, add one brief note on/.test(b);
+        /Culture is not capped by the CEFR level/.test(b) && !/one brief note/.test(b);
     }));
   prova("the CEFR level alone switches the language mode, exclusively",
     (function () {
@@ -226,11 +226,41 @@ function proveComuni(id, Q, amb) {
       Q.waehleNiveau("C2");
       var alto = Q.bloccoTutor();
       Q.waehleNiveau(prima);
+      var i = basso.indexOf("Example of the shape only");
+      var j = basso.indexOf("Before the final reply, check silently:");
+      var es = (i >= 0 && j > i) ? Q.parseBlocco(basso.slice(i, j)) : { problemi: ["no example"], vocabolario: [] };
       return /LANGUAGE — SUPPORT:/.test(basso) && !new RegExp("Write only " + Q.LINGUA.nome + " to the student").test(basso) &&
-        /definitions in English/.test(basso) &&
+        /short English gloss/.test(basso) && !es.problemi.length && es.vocabolario.length === 2 &&
+        /the place where people buy/.test((es.vocabolario[0] || {}).def || "") &&
         /LANGUAGE — IMMERSION:/.test(alto) && alto.indexOf("Write only " + Q.LINGUA.nome + " to the student") !== -1 &&
         !/LANGUAGE — SUPPORT:/.test(alto);
     })());
+  var profMancanti = [];
+  prova("the CEFR profile parameterises counts, mix, sources, and style",
+    (function () {
+      var prima = Q.niveau();
+      var at = function (nv) { Q.waehleNiveau(nv); return Q.bloccoTutor(); };
+      var a1 = at("A1"), a2 = at("A2"), b2 = at("B2"), c2 = at("C2");
+      Q.waehleNiveau(prima);
+      function chk(nome, cond) { if (!cond) profMancanti.push(nome); }
+      chk("a1-targets", /Block targets: 5 vocab · 1 grammar · \d+ exercises/.test(a1));
+      chk("a1-mix", /mostly choice/.test(a1));
+      chk("a1-fonte", /dictionary or graded/.test(a1));
+      chk("a1-stile", /never academic/.test(a1));
+      chk("a1-glossa", /every new word/.test(a1));
+      chk("a2-stile", /never academic/.test(a2));
+      chk("b2-targets", /Block targets: 8 vocab · 2 grammar · \d+ exercises/.test(b2));
+      chk("b2-mix", /mostly fill-blank/.test(b2));
+      chk("c2-targets", /Block targets: 9 vocab · 3 grammar · \d+ exercises/.test(c2));
+      chk("c2-fonte", /primary or academic/.test(c2));
+      chk("c2-stile", /Academic, precise/.test(c2));
+      chk("c2-mix", /mostly fill-blank/.test(c2));
+      return !profMancanti.length;
+    })(), profMancanti.join(", "));
+  prova("there is no register setting anymore",
+    !Q.REGISTER && typeof Q.registro === "undefined" && typeof Q.waehleRegistro === "undefined" &&
+    !/waehleRegistro/.test(Q.menUInhalt()) &&
+    blocchi.every(function (b) { return !/^Register:/m.test(b); }));
   prova("the tutor block stays within its length budget",
     blocchi.every(function (b) { return b.split(/\s+/).filter(Boolean).length <= 1300; }));
   prova("the tutor block does not recycle from an empty weak-word list",

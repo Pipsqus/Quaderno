@@ -111,12 +111,6 @@ Q.LINGUA = {
       centro: "Variety: central regional tint in vocabulary, realia, institutions, and places. Note differences from standard. Exercise grammar stays standard.",
       sud: "Variety: southern regional tint in vocabulary, realia, institutions, and places. Note differences from standard. Exercise grammar stays standard."
     },
-    varietaPrima: "standard",
-    registro: {
-      normale: "Register: normal standard Italian, clear and natural. Mark strongly colloquial/elevated items in passing.",
-      accademico: "Register: elevated academic Italian. Target material in precise written style.",
-      quotidiano: "Register: everyday spoken Italian, correct but relaxed. Give the standard written form in passing when it differs. Exercises stay standard."
-    },
-    registroPrima: "normale"
+    varietaPrima: "standard"
   }
 };

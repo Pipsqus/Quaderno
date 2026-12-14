@@ -131,7 +131,7 @@ Q.renderNav = function () {
     var badge = (t[0] === "ripasso" && n) ? " (" + n + ")" : "";
     return '<button class="' + (Q.vista === t[0] ? "active" : "") + '"' + (Q.vista === t[0] ? ' aria-current="page"' : "") + ' onclick="Q.vai(\'' + t[0] + '\')">' + t[1] + badge + "</button>";
   }).join("");
-  /* Il menu piccolo: livello, difficoltà, registro, risposte.
+  /* Il menu piccolo: livello, difficoltà, risposte.
      Un div invece di un button, perché gli stili dei temi per i
      bottoni del nav non ci entrino. Due tratti laterali uguali con
      un auto-margin tengono le schede al centro esatto; l'ingranaggio
@@ -140,7 +140,7 @@ Q.renderNav = function () {
     '<span aria-hidden="true" style="flex:0 0 44px;margin-left:auto"></span>' + schede +
     '<span id="ingranaggio-huelle" style="position:relative;display:inline-block;flex:0 0 44px;margin-right:auto;box-sizing:border-box">' +
     '<div role="button" tabindex="0" aria-expanded="' + (Q.menuOffen ? "true" : "false") + '"' +
-    Q.T(' title="Impostazioni: livello, difficoltà, registro, risposte"') +
+    Q.T(' title="Impostazioni: livello, difficoltà, risposte"') +
     ' onclick="Q.menUmschalten()" style="cursor:pointer;width:44px;box-sizing:border-box;padding:10px 0 8px;text-align:center;font-size:23px;line-height:1;color:' +
     (Q.menuOffen ? "var(--ink)" : "var(--muted)") + '">⚙</div>' +
     (Q.menuOffen ? Q.menUInhalt() : "") + "</span>";
@@ -174,8 +174,8 @@ document.addEventListener("click", function (e) {
 
 /* ---------- impostazioni del tutore, dentro l'ingranaggio ----------
    Servono tutte al blocco per il tutore: il livello decide il
-   CEFR, la difficoltà il carattere, il registro la lingua chiesta
-   a me, e le risposte dicono quanto dura la lezione. */
+   CEFR e il suo profilo, la difficoltà il carattere, e le
+   risposte dicono quanto dura la lezione. */
 Q.menuOffen = false;
 Q.menUmschalten = function () { Q.menuOffen = !Q.menuOffen; if (Q.render) Q.render(); };
 
@@ -223,22 +223,6 @@ Q.waehleVarieta = function (id) {
   if (Q.render) Q.render();
 };
 
-/* Registro: come parla il tutore e cosa pretende da me. Dal basso
-   verso l'alto. */
-Q.REGISTER = (Q.LINGUA && Q.LINGUA.registri) || [
-  { id: "quotidiano", nome: Q.T("Quotidiano"), kurz: Q.T("di chi parla, ogni giorno") },
-  { id: "normale",    nome: Q.T("Normale"),    kurz: Q.T("lo standard di scritto e parlato") },
-  { id: "accademico", nome: Q.T("Accademico"), kurz: Q.T("alto e preciso") }
-];
-Q.registro = function () {
-  var prima = (Q.LINGUA && Q.LINGUA.registroPrima) || "normale";
-  try { return localStorage.getItem(chiaveImp()+"-registro") || prima; } catch (e) { return prima; }
-};
-Q.waehleRegistro = function (id) {
-  try { if (Q.REGISTER.some(function (r) { return r.id === id; })) localStorage.setItem(chiaveImp()+"-registro", id); } catch (e) {}
-  if (Q.render) Q.render();
-};
-
 /* Risposte per lezione: dopo altrettante risposte mie arriva il
    blocco. Contate esatte, dette alla lettera nel blocco del tutore. */
 Q.tempo = function () {
@@ -265,13 +249,6 @@ Q.menUInhalt = function () {
       'background:' + (a ? "var(--accent)" : "transparent") + ';color:' + (a ? "var(--accent-ink)" : "var(--ink)") +
       ';font-weight:600;font-size:13px">' + nv + "</div>";
   }).join("");
-  var registri = Q.REGISTER.map(function (r) {
-    var a = r.id === Q.registro();
-    return '<div role="button" tabindex="0" title="' + Q.esc(r.kurz) + '" onclick="Q.waehleRegistro(\'' + r.id + '\')" style="cursor:pointer;text-align:center;padding:6px 0;' +
-      'border:1px solid ' + (a ? "var(--accent)" : "var(--line)") + ';border-radius:8px;' +
-      'background:' + (a ? "var(--accent)" : "transparent") + ';color:' + (a ? "var(--accent-ink)" : "var(--ink)") +
-      ';font-weight:600;font-size:12px">' + Q.esc(r.nome) + "</div>";
-  }).join("");
   var varieta = Q.VARIETA.map(function (v) {
     var a = v.id === Q.varieta();
     return '<div role="button" tabindex="0" title="' + Q.esc(v.kurz) + '" onclick="Q.waehleVarieta(\'' + v.id + '\')" style="cursor:pointer;text-align:center;padding:6px 0;' +
@@ -293,8 +270,6 @@ Q.menUInhalt = function () {
     '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px">' + chips + "</div>" +
     Q.T('<div style="font-weight:700;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:14px">Difficoltà del tutore</div>') +
     diff +
-    Q.T('<div style="font-weight:700;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:14px">Registro</div>') +
-    '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px">' + registri + "</div>" +
     Q.T('<div style="font-weight:700;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:14px">Varietà</div>') +
     '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:8px">' + varieta + "</div>" +
     '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px">' +
@@ -2267,9 +2242,11 @@ Q.titoloChiave = function (chiave) {
 
 Q.bloccoTutor = function (perChiave) {
   var fatte = Q.PERCORSO.filter(function (r) { return Q.isFatto(r.chiave); }).map(function (r) { return r.chiave; });
-  /* Il numero di esercizi cresce con il percorso fatto: si parte da 6,
-     +1 per argomento completato, fino a 18. */
-  var nEx = Math.min(18, 6 + fatte.length);
+  /* Il numero di esercizi parte dal profilo del livello (base e
+     tetto per CEFR) e cresce di 1 per argomento completato. */
+  var prof = Q.profiloLivello ? Q.profiloLivello(Q.niveau(), Q.LINGUA && Q.LINGUA.nome)
+    : { vocab: 8, grammatica: 2, exBase: 6, exMax: 18, mix: "mostly fill-blank" };
+  var nEx = Math.min(prof.exMax, prof.exBase + fatte.length);
   var recenti = Q.LEZIONI.filter(function (l) { return !Q.lezioneEsempio(l); }).slice(-3).map(function (l) { return l.titolo; });
   var righe = Q.tutorHeader().split("\n");
   if (perChiave) {
@@ -2292,7 +2269,8 @@ Q.bloccoTutor = function (perChiave) {
   var consigliato = perChiave || Q.argomentoDelGiorno();
   var fonti = Q.fontiDi(consigliato);
   if (fonti) righe.push("- References for this topic — open only if you actually use them; never claim otherwise: " + fonti);
-  righe.push(Q.T("- Exercises in block: ") + nEx + Q.T(" (mostly choice, pool of at least 8; fill-blank welcome)."));
+  righe.push(Q.T("- Exercises in block: ") + nEx + Q.T(" (") + prof.mix + Q.T(", pool of at least 8 for choice)."));
+  righe.push("- Block targets: " + prof.vocab + " vocab · " + prof.grammatica + " grammar · " + nEx + " exercises.");
   if (recenti.length) righe.push(Q.T("- Recent lessons: ") + recenti.join(" | "));
 
   /* Quel che si è già fatto torna utile: le parole e le regole delle
