@@ -167,6 +167,28 @@ var head = path.join(RADICE, "_headers");
 ok(fs.existsSync(head) && fs.readFileSync(head, "utf8").indexOf("de.wiktionary.org") !== -1,
    "_headers copre anche le fonti tedesche");
 
+/* ---------- 6. dizionario non avvelenato ----------
+   I frammenti di codice (onclick, attributi) che passano da Q.T
+   devono restare identici: un apostrofo di troppo nell'ultimo
+   frammento spezzava ogni clic del Percorso nel quaderno tedesco
+   ("missing ) after argument list"). */
+console.log("Dizionario:");
+{
+  var dz = path.join(RADICE, "notebooks", "de", "app", "js", "dizionario.js");
+  ok(fs.existsSync(dz), "notebooks/de/app/js/dizionario.js esiste");
+  if (fs.existsSync(dz)) {
+    var testo = fs.readFileSync(dz, "utf8");
+    ["Q.toggleApri(", "Q.copiaLezione(", "Q.waehlePfadTab(", "Q.eliminaLezioneCorrente(", "Q.springeZu(", "Q.scegliVerbo(", "Q.inizia(", "Q.vai("].forEach(function (fn) {
+      ok(testo.indexOf(fn + "''") === -1, "dizionario: " + fn + " senza apostrofo doppio");
+    });
+    ok(testo.indexOf("- Level calibration:") !== -1 &&
+       testo.indexOf("GER-Stufe") !== -1,
+       "dizionario: la calibrazione del livello resta nel blocco del tutore");
+    ok(testo.split("- Authoritative references").length - 1 <= 2,
+       "dizionario: la voce dei riferimenti non s'impianta due volte");
+  }
+}
+
 console.log("");
 if (FAIL) { console.log(FAIL + " verifica non superata."); process.exit(1); }
 console.log("Tutto in ordine.");
