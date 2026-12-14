@@ -1026,7 +1026,7 @@ Q.movimentoRidotto = function () {
   try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; }
 };
 
-Q.DURATA_GIRO = 200;
+Q.DURATA_GIRO = 280;
 Q._stratoGiro = null;
 
 /* Chiude subito il foglio che sta girando (o lo toglie di mezzo). */
@@ -1140,9 +1140,37 @@ Q.voceIndice = function (r, i) {
     "</div>";
 };
 
-/* La pagina di sinistra: le quattro sezioni, e nient'altro.
-   Occupano tutta la pagina, come le voci di un indice vero. */
-Q.paginaIndice = function (cat) {
+/* I gruppi di una sezione: la stessa lista sulla pagina di destra
+   (appena si entra nella sezione) e su quella di sinistra (quando si
+   è dentro), lì col gruppo aperto segnato. */
+Q.listaGruppi = function (cat, gruppi, attivo) {
+  return '<div class="gruppi-lista">' + gruppi.map(function (g, i) {
+    var lista = Q.PERCORSO.filter(function (r) { return r.cat === cat.id && r.gruppo === g.id; });
+    if (!lista.length) return "";
+    return '<button class="gruppo-voce' + (attivo === g.id ? " attivo" : "") + '" onclick="Q.apriGruppo(\'' + g.id + '\')">' +
+      '<span class="gruppo-num">' + ("0" + (i + 1)).slice(-2) + "</span>" +
+      '<span class="gruppo-testo"><b>' + Q.esc(g.titolo) + "</b>" +
+        '<span class="gruppo-esempi">' + lista.slice(0, 3).map(function (r) { return Q.esc(r.titolo); }).join(" · ") + "</span></span>" +
+      '<span class="gruppo-n">' + lista.length + "</span>" +
+      '<span class="gruppo-fre">→</span></button>';
+  }).join("") + "</div>";
+};
+
+/* La pagina di sinistra: le quattro sezioni, e nient'altro, finché
+   si è all'indice. Entrati in una sezione diventa la sezione stessa,
+   coi suoi gruppi. */
+Q.paginaIndice = function (cat, gruppo, gruppi) {
+  if (gruppo) {
+    var pos = Q.CATEGORIE.map(function (c) { return c.id; }).indexOf(cat.id);
+    return '<div class="lato-categoria">' +
+      '<div class="lato-capo">' +
+        '<span class="lato-num">' + (Q.ROMANI[pos] || (pos + 1)) + "</span>" +
+        "<h4>" + Q.esc(cat.titolo) + "</h4>" +
+        '<p class="lato-sotto">' + Q.esc(cat.sotto) + "</p>" +
+      "</div>" +
+      Q.listaGruppi(cat, gruppi || [], gruppo.id) +
+      "</div>";
+  }
   return '<div class="indice">' + Q.CATEGORIE.map(function (c, i) {
     var attiva = c.id === cat.id;
     var quanti = Q.PERCORSO.filter(function (r) { return r.cat === c.id; }).length;
@@ -1194,18 +1222,7 @@ Q.paginaCapitolo = function (cat, scelta, gruppo, gruppi) {
     (cat.literatur ? Q.T('<p class="indice-letteratura"><b>Letteratura:</b> ') + Q.esc(cat.literatur).replace(/\|/g, " · ") + "</p>" : "") +
     "</div>";
 
-  if (gruppi) {
-    return apertura + '<div class="gruppi-lista">' + gruppi.map(function (g, i) {
-      var lista = Q.PERCORSO.filter(function (r) { return r.cat === cat.id && r.gruppo === g.id; });
-      if (!lista.length) return "";
-      return '<button class="gruppo-voce" onclick="Q.apriGruppo(\'' + g.id + '\')">' +
-        '<span class="gruppo-num">' + ("0" + (i + 1)).slice(-2) + "</span>" +
-        '<span class="gruppo-testo"><b>' + Q.esc(g.titolo) + "</b>" +
-          '<span class="gruppo-esempi">' + lista.slice(0, 3).map(function (r) { return Q.esc(r.titolo); }).join(" · ") + "</span></span>" +
-        '<span class="gruppo-n">' + lista.length + "</span>" +
-        '<span class="gruppo-fre">→</span></button>';
-    }).join("") + "</div>";
-  }
+  if (gruppi) return apertura + Q.listaGruppi(cat, gruppi, "");
 
   var argomenti = Q.PERCORSO.filter(function (r) { return r.cat === cat.id; });
   return apertura + argomenti.map(function (r, i) { return Q.voceIndice(r, i); }).join("");
@@ -1250,7 +1267,7 @@ Q.viewPercorso = function () {
   var livello = scelta ? 2 : (gruppo ? 1 : 0);
 
   html += Q.libro(
-    Q.libroPagina("sin", Q.paginaIndice(cat), Q.T("Indice")),
+    Q.libroPagina("sin", Q.paginaIndice(cat, gruppo, gruppi), Q.T("Indice")),
     Q.libroPagina("des", Q.paginaCapitolo(cat, scelta, gruppo, gruppi), scelta ? scelta.titolo : cat.titolo),
     scelta ? "capitolo" : "indice",
     livello

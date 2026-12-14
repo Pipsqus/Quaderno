@@ -105,8 +105,9 @@ function proveComuni(id, Q, amb) {
   const gruppi = Q.gruppiDi(primaCat) || [];
   if (gruppi.length) {
     Q.apriGruppo(gruppi[0].id);
-    prova("a group opens its full topic list",
-      Q.ui().gruppo === gruppi[0].id && /capitolo-titolo/.test(amb.documento.getElementById("app").innerHTML));
+    const dentroGruppo = amb.documento.getElementById("app").innerHTML;
+    prova("a group opens its full topic list", Q.ui().gruppo === gruppi[0].id && /capitolo-titolo/.test(dentroGruppo));
+    prova("the left page follows into the category", /lato-categoria/.test(dentroGruppo));
     Q.tornaIndice();
     prova("the bookmark returns to the index", Q.ui().gruppo === "" && Q.ui().aperta === "");
   }
