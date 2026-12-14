@@ -27,12 +27,13 @@ header h1 {
   text-shadow: 0 0 22px rgba(255, 236, 190, .18);
 }
 
-/* Il capo è una lastra di vetro smerigliato, col sole dietro. */
+/* Il capo è una lastra di vetro smerigliato, col sole dietro.
+   Niente backdrop-filter qui: creerebbe uno stacking context che
+   intrappola il pannello dei temi sotto le carte, e un contenitore
+   per l'overlay fisso del clic-fuori. La trasparenza basta. */
 header {
   position: relative; border-bottom: none;
-  background: linear-gradient(180deg, rgba(40, 30, 16, .55), rgba(28, 21, 11, .20));
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  background: linear-gradient(180deg, rgba(40, 30, 16, .62), rgba(28, 21, 11, .28));
 }
 
 header::after {
@@ -40,11 +41,9 @@ header::after {
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='56' viewBox='0 0 240 56'%3E %3Cg fill='none' stroke='%23e0a83f'%3E %3Cpath d='M64 56 A56 56 0 0 1 176 56' stroke-width='1.2' opacity='.7'/%3E %3Cpath d='M76 56 A44 44 0 0 1 164 56' stroke-width='1.1' opacity='.55'/%3E %3Cpath d='M88 56 A32 32 0 0 1 152 56' stroke-width='1' opacity='.45'/%3E %3Cpath d='M100 56 A20 20 0 0 1 140 56' stroke-width='1' opacity='.4'/%3E %3C/g%3E %3Cg stroke='%23e0a83f' stroke-width='1.1' opacity='.55'%3E %3Cpath d='M120 56 L120 0'/%3E %3Cpath d='M120 56 L139.153 3.377'/%3E %3Cpath d='M120 56 L100.847 3.377'/%3E %3Cpath d='M120 56 L155.996 13.102'/%3E %3Cpath d='M120 56 L84.004 13.102'/%3E %3Cpath d='M120 56 L168.497 28'/%3E %3Cpath d='M120 56 L71.503 28'/%3E %3C/g%3E %3Cg fill='%23e0a83f' opacity='.55'%3E %3Ccircle cx='120' cy='0' r='1.1'/%3E%3Ccircle cx='139.153' cy='3.377' r='1.1'/%3E%3Ccircle cx='100.847' cy='3.377' r='1.1'/%3E %3Ccircle cx='155.996' cy='13.102' r='1.1'/%3E%3Ccircle cx='84.004' cy='13.102' r='1.1'/%3E %3Ccircle cx='168.497' cy='28' r='1.1'/%3E%3Ccircle cx='71.503' cy='28' r='1.1'/%3E %3C/g%3E %3Cg fill='%23e0a83f'%3E %3Crect x='92' y='50' width='56' height='3' opacity='.55'/%3E %3Crect x='104' y='44' width='32' height='2.4' opacity='.45'/%3E %3Crect x='112' y='38' width='16' height='2' opacity='.35'/%3E %3C/g%3E %3Ccircle cx='120' cy='56' r='30' fill='%23e0a83f' opacity='.06'/%3E %3C/svg%3E") no-repeat center bottom / 240px 56px;
 }
 
-/* Il menu, anch'esso di vetro. */
+/* Il menu, anch'esso di vetro (ma senza blur: vedi il capo). */
 nav {
-  background: rgba(28, 21, 11, .42);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  background: rgba(28, 21, 11, .48);
 }
 
 /* La pagina: la luce entra da sinistra in alto e traversa il gelo. */
@@ -83,6 +82,7 @@ body::before {
 
 .card::after {
   content: ""; position: absolute; left: 0; bottom: 0; width: 70px; height: 70px; z-index: -1;
+  border-bottom-left-radius: 16px;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='70' height='70' viewBox='0 0 70 70'%3E %3Cg fill='none' stroke='%23e0a83f'%3E %3Cpath d='M0 0 A70 70 0 0 1 70 70' stroke-width='1.2' opacity='.7'/%3E %3Cpath d='M0 16 A54 54 0 0 1 54 70' stroke-width='1' opacity='.55'/%3E %3Cpath d='M0 32 A38 38 0 0 1 38 70' stroke-width='1' opacity='.45'/%3E %3Cpath d='M0 48 A22 22 0 0 1 22 70' stroke-width='.9' opacity='.4'/%3E %3C/g%3E %3Cg stroke='%23e0a83f' stroke-width='1' opacity='.5'%3E %3Cpath d='M0 70 L70 70'/%3E %3Cpath d='M0 70 L64.672 43.216'/%3E %3Cpath d='M0 70 L49.497 20.503'/%3E %3Cpath d='M0 70 L26.782 5.318'/%3E %3Cpath d='M0 70 L0 0'/%3E %3C/g%3E %3Cg fill='%23e0a83f' opacity='.5'%3E %3Ccircle cx='70' cy='70' r='1'/%3E%3Ccircle cx='64.672' cy='43.216' r='1'/%3E%3Ccircle cx='49.497' cy='20.503' r='1'/%3E %3Ccircle cx='26.782' cy='5.318' r='1'/%3E%3Ccircle cx='0' cy='0' r='1'/%3E %3C/g%3E %3Cg fill='%23e0a83f'%3E %3Crect x='0' y='62' width='8' height='8' opacity='.4'/%3E %3Crect x='0' y='54' width='16' height='8' opacity='.3'/%3E %3Crect x='0' y='46' width='24' height='8' opacity='.2'/%3E %3C/g%3E %3C/svg%3E") no-repeat left bottom / contain;
   opacity: .30; pointer-events: none;
 }
