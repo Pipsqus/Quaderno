@@ -570,8 +570,8 @@ body.drag-over::after {
 /* Il nastro è una tenda di velluto rosso: pesante, con le pieghe
    vere, che si torce piano come melassa. */
 .libro .segnalibro {
-  position: absolute; top: -16px; left: -6px;
-  width: 34px; height: 64px; padding: 0; border: none; cursor: pointer; z-index: 6;
+  position: absolute; top: -16px; left: calc(50% + 5px);
+  width: 48px; height: 64px; padding: 0; border: none; cursor: pointer; z-index: 6;
   background:
     linear-gradient(90deg,
       rgba(0, 0, 0, .55), rgba(255, 255, 255, .10) 10%, rgba(0, 0, 0, .10) 22%,
@@ -586,7 +586,7 @@ body.drag-over::after {
     100% 100%, 80% 97%, 62% 100%, 44% 96%, 26% 100%, 8% 97%, 0% 100%,
     0% 92%, 3% 86%, 0% 80%, 3% 74%, 0% 68%, 3% 62%, 0% 56%, 3% 50%,
     0% 44%, 3% 38%, 0% 32%, 3% 26%, 0% 20%, 3% 14%, 0% 8%);
-  transform: rotate(-1.2deg);
+  transform: translateX(-50%) rotate(1.2deg);
   transform-origin: top center;
 }
 
@@ -848,12 +848,12 @@ body.drag-over::after {
   .libro .nastro { width: 38px; height: 28px; border-radius: 8px; opacity: .82; }
   .libro .nastro:hover, .libro .nastro.attivo { transform: none; }
 
-  .libro .segnalibro { left: -4px; width: 26px; height: 48px; transform: none; }
+  .libro .segnalibro { left: auto; right: 10px; width: 30px; height: 48px; transform: none; }
   .libro .segnalibro.lungo { height: 48px; }
 
   .libro .gola { display: none; }
   .libro .pagina {
-    height: auto; overflow: visible; padding: 16px 16px 20px 26px;
+    height: auto; overflow: visible; padding: 16px 16px 20px;
     border-radius: 3px 3px 7px 7px; box-shadow: none;
   }
   .libro[data-foglio="capitolo"] .pagina-sin { display: none; }
