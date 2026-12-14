@@ -22,7 +22,7 @@ Q.normalizzaBlocco = function (t) {
   /* Certi tutori salutano con una recinzione plurale che nel formato
      non esiste: [/EXERCISES] e amici volano via. */
   s = s.replace(/\s*\[\/(EXERCISES|GRAMMARS|VOCABS)\]/gi, "");
-  s = s.replace(/([^\n|])\s+((?:title|topic|level|type|q|a|options|rule|example)\s*:)/g, "$1\n$2");
+  s = s.replace(/([^\n|])\s+((?:title|topic|type|q|a|options|rule|example)\s*:)/g, "$1\n$2");
   return s;
 };
 

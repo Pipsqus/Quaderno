@@ -33,7 +33,9 @@ header::after {
   background:
     radial-gradient(circle at 10px 6px, #ffd76a 3px, rgba(255, 215, 106, .22) 4.2px, transparent 6px) repeat-x,
     radial-gradient(circle at 29px 14px, #e86a6a 2.4px, rgba(232, 106, 106, .2) 3.4px, transparent 5px) repeat-x,
-  background-size: 48px 22px, 48px 22px;
+    radial-gradient(circle at 20px 4px, #fff3d0 1.6px, rgba(255, 243, 208, .18) 2.6px, transparent 4px) repeat-x,
+    radial-gradient(circle at 38px 18px, #ffd76a 2px, rgba(255, 215, 106, .18) 3px, transparent 4.4px) repeat-x;
+  background-size: 48px 22px, 48px 22px, 48px 22px, 48px 22px;
 }
 
 

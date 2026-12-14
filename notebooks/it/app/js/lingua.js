@@ -33,6 +33,9 @@ Q.LINGUA = {
   traduzioni: { "translate-it-en": "it-en", "translate-en-it": "en-it" },
 
   /* ---- slug: la parola di ripiego e come piegare le lettere ---- */
+  /* Articoli: non contano quando il lessico si archivia. */
+  articoli: /^(il|lo|la|i|gli|le|un|uno|una)\s+|^(l|un)['’]/, 
+
   parolaVuota: "lezione",
   piegaSlug: function (s) {
     return String(s)

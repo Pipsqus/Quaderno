@@ -150,13 +150,21 @@ export async function onRequestGet(context) {
     await cache.put(anfrage, zufall.clone());
     return zufall;
   }
-  const antwort = await fetch(ZIEL + "/" + weg + url.search, { headers: KOPF });
+  let antwort;
+  try {
+    antwort = await fetch(ZIEL + "/" + weg + url.search, { headers: KOPF });
+  } catch (e) {
+    return new Response("DWDS nicht erreichbar", { status: 502 });
+  }
   if (antwort.status !== 200) {
     return new Response("DWDS antwortet " + antwort.status, { status: 502 });
   }
   let koerper = antwort.body;
   const kopf = new Headers(antwort.headers);
-  kopf.delete("set-cookie");
+  /* Der Körper kann umgeschrieben werden: Länge, Kodierung und
+     Kekse der Herkunft dürfen nicht mitkommen. */
+  ["set-cookie", "content-length", "content-encoding", "transfer-encoding",
+   "connection", "keep-alive", "cache-control", "expires", "pragma"].forEach(function (k) { kopf.delete(k); });
   if (weg === "api/wb/snippet") {
     try {
       const daten = JSON.parse(await antwort.text());

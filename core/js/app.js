@@ -108,7 +108,7 @@ Q.renderNav = function () {
   var n = Q.carteScadenza().length;
   var schede = Q.TABS.map(function (t) {
     var badge = (t[0] === "ripasso" && n) ? " (" + n + ")" : "";
-    return '<button class="' + (Q.vista === t[0] ? "active" : "") + '" onclick="Q.vai(\'' + t[0] + '\')">' + t[1] + badge + "</button>";
+    return '<button class="' + (Q.vista === t[0] ? "active" : "") + '"' + (Q.vista === t[0] ? ' aria-current="page"' : "") + ' onclick="Q.vai(\'' + t[0] + '\')">' + t[1] + badge + "</button>";
   }).join("");
   /* Il menu piccolo: livello, difficoltà, registro, risposte.
      Un div invece di un button, perché gli stili dei temi per i
@@ -128,6 +128,22 @@ Q.renderNav = function () {
 /* Clic altrove: il menu si chiude da sé. I clic su nodi tolti dal
    rendering (per esempio l'ingranaggio stesso, il cui onclick
    ricostruisce il nav) non contano come «fuori». */
+/* La tastiera fa quello che fa il mouse: Invio o spazio su un
+   finto bottone, Escape chiude i menu aperti. */
+document.addEventListener("keydown", function (e) {
+  var el = e.target;
+  if ((e.key === "Enter" || e.key === " ") && el && el.getAttribute &&
+      el.getAttribute("role") === "button" && el.tagName !== "BUTTON") {
+    e.preventDefault();
+    if (el.click) el.click();
+  }
+  if (e.key === "Escape") {
+    var chiuso = Q._menuTemi || Q._menuNotifiche || Q.menuOffen;
+    Q._menuTemi = false; Q._temiEsotici = false; Q._menuNotifiche = false; Q.menuOffen = false;
+    if (chiuso) Q.render();
+  }
+});
+
 document.addEventListener("click", function (e) {
   if (!Q.menuOffen) return;
   if (!e.target || (document.contains && !document.contains(e.target))) return;
@@ -605,7 +621,7 @@ Q.renderTemi = function () {
     if (t.id === "weihnachten" && !Q.weihnachtenZeit()) return "";
     if (t.id === "carnevale" && !Q.carnevaleZeit()) return "";
     var attivo = t.id === Q.tema();
-    return '<div onclick="Q.scegliTema(\'' + t.id + '\')" title="' + Q.esc(Q.T(t.nome)) + '"' +
+    return '<div role="button" tabindex="0" onclick="Q.scegliTema(\'' + t.id + '\')" title="' + Q.esc(Q.T(t.nome)) + '"' +
       ' style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;cursor:pointer;font-size:14.5px;white-space:nowrap;color:' +
       (attivo ? "var(--accent)" : "var(--ink)") + ';background:' + (attivo ? "var(--bg-soft)" : "none") + '">' +
       '<svg width="11" height="11" viewBox="0 0 11 11" style="flex:0 0 auto"><circle cx="5.5" cy="5.5" r="4.5" fill="' + t.colore + '"/></svg>' +
@@ -614,7 +630,7 @@ Q.renderTemi = function () {
   /* L'intestazione di una lista: ➤ in punta quando è chiusa,
      girato in giù quando è aperta. Un clic rimette la nostra lista. */
   var riga = function (chiave, aperta) {
-    return '<div onclick="Q.toggleTemiEsotici()" title="' + Q.esc(Q.T(chiave)) + '"' +
+    return '<div role="button" tabindex="0" onclick="Q.toggleTemiEsotici()" title="' + Q.esc(Q.T(chiave)) + '"' +
       ' style="display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:8px;cursor:pointer;font-size:12.5px;color:var(--muted);white-space:nowrap;user-select:none">' +
       '<span style="display:inline-block;line-height:1;flex:0 0 auto' + (aperta ? ";transform:rotate(90deg)" : "") + '">➤</span>' +
       Q.esc(Q.T(chiave)) + "</div>";
@@ -765,7 +781,7 @@ Q.renderNotifiche = function () {
       corpo += '<div style="display:flex;gap:8px;align-items:flex-start;padding:6px 0;font-size:13.5px;line-height:1.5;color:var(--ink);border-bottom:1px solid var(--line)">' +
         '<span style="flex:1">' +
         Q.T('<b style="display:block;text-align:center;font-size:14.5px;letter-spacing:.02em;margin:2px 0 4px">Tempo di Natale</b>') +
-        Q.T('<span style="display:block;">Dal 10 dicembre al 10 gennaio il tema Natale accende luci, neve e un bosco di abeti. Provalo, se ti va.</span>') +
+        Q.T('<span style="display:block;text-align:justify">Dal 10 dicembre al 10 gennaio il tema Natale accende luci, neve e un bosco di abeti. Provalo, se ti va.</span>') +
         Q.T('<button class="btn ghost" style="font-size:12.5px;padding:4px 12px;margin:6px 0 0" onclick="Q.chiudiNotifiche(); Q.scegliTema(\'weihnachten\')">Provalo</button></span>') +
         Q.T('<button title="Nascondi fino al prossimo Natale" onclick="Q.togliWeihnachtenEinladung()"') +
         ' style="background:none;border:none;color:var(--rosso);cursor:pointer;font-size:15px;line-height:1;padding:5px 7px;margin:-4px -6px 0 0;border-radius:8px">✕</button>' +
@@ -775,7 +791,7 @@ Q.renderNotifiche = function () {
       corpo += '<div style="display:flex;gap:8px;align-items:flex-start;padding:6px 0;font-size:13.5px;line-height:1.5;color:var(--ink);border-bottom:1px solid var(--line)">' +
         '<span style="flex:1">' +
         Q.T('<b style="display:block;text-align:center;font-size:14.5px;letter-spacing:.02em;margin:2px 0 4px">Tempo di Carnevale</b>') +
-        Q.T('<span style="display:block;">Da febbraio a metà marzo il tema Carnevale porta maschere, bandierine e coriandoli. Provalo, se ti va.</span>') +
+        Q.T('<span style="display:block;text-align:justify">Da febbraio a metà marzo il tema Carnevale porta maschere, bandierine e coriandoli. Provalo, se ti va.</span>') +
         Q.T('<button class="btn ghost" style="font-size:12.5px;padding:4px 12px;margin:6px 0 0" onclick="Q.chiudiNotifiche(); Q.scegliTema(\'carnevale\')">Provalo</button></span>') +
         Q.T('<button title="Nascondi fino al prossimo Carnevale" onclick="Q.togliCarnevaleEinladung()"') +
         ' style="background:none;border:none;color:var(--rosso);cursor:pointer;font-size:15px;line-height:1;padding:5px 7px;margin:-4px -6px 0 0;border-radius:8px">✕</button>' +
@@ -1131,7 +1147,7 @@ Q.apriLezioneNuovaPagina = function (chiave, ordine) {
     h += "<h2>Esercizi</h2>" + Q.T('<p class="escount" id="escount">Risolti 0 su ') + esercizi.length + "</p>";
     esercizi.forEach(function (e, ei) {
       var detto = Q.dettoPuro(e.domanda);
-      h += '<div class="ex"><div class="q">' + pb(detto, Q.T("Ascolta la frase")) + (e.html ? e.domanda : Q.esc(e.domanda)) + "</div>" +
+      h += '<div class="ex"><div class="q">' + pb(detto, Q.T("Ascolta la frase")) + Q.esc(e.domanda) + "</div>" +
         '<div class="ops">' + Q.mescola((e.opzioni || []).slice()).map(function (o) {
           return '<button type="button" class="op"' + (o === e.risposta ? ' data-giusta="1"' : "") + ' onclick="qp(this)">' + Q.esc(o) + "</button>";
         }).join("") + "</div></div>";
@@ -1229,7 +1245,7 @@ Q.eserciziLezione = function (l, chiave) {
   var h = Q.T('<p class="hint" style="margin:2px 0 6px">Risolti ') + ris + Q.T(" su ") + es.length + (ris === es.length ? Q.T(" — tutti giusti.") : "") + "</p>";
   s.ordine.forEach(function (i) {
     var e = es[i];
-    h += '<div class="grammar-item"><div class="rule">' + Q.bottoneParla(Q.dettoPuro(e.domanda), Q.T("Ascolta la frase")) + (e.html ? e.domanda : Q.esc(e.domanda)) + "</div>" +
+    h += '<div class="grammar-item"><div class="rule">' + Q.bottoneParla(Q.dettoPuro(e.domanda), Q.T("Ascolta la frase")) + Q.esc(e.domanda) + "</div>" +
       '<div class="ex-mini">' + s.opz[i].map(function (o, k) {
         var cl = "";
         if (s.risolte[i]) cl = o === e.risposta ? "giusta" : "spenta";
@@ -1644,7 +1660,7 @@ Q.viewRipasso = function () {
     var e = Q.stato.esercizi[ex.domanda];
     var giriFatti = e ? (e.giuste || 0) : 0;
     var inScritta = giriFatti >= 2 || (s.fatto && typeof s.scrittoGiusto !== "undefined");
-    html += '<div class="ex-q">' + (ex.html ? ex.domanda : Q.esc(ex.domanda)) + "</div>";
+    html += '<div class="ex-q">' + Q.esc(ex.domanda) + "</div>";
     if (inScritta) {
       /* Produzione: due giri con le opzioni, poi la risposta si
          scrive. Sbagliata, le opzioni tornano per una prova di
@@ -2782,9 +2798,10 @@ Q.viewVerbi = function () {
   var elenco = Q.verbiOrdinati();
   var testa = elenco.slice(0, 5);
   var coda = elenco.slice(5);
+  var perJs = function (s) { return String(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'"); };
   var chip = function (x) {
     var irregolare = !x.regolare;
-    return '<button class="' + (x.inf === v.inf ? "active" : "") + '" onclick="Q.scegliVerbo(\'' + x.inf + '\')">' +
+    return '<button class="' + (x.inf === v.inf ? "active" : "") + '" onclick="Q.scegliVerbo(\'' + perJs(x.inf) + '\')">' +
       Q.esc(cap(x.inf)) + (irregolare ? "<sup>*</sup>" : "") + "</button>";
   };
   /* Il tasto del menu sta sempre subito dopo i primi cinque: aperto,
