@@ -44,14 +44,14 @@ Q.PERCORSO = [
   { chiave: "cong-imp",    cat: "grammatica", gruppo: "verbi", titolo: "Congiuntivo imperfetto e trapassato" },
   { chiave: "cong-ind",    cat: "grammatica", gruppo: "verbi", titolo: "Congiuntivo o indicativo: la scelta del modo nelle subordinate" },
   { chiave: "pass-rem",    cat: "grammatica", gruppo: "verbi", titolo: "Passato remoto e trapassato remoto" },
-  { chiave: "ipotesi",     cat: "grammatica", gruppo: "verbi", titolo: "Periodo ipotetico: realtà, possibilità, irrealtà" },
-  { chiave: "cond-comp",   cat: "grammatica", gruppo: "verbi", titolo: "Condizionale composto: rimpianti e irrealità del passato" },
+  { chiave: "ipotesi",     cat: "grammatica", gruppo: "costruzioni", titolo: "Periodo ipotetico: realtà, possibilità, irrealtà" },
+  { chiave: "cond-comp",   cat: "grammatica", gruppo: "costruzioni", titolo: "Condizionale composto: rimpianti e irrealità del passato" },
   { chiave: "alterati",    cat: "grammatica", gruppo: "nome", titolo: "Diminutivi e alterati: -ino, -etto, -one, -accio" },
   { chiave: "pron-comb",   cat: "grammatica", gruppo: "pronomi", titolo: "Pronomi combinati: me lo, glielo, gliene" },
   { chiave: "pron-rel",    cat: "grammatica", gruppo: "pronomi", titolo: "Pronomi relativi: che, cui, il quale, chi" },
   { chiave: "ne-ci",       cat: "grammatica", gruppo: "pronomi", titolo: "I pronomi ne e ci: usi oltre le basi" },
-  { chiave: "gerundio",    cat: "grammatica", gruppo: "verbi", titolo: "Gerundio, stare per, fare causativo" },
-  { chiave: "pronominali", cat: "grammatica", gruppo: "verbi", titolo: "Verbi pronominali: farcela, andarsene, avercela" },
+  { chiave: "gerundio",    cat: "grammatica", gruppo: "costruzioni", titolo: "Gerundio, stare per, fare causativo" },
+  { chiave: "pronominali", cat: "grammatica", gruppo: "costruzioni", titolo: "Verbi pronominali: farcela, andarsene, avercela" },
   { chiave: "passiva",     cat: "grammatica", gruppo: "frase", titolo: "Passivo e si impersonale" },
   { chiave: "disc-ind",    cat: "grammatica", gruppo: "frase", titolo: "Discorso indiretto: i cambi di tempi, modi e pronomi" },
   { chiave: "connettivi",  cat: "grammatica", gruppo: "frase", titolo: "Connettori: tuttavia, affinché, di modo che" },
@@ -118,14 +118,17 @@ Q.PERCORSO = [
   { chiave: "pron-diretti", cat: "grammatica", gruppo: "pronomi", titolo: "Pronomi diretti e indiretti: lo, la, gli, le" },
   { chiave: "pron-riflessivi", cat: "grammatica", gruppo: "pronomi", titolo: "I pronomi riflessivi: mi, ti, si, ci, vi" },
   { chiave: "pron-possessivi", cat: "grammatica", gruppo: "pronomi", titolo: "Pronomi possessivi e dimostrativi: il mio, questo" },
-  { chiave: "subordinate", cat: "grammatica", gruppo: "frase", titolo: "Le subordinate: causali, finali, temporali" }
+  { chiave: "subordinate", cat: "grammatica", gruppo: "frase", titolo: "Le subordinate: causali, finali, temporali" },
+  { chiave: "modali", cat: "grammatica", gruppo: "costruzioni", titolo: "I verbi modali: potere, volere, dovere" },
+  { chiave: "imperativo", cat: "grammatica", gruppo: "costruzioni", titolo: "L'imperativo: dai, vada, andiamo" }
 ];
 
 /* I gruppi di ogni categoria: partizionano gli argomenti e si
    aprono come capitoli del libro. */
 Q.GRUPPI = {
   grammatica: [
-    { id: "verbi",   titolo: "Verbi e tempi" },
+    { id: "verbi",   titolo: "Tempi e modi" },
+    { id: "costruzioni", titolo: "Ipotesi e costruzioni" },
     { id: "nome",    titolo: "Il sostantivo e le parole che lo accompagnano" },
     { id: "pronomi", titolo: "Pronomi e particelle" },
     { id: "frase",   titolo: "Frase e discorso" }

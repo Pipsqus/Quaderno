@@ -85,7 +85,22 @@ Q.i = function (testo) {
   }
   return pezzi.join("");
 };
-Q.toccaLessico = function (el) { el.classList.toggle("aperto"); };
+/* Il popup del lessico si tiene dentro la finestra: se la parola è
+   troppo a destra, si sposta a sinistra quel tanto che basta. */
+Q.lessicoDentro = function (el) {
+  if (!el || !el.getBoundingClientRect || typeof window === "undefined") return;
+  var r = el.getBoundingClientRect();
+  var largo = Math.min(340, window.innerWidth - 24);
+  var x = Math.min(0, window.innerWidth - 12 - largo - r.left);
+  if (el.style && el.style.setProperty) el.style.setProperty("--lessico-x", x + "px");
+};
+
+Q.toccaLessico = function (el) { Q.lessicoDentro(el); el.classList.toggle("aperto"); };
+
+document.addEventListener("mouseover", function (e) {
+  var el = e.target && e.target.closest ? e.target.closest(".lessico") : null;
+  if (el) Q.lessicoDentro(el);
+});
 /* Cliccare fuori dal popup del lessico lo chiude: sulla parola lo
    apre o lo chiude lei, altrove si richiude da sé. */
 document.addEventListener("click", function (e) {
@@ -295,6 +310,8 @@ Q.vai = function (v) {
   /* Ripasso di nuovo mentre una sessione è in corso: torna alla
      scelta, come "← Indietro". */
   if (v === Q.vista && v === "ripasso" && Q._sess) { Q.annulla(); return; }
+  /* Percorso riparte sempre dall'indice del libro. */
+  if (v === "percorso") { Q.ui().gruppo = ""; Q.ui().aperta = ""; Q.uiSalva(); }
   Q.menuOffen = false; Q.vista = v; Q.ui().vista = v; Q.uiSalva(); Q.render(); window.scrollTo(0, 0);
 };
 
