@@ -686,7 +686,7 @@ body.drag-over::after {
 
 .libro .gruppo-voce {
   display: grid; grid-template-columns: 34px 1fr auto auto; align-items: center; gap: 10px;
-  width: 100%; padding: 5px 4px; background: none; border: none;
+  width: 100%; padding: 3px 2px; background: none; border: none;
   border-bottom: 1px dotted var(--line);
   color: var(--ink); font-family: inherit; text-align: left; cursor: pointer;
 }
@@ -694,32 +694,33 @@ body.drag-over::after {
 .libro .gruppo-voce:hover { color: var(--accent); }
 .libro .gruppo-num { font-size: 13.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .libro .gruppo-testo { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-.libro .gruppo-testo b { font-family: var(--schrift-h, Georgia, serif); font-size: 18px; font-weight: 600; }
-.libro .gruppo-esempi { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.libro .gruppo-testo b { font-family: var(--schrift-h, Georgia, serif); font-size: 16px; font-weight: 600; }
+.libro .gruppo-esempi { font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .libro .gruppo-n { font-size: 13.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .libro .gruppo-fre { color: var(--muted); }
 
 /* una voce dell'indice dei argomenti */
 .libro .roadmap-item {
   display: grid; grid-template-columns: 1fr auto; align-items: start;
+  padding: 0; gap: 0;
   border-bottom: 1px dotted rgba(128, 128, 128, .22);
 }
 .libro .voce-apri {
-  display: grid; grid-template-columns: 54px 1fr; align-items: start; gap: 8px;
-  width: 100%; padding: 6px 2px; background: none; border: none;
+  display: grid; grid-template-columns: 38px 1fr; align-items: center; gap: 6px;
+  width: 100%; padding: 0 2px; min-height: 24px; background: none; border: none;
   color: var(--ink); font-family: inherit; text-align: left; cursor: pointer;
 }
-.libro .voce-numero { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.libro .voce-numero { display: flex; flex-direction: column; align-items: center; gap: 1px; }
 .libro .voce-apri:hover .voce-titolo { color: var(--accent); }
 .libro .num {
   font-family: inherit; font-size: 14px; font-weight: 600;
   font-variant-numeric: tabular-nums; color: var(--muted); cursor: inherit;
 }
-.libro .voce-titolo { font-weight: 600; font-size: 16.5px; }
+.libro .voce-titolo { font-weight: 600; font-size: 16px; }
 .libro .voce-meta { display: none; }
 .libro .voce-stato {
-  font-size: 10px; text-transform: uppercase; letter-spacing: .04em;
-  color: var(--muted); text-align: center; line-height: 1.1;
+  font-size: 7.5px; text-transform: uppercase; letter-spacing: 0;
+  color: var(--muted); text-align: center; line-height: 1; white-space: nowrap;
 }
 .libro .voce-stato i {
   display: inline-block; width: 6px; height: 6px; border-radius: 50%;
@@ -729,22 +730,22 @@ body.drag-over::after {
 .libro .voce-stato.corso { color: var(--accent); }
 .libro .voce-copia {
   display: inline-flex; align-items: center; justify-content: center;
-  width: 30px; height: 30px; margin: 1px 0 0 6px; padding: 0;
+  width: 22px; height: 22px; margin: 0 0 0 4px; padding: 0;
   background: rgba(128, 128, 128, .06);
   border: 1px solid var(--line); border-radius: 9px;
   color: var(--muted); cursor: pointer; font-family: inherit;
 }
 .libro .voce-copia:hover { color: var(--accent); border-color: var(--accent); background: rgba(212, 175, 106, .08); }
-.libro .voce-copia svg { width: 17px; height: 17px; display: block; }
+.libro .voce-copia svg { width: 13px; height: 13px; display: block; }
 .libro .voce-copia.copiato { width: auto; padding: 0 8px; font-size: 10px; letter-spacing: .04em; color: var(--accent); }
 
 /* La voce del libro porta il suo stato anche nel numero: pieno verde
    quando è fatta, oro quando è in corso, vuoto quando è da fare. */
 .libro .roadmap-item .num {
-  width: 18px; height: 18px; border-radius: 50%;
+  width: 16px; height: 16px; border-radius: 50%;
   display: inline-flex; align-items: center; justify-content: center;
   border: 1px solid var(--line); background: transparent; color: var(--muted);
-  font-size: 10px; flex-shrink: 0;
+  font-size: 9px; flex-shrink: 0;
 }
 
 .libro .roadmap-item.fatto .num { background: var(--verde); border-color: var(--verde); color: #1d241a; }
