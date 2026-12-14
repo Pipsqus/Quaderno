@@ -1428,7 +1428,7 @@ Q.apriLezioneNuovaPagina = function (chiave, ordine) {
     "if(p(inp.value)===p(risposte[i])){inp.dataset.fatto='1';inp.disabled=true;es.textContent=" + JSON.stringify(Q.T("Giusto: «")) + "+risposte[i]+" + JSON.stringify(Q.T("»")) + ";es.className='esito si';" +
     "ok++;document.getElementById('escount').textContent='Risolti '+ok+' su '+tot+(ok===tot?' \u2014 tutti giusti.':'');}" +
     "else{es.textContent=" + JSON.stringify(Q.T("Sbagliato. Riprova.")) + ";es.className='esito no';}}" +
-    "function qt(b){try{var u=new SpeechSynthesisUtterance(b.dataset.p);u.lang='" + voceCodice() + "';speechSynthesis.speak(u);}catch(e){}}" +
+    "function qt(b){try{var t=b.dataset.p;if(" + (voceCodice().indexOf("de") === 0) + ")t=t.replace(/Ä/g,'Ae').replace(/Ö/g,'Oe').replace(/Ü/g,'Ue').replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss');var u=new SpeechSynthesisUtterance(t);u.lang='" + voceCodice() + "';speechSynthesis.speak(u);}catch(e){}}" +
     "</scr" + "ipt>" +
     "</body></html>";
   w.document.write(h);
@@ -1770,11 +1770,23 @@ Q.voceItaliana = function () {
 Q.parla = function (testo) {
   if (typeof window.speechSynthesis === "undefined") return;
   try {
-    /* speech-dispatcher si incastra sui caratteri non ASCII: li si
-       riduce prima di parlare. In italiano gli accenti non cambiano
-       il suono, solo l'accento tonico, che piper indovina dal
-       lessico; «citta» e «piu» escono comunque giusti. */
-    testo = String(testo)
+    /* speech-dispatcher (il modulo generico) consegna il testo a
+       piper come argomento in latino-1: le umlaut UTF-8 arrivano
+       come byte singoli (\udcf6) e piper muore nel fonemizzatore.
+       In tedesco si traslittera nelle digrafi ASCII (ö→oe, ü→ue,
+       ß→ss): passano intatte e la voce tedesca le pronuncia
+       giusto. In italiano gli accenti si riducono come prima:
+       cambiano poco il suono, solo l'accento tonico, che piper
+       indovina dal lessico («citta» e «piu» escono comunque
+       giusti). */
+    testo = String(testo);
+    if (((Q.LINGUA && Q.LINGUA.id) || "it") === "de") {
+      testo = testo
+        .replace(/Ä/g, "Ae").replace(/Ö/g, "Oe").replace(/Ü/g, "Ue")
+        .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue")
+        .replace(/ß/g, "ss").replace(/ẞ/g, "Ss");
+    }
+    testo = testo
       .replace(/[àáâä]/g, "a").replace(/[ÀÁÂÄ]/g, "A")
       .replace(/[èéêë]/g, "e").replace(/[ÈÉÊË]/g, "E")
       .replace(/[ìíîï]/g, "i").replace(/[ÌÍÎÏ]/g, "I")

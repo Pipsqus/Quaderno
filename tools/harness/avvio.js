@@ -273,6 +273,15 @@ function proveComuni(id, Q, amb) {
   prova("the tutor block stays within its length budget",
     blocchi.every(function (b) { return b.split(/\s+/).filter(Boolean).length <= 1550; }),
     blocchi.map(function (b) { return b.split(/\s+/).filter(Boolean).length; }).join(", "));
+  prova("speech transliterates German umlauts instead of stripping them",
+    (function () {
+      var catturato = null;
+      var orig = amb.finestra.speechSynthesis.speak;
+      amb.finestra.speechSynthesis.speak = function (u) { catturato = u.text; if (u.onend) u.onend(); };
+      Q.parla(Q.LINGUA.id === "de" ? "Schön für Äpfel und Übung" : "città più");
+      amb.finestra.speechSynthesis.speak = orig;
+      return Q.LINGUA.id === "de" ? catturato === "Schoen fuer Aepfel und Uebung" : catturato === "citta piu";
+    })());
   prova("the tutor block does not recycle from an empty weak-word list",
     blocchi.every(function (b) {
       return !/bring at least five of these words and one grammar point from earlier lessons/.test(b);
