@@ -20,13 +20,6 @@
 
 /* ---------- Lago: acqua ferma al crepuscolo. ---------- */
 
-/* Il punto del titolo è una goccia con i suoi cerchi. */
-header h1::after {
-  content: ""; display: inline-block; width: .28em; height: .28em;
-  margin-left: .10em; vertical-align: .02em;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E %3Cpath d='M12 2.5 C14.6 7 16.4 10 16.4 12.8 A4.4 4.4 0 0 1 7.6 12.8 C7.6 10 9.4 7 12 2.5 Z' fill='%237fb8a8'/%3E %3Cellipse cx='12' cy='19.6' rx='8.4' ry='2.6' fill='none' stroke='%237fb8a8' stroke-width='1' opacity='.45'/%3E %3Cellipse cx='12' cy='19.6' rx='4.6' ry='1.4' fill='none' stroke='%237fb8a8' stroke-width='.8' opacity='.3'/%3E %3C/svg%3E") no-repeat center / contain;
-}
-
 /* Il canneto a sinistra, l'airone a destra, sull'acqua del capo. */
 header {
   position: relative; padding-bottom: 44px;
