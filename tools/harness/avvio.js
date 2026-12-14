@@ -123,9 +123,14 @@ function proveComuni(id, Q, amb) {
     attributi += contaOnclick(html);
     const sporco = (html.match(/undefined|NaN|\[object Object\]/g) || []).slice(0, 3);
     const rotti = onclickRotti(html);
+    const sbilanciati = ["div", "section", "button", "p", "b", "span"].filter(function (tag) {
+      const a = (html.match(new RegExp("<" + tag + "(?=[\\s>])", "g")) || []).length;
+      const c = (html.match(new RegExp("</" + tag + ">", "g")) || []).length;
+      return a !== c;
+    });
     prova("view renders clean: " + vista,
-      !errore && html.length > 0 && !sporco.length && !rotti.length,
-      errore || (sporco.join(", ") + " " + rotti.join(" | ")).trim());
+      !errore && html.length > 0 && !sporco.length && !rotti.length && !sbilanciati.length,
+      errore || (sporco.join(", ") + " " + rotti.join(" | ") + " " + (sbilanciati.length ? "unbalanced: " + sbilanciati.join(", ") : "")).trim());
   });
   prova("inline handlers were really checked", attributi > 10, attributi + " handlers");
 

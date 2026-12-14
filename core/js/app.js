@@ -1126,7 +1126,7 @@ Q.paginaIndice = function (cat, argomenti, gruppi) {
   } else {
     h += argomenti.map(function (r, i) { return Q.voceIndice(r, i); }).join("");
   }
-  return h + "</div></div>";
+  return h + "</div>";
 };
 
 Q.paginaCapitolo = function (cat, scelta) {
