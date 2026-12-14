@@ -235,6 +235,13 @@ function proveComuni(id, Q, amb) {
     pos.tasto > pos.chip[4] && pos.tasto < pos.chip[5]);
   Q.toggleVerbi();
   prova("closing it brings back five", Q._verbiAperti === false && contaChip() === 5);
+  Q._verbiAperti = false;
+  Q._verboScelto = Q.verbiOrdinati()[7].inf;
+  const uscito = Q.verbiVisibili().map(function (x) { return x.inf; });
+  prova("a matched verb comes out of the menu alone",
+    uscito.length === 6 && uscito[5] === Q._verboScelto &&
+    uscito.slice(0, 5).join() === Q.VERBI.slice(0, 5).map(function (x) { return x.inf; }).join());
+  Q._verboScelto = "";
 }
 
 module.exports = { avviaQuaderno, proveComuni, onclickRotti, decodifica };

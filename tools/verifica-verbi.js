@@ -161,11 +161,11 @@ Object.keys(QUADERNI).forEach(function (id) {
   const campo = amb.documento.createElement("input");
   campo.id = "verbo-nuovo";
   campo.value = noto.inf;
-  Q._verbiAperti = false;
-  Q._verbo = null;
+  Q._verbiAperti = false; Q._verboScelto = ""; Q._verbo = null;
   Q.coniugaCustom();
-  prova("a known verb typed in the conjugator selects itself",
-    Q._verbo === noto.inf && Q._verbiAperti === true, Q._verbo + " / elenco " + Q._verbiAperti);
+  prova("a known verb typed in the conjugator comes out alone",
+    Q._verbo === noto.inf && Q._verboScelto === noto.inf && Q._verbiAperti === false,
+    Q._verbo + " / scelto " + Q._verboScelto + " / elenco " + Q._verbiAperti);
 });
 
 riepilogo("verifica-verbi");

@@ -474,7 +474,7 @@ Q.coniugaCustom = function () {
     var noto = null;
     Q.VERBI.forEach(function (x) { if (x.inf === p.inf || x.inf === p.base) noto = x; });
     Q._verboCustom = "";
-    if (noto) { Q._verbo = noto.inf; Q._verbiAperti = true; }
+    if (noto) { Q._verbo = noto.inf; Q._verboScelto = noto.inf; Q._verbiAperti = false; }
     else { Q._verboCustom = p.inf; Q._verbo = p.inf; }
   }
   Q.render();

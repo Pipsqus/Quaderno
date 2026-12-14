@@ -232,12 +232,15 @@ details summary { cursor: pointer; font-weight: 600; font-size: 15px; }
 
 .lessico::after {
   content: attr(data-significato);
-  position: absolute; left: var(--lessico-x, 0); top: calc(100% + 6px);
+  position: absolute; left: 0; top: calc(100% + 6px);
   background: var(--bg-soft); color: var(--ink); border: 1px solid var(--accent);
   border-radius: 13px; padding: 10px 14px; font-size: 14.5px; line-height: 1.6;
-  width: max-content; min-width: min(240px, calc(100vw - 32px)); max-width: min(340px, calc(100vw - 32px)); z-index: 30; display: none; text-align: left;
+  width: max-content; min-width: min(240px, var(--lessico-largo, 240px)); max-width: var(--lessico-largo, min(340px, calc(100vw - 32px))); z-index: 30; display: none; text-align: left;
   box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
 }
+
+/* Parola troppo a destra: il popup si apre verso sinistra. */
+.lessico.destra::after { left: auto; right: 0; }
 
 .lessico:hover::after, .lessico.aperto::after { display: block; }
 
@@ -534,7 +537,7 @@ body.drag-over::after {
 
 .libro .pagina {
   position: relative;
-  height: clamp(540px, 80vh, 860px);
+  height: clamp(480px, 72vh, 760px);
   overflow-y: auto;
   padding: 22px 28px 18px;
   scrollbar-width: thin;

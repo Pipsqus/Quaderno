@@ -90,11 +90,15 @@ Q.i = function (testo) {
 Q.lessicoDentro = function (el) {
   if (!el || !el.getBoundingClientRect || typeof window === "undefined") return;
   var r = el.getBoundingClientRect();
-  /* la larghezza vera della finestra, senza la barra di scorrimento */
+  /* la larghezza vera della finestra, senza barra di scorrimento:
+     regge anche lo zoom e il telefono */
   var vw = (document.documentElement && document.documentElement.clientWidth) || window.innerWidth;
-  var largo = Math.min(340, vw - 32);
-  var x = Math.min(0, vw - 16 - largo - r.left);
-  if (el.style && el.style.setProperty) el.style.setProperty("--lessico-x", x + "px");
+  var aDestra = vw - 12 - r.left;
+  var aSinistra = r.right - 12;
+  var versoDestra = !(aDestra < 260 && aSinistra > aDestra);
+  var largo = Math.max(180, Math.min(340, versoDestra ? aDestra : aSinistra));
+  if (el.classList) el.classList.toggle("destra", !versoDestra);
+  if (el.style && el.style.setProperty) el.style.setProperty("--lessico-largo", largo + "px");
 };
 
 Q.toccaLessico = function (el) { Q.lessicoDentro(el); el.classList.toggle("aperto"); };
@@ -1091,7 +1095,11 @@ Q.giraPagina = function (cambia) {
   Array.prototype.forEach.call(strato.querySelectorAll("button, a, input, textarea, select, [tabindex]"), function (el) {
     el.setAttribute("tabindex", "-1");
   });
-  document.body.appendChild(strato);
+  /* Dentro il libro, non nel body: così il foglio che gira porta
+     addosso le stesse regole della pagina (altrimenti i bottoni
+     tornano bianchi). */
+  var libro = document.querySelector(".libro") || document.body;
+  libro.appendChild(strato);
   /* stessa posizione di scorrimento che aveva la pagina vera */
   if (fronte) fronte.scrollTop = pagina.scrollTop;
   Q._stratoGiro = strato;
@@ -2964,6 +2972,8 @@ Q.scopriCard = function (parole, fallback) {
    rado. I primi cinque restano in ordine (sono quelli che si
    cercano davvero), gli altri vanno in alfabeto. */
 Q._verbiAperti = false;
+/* L'ultimo verbo riconosciuto dal coniugatore: esce dal menu da solo. */
+Q._verboScelto = "";
 Q.verbiOrdinati = function () {
   var lingua = (Q.LINGUA && Q.LINGUA.id) || "it";
   var testa = Q.VERBI.slice(0, 5);
@@ -2974,7 +2984,17 @@ Q.verbiOrdinati = function () {
 };
 Q.toggleVerbi = function () {
   Q._verbiAperti = !Q._verbiAperti;
+  Q._verboScelto = "";
   Q.render();
+};
+/* Quel che si vede nell'elenco: i primi cinque, poi il verbo trovato
+   da solo, o tutto se il menu è aperto. */
+Q.verbiVisibili = function () {
+  var elenco = Q.verbiOrdinati();
+  var testa = elenco.slice(0, 5);
+  var coda = Q._verbiAperti ? elenco.slice(5)
+    : elenco.slice(5).filter(function (v) { return v.inf === Q._verboScelto; });
+  return testa.concat(coda);
 };
 
 Q.viewVerbi = function () {
@@ -3003,7 +3023,7 @@ Q.viewVerbi = function () {
   };
   var elenco = Q.verbiOrdinati();
   var testa = elenco.slice(0, 5);
-  var coda = elenco.slice(5);
+  var coda = Q.verbiVisibili().slice(5);
   var perJs = function (s) { return String(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'"); };
   var chip = function (x) {
     var irregolare = !x.regolare;
@@ -3014,11 +3034,11 @@ Q.viewVerbi = function () {
      resta in cima all'elenco lungo invece di finire in fondo, così
      si richiude senza cercarlo. */
   var chips = testa.map(chip).join("") +
-    (coda.length ?
+    (elenco.length > 5 ?
       '<button class="verbs-more" aria-expanded="' + Q._verbiAperti + '" onclick="Q.toggleVerbi()">' +
       (Q._verbiAperti ? "▾ " + Q.T("Meno verbi")
-                      : "▸ " + Q.T("Altri verbi") + " (" + coda.length + ")") + "</button>" : "") +
-    (Q._verbiAperti ? coda.map(chip).join("") : "");
+                      : "▸ " + Q.T("Altri verbi") + " (" + (elenco.length - 5) + ")") + "</button>" : "") +
+    coda.map(chip).join("");
   var h = '<div class="card"><h3>' + Q.T("Verbo: ") + Q.esc(cap(v.inf)) +
     '<span class="badge' + (v.regolare ? " grey" : "") + '" style="margin-left:10px">' + (v.regolare ? Q.T("regolare") : Q.T("irregolare")) + "</span></h3>" +
     '<div class="verb-custom">' +
