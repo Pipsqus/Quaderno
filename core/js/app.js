@@ -1039,8 +1039,8 @@ Q.viewPercorso = function () {
   html += '<div class="card">';
   html += Q.LEZIONI.length ? "" : '<p class="hint">' + Q.i(Q.T("Le lezioni aggiunte compariranno nel libro, sotto i loro argomenti.")) + "</p>";
   html += Q.libro(Q.libroNastri(),
-    Q.libroPagina("sin", Q.libroTestatina(Q.T("Quaderno · Percorso")), indice),
-    Q.libroPagina("des", Q.libroTestatina(scelta ? scelta.titolo : cat.titolo), capitolo));
+    Q.libroPagina("sin", "", indice),
+    Q.libroPagina("des", "", capitolo));
   return html + "</div>";
 };
 

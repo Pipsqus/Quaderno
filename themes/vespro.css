@@ -35,12 +35,6 @@ header h1::after {
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E %3Cpath d='M10 0 L11.8 8.2 L20 10 L11.8 11.8 L10 20 L8.2 11.8 L0 10 L8.2 8.2 Z' fill='%23d4af6a'/%3E %3Cpath d='M10 4 L10.9 9.1 L16 10 L10.9 10.9 L10 16 L9.1 10.9 L4 10 L9.1 9.1 Z' fill='%23f0dca6' opacity='.7'/%3E %3Ccircle cx='10' cy='10' r='1.5' fill='%23fff3cf'/%3E %3C/svg%3E") no-repeat center / contain;
 }
 
-/* I tetti e il campanile sotto il titolo. */
-header::after {
-  content: ""; display: block; height: 38px; margin-top: 10px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='38' viewBox='0 0 240 38'%3E %3Cg fill='%231a1420'%3E %3Cpath d='M0 38 V24 H14 V20 L22 12 L30 20 V24 H40 V38 Z'/%3E %3Cpath d='M40 38 V28 H58 V38 Z'/%3E %3Cpath d='M58 38 V26 H62 Q62 12 74 12 Q86 12 86 26 H90 V38 Z'/%3E %3Cpath d='M74 12 V6 M71 8 H77' stroke='%231a1420' stroke-width='1.6'/%3E %3Cpath d='M90 38 V30 H104 V38 Z'/%3E %3Cpath d='M104 38 V16 H120 V38 Z'/%3E %3Cpath d='M102 16 L112 3 L122 16 Z'/%3E %3Cpath d='M150 38 V26 H168 V20 L176 13 L184 20 V26 H196 V38 Z'/%3E %3Cpath d='M196 38 V30 H210 V38 Z'/%3E %3Cpath d='M210 38 V24 H224 V20 L232 12 L240 20 V24 V38 Z'/%3E %3C/g%3E %3Cg fill='%23d4af6a' opacity='.55'%3E %3Crect x='110' y='22' width='4' height='6' rx='2'/%3E %3Crect x='66' y='28' width='4' height='5' rx='2'/%3E %3Crect x='78' y='28' width='4' height='5' rx='2'/%3E %3Crect x='160' y='30' width='3.5' height='4.5' rx='1.7'/%3E %3Crect x='171' y='30' width='3.5' height='4.5' rx='1.7'/%3E %3Crect x='218' y='28' width='3.5' height='4.5' rx='1.7'/%3E %3C/g%3E %3C/svg%3E") repeat-x left bottom / 240px 38px;
-}
-
 /* Le stelle: pochi punti fermi. */
 body {
   background-image:
@@ -76,4 +70,25 @@ body::before {
   background-size: 8px 8px;
   background-position: 0 0, 100% 0, 0 100%, 100% 100%;
   background-repeat: no-repeat;
+}
+
+/* La campana appesa al capo: oscilla piano. */
+header { position: relative; }
+
+header::before {
+  content: ""; position: absolute; left: 22px; top: 0; width: 28px; height: 40px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='40' viewBox='0 0 28 40'%3E %3Cpath d='M14 0 V6' stroke='%23d4af6a' stroke-width='1' opacity='.7'/%3E %3Cpath d='M9 8 Q14 5 19 8' fill='none' stroke='%23d4af6a' stroke-width='1.2'/%3E %3Cpath d='M14 7 C10 7 8 10 8 14 C8 18 6.5 21 4.5 23 L23.5 23 C21.5 21 20 18 20 14 C20 10 18 7 14 7 Z' fill='%23d4af6a'/%3E %3Cpath d='M4.5 23 Q14 27 23.5 23' fill='none' stroke='%23b8912a' stroke-width='1.6'/%3E %3Ccircle cx='14' cy='26.5' r='2.2' fill='%23b8912a'/%3E %3Cpath d='M10 10 C11 13 11 17 10 21' stroke='%23f0dca6' stroke-width='1' opacity='.6' fill='none'/%3E %3C/svg%3E") no-repeat center top / contain;
+  transform-origin: 14px 0;
+  filter: drop-shadow(0 0 6px rgba(212, 175, 106, .22));
+  animation: q-campana 6.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes q-campana {
+  0%, 100% { transform: rotate(-3.5deg); }
+  50%      { transform: rotate(3.5deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  header::before { animation: none; }
 }

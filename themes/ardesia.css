@@ -27,15 +27,6 @@ header h1 {
   text-shadow: 0 0 2px rgba(226, 230, 236, .25), 0 1px 0 rgba(0, 0, 0, .35);
 }
 
-/* Il vassoio di legno sotto il capo. */
-header { position: relative; border-bottom: none; }
-
-header::after {
-  content: ""; display: block; height: 9px; margin-top: 10px; border-radius: 2px;
-  background: linear-gradient(180deg, #6b4f33, #4a3624 70%, #38281a);
-  box-shadow: 0 2px 5px rgba(0, 0, 0, .35);
-}
-
 /* La lavagna: grana fine e cancellature. */
 body {
   background-image:
