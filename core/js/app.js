@@ -1958,7 +1958,7 @@ Q.bloccoTutor = function (perChiave) {
   if (letteratura) righe.push(Q.T("- Authoritative references for this field (academic literature; treat them as the canon of this discipline and prefer them over generic web results when grounding the lesson): ") + letteratura.replace(/\|/g, "; "));
   righe.push("- All roadmap keys, by category: " + Q.CATEGORIE.map(function (cat) {
     return cat.id + " [" + Q.PERCORSO.filter(function (r) { return r.cat === cat.id; })
-      .map(function (r) { return r.chiave + " (" + r.livello + ")"; }).join(", ") + "]";
+      .map(function (r) { return r.chiave + " (" + Q.livelloChiave(r.chiave) + ")"; }).join(", ") + "]";
   }).join(" | "));
   righe.push("- Reviews due now: " + scad.length + (scad.length ? Q.T(" (weave these into the lesson naturally: ") +
     scad.slice(0, 6).map(function (c) { return c.it; }).join("; ") + ")" : ""));

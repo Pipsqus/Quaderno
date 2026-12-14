@@ -116,8 +116,9 @@ Q.lezioneToJS = function (l) {
 
 /* The strict inverse: a file counts as a lesson file only if it is
    exactly one or more capsule pushes and nothing else. Anything
-   different — a stray comment, an extra statement, any expression —
-   rejects the whole file. Never repaired, never partially kept. */
+   different — a stray comment, an extra statement, any expression,
+   one capsule with broken JSON inside — rejects the whole file.
+   Never repaired, never partially kept. */
 Q.estraiLezioni = function (testo) {
   var t = String(testo || "");
   if (!/^\s*(?:window\.LEZIONI\.push\("(?:[^"\\]|\\.)*"\);\s*)+$/.test(t)) return [];
@@ -125,8 +126,9 @@ Q.estraiLezioni = function (testo) {
   while ((m = re.exec(t))) {
     try {
       var l = JSON.parse(JSON.parse(m[0].slice("window.LEZIONI.push(".length, -2)));
-      if (Q.lezioneValida(l)) out.push(l);
-    } catch (e) { /* capsula rotta: la si butta */ }
+      if (!Q.lezioneValida(l)) return [];
+      out.push(l);
+    } catch (e) { return []; }
   }
   return out;
 };

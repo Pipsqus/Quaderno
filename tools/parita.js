@@ -36,7 +36,13 @@ var tutti = [].concat(
 console.log("Sintassi (" + tutti.length + " file JS):");
 tutti.forEach(function (f) {
   try {
-    cp.execSync("node --check " + JSON.stringify(f), { stdio: "pipe" });
+    /* Una funzione Cloudflare è un modulo (export/import): node --check
+       la leggerebbe come CommonJS e si lamenterebbe. Da stdin, con
+       --input-type=module, il controllo è quello giusto. */
+    var codice = fs.readFileSync(f, "utf8");
+    var modulo = /^\s*(?:import|export)\s/m.test(codice);
+    if (modulo) cp.execSync("node --input-type=module --check", { stdio: "pipe", input: codice });
+    else cp.execSync("node --check " + JSON.stringify(f), { stdio: "pipe" });
     ok(true, path.relative(RADICE, f));
   } catch (e) {
     ok(false, path.relative(RADICE, f) + ": " + String(e.stderr).split("\n")[0]);

@@ -131,9 +131,10 @@ Q.caricaScript = function (src, ok, err) {
   setTimeout(unaVolta(err), 5000);
 };
 
-/* Lezioni valide: almeno un titolo e un contenuto qualunque. */
+/* Lezioni valide: almeno un titolo e un contenuto vero. */
 Q.lezioneValida = function (l) {
-  return l && l.titolo && (l.vocabolario || l.grammatica || l.esercizi);
+  return !!(l && l.titolo &&
+    ((l.vocabolario || []).length || (l.grammatica || []).length || (l.esercizi || []).length));
 };
 
 /* La lista completa: le file della cartella lezioni/ più le lezioni
@@ -364,16 +365,43 @@ Q.importaBackup = function (testo, errCb) {
   try {
     var s = JSON.parse(testo);
     if (!s || typeof s !== "object" || Array.isArray(s) || !("carte" in s)) throw new Error("bad");
+    s = Q.migra(s);
+    if (!Q.statoValido(s)) { if (errCb) errCb(); return false; }
     Object.keys(s.lezioniAdottate || {}).forEach(function (id) {
       Q.lezionePura(s.lezioniAdottate[id]).forEach(function (p) {
         problemi.push((frasi().traVirgolette || function (s2) { return "«" + s2 + "»"; })(id) + ": " + p);
       });
     });
     if (problemi.length) { if (errCb) errCb(problemi); return false; }
-    Q.stato = Q.migra(s);
+    Q.stato = s;
     Q.salvaStato();
     return true;
   } catch (e) { if (errCb) errCb(); return false; }
+};
+
+/* Una riserva entra solo se ha la forma che l'app sa leggere: i campi
+   noti, i tipi giusti, niente di ignoto. Come per le lezioni: o è tua
+   o non entra. I campi aggiunti a mano dai tempi (audio, quotaFatto,
+   weihnachtenEinladung) sono noti anche loro. */
+Q.statoValido = function (s) {
+  var oggetto = function (v) { return !!v && typeof v === "object" && !Array.isArray(v); };
+  if (!oggetto(s)) return false;
+  var noti = ["lezioniViste", "carte", "tentativi", "serie", "lezioniAdottate", "nascosti",
+              "esercizi", "notifiche", "lezioniDaBackup", "audio", "quotaFatto", "weihnachtenEinladung"];
+  if (Object.keys(s).some(function (k) { return noti.indexOf(k) === -1; })) return false;
+  if (!oggetto(s.lezioniViste) || !oggetto(s.carte) || !oggetto(s.serie) ||
+      !oggetto(s.lezioniAdottate) || !oggetto(s.nascosti) || !oggetto(s.esercizi)) return false;
+  if (!Array.isArray(s.tentativi) || !Array.isArray(s.notifiche)) return false;
+  if (typeof s.lezioniDaBackup !== "number") return false;
+  if (!oggetto(s.nascosti.lezioni) || !oggetto(s.nascosti.esercizi) || !oggetto(s.nascosti.carte)) return false;
+  if (s.audio !== undefined && !oggetto(s.audio)) return false;
+  if (s.quotaFatto !== undefined && !oggetto(s.quotaFatto)) return false;
+  if (s.weihnachtenEinladung !== undefined && typeof s.weihnachtenEinladung !== "number") return false;
+  if (s.serie.ultimo !== undefined && s.serie.ultimo !== null && typeof s.serie.ultimo !== "string") return false;
+  if (s.serie.conteggio !== undefined && typeof s.serie.conteggio !== "number") return false;
+  if (Object.keys(s.carte).some(function (k) { return !oggetto(s.carte[k]); })) return false;
+  if (Object.keys(s.esercizi).some(function (k) { return !oggetto(s.esercizi[k]); })) return false;
+  return true;
 };
 
 /* Una lezione ammessa in una riserva: solo i campi noti, con le

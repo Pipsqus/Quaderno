@@ -1,0 +1,157 @@
+/* ============================================================
+   Quaderno harness: the verbs grid.
+   The engine draws one flat list of tiles per verb, in a 4-column
+   grid: Indicative in the first two columns, Conjunctive beside
+   it, the indefinite forms on a new line (aCapo). These checks
+   lock that order and the shape of every tile for every verb.
+   ============================================================ */
+"use strict";
+
+const { creaAmbiente, sezione, prova, riepilogo } = require("./harness/ambiente");
+
+const QUADERNI = {
+  it: {
+    verbo: "essere",
+    presente: ["sono", "sei", "è", "siamo", "siete", "sono"],
+    persone: ["io", "tu", "lui/lei", "noi", "voi", "loro"],
+    indicativo: "Indicativo",
+    congiuntivo: "Congiuntivo",
+    imperativo: ["Imperativo", "Presente"],
+    ordine: [
+      "Indicativo|Presente", "Indicativo|Passato prossimo", "Congiuntivo|Presente", "Congiuntivo|Passato",
+      "Indicativo|Imperfetto", "Indicativo|Trapassato prossimo", "Congiuntivo|Imperfetto", "Congiuntivo|Trapassato",
+      "Indicativo|Passato remoto", "Indicativo|Trapassato remoto", "Condizionale|Presente", "Condizionale|Composto",
+      "Indicativo|Futuro semplice", "Indicativo|Futuro anteriore", "Imperativo|Presente",
+      "|Infinito", "|Participio", "|Gerundio"
+    ]
+  },
+  de: {
+    verbo: "sein",
+    presente: ["bin", "bist", "ist", "sind", "seid", "sind"],
+    persone: ["ich", "du", "er/sie/es", "wir", "ihr", "sie/Sie"],
+    indicativo: "Indikativ",
+    congiuntivo: "Konjunktiv",
+    imperativo: ["Imperativ", "Gegenwart"],
+    ordine: [
+      "Indikativ|Präsens", "Indikativ|Perfekt", "Konjunktiv|I", "Konjunktiv|I Perfekt",
+      "Indikativ|Präteritum", "Indikativ|Plusquamperfekt", "Konjunktiv|II", "Konjunktiv|II Perfekt",
+      "Indikativ|Futur I", "Indikativ|Futur II", "Imperativ|Gegenwart",
+      "|Infinitiv", "|Partizip"
+    ]
+  }
+};
+
+Object.keys(QUADERNI).forEach(function (id) {
+  const atteso = QUADERNI[id];
+  sezione("verbs: " + id);
+
+  const amb = creaAmbiente({});
+  amb.eseguiRel("notebooks/" + id + "/app/js/lingua.js");
+  amb.eseguiRel("notebooks/" + id + "/app/js/verbi.js");
+  const Q = amb.Q;
+
+  prova("verb list is not empty", Array.isArray(Q.VERBI) && Q.VERBI.length > 0,
+    (Q.VERBI || []).length + " verbs");
+  prova("verbiGriglia is a function", typeof Q.verbiGriglia === "function");
+  prova("verbiPersone matches the language",
+    JSON.stringify(Q.verbiPersone()) === JSON.stringify(atteso.persone));
+
+  const visti = {};
+  const doppioni = Q.VERBI.filter(function (v) {
+    if (visti[v.inf]) return true;
+    visti[v.inf] = true;
+    return false;
+  }).map(function (v) { return v.inf; });
+  prova("no duplicate infinitives", doppioni.length === 0, doppioni.join(", "));
+
+  const incompleti = Q.VERBI.filter(function (v) {
+    return !(typeof v.inf === "string" && v.inf && v.t && typeof v.pp === "string" && v.pp &&
+      (v.regolare === undefined || typeof v.regolare === "boolean"));
+  }).map(function (v) { return v.inf; });
+  prova("every verb carries inf, t, pp and an optional regolare flag",
+    incompleti.length === 0, incompleti.slice(0, 6).join(", "));
+
+  const problemi = {
+    forma: [],
+    incompleta: [],
+    troppeForme: [],
+    aCapo: [],
+    doppioTitolo: [],
+    imperativo: []
+  };
+  const griglie = new Map();
+
+  Q.VERBI.forEach(function (v) {
+    let C = null;
+    try { C = Q.composti(v); } catch (e) { problemi.incompleta.push(v.inf + ": composti ha lanciato"); return; }
+    let griglia = null;
+    try { griglia = Q.verbiGriglia(v, C); } catch (e) { problemi.incompleta.push(v.inf + ": griglia ha lanciato"); return; }
+    griglie.set(v.inf, griglia);
+    if (!Array.isArray(griglia) || !griglia.length) { problemi.incompleta.push(v.inf + ": griglia vuota"); return; }
+
+    const persone = Q.verbiPersone();
+    let capi = 0;
+    let vistoCapo = false;
+    const coppie = {};
+    griglia.forEach(function (b) {
+      if (b.nota) {
+        if (b.modo || b.titolo || b.forme) problemi.incompleta.push(v.inf + ": nota sporca");
+        return;
+      }
+      if (typeof b.modo !== "string" || typeof b.titolo !== "string" || !b.titolo || !Array.isArray(b.forme)) {
+        problemi.incompleta.push(v.inf + ": tessera senza modo/titolo/forme");
+        return;
+      }
+      const ps = b.persone || persone;
+      if (b.forme.length > ps.length) problemi.troppeForme.push(v.inf + "/" + b.titolo);
+      b.forme.forEach(function (f) {
+        if (typeof f !== "string" || !f.trim() || /undefined|NaN|null/.test(f)) {
+          problemi.forma.push(v.inf + "/" + b.titolo + ": " + f);
+        }
+      });
+      if (b.aCapo) { capi++; vistoCapo = true; }
+      if (vistoCapo && b.modo) problemi.aCapo.push(v.inf + "/" + b.titolo + ": form after aCapo with a mode");
+      const chiave = b.modo + "|" + b.titolo;
+      if (coppie[chiave]) problemi.doppioTitolo.push(v.inf + ": " + chiave);
+      coppie[chiave] = true;
+    });
+    if (capi > 1) problemi.aCapo.push(v.inf + ": " + capi + " aCapo");
+
+    if (v.t.impr) {
+      const c = griglia.filter(function (b) { return b.modo === atteso.imperativo[0] && b.titolo === atteso.imperativo[1]; });
+      if (!c.length) problemi.imperativo.push(v.inf + ": manca " + atteso.imperativo.join(" "));
+    } else {
+      const c = griglia.filter(function (b) { return b.nota; });
+      if (!c.length) problemi.imperativo.push(v.inf + ": senza imperativo ma senza nota");
+    }
+  });
+
+  function elenco(arr) { return arr.slice(0, 4).join("; ") + (arr.length > 4 ? " …" : ""); }
+  prova("every verb conjugates into a grid", problemi.incompleta.length === 0, elenco(problemi.incompleta));
+  prova("every form is a clean string", problemi.forma.length === 0, elenco(problemi.forma));
+  prova("no tile has more forms than people", problemi.troppeForme.length === 0, elenco(problemi.troppeForme));
+  prova("aCapo opens the indefinite tail (at most once, no modes after)",
+    problemi.aCapo.length === 0, elenco(problemi.aCapo));
+  prova("no repeated mode|title inside a grid", problemi.doppioTitolo.length === 0, elenco(problemi.doppioTitolo));
+  prova("every verb has its Imperativ tile or an explicit note",
+    problemi.imperativo.length === 0, elenco(problemi.imperativo));
+
+  /* The user-dictated order: lock the first verb's whole sequence. */
+  const prima = griglie.get(atteso.verbo);
+  prova("golden order for the first verb (" + atteso.verbo + ")",
+    !!prima && JSON.stringify(prima.map(function (b) { return (b.modo || "") + "|" + (b.titolo || ""); })) === JSON.stringify(atteso.ordine),
+    prima ? prima.map(function (b) { return (b.modo || "") + "|" + (b.titolo || ""); }).join(", ") : "missing");
+
+  /* Row one: two Indicative columns, then two Conjunctive columns. */
+  const riga = prima ? prima.slice(0, 4).map(function (b) { return b.modo; }) : [];
+  prova("first row is Ind, Ind, Cong, Cong",
+    JSON.stringify(riga) === JSON.stringify([atteso.indicativo, atteso.indicativo, atteso.congiuntivo, atteso.congiuntivo]),
+    riga.join(", "));
+
+  const v = Q.VERBI.filter(function (x) { return x.inf === atteso.verbo; })[0];
+  prova("known conjugation: " + atteso.verbo + " present",
+    !!v && JSON.stringify(v.t.pres) === JSON.stringify(atteso.presente),
+    v ? v.t.pres.join(", ") : "missing");
+});
+
+riepilogo("verifica-verbi");
