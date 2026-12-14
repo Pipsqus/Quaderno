@@ -157,6 +157,16 @@ Q.assorbiLezioni = function () {
   Q.LEZIONI = cartella.concat(Object.keys(adottate).map(function (k) { return adottate[k]; }).filter(Q.lezioneValida));
 };
 
+/* Impronta del contenuto di una lezione: stesso titolo ma contenuto
+   diverso è una lezione diversa, non un aggiornamento. */
+function improntaLezione(l) {
+  var s = JSON.stringify({ titolo: l.titolo || "", argomento: l.argomento || "",
+    vocabolario: l.vocabolario || [], grammatica: l.grammatica || [], esercizi: l.esercizi || [] });
+  var h = 5381;
+  for (var i = 0; i < s.length; i++) h = (((h << 5) + h) + s.charCodeAt(i)) >>> 0;
+  return h.toString(36);
+}
+
 /* Adotta un testo trascinato dentro la finestra: un file capsula
    generato dall'app, o un blocco lezione del tutore
    ([LESSON]…[/EXERCISE]). I file .js scritti a mano non si
@@ -192,6 +202,15 @@ Q.adottaTesto = function (testo, errCb) {
   if (!Q.stato.lezioniAdottate) Q.stato.lezioniAdottate = {};
   lez.forEach(function (l) {
     var id = l.id || Q.slug(l.titolo);
+    /* Stesso id ma contenuto diverso: lezione nuova, non un
+       aggiornamento — riceve un id con l'argomento (e un numero
+       se serve), così non cancella la lezione precedente. */
+    var vecchia = Q.stato.lezioniAdottate[id];
+    if (vecchia && improntaLezione(vecchia) !== improntaLezione(l)) {
+      var base = id + "-" + Q.slug(l.argomento || "lezione"), nn = 2;
+      id = base;
+      while (Q.stato.lezioniAdottate[id] && improntaLezione(Q.stato.lezioniAdottate[id]) !== improntaLezione(l)) id = base + "-" + (nn++);
+    }
     l.id = id;
     l._adottata = true;
     delete l.livello;
@@ -403,6 +422,7 @@ Q.statoValido = function (s) {
   if (!oggetto(s.lezioniViste) || !oggetto(s.carte) || !oggetto(s.serie) ||
       !oggetto(s.lezioniAdottate) || !oggetto(s.nascosti) || !oggetto(s.esercizi)) return false;
   if (!Array.isArray(s.tentativi) || !Array.isArray(s.notifiche)) return false;
+  if (s.notifiche.some(function (n) { return !oggetto(n) || typeof n.t !== "string" || (n.d !== undefined && typeof n.d !== "string"); })) return false;
   if (typeof s.lezioniDaBackup !== "number") return false;
   if (!oggetto(s.nascosti.lezioni) || !oggetto(s.nascosti.esercizi) || !oggetto(s.nascosti.carte)) return false;
   if (s.audio !== undefined && !oggetto(s.audio)) return false;

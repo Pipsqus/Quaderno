@@ -8,8 +8,8 @@
 # I vecchi file dei temi (oggi variabili in /themes/, struttura in core/css)
 /it/app/styles/*   /themes/:splat   301
 /it/app/style.css  /themes/carta.css 301
-/de/app/styles/*   /themes/:splat   301
 /de/app/styles/schriften.css /fonts/schriften.css 301
+/de/app/styles/*   /themes/:splat   301
 # I quaderni abitano in /notebooks/: chi ha in mano /it/ o /de/ arriva lo stesso
 /it/*         /notebooks/it/:splat   301
 /de/*         /notebooks/de/:splat   301

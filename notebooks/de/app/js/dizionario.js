@@ -188,7 +188,6 @@ Q.DIZIONARIO = {
  "Copia non riuscita: seleziona il testo e copia a mano": "Kopieren fehlgeschlagen: markiere den Text und kopiere von Hand",
  "Copia negli appunti": "In die Zwischenablage kopieren",
  "Il carattere di titolo, intestazioni e testo — sopra a tutti i temi. «Tema» lascia decidere al tema.": "Die Schrift von Titel, Überschriften und Text — über allen Themen. „Thema“ lässt das Thema entscheiden.",
- "Tema": "Thema",
  "Titolo": "Titel",
  "Intestazioni": "Überschriften",
  "Testo": "Text",

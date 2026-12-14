@@ -46,18 +46,24 @@ Q.regexLessico = function () {
   }
   return Q._regexLessico;
 };
+Q._lessicoChiave = function (s) {
+  /* Come il confronto delle risposte: in tedesco ä/ae sono una
+     parola, ma ä/a restano due parole diverse. */
+  if (typeof Q.piegaScelta === "function") return Q.piegaScelta(s);
+  return String(s == null ? "" : s).toLowerCase().trim().replace(/\s+/g, " ");
+};
 Q.lessicoMappa = function () {
   if (!Q._lessicoMappa) {
     var m = {};
     Q.lessicoVivo().forEach(function (e) {
-      m[String(e.parola).toLowerCase().replace(/\s+/g, " ")] = e.significato;
+      m[Q._lessicoChiave(e.parola)] = e.significato;
     });
     Q._lessicoMappa = m;
   }
   return Q._lessicoMappa;
 };
 Q.significatoDi = function (parola) {
-  var s = Q.lessicoMappa()[String(parola).toLowerCase().replace(/\s+/g, " ")];
+  var s = Q.lessicoMappa()[Q._lessicoChiave(parola)];
   return s ? Q.esc(s) : "";
 };
 /* Q.i(testo): avvolge le parole del lessico in un testo semplice.
@@ -181,7 +187,10 @@ Q.menUmschalten = function () { Q.menuOffen = !Q.menuOffen; if (Q.render) Q.rend
 
 Q.NIVEAUS = ["A1", "A2", "B1", "B2", "C1", "C2"];
 Q.niveau = function () {
-  try { return localStorage.getItem(chiaveImp()+"-niveau") || "B2"; } catch (e) { return "B2"; }
+  try {
+    var nv = localStorage.getItem(chiaveImp()+"-niveau");
+    return Q.NIVEAUS.indexOf(nv) >= 0 ? nv : "B2";
+  } catch (e) { return "B2"; }
 };
 Q.waehleNiveau = function (nv) {
   try { if (Q.NIVEAUS.indexOf(nv) >= 0) localStorage.setItem(chiaveImp()+"-niveau", nv); } catch (e) {}
@@ -1762,7 +1771,8 @@ Q.parla = function (testo) {
     if ((Q._parlaCoda || 0) < 4) {
       Q._parlaCoda = (Q._parlaCoda || 0) + 1;
       u.onend = u.onerror = function () { Q._parlaCoda = Math.max(0, (Q._parlaCoda || 1) - 1); };
-      speechSynthesis.speak(u);
+      try { speechSynthesis.speak(u); }
+      catch (e2) { Q._parlaCoda = Math.max(0, (Q._parlaCoda || 1) - 1); }
     }
   } catch (e) {}
 };
@@ -1789,8 +1799,9 @@ Q.cercaAudio = function (parola, fatto) {
       if (!/\.(ogg|oga|wav|mp3|flac)$/.test(p.imageinfo[0].url.toLowerCase())) return;
       buoni.push(p.imageinfo[0].url);
     });
+    var prefissoAudio = "/" + ((Q.LINGUA && Q.LINGUA.id) || "it") + "-";
     buoni.sort(function (x, y) {
-      var g = function (u) { return u.toLowerCase().indexOf("/it-") !== -1 ? 0 : 1; };
+      var g = function (u) { return u.toLowerCase().indexOf(prefissoAudio) !== -1 ? 0 : 1; };
       return g(x) - g(y);
     });
     if (buoni.length) { Q.stato.audio[k] = buoni[0]; Q.salvaStato(); }

@@ -166,6 +166,7 @@ export async function onRequestGet(context) {
   ["set-cookie", "content-length", "content-encoding", "transfer-encoding",
    "connection", "keep-alive", "cache-control", "expires", "pragma"].forEach(function (k) { kopf.delete(k); });
   if (weg === "api/wb/snippet") {
+    const kopie = antwort.clone();
     try {
       const daten = JSON.parse(await antwort.text());
       const eintrag = Array.isArray(daten)
@@ -182,7 +183,7 @@ export async function onRequestGet(context) {
       }
       koerper = JSON.stringify(daten);
       kopf.set("Content-Type", "application/json; charset=utf-8");
-    } catch (e) { /* die ursprüngliche Antwort bleibt */ }
+    } catch (e) { koerper = kopie.body; /* der Klon trägt die ursprüngliche Antwort */ }
   }
   kopf.set("Cache-Control", "public, max-age=600");
   kopf.set("Access-Control-Allow-Origin", url.origin);

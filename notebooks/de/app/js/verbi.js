@@ -224,6 +224,8 @@ Q.PREP_VERBI = function () {
       if (v.KI) v.t.KI = v.KI;
       if (v.impr) v.t.impr = v.impr;
       if (v.impr === null) v.t.impr = null;
+      if (v.pp) v.t.pp = v.pp;
+      if (v.pI) v.t.pI = v.pI;
       v.regolare = !v.präs && !v.prät && !v.konj2;
       if (v.rifl) {
         ["pres", "prät", "konj2", "KI"].forEach(function (k) {

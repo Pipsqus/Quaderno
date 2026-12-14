@@ -4,9 +4,9 @@
    lingue si mostra (lingue: ["it"], ["de"], o niente = ovunque).
    I quaderni prendono il loro elenco con Q.temiDi("it"|"de") e
    restano liberi di avere tema predefinito e chiave di memoria
-   propri. I file dei temi stanno in /temi/ alla radice: variabili
+   propri. I file dei temi stanno in /themes/ alla radice: variabili
    e ritocchi del tema, mentre la struttura comune sta in
-   core/css/base-it.css e core/css/base-de.css.
+   core/css/base.css.
    ============================================================ */
 Q.TEMI_TUTTI = [
   /* ---- Italia ---- */
