@@ -127,11 +127,11 @@ Q.PERCORSO = [
    aprono come capitoli del libro. */
 Q.GRUPPI = {
   grammatica: [
-    { id: "verbi",   titolo: "Tempi e modi" },
-    { id: "costruzioni", titolo: "Costruzioni verbali" },
-    { id: "nome",    titolo: "Nome e aggettivi" },
-    { id: "pronomi", titolo: "Pronomi e particelle" },
-    { id: "frase",   titolo: "Frase e discorso" }
+    { id: "verbi",   titolo: "Il verbo" },
+    { id: "costruzioni", titolo: "Verbi e costruzioni" },
+    { id: "nome",    titolo: "Nome e aggettivo" },
+    { id: "pronomi", titolo: "I pronomi" },
+    { id: "frase",   titolo: "La frase e il periodo" }
   ],
   cultura: [
     { id: "storia", titolo: "Storia" },

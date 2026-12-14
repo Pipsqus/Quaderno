@@ -90,8 +90,10 @@ Q.i = function (testo) {
 Q.lessicoDentro = function (el) {
   if (!el || !el.getBoundingClientRect || typeof window === "undefined") return;
   var r = el.getBoundingClientRect();
-  var largo = Math.min(340, window.innerWidth - 24);
-  var x = Math.min(0, window.innerWidth - 12 - largo - r.left);
+  /* la larghezza vera della finestra, senza la barra di scorrimento */
+  var vw = (document.documentElement && document.documentElement.clientWidth) || window.innerWidth;
+  var largo = Math.min(340, vw - 32);
+  var x = Math.min(0, vw - 16 - largo - r.left);
   if (el.style && el.style.setProperty) el.style.setProperty("--lessico-x", x + "px");
 };
 

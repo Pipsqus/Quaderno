@@ -191,14 +191,14 @@ Q.PERCORSO = [
    trägt sein "gruppo"; die anderen bleiben ganz. */
 Q.GRUPPI = {
   grammatik: [
-    { id: "verben",   titolo: "Zeiten und Formen" },
-    { id: "modus", titolo: "Modus und Verbarten" },
-    { id: "nomen",    titolo: "Substantive und Artikel" },
-    { id: "begleiter", titolo: "Adjektive und Präpositionen" },
-    { id: "pronomen", titolo: "Pronomen und Partikeln" },
-    { id: "satz",     titolo: "Satzbau" },
-    { id: "text", titolo: "Text und Stil" },
-    { id: "wortbildung", titolo: "Wortbildung" }
+    { id: "verben",   titolo: "Das Verb" },
+    { id: "modus", titolo: "Modus und Tempus" },
+    { id: "nomen",    titolo: "Das Substantiv" },
+    { id: "begleiter", titolo: "Artikel und Adjektiv" },
+    { id: "pronomen", titolo: "Die Pronomen" },
+    { id: "satz",     titolo: "Der Satz" },
+    { id: "text", titolo: "Der Text" },
+    { id: "wortbildung", titolo: "Die Wortbildung" }
   ],
   kultur: [
     { id: "geschichte", titolo: "Geschichte" },
