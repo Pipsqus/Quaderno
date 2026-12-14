@@ -7,13 +7,13 @@
   --bg-soft: #e9dec2;
   --card: #f8f2e2;
   --ink: #33241a;
-  --muted: #7d6c52;
+  --muted: #6c5d47;
   --line: #d3c193;
   --accent: #7c2430;
   --accent-ink: #f7efdc;
-  --verde: #405c30;
-  --rosso: #8e2f3a;
-  --blu: #4a5a7a;
+  --verde: #4b5230;
+  --rosso: #8b2d38;
+  --blu: #53506d;
   --flag: linear-gradient(90deg, #1a1a1a, #dd0000, #ffce00);
   --font-titel: "UnifrakturMaguntia", "Bookman Old Style", Bookman, Georgia, serif;
 }

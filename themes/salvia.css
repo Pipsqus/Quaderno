@@ -7,28 +7,19 @@
   --bg-soft: #dcdfd0;
   --card: #eff0e5;
   --ink: #33382c;
-  --muted: #6f7464;
+  --muted: #5c6053;
   --line: #c2c4b0;
-  --accent: #6e7f5e;
+  --accent: #566349;
   --accent-ink: #f2f3ea;
-  --verde: #5c7a4f;
-  --rosso: #a8543c;
-  --blu: #5f7a96;
+  --verde: #56704a;
+  --rosso: #99573e;
+  --blu: #576e7f;
   --flag: linear-gradient(90deg, #0d8a46, #f5f2ec, #c8383d);
   --font-titel: "EB Garamond", Georgia, serif;
 }
 
 /* ---------- Salvia: l'orto di casa, sulla tovaglia di lino.
    Nessuna animazione: il ricamo sta fermo. ---------- */
-
-/* L'orlo cucito a mano sotto il capo. */
-header { border-bottom: none; }
-
-header::after {
-  content: ""; display: block; height: 8px; margin-top: 10px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8' viewBox='0 0 14 8'%3E %3Cpath d='M0 4 H14' stroke='%236e7f5e' stroke-width='.6' opacity='.3'/%3E %3Cpath d='M2 1 L8 7 M8 1 L2 7' stroke='%236e7f5e' stroke-width='1' opacity='.55' stroke-linecap='round'/%3E %3C/svg%3E") repeat-x left center / 14px 8px;
-  opacity: .65;
-}
 
 /* Il lino della pagina. */
 body {

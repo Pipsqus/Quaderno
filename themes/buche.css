@@ -7,13 +7,13 @@
   --bg-soft: #d8dfc2;
   --card: #edefdc;
   --ink: #2c2a24;
-  --muted: #75805f;
+  --muted: #575f47;
   --line: #ccd7b2;
   --accent: #9c3b2e;
   --accent-ink: #f8f3e8;
-  --verde: #4e7a34;
-  --rosso: #b04a3a;
-  --blu: #4a6f8a;
+  --verde: #5c6f33;
+  --rosso: #ac4738;
+  --blu: #596679;
   --font-titel: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   --flag: linear-gradient(90deg, #1a1a1a, #dd0000, #ffce00);
 }

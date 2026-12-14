@@ -765,7 +765,7 @@ Q.renderNotifiche = function () {
       corpo += '<div style="display:flex;gap:8px;align-items:flex-start;padding:6px 0;font-size:13.5px;line-height:1.5;color:var(--ink);border-bottom:1px solid var(--line)">' +
         '<span style="flex:1">' +
         Q.T('<b style="display:block;text-align:center;font-size:14.5px;letter-spacing:.02em;margin:2px 0 4px">Tempo di Natale</b>') +
-        Q.T('<span style="display:block;text-align:justify">Dal 10 dicembre al 10 gennaio il tema Natale accende luci, neve e un bosco di abeti. Provalo, se ti va.</span>') +
+        Q.T('<span style="display:block;">Dal 10 dicembre al 10 gennaio il tema Natale accende luci, neve e un bosco di abeti. Provalo, se ti va.</span>') +
         Q.T('<button class="btn ghost" style="font-size:12.5px;padding:4px 12px;margin:6px 0 0" onclick="Q.chiudiNotifiche(); Q.scegliTema(\'weihnachten\')">Provalo</button></span>') +
         Q.T('<button title="Nascondi fino al prossimo Natale" onclick="Q.togliWeihnachtenEinladung()"') +
         ' style="background:none;border:none;color:var(--rosso);cursor:pointer;font-size:15px;line-height:1;padding:5px 7px;margin:-4px -6px 0 0;border-radius:8px">✕</button>' +
@@ -775,7 +775,7 @@ Q.renderNotifiche = function () {
       corpo += '<div style="display:flex;gap:8px;align-items:flex-start;padding:6px 0;font-size:13.5px;line-height:1.5;color:var(--ink);border-bottom:1px solid var(--line)">' +
         '<span style="flex:1">' +
         Q.T('<b style="display:block;text-align:center;font-size:14.5px;letter-spacing:.02em;margin:2px 0 4px">Tempo di Carnevale</b>') +
-        Q.T('<span style="display:block;text-align:justify">Da febbraio a metà marzo il tema Carnevale porta maschere, bandierine e coriandoli. Provalo, se ti va.</span>') +
+        Q.T('<span style="display:block;">Da febbraio a metà marzo il tema Carnevale porta maschere, bandierine e coriandoli. Provalo, se ti va.</span>') +
         Q.T('<button class="btn ghost" style="font-size:12.5px;padding:4px 12px;margin:6px 0 0" onclick="Q.chiudiNotifiche(); Q.scegliTema(\'carnevale\')">Provalo</button></span>') +
         Q.T('<button title="Nascondi fino al prossimo Carnevale" onclick="Q.togliCarnevaleEinladung()"') +
         ' style="background:none;border:none;color:var(--rosso);cursor:pointer;font-size:15px;line-height:1;padding:5px 7px;margin:-4px -6px 0 0;border-radius:8px">✕</button>' +
@@ -1076,7 +1076,7 @@ Q.viewPercorso = function () {
   }
 
   html += '<style>' + Q.libroCSS() + "</style>";
-  html += '<div class="card">';
+  html += '<div class="libro-wrap">';
   html += Q.LEZIONI.length ? "" : '<p class="hint">' + Q.i(Q.T("Le lezioni aggiunte compariranno nel libro, sotto i loro argomenti.")) + "</p>";
   html += Q.libro(Q.libroNastri(),
     Q.libroPagina("sin", "", indice),

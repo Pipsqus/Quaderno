@@ -11,9 +11,9 @@
   --line: #302b4d;
   --accent: #d4b05f;
   --accent-ink: #1a1526;
-  --verde: #86b08f;
-  --rosso: #c47f78;
-  --blu: #8fa3c4;
+  --verde: #94b086;
+  --rosso: #c78874;
+  --blu: #9ba5b2;
   --flag: linear-gradient(90deg, #1a1a1a, #dd0000, #ffce00);
   --font-titel: Optima, "Optima Nova", "Segoe UI", "Avenir Next", sans-serif;
 }
@@ -31,10 +31,7 @@ body::before {
     radial-gradient(1px 1px at 22px 34px, rgba(232,228,240,.9), transparent 1.6px),
     radial-gradient(1px 1px at 108px 92px, rgba(212,176,95,.85), transparent 1.6px),
     radial-gradient(1.4px 1.4px at 188px 42px, rgba(232,228,240,.7), transparent 2.1px),
-    radial-gradient(.8px .8px at 68px 148px, rgba(232,228,240,.55), transparent 1.2px),
-    radial-gradient(1px 1px at 242px 172px, rgba(157,150,186,.75), transparent 1.6px),
-    radial-gradient(1.2px 1.2px at 310px 60px, rgba(212,176,95,.6), transparent 1.8px);
-  background-size: 280px 280px, 340px 340px, 430px 430px, 260px 260px, 380px 380px, 520px 520px;
+  background-size: 280px 280px, 340px 340px, 430px 430px;
   opacity: .45;
 }
 
@@ -49,10 +46,3 @@ body::after {
 
 
 
-.card { position: relative; }
-
-
-.card::after {
-  content: "✦"; position: absolute; top: 8px; right: 14px;
-  color: var(--accent); font-size: 13px; opacity: .5; pointer-events: none;
-}

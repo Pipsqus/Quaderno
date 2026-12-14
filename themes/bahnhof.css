@@ -7,13 +7,13 @@
   --bg-soft: #dde0e4;
   --card: #f6f7f8;
   --ink: #191c20;
-  --muted: #5f6771;
+  --muted: #59616a;
   --line: #b9bfc7;
-  --accent: #c62f2a;
+  --accent: #b52b26;
   --accent-ink: #f6f7f8;
-  --verde: #2e7d4f;
-  --rosso: #c62f2a;
-  --blu: #1d4f8a;
+  --verde: #466e48;
+  --rosso: #c32e29;
+  --blu: #384978;
   --flag: linear-gradient(90deg, #1a1a1a, #dd0000, #ffce00);
   --font-titel: Bahnschrift, "DIN Alternate", "Arial Narrow", Arial, sans-serif;
 }

@@ -6,13 +6,13 @@
   --bg-soft: #ecdfda;
   --card: #fbf6f1;
   --ink: #332b33;
-  --muted: #918388;
+  --muted: #695d62;
   --line: #dccbc8;
-  --accent: #c2556b;
+  --accent: #a63c51;
   --accent-ink: #fbf0f2;
-  --verde: #6d8a5c;
-  --rosso: #b05448;
-  --blu: #5f7a96;
+  --verde: #6e7354;
+  --rosso: #ae504a;
+  --blu: #6a6d87;
   --flag: linear-gradient(90deg, #0d8a46, #f5f2ec, #c8383d);
   --font-titel: "Cormorant", Georgia, serif;
 }

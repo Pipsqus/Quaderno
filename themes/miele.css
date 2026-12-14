@@ -11,9 +11,9 @@
   --line: #4d3f22;
   --accent: #e0a83f;
   --accent-ink: #241a08;
-  --verde: #a3b86a;
-  --rosso: #d07a5e;
-  --blu: #8ba0b8;
+  --verde: #aeb562;
+  --rosso: #d38258;
+  --blu: #9aa1a2;
   --flag: linear-gradient(90deg, #0d8a46, #f5f2ec, #c8383d);
   --font-titel: "Cinzel", Georgia, serif;
 }
@@ -51,7 +51,10 @@ body {
   background-image:
     linear-gradient(115deg, transparent 16%, rgba(224, 168, 63, .05) 34%, rgba(255, 236, 190, .09) 45%, rgba(224, 168, 63, .05) 56%, transparent 74%),
     radial-gradient(520px 340px at 6% -8%, rgba(255, 236, 190, .14), transparent 70%),
-    repeating-linear-gradient(90deg, rgba(224, 168, 63, .025) 0 1px, transparent 1px 9px);
+    radial-gradient(1px 1px at 24px 36px, rgba(255, 246, 222, .05), transparent),
+    radial-gradient(1.4px 1.4px at 96px 70px, rgba(255, 246, 222, .04), transparent),
+    radial-gradient(1px 1px at 58px 118px, rgba(255, 246, 222, .05), transparent);
+  background-size: auto, auto, 170px 170px, 210px 210px, 190px 190px;
   background-attachment: fixed;
 }
 

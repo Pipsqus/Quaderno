@@ -38,6 +38,13 @@ footer { text-align: center; padding: 18px 0 30px; }
 
 .linklike:hover { color: var(--ink); }
 
+/* Il libro non è una scheda dentro un'altra scheda: la pagina gli dà
+   solo il respiro intorno. */
+.libro-wrap { padding: 22px; margin: 0 0 18px; }
+
+/* Una riga di testo non corre mai per tutto lo schermo. */
+.card p, .foglio p, .notice { max-width: 76ch; }
+
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px; margin: 0 0 18px; }
 
 .card h3 { font-family: var(--schrift-h, Georgia, serif); font-size: 24px; margin-bottom: 10px; }
@@ -384,9 +391,9 @@ details summary { cursor: pointer; font-weight: 600; font-size: 15px; }
 
 .cat-ico svg { width: 20px; height: 20px; vertical-align: -4px; margin-right: 9px; color: var(--accent); }
 
-.studio-grid { display: flex; flex-wrap: wrap; gap: 22px; align-items: flex-start; margin-top: 22px; }
+.studio-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 22px; align-items: start; margin-top: 22px; }
 
-.studio-grid .card { flex: 1 1 calc(50% - 22px); min-width: 320px; }
+@media (max-width: 760px) { .studio-grid { grid-template-columns: 1fr; } }
 
 .studio-grid .card h3 { margin-top: 0; }
 

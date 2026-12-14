@@ -7,13 +7,13 @@
   --bg-soft: #e6dbc6;
   --card: #f6f0e3;
   --ink: #3a2c1e;
-  --muted: #857260;
+  --muted: #695a4b;
   --line: #d0bfa0;
   --accent: #6f4a2f;
   --accent-ink: #f6efe2;
-  --verde: #5c6e3c;
-  --rosso: #a34a30;
-  --blu: #54647c;
+  --verde: #5f683a;
+  --rosso: #9a4a30;
+  --blu: #595f6e;
   --flag: linear-gradient(90deg, #1a1a1a, #dd0000, #ffce00);
   --font-titel: Didot, "Bodoni 72", "Bodoni MT", "Times New Roman", serif;
 }
