@@ -2712,6 +2712,25 @@ Q.scopriCard = function (parole, fallback) {
    tedesco. Ogni tessera porta sopra, in piccolo, il nome del modo,
    e il tempo in oro; su un telefono la griglia
    scende a due colonne, poi a una: niente resta nascosto. */
+
+/* L'elenco dei verbi si raccoglie in un menu: la lista intera
+   occupava troppo spazio, soprattutto sul telefono, e serve di
+   rado. I primi cinque restano in ordine (sono quelli che si
+   cercano davvero), gli altri vanno in alfabeto. */
+Q._verbiAperti = false;
+Q.verbiOrdinati = function () {
+  var lingua = (Q.LINGUA && Q.LINGUA.id) || "it";
+  var testa = Q.VERBI.slice(0, 5);
+  var coda = Q.VERBI.slice(5).slice().sort(function (a, b) {
+    return String(a.inf).localeCompare(String(b.inf), lingua);
+  });
+  return testa.concat(coda);
+};
+Q.toggleVerbi = function () {
+  Q._verbiAperti = !Q._verbiAperti;
+  Q.render();
+};
+
 Q.viewVerbi = function () {
   var v = null;
   Q.VERBI.forEach(function (x) { if (x.inf === Q._verbo) v = x; });
@@ -2736,11 +2755,17 @@ Q.viewVerbi = function () {
       h += '<div class="vrow"><span class="vper">' + ps[i] + '</span><span class="vform">' + Q.esc(b.forme[i]) + "</span></div>";
     return h + "</div>";
   };
-  var chips = Q.VERBI.map(function (x) {
+  var elenco = Q.verbiOrdinati();
+  var visibili = Q._verbiAperti ? elenco : elenco.slice(0, 5);
+  var chips = visibili.map(function (x) {
     var irregolare = !x.regolare;
     return '<button class="' + (x.inf === v.inf ? "active" : "") + '" onclick="Q.scegliVerbo(\'' + x.inf + '\')">' +
       Q.esc(cap(x.inf)) + (irregolare ? "<sup>*</sup>" : "") + "</button>";
-  }).join("");
+  }).join("") +
+    (elenco.length > 5 ?
+      '<button class="verbs-more" aria-expanded="' + Q._verbiAperti + '" onclick="Q.toggleVerbi()">' +
+      (Q._verbiAperti ? "▾ " + Q.T("Meno verbi")
+                      : "▸ " + Q.T("Altri verbi") + " (" + (elenco.length - 5) + ")") + "</button>" : "");
   var h = '<div class="card"><h3>' + Q.T("Verbo: ") + Q.esc(cap(v.inf)) +
     '<span class="badge' + (v.regolare ? " grey" : "") + '" style="margin-left:10px">' + (v.regolare ? Q.T("regolare") : Q.T("irregolare")) + "</span></h3>" +
     '<div class="verb-custom">' +

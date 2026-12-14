@@ -131,6 +131,38 @@ function proveComuni(id, Q, amb) {
     } catch (e) { verbiRotti.push(v.inf + ": " + e.message); }
   });
   prova("every verb renders without throwing", verbiRotti.length === 0, verbiRotti.slice(0, 3).join("; "));
+
+  /* The verb list: five in the given order, the rest alphabetical,
+     and the tail only appears when the menu is open. */
+  const ordinati = Q.verbiOrdinati();
+  const conteggio = {};
+  ordinati.forEach(function (v) { conteggio[v.inf] = (conteggio[v.inf] || 0) + 1; });
+  prova("the verb list keeps every verb exactly once",
+    ordinati.length === Q.VERBI.length &&
+    Object.keys(conteggio).every(function (k) { return conteggio[k] === 1; }),
+    ordinati.length + " verbs");
+  prova("the first five verbs keep their order",
+    JSON.stringify(ordinati.slice(0, 5).map(function (v) { return v.inf; })) ===
+    JSON.stringify(Q.VERBI.slice(0, 5).map(function (v) { return v.inf; })),
+    ordinati.slice(0, 5).map(function (v) { return v.inf; }).join(", "));
+  const coda = ordinati.slice(5);
+  prova("the rest is alphabetical",
+    coda.every(function (v, i) { return i === 0 || coda[i - 1].inf.localeCompare(v.inf, Q.LINGUA.id) <= 0; }),
+    coda.slice(0, 5).map(function (v) { return v.inf; }).join(", "));
+
+  Q._verbiAperti = false;
+  Q.vai("verbi");
+  const contaChip = function () {
+    return (amb.documento.getElementById("app").innerHTML.match(/onclick="Q\.scegliVerbo\(/g) || []).length;
+  };
+  prova("the verb list starts collapsed to five", contaChip() === 5, contaChip() + " chips");
+  prova("the menu button says what it opens",
+    amb.documento.getElementById("app").innerHTML.indexOf(Q.T("Altri verbi")) !== -1);
+  Q.toggleVerbi();
+  prova("opening the menu shows every verb", Q._verbiAperti === true && contaChip() === Q.VERBI.length,
+    contaChip() + " chips");
+  Q.toggleVerbi();
+  prova("closing it brings back five", Q._verbiAperti === false && contaChip() === 5);
 }
 
 module.exports = { avviaQuaderno, proveComuni, onclickRotti, decodifica };

@@ -13,6 +13,8 @@ Q.DIZIONARIO = {
  "Un altro verbo": "Ein anderes Verbum",
  "Coniuga": "Konjugieren",
  "Verbo: ": "Verbum: ",
+ "Altri verbi": "Weitere Verben",
+ "Meno verbi": "Weniger Verben",
  "Tema: ": "Thema: ",
  "Cambia tema": "Thema wechseln",
  "Togli": "Entfernen",

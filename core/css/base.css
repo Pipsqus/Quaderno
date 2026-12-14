@@ -347,6 +347,9 @@ details summary { cursor: pointer; font-weight: 600; font-size: 15px; }
 
 .verb-chips button.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 
+/* Il menu dei verbi: un tasto discreto che apre il resto dell'elenco. */
+.verb-chips button.verbs-more { border-style: dashed; background: transparent; color: var(--muted); }
+
 /* --- verbi: una griglia sola, quattro colonne di tempi ---
    L'ordine lo dà la lingua (verbiGriglia): le prime due colonne
    sono di indicativo, le altre due del modo che tocca, riga per
