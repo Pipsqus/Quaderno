@@ -127,6 +127,11 @@ function proveComuni(id, Q, amb) {
     blocchi.every(function (b) {
       return !/Level calibration/.test(b) && !/Roadmap topics already completed/.test(b);
     }));
+  prova("the sources line names the notebook's language",
+    blocchi.every(function (b) { return b.indexOf("authentic material in " + Q.LINGUA.nome) !== -1; }),
+    Q.LINGUA.nome);
+  prova("corrections no longer demand repetition",
+    blocchi.every(function (b) { return !/demand it be repeated/.test(b); }));
 
   /* Every theme can switch on and off without throwing. */
   const temiRotti = [];

@@ -9,6 +9,9 @@ window.Q = window.Q || {};
 Q.LINGUA = {
   id: "de",
 
+  /* Il nome della lingua in inglese: lo usa il blocco per il tutore. */
+  nome: "German",
+
   /* ---- Archiv: die Namen der Orte, wo man wohnt. Der
      Archivschlüssel, der Spiegel in IndexedDB, die Ordner und
      die Namen der Lektionsdateien — so vermischen sich die
