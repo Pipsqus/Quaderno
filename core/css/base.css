@@ -592,31 +592,55 @@ body.drag-over::after {
 /* ---------- il nastro segnalibro ----------
    Lungo sull'indice (si perde nella gola), corto quando si è
    entrati: resta in cima e riporta all'indice. */
+/* Il nastro: seta vera, non un rettangolo. I bordi ondeggiano,
+   le pieghe sono bande di luce, e il nastro respira piano. */
 .libro .segnalibro {
-  position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
-  width: 30px; height: 46px; padding: 0; border: none; cursor: pointer; z-index: 6;
+  position: absolute; top: -14px; left: 50%;
+  width: 40px; height: 58px; padding: 0; border: none; cursor: pointer; z-index: 6;
   background:
-    linear-gradient(90deg, rgba(0, 0, 0, .35), transparent 22%, rgba(255, 255, 255, .16) 52%, transparent 78%, rgba(0, 0, 0, .32)),
-    linear-gradient(180deg, #6d2323, #93393a 45%, #722626);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 10px), 0 100%);
+    linear-gradient(90deg,
+      rgba(0, 0, 0, .42), rgba(255, 255, 255, .12) 14%, rgba(255, 255, 255, .02) 30%,
+      rgba(0, 0, 0, .14) 46%, rgba(255, 255, 255, .18) 54%, rgba(0, 0, 0, .18) 68%,
+      rgba(255, 255, 255, .06) 82%, rgba(0, 0, 0, .44)),
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0), rgba(255, 255, 255, .16) 14%, rgba(255, 255, 255, 0) 30%,
+      rgba(255, 255, 255, .08) 48%, rgba(255, 255, 255, 0) 64%,
+      rgba(255, 255, 255, .12) 82%, rgba(255, 255, 255, 0)),
+    linear-gradient(180deg, #6d2323, #943a3b 26%, #7c2a2b 52%, #a04546 74%, #6d2323);
+  clip-path: polygon(
+    0% 0%, 100% 0%,
+    100% 12%, 96% 20%, 100% 28%, 96% 36%, 100% 44%, 96% 52%, 100% 60%, 96% 68%, 100% 76%, 96% 84%, 100% 92%,
+    100% 100%, 50% calc(100% - 13px), 0% 100%,
+    0% 92%, 4% 84%, 0% 76%, 4% 68%, 0% 60%, 4% 52%, 0% 44%, 4% 36%, 0% 28%, 4% 20%, 0% 12%);
+  transform: translateX(-50%) rotate(-1.4deg);
+  transform-origin: top center;
   box-shadow: 0 5px 12px rgba(0, 0, 0, .35);
   transition: height .3s ease;
+  animation: q-nastro 9s ease-in-out infinite alternate;
 }
 
+@keyframes q-nastro {
+  from { transform: translateX(-50%) rotate(-1.6deg) skewX(.7deg); filter: brightness(.98); }
+  to   { transform: translateX(-50%) rotate(1.2deg) skewX(-.7deg); filter: brightness(1.06); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .libro .segnalibro { animation: none; }
+}
+
+/* il filo d'oro cucito lungo i bordi */
 .libro .segnalibro::before {
-  content: ""; position: absolute; inset: 3px 3px 12px;
-  border: 1px solid rgba(232, 207, 146, .35);
+  content: ""; position: absolute; inset: 4px 6px 18px;
+  border: 1px dashed rgba(232, 207, 146, .32);
+  border-radius: 2px;
 }
 
-.libro .segnalibro.lungo {
-  height: 190px;
-  -webkit-mask: linear-gradient(#000 62%, transparent);
-  mask: linear-gradient(#000 62%, transparent);
-}
+.libro .segnalibro.lungo { height: 230px; }
 
 .libro .segnalibro-em {
-  position: absolute; left: 0; right: 0; top: 9px;
-  text-align: center; color: #e8cf92; font-size: 13px; line-height: 1;
+  position: absolute; left: 0; right: 0; top: 10px;
+  text-align: center; color: #e8cf92; font-size: 14px; line-height: 1;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, .45);
 }
 
 /* ---------- la pagina dell'indice: quattro sezioni piene ---------- */
@@ -824,8 +848,8 @@ body.drag-over::after {
   .libro .nastro { width: 38px; height: 28px; border-radius: 8px; opacity: .82; }
   .libro .nastro:hover, .libro .nastro.attivo { transform: none; }
 
-  .libro .segnalibro { left: auto; right: 12px; transform: none; width: 26px; height: 40px; }
-  .libro .segnalibro.lungo { height: 40px; -webkit-mask: none; mask: none; }
+  .libro .segnalibro { left: auto; right: 10px; width: 30px; height: 48px; transform: none; animation: none; }
+  .libro .segnalibro.lungo { height: 48px; }
 
   .libro .gola { display: none; }
   .libro .pagina {
