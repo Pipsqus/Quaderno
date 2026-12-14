@@ -123,6 +123,10 @@ function proveComuni(id, Q, amb) {
       return !/level: [ABC][12]/.test(b) && !/\([ABC][12]\)/.test(b) &&
         b.indexOf("CEFR band " + Q.niveau()) !== -1;
     }));
+  prova("the tutor block drops the calibration and completed-topic lines",
+    blocchi.every(function (b) {
+      return !/Level calibration/.test(b) && !/Roadmap topics already completed/.test(b);
+    }));
 
   /* Every theme can switch on and off without throwing. */
   const temiRotti = [];

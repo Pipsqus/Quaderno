@@ -187,9 +187,6 @@ console.log("Dizionario:");
     ["Q.toggleApri(", "Q.copiaLezione(", "Q.waehlePfadTab(", "Q.eliminaLezioneCorrente(", "Q.springeZu(", "Q.scegliVerbo(", "Q.inizia(", "Q.vai("].forEach(function (fn) {
       ok(testo.indexOf(fn + "''") === -1, "dizionario: " + fn + " senza apostrofo doppio");
     });
-    ok(testo.indexOf("- Level calibration:") !== -1 &&
-       testo.indexOf("GER-Stufe") !== -1,
-       "dizionario: la calibrazione del livello resta nel blocco del tutore");
     ok(testo.split("- Authoritative references").length - 1 <= 2,
        "dizionario: la voce dei riferimenti non s'impianta due volte");
   }

@@ -86,6 +86,16 @@ Q.i = function (testo) {
   return pezzi.join("");
 };
 Q.toccaLessico = function (el) { el.classList.toggle("aperto"); };
+/* Cliccare fuori dal popup del lessico lo chiude: sulla parola lo
+   apre o lo chiude lei, altrove si richiude da sé. */
+document.addEventListener("click", function (e) {
+  var aperti = document.querySelectorAll(".lessico");
+  for (var i = 0; i < aperti.length; i++) {
+    if (aperti[i].classList.contains("aperto") && !aperti[i].contains(e.target)) {
+      aperti[i].classList.remove("aperto");
+    }
+  }
+});
 
 Q.vista = "percorso";
 Q.TABS = [
@@ -1922,7 +1932,6 @@ Q.bloccoTutor = function (perChiave) {
   var nEx = Math.min(18, 6 + fatte.length);
   var recenti = Q.LEZIONI.filter(function (l) { return !Q.lezioneEsempio(l); }).slice(-3).map(function (l) { return l.titolo; });
   var righe = Q.tutorHeader().split("\n");
-  righe.push(Q.T("- Roadmap topics already completed: ") + (fatte.length ? fatte.join(", ") : "none yet"));
   if (perChiave) {
     righe.push("- Suggested topic for today: " + (Q.titoloChiave(perChiave) || perChiave) + " (key: " + perChiave + ")");
     righe.push(Q.T("- Focus the whole lesson on this topic."));
@@ -1940,7 +1949,6 @@ Q.bloccoTutor = function (perChiave) {
     var chi = Q.argomentoDelGiorno();
     righe.push("- Suggested topic for today: " + (chi ? (Q.titoloChiave(chi) || chi) + " (key: " + chi + ")" : Q.T("free choice — roadmap complete, review and extend")));
   }
-  righe.push(Q.T("- Level calibration: pitch EVERYTHING at the CEFR band given in the header above — it is the level chosen in my app's settings and the single source of truth. Every sentence you write to me, every example, and every exercise must stay inside that band: no band-hopping to sound rich. A word or construction above the band may appear only if you explain it in Italian on the spot. In the lesson block, set level: to exactly that band."));
   /* i riferimenti di categoria: il pacchetto della lingua li
      porta (il Notizbuch ha la sua biblioteca); senza, la riga tace */
   var consigliato = perChiave || Q.argomentoDelGiorno();
