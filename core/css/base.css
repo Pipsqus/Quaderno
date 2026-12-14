@@ -747,3 +747,18 @@ body.drag-over::after {
   .libro[data-foglio="capitolo"] .pagina-des { display: block; }
   .libro .capitolo-titolo { font-size: 24px; }
 }
+
+/* La voce del libro porta il suo stato anche nel numero: pieno verde
+   quando è fatta, oro quando è in corso, vuoto quando è da fare. */
+.libro .roadmap-item .num {
+  width: 24px; height: 24px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--line); background: transparent; color: var(--muted);
+  font-size: 12px; flex-shrink: 0;
+}
+
+.libro .roadmap-item.fatto .num { background: var(--verde); border-color: var(--verde); color: #1d241a; }
+
+.libro .roadmap-item.corso .num { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+.libro .roadmap-item.vuoto .num { opacity: .7; }

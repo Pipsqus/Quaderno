@@ -1095,7 +1095,7 @@ Q.voceIndice = function (r, i) {
   var dentro = '<span class="num">' + (i + 1) + "</span>" +
     '<span class="voce-testo"><b class="voce-titolo">' + Q.esc(r.titolo) + "</b>" + meta + "</span>" +
     '<span class="voce-stato ' + classe + '"><i></i>' + stato + "</span>";
-  return '<div class="roadmap-item">' +
+  return '<div class="roadmap-item ' + classe + '">' +
     '<button class="voce-apri" onclick="Q.apriArgomento(\'' + Q.esc(r.chiave) + '\')">' + dentro + "</button>" +
     '<button class="voce-copia" title="' + Q.esc(Q.T("Copia il blocco per il tutore")) + '"' +
       ' onclick="Q.copiaLezione(\'' + Q.esc(r.chiave) + '\', this)">✎</button>' +
