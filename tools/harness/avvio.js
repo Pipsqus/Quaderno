@@ -132,6 +132,10 @@ function proveComuni(id, Q, amb) {
     Q.LINGUA.nome);
   prova("corrections no longer demand repetition",
     blocchi.every(function (b) { return !/demand it be repeated/.test(b); }));
+  prova("the copy line speaks of the student, in the third person",
+    blocchi.every(function (b) { return b.indexOf("THE STUDENT COPIES") !== -1; }));
+  prova("no correction asks for a repetition",
+    blocchi.every(function (b) { return !/repeat it once/.test(b); }));
 
   /* Every theme can switch on and off without throwing. */
   const temiRotti = [];

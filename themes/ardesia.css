@@ -54,3 +54,16 @@ nav button { font-family: "Caveat", cursive; font-size: 19px; }
 
 .card:nth-child(3n+2) { background-position: -173px -91px; }
 .card:nth-child(3n+3) { background-position: -311px -204px; }
+
+/* La lastra scorre cambiando scheda: ogni vista guarda un pezzo
+   diverso dello stesso foglio. */
+body { --lastra-x: 0px; --lastra-y: 0px; }
+body[data-vista="percorso"]  { --lastra-x: 0px;    --lastra-y: 0px; }
+body[data-vista="ripasso"]   { --lastra-x: -214px; --lastra-y: -137px; }
+body[data-vista="verbi"]     { --lastra-x: -73px;  --lastra-y: -388px; }
+body[data-vista="scopri"]    { --lastra-x: -401px; --lastra-y: -256px; }
+body[data-vista="strumenti"] { --lastra-x: -159px; --lastra-y: -49px; }
+
+.card, .flashcard { background-position: var(--lastra-x) var(--lastra-y); }
+.card:nth-child(3n+2) { background-position: calc(var(--lastra-x) - 173px) calc(var(--lastra-y) - 91px); }
+.card:nth-child(3n+3) { background-position: calc(var(--lastra-x) - 311px) calc(var(--lastra-y) - 204px); }
