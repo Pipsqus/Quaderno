@@ -26,13 +26,18 @@
   };
 
   /* La rilegatura: copertina di pelle, taglio coi segnalibri, le due
-     pagine e la gola. Il foglio dice cosa si sta guardando (serve
-     solo sul telefono, dove le pagine sono una alla volta). */
-  Q.libro = function (sinistra, destra, foglio) {
-    return '<div class="libro" data-foglio="' + (foglio || "indice") + '">' +
+     pagine, la gola e il nastro segnalibro. Il foglio dice cosa si sta
+     guardando (serve solo sul telefono); il livello decide quanto nastro
+     si vede: lungo sull'indice, corto quando si è entrati. */
+  Q.libro = function (sinistra, destra, foglio, livello) {
+    livello = livello || 0;
+    return '<div class="libro" data-foglio="' + (foglio || "indice") + '" data-livello="' + livello + '">' +
       '<div class="libro-copertina">' +
         Q.libroSegnalibri() +
         '<div class="libro-pagine">' +
+          '<button type="button" class="segnalibro' + (livello ? "" : " lungo") + '"' +
+            ' title="' + Q.esc(Q.T("Indice")) + '" aria-label="' + Q.esc(Q.T("Indice")) + '"' +
+            ' onclick="Q.tornaIndice()"><span class="segnalibro-em">❦</span></button>' +
           sinistra + destra +
           '<div class="gola" aria-hidden="true"></div>' +
         "</div>" +

@@ -6,6 +6,8 @@
 window.Q = window.Q || {};
 Q.DIZIONARIO = {
  "Indice": "Inhalt",
+ "Indietro": "Zurück",
+ "Il blocco per il tutore": "Der Block für den Tutor",
  "fatto": "fertig",
  "in corso": "läuft",
  "da fare": "offen",

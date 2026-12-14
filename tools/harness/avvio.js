@@ -100,10 +100,22 @@ function proveComuni(id, Q, amb) {
   Q.waehlePfadTab(altra.id);
   prova("a thumb tab switches the chapter", Q.pfadTab() === altra.id && Q.ui().aperta === "");
   Q.waehlePfadTab(primaCat);
+  prova("the book carries its ribbon bookmark", /class="segnalibro/.test(amb.documento.getElementById("app").innerHTML));
+
+  const gruppi = Q.gruppiDi(primaCat) || [];
+  if (gruppi.length) {
+    Q.apriGruppo(gruppi[0].id);
+    prova("a group opens its full topic list",
+      Q.ui().gruppo === gruppi[0].id && /capitolo-titolo/.test(amb.documento.getElementById("app").innerHTML));
+    Q.tornaIndice();
+    prova("the bookmark returns to the index", Q.ui().gruppo === "" && Q.ui().aperta === "");
+  }
+
   const chiave = Q.PERCORSO.filter(function (r) { return r.cat === primaCat; })[0].chiave;
   Q.apriArgomento(chiave);
-  prova("a topic opens on the right page",
-    Q.ui().aperta === chiave && /capitolo-titolo/.test(amb.documento.getElementById("app").innerHTML));
+  const pagina = amb.documento.getElementById("app").innerHTML;
+  prova("a topic opens on the right page", Q.ui().aperta === chiave && /capitolo-titolo/.test(pagina));
+  prova("the topic page carries the tutor block", /blocco-tutore-testo/.test(pagina));
   Q.chiudiArgomento();
   prova("and closes back", Q.ui().aperta === "");
 
