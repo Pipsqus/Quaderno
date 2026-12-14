@@ -1,7 +1,8 @@
 /*    TEMA: CARBONE (variabili e ritocchi).
-   La struttura comune sta in core/css/base-*.css; qui solo le
-   variabili del tema. */
+   La struttura comune sta in core/css/base.css; qui solo le
+   variabili del tema e le sue regole proprie. */
 :root {
+  color-scheme: only light;
   --bg: #1b1a18;
   --bg-soft: #151413;
   --card: #26241f;
@@ -14,6 +15,55 @@
   --rosso: #d07a5e;
   --blu: #8ba0b8;
   --flag: linear-gradient(90deg, #0d8a46, #f5f2ec, #c8383d);
-  color-scheme: only light;
-  --font-titel: Georgia, serif;
+  --font-titel: "Cinzel", Georgia, serif;
 }
+
+/* ---------- Carbone: il carbone e la vena d'oro. ---------- */
+
+/* Il titolo è un'iscrizione d'oro. */
+header h1 {
+  color: var(--accent); letter-spacing: .06em;
+  text-shadow: 0 0 18px rgba(211, 167, 95, .18);
+}
+
+/* La cucitura d'oro lungo il capo, che pulsa appena. */
+header { position: relative; border-bottom: none; }
+
+header::after {
+  content: ""; display: block; height: 12px; margin-top: 10px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='12' viewBox='0 0 180 12'%3E %3Cpath d='M0 8 L22 5 L38 9 L60 4 L82 8 L104 3 L126 7 L148 4 L166 8 L180 8' fill='none' stroke='%238a6a35' stroke-width='3' opacity='.45' stroke-linejoin='round'/%3E %3Cpath d='M0 8 L22 5 L38 9 L60 4 L82 8 L104 3 L126 7 L148 4 L166 8 L180 8' fill='none' stroke='%23d3a75f' stroke-width='1.4' stroke-linejoin='round'/%3E %3Cpath d='M0 8 L22 5 L38 9 L60 4 L82 8 L104 3 L126 7 L148 4 L166 8 L180 8' fill='none' stroke='%23f0d9a0' stroke-width='.5'/%3E %3C/svg%3E") repeat-x left center / 180px 12px;
+  animation: q-oro 9s ease-in-out infinite;
+}
+
+@keyframes q-oro {
+  0%, 100% { opacity: .5; }
+  50%      { opacity: .85; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  header::after { animation: none; }
+}
+
+/* Il carbone della pagina: grana fine e polvere d'oro. */
+body {
+  background-image:
+    radial-gradient(600px 300px at 10% 10%, rgba(211, 167, 95, .04), transparent 70%),
+    radial-gradient(1px 1px at 30px 40px, rgba(211, 167, 95, .35), transparent),
+    radial-gradient(1.4px 1.4px at 120px 90px, rgba(211, 167, 95, .25), transparent),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .012) 0 1px, transparent 1px 3px);
+  background-size: auto, 170px 170px, 210px 210px, auto;
+}
+
+/* La vena d'oro che ripara le carte. */
+.card {
+  position: relative; z-index: 0;
+  box-shadow: inset 0 0 0 1px rgba(211, 167, 95, .10);
+}
+
+.card::after {
+  content: ""; position: absolute; right: -2px; top: 6px; width: 110px; height: 74px; z-index: -1;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='74' viewBox='0 0 110 74'%3E %3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E %3Cpath d='M-6 18 L16 24 L28 16 L44 28 L58 22 L72 38 L86 33 L100 48 L118 44' stroke='%238a6a35' stroke-width='3.2' opacity='.45'/%3E %3Cpath d='M-6 18 L16 24 L28 16 L44 28 L58 22 L72 38 L86 33 L100 48 L118 44' stroke='%23d3a75f' stroke-width='1.6'/%3E %3Cpath d='M-6 18 L16 24 L28 16 L44 28 L58 22 L72 38 L86 33 L100 48 L118 44' stroke='%23f0d9a0' stroke-width='.6'/%3E %3Cpath d='M44 28 L38 40 L42 48' stroke='%23d3a75f' stroke-width='1.1'/%3E %3Cpath d='M86 33 L94 23 L90 15' stroke='%23d3a75f' stroke-width='.9'/%3E %3C/g%3E %3C/svg%3E") no-repeat right top / contain;
+  opacity: .55; pointer-events: none;
+}
+
+.card:nth-child(even)::after { right: auto; left: -2px; top: auto; bottom: 4px; transform: scaleX(-1); }
