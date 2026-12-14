@@ -598,7 +598,7 @@ body.drag-over::after {
   border-right: 1px solid rgba(232, 207, 146, .28);
 }
 
-.libro .segnalibro.lungo { height: 168px; }
+.libro .segnalibro.lungo { height: 210px; }
 
 @keyframes segnalibro-sway {
   from { transform: translateX(-50%) rotate(1.6deg); }
@@ -641,7 +641,7 @@ body.drag-over::after {
   background: color-mix(in srgb, var(--accent) 12%, transparent);
 }
 .libro .capitolo-num {
-  font-family: var(--schrift-h, Georgia, serif); font-size: 16.5px; color: var(--muted); letter-spacing: .06em;
+  font-family: var(--schrift-h, Georgia, serif); font-size: 18px; color: var(--muted); letter-spacing: .06em;
 }
 .libro .capitolo-voce.attivo .capitolo-num { color: var(--accent); }
 
@@ -658,11 +658,11 @@ body.drag-over::after {
 .libro .capitolo-voce.attivo .capitolo-icona svg { opacity: 1; }
 .libro .capitolo-nome {
   display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px;
-  font-family: var(--schrift-h, Georgia, serif); font-size: 20px;
+  font-family: var(--schrift-h, Georgia, serif); font-size: 22px;
   letter-spacing: .05em; text-transform: uppercase;
 }
 .libro .capitolo-sotto {
-  font-family: var(--schrift-t, Inter, sans-serif); font-size: 13.5px; font-style: italic;
+  font-family: var(--schrift-t, Inter, sans-serif); font-size: 15px; font-style: italic;
   letter-spacing: 0; text-transform: none; color: var(--muted); line-height: 1.35;
 }
 .libro .capitolo-punti { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -682,7 +682,7 @@ body.drag-over::after {
 
 .libro .apertura p { color: var(--muted); font-size: 15px; font-style: italic; max-width: 42ch; }
 
-.libro .indice-letteratura { color: var(--muted); font-size: 13px; margin: 3px 0 0; line-height: 1.35; }
+.libro .indice-letteratura { color: var(--muted); font-size: 14px; margin: 3px 0 0; line-height: 1.35; }
 
 /* i gruppi della categoria */
 .libro .gruppi-lista { margin: 4px 0 0; }
@@ -695,11 +695,14 @@ body.drag-over::after {
 }
 
 .libro .gruppo-voce:hover { color: var(--accent); }
-.libro .gruppo-num { font-size: 13.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.libro .gruppo-num { display: inline-flex; align-items: center; gap: 7px; font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.libro .gruppo-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--line); flex-shrink: 0; }
+.libro .gruppo-dot.corso { background: var(--accent); }
+.libro .gruppo-dot.fatto { background: var(--verde); }
 .libro .gruppo-testo { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-.libro .gruppo-testo b { font-family: var(--schrift-h, Georgia, serif); font-size: 16px; font-weight: 600; }
-.libro .gruppo-esempi { font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.libro .gruppo-n { font-size: 13.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.libro .gruppo-testo b { font-family: var(--schrift-h, Georgia, serif); font-size: 18px; font-weight: 600; }
+.libro .gruppo-esempi { font-size: 14.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.libro .gruppo-n { font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .libro .gruppo-fre { color: var(--muted); }
 
 /* una voce dell'indice dei argomenti */
@@ -709,20 +712,20 @@ body.drag-over::after {
   border-bottom: 1px dotted rgba(128, 128, 128, .22);
 }
 .libro .voce-apri {
-  display: grid; grid-template-columns: 38px 1fr; align-items: center; gap: 6px;
+  display: grid; grid-template-columns: 64px 1fr; align-items: center; gap: 6px;
   width: 100%; padding: 4px 2px; min-height: 28px; background: none; border: none;
   color: var(--ink); font-family: inherit; text-align: left; cursor: pointer;
 }
 .libro .voce-numero { display: flex; flex-direction: column; align-items: center; gap: 1px; }
 .libro .voce-apri:hover .voce-titolo { color: var(--accent); }
 .libro .num {
-  font-family: inherit; font-size: 14px; font-weight: 600;
+  font-family: inherit; font-size: 16px; font-weight: 600;
   font-variant-numeric: tabular-nums; color: var(--muted); cursor: inherit;
 }
-.libro .voce-titolo { font-weight: 600; font-size: 16px; }
+.libro .voce-titolo { font-weight: 600; font-size: 18px; }
 .libro .voce-meta { display: none; }
 .libro .voce-stato {
-  font-size: 7.5px; text-transform: uppercase; letter-spacing: 0;
+  font-size: 13px; text-transform: uppercase; letter-spacing: .04em;
   color: var(--muted); text-align: center; line-height: 1; white-space: nowrap;
 }
 .libro .voce-stato i {
@@ -863,7 +866,7 @@ body.drag-over::after {
     border-radius: 3px 3px 7px 7px; box-shadow: none;
   }
   .libro[data-foglio="capitolo"] .pagina-sin { display: none; }
-  .libro .capitolo-titolo { font-size: 26px; }
+  .libro .capitolo-titolo { font-size: 28px; }
 }
 
 /* La sezione aperta, sulla pagina di sinistra: il gruppo in cui si è
@@ -873,16 +876,16 @@ body.drag-over::after {
 .libro .lato-capo { padding: 2px 2px 8px; border-bottom: 1px solid var(--line); margin-bottom: 2px; }
 
 .libro .lato-num {
-  font-family: var(--schrift-h, Georgia, serif); font-size: 14.5px;
+  font-family: var(--schrift-h, Georgia, serif); font-size: 16px;
   color: var(--muted); letter-spacing: .08em;
 }
 
 .libro .lato-capo h4 {
-  font-family: var(--schrift-h, Georgia, serif); font-weight: 400; font-size: 22px;
+  font-family: var(--schrift-h, Georgia, serif); font-weight: 400; font-size: 24px;
   letter-spacing: .06em; text-transform: uppercase; margin: 1px 0 2px;
 }
 
-.libro .lato-sotto { font-size: 13px; color: var(--muted); font-style: italic; line-height: 1.35; margin: 0; }
+.libro .lato-sotto { font-size: 14.5px; color: var(--muted); font-style: italic; line-height: 1.35; margin: 0; }
 
 .libro .gruppo-voce.attivo { color: var(--accent); }
 .libro .gruppo-voce.attivo .gruppo-fre { color: var(--accent); }
@@ -896,4 +899,4 @@ body.drag-over::after {
 .libro .torna-indice:hover { color: var(--accent); }
 
 /* Le fonti di un argomento, accanto al blocco del tutore. */
-.libro .fonti-tema { font-size: 13px; color: var(--muted); margin: 12px 0 0; line-height: 1.4; }
+.libro .fonti-tema { font-size: 14px; color: var(--muted); margin: 12px 0 0; line-height: 1.4; }

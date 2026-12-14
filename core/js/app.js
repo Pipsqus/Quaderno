@@ -1226,8 +1226,12 @@ Q.listaGruppi = function (cat, gruppi, attivo) {
   return '<div class="gruppi-lista">' + gruppi.map(function (g, i) {
     var lista = Q.PERCORSO.filter(function (r) { return r.cat === cat.id && r.gruppo === g.id; });
     if (!lista.length) return "";
+    var statoGruppo = lista.some(function (r) { return Q.isFatto(r.chiave); }) ? "fatto"
+      : (lista.some(function (r) {
+          return Q.lezioniDiArgomento(r.chiave).some(function (l) { return !Q.lezioneEsempio(l); });
+        }) ? "corso" : "vuoto");
     return '<button class="gruppo-voce' + (attivo === g.id ? " attivo" : "") + '" onclick="Q.apriGruppo(\'' + g.id + '\')">' +
-      '<span class="gruppo-num">' + ("0" + (i + 1)).slice(-2) + "</span>" +
+      '<span class="gruppo-num"><i class="gruppo-dot ' + statoGruppo + '"></i>' + ("0" + (i + 1)).slice(-2) + "</span>" +
       '<span class="gruppo-testo"><b>' + Q.esc(g.titolo) + "</b>" +
         '<span class="gruppo-esempi">' + lista.slice(0, 3).map(function (r) { return Q.esc(r.titolo); }).join(" · ") + "</span></span>" +
       '<span class="gruppo-n">' + lista.length + "</span>" +
@@ -2281,6 +2285,39 @@ Q.livelloMinimo = function (r) {
   if (pg) return pg;
   var perKat = { grammatica: "B1", grammatik: "A2", cultura: "B2", kultur: "B2", scienza: "B1", wissenschaft: "B1", vivo: "A2", lebendig: "A2" };
   return perKat[r.cat] || "A2";
+};
+
+/* ---------- ordine del percorso per livello ----------
+   Gruppi e argomenti in progressione naturale: prima il gruppo
+   col livello minimo più basso, dentro il gruppo gli argomenti
+   dal livello minimo crescente; a pari livello resta l'ordine
+   del file (cronologia e prerequisiti già scritti lì contano). */
+Q.ordinaPercorso = function () {
+  if (Q._percorsiOrdinati) return;
+  Q._percorsiOrdinati = true;
+  Object.keys(Q.GRUPPI || {}).forEach(function (cat) {
+    var dec = (Q.GRUPPI[cat] || []).map(function (g, i) {
+      var ts = Q.PERCORSO.filter(function (r) { return r.cat === cat && r.gruppo === g.id; });
+      var m = ts.length ? Math.min.apply(null, ts.map(function (r) { return Q._stufeIdx(Q.livelloMinimo(r)); })) : 99;
+      return { g: g, i: i, m: m };
+    });
+    dec.sort(function (a, b) { return (a.m - b.m) || (a.i - b.i); });
+    Q.GRUPPI[cat] = dec.map(function (d) { return d.g; });
+  });
+  var catIdx = {}, grpIdx = {};
+  Q.CATEGORIE.forEach(function (c, i) { catIdx[c.id] = i; });
+  Object.keys(Q.GRUPPI || {}).forEach(function (cat) {
+    (Q.GRUPPI[cat] || []).forEach(function (g, i) { grpIdx[cat + "/" + g.id] = i; });
+  });
+  Q.PERCORSO = Q.PERCORSO.map(function (r, i) { return { r: r, i: i }; }).sort(function (a, b) {
+    var ca = catIdx[a.r.cat] != null ? catIdx[a.r.cat] : 99, cb = catIdx[b.r.cat] != null ? catIdx[b.r.cat] : 99;
+    if (ca !== cb) return ca - cb;
+    var ga = grpIdx[a.r.cat + "/" + a.r.gruppo] != null ? grpIdx[a.r.cat + "/" + a.r.gruppo] : 99;
+    var gb = grpIdx[b.r.cat + "/" + b.r.gruppo] != null ? grpIdx[b.r.cat + "/" + b.r.gruppo] : 99;
+    if (ga !== gb) return ga - gb;
+    var la = Q._stufeIdx(Q.livelloMinimo(a.r)), lb = Q._stufeIdx(Q.livelloMinimo(b.r));
+    return la !== lb ? la - lb : a.i - b.i;
+  }).map(function (x) { return x.r; });
 };
 
 /* ---------- argomento del giorno ----------
@@ -3356,6 +3393,7 @@ Q.pulisciEsempi = function () {
 };
 
 Q.boot = function () {
+  Q.ordinaPercorso();
   Q.applicaTema(Q.tema());
   Q.schriftenAnwenden();
   Q.animazioni();

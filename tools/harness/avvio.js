@@ -224,7 +224,7 @@ function proveComuni(id, Q, amb) {
       return /search the web and open/.test(b) && /need web access to teach this properly/.test(b) &&
         /stands on the opened source/.test(b) && !/NO SOURCE, NO LESSON/.test(b) &&
         /publisher or site if shown/.test(b) && /title or domain alone is enough/.test(b) &&
-        /follow its cited sources/.test(b) && /tied closely to the task that follows/.test(b) &&
+        /follow its cited sources/.test(b) && /pick up one more good thing nearby/.test(b) && /tied closely to the task that follows/.test(b) &&
         /Culture is half the lesson/.test(b) && /cultural content itself stays rich/.test(b) && !/one brief note/.test(b);
     }));
   prova("the CEFR level alone switches the language mode, exclusively",
@@ -286,6 +286,17 @@ function proveComuni(id, Q, amb) {
     })());
   prova("every topic resolves a source (own or group)",
     Q.PERCORSO.every(function (r) { return !!Q.fontiDi(r.chiave); }));
+  prova("topics are ordered by minimum level within each group",
+    (function () {
+      var last = {};
+      for (var i = 0; i < Q.PERCORSO.length; i++) {
+        var r = Q.PERCORSO[i], k = r.cat + "/" + r.gruppo, lv = Q._stufeIdx(Q.livelloMinimo(r));
+        if (last[k] != null && lv < last[k]) return false;
+        last[k] = lv;
+      }
+      return true;
+    })());
+  prova("group rows carry a progress dot", /gruppo-dot/.test(libroHtml));
   prova("every chapter group holds at least four topics",
     Object.keys(Q.GRUPPI).every(function (cat) {
       return Q.GRUPPI[cat].every(function (g) {
