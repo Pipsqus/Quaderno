@@ -2268,7 +2268,6 @@ Q.bloccoTutor = function (perChiave) {
   righe.push("- Error profile: " + conErrori + " words with mistakes, " + sbagliati.length + " exercises missed, " + inCorso + " lessons in progress.");
   righe.push("- Recycle: bring at least five of these words and one grammar point from earlier lessons back in NEW sentences and contexts; do not re-list them as new vocabulary, and never repeat their old example sentences.");
   righe.push("- Balance: these are for recycling, not the whole lesson. Most of the lesson is NEW material.");
-  righe.push("- Today: " + Q.oggi());
   righe.push(Q.T("Start now with step 1. The lesson block comes only at the end."));
   if (Q.tutorChiusura()) righe.push(Q.tutorChiusura());
   righe.push("");
