@@ -192,23 +192,23 @@ Q.PERCORSO = [
 Q.GRUPPI = {
   grammatik: [
     { id: "verben",   titolo: "Zeiten und Formen" },
-    { id: "modus", titolo: "Modus und Verbklassen" },
-    { id: "nomen",    titolo: "Kasus und Artikel" },
-    { id: "begleiter", titolo: "Begleiter und Präpositionen" },
+    { id: "modus", titolo: "Modus und Verbarten" },
+    { id: "nomen",    titolo: "Substantive und Artikel" },
+    { id: "begleiter", titolo: "Adjektive und Präpositionen" },
     { id: "pronomen", titolo: "Pronomen und Partikeln" },
     { id: "satz",     titolo: "Satzbau" },
-    { id: "text", titolo: "Passiv und Text" },
-    { id: "wortbildung", titolo: "Wortbildung und Stil" }
+    { id: "text", titolo: "Text und Stil" },
+    { id: "wortbildung", titolo: "Wortbildung" }
   ],
   kultur: [
     { id: "geschichte", titolo: "Geschichte" },
-    { id: "literatur", titolo: "Literatur und Ideen" },
-    { id: "kunst",      titolo: "Epochen und Stile" },
-    { id: "sehen", titolo: "Sehen und Sammeln" },
-    { id: "musik",      titolo: "Musiklehre" },
-    { id: "romantik-heute", titolo: "Von der Romantik zur Gegenwart" },
-    { id: "denken",     titolo: "Von der Aufklärung zu Hegel" },
-    { id: "sprache-gesellschaft", titolo: "Sprache und Gesellschaft" }
+    { id: "literatur", titolo: "Literatur" },
+    { id: "kunst",      titolo: "Kunstgeschichte" },
+    { id: "sehen", titolo: "Kunst und Medien" },
+    { id: "musik",      titolo: "Musiktheorie" },
+    { id: "romantik-heute", titolo: "Musikgeschichte" },
+    { id: "denken",     titolo: "Philosophie" },
+    { id: "sprache-gesellschaft", titolo: "Neuere Philosophie" }
   ],
   wissenschaft: [
     { id: "erde",      titolo: "Gebirge, Erde und Klima" },

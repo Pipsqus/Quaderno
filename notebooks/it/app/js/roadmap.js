@@ -128,25 +128,25 @@ Q.PERCORSO = [
 Q.GRUPPI = {
   grammatica: [
     { id: "verbi",   titolo: "Tempi e modi" },
-    { id: "costruzioni", titolo: "Ipotesi e costruzioni" },
-    { id: "nome",    titolo: "Il sostantivo e le parole che lo accompagnano" },
+    { id: "costruzioni", titolo: "Costruzioni verbali" },
+    { id: "nome",    titolo: "Nome e aggettivi" },
     { id: "pronomi", titolo: "Pronomi e particelle" },
     { id: "frase",   titolo: "Frase e discorso" }
   ],
   cultura: [
-    { id: "storia", titolo: "Storia e società" },
-    { id: "arte",   titolo: "Arte, musica e mestieri" },
-    { id: "vita",   titolo: "Vita quotidiana e paesaggio" }
+    { id: "storia", titolo: "Storia" },
+    { id: "arte",   titolo: "Arte e musica" },
+    { id: "vita",   titolo: "Vita e paesaggio" }
   ],
   scienza: [
     { id: "terra", titolo: "Terra e paesaggio" },
-    { id: "acqua", titolo: "Acqua, clima ed energia" },
-    { id: "vita",  titolo: "Viventi e cielo" }
+    { id: "acqua", titolo: "Acqua e clima" },
+    { id: "vita",  titolo: "Natura e cielo" }
   ],
   vivo: [
-    { id: "parlato", titolo: "Il parlato" },
-    { id: "scritto", titolo: "Lo scritto" },
-    { id: "modi",    titolo: "Modi di dire e canzoni" }
+    { id: "parlato", titolo: "Parlato" },
+    { id: "scritto", titolo: "Scritto" },
+    { id: "modi",    titolo: "Modi di dire" }
   ]
 };
 
