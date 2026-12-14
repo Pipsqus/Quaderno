@@ -286,13 +286,18 @@ function proveComuni(id, Q, amb) {
     })());
   prova("every topic resolves a source (own or group)",
     Q.PERCORSO.every(function (r) { return !!Q.fontiDi(r.chiave); }));
-  prova("topics are ordered by minimum level within each group",
+  prova("topics are ordered by minimum level within each group (by year for historical topics)",
     (function () {
       var last = {};
       for (var i = 0; i < Q.PERCORSO.length; i++) {
-        var r = Q.PERCORSO[i], k = r.cat + "/" + r.gruppo, lv = Q._stufeIdx(Q.livelloMinimo(r));
-        if (last[k] != null && lv < last[k]) return false;
-        last[k] = lv;
+        var r = Q.PERCORSO[i], k = r.cat + "/" + r.gruppo;
+        var prev = last[k];
+        if (prev) {
+          if (typeof prev.jahr === "number" && typeof r.jahr === "number") {
+            if (r.jahr < prev.jahr) return false;
+          } else if (Q._stufeIdx(Q.livelloMinimo(r)) < Q._stufeIdx(Q.livelloMinimo(prev))) return false;
+        }
+        last[k] = r;
       }
       return true;
     })());

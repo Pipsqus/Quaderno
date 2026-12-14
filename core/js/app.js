@@ -2315,6 +2315,8 @@ Q.ordinaPercorso = function () {
     var ga = grpIdx[a.r.cat + "/" + a.r.gruppo] != null ? grpIdx[a.r.cat + "/" + a.r.gruppo] : 99;
     var gb = grpIdx[b.r.cat + "/" + b.r.gruppo] != null ? grpIdx[b.r.cat + "/" + b.r.gruppo] : 99;
     if (ga !== gb) return ga - gb;
+    /* Temi storici (con `jahr`): la cronologia vince sul livello. */
+    if (typeof a.r.jahr === "number" && typeof b.r.jahr === "number" && a.r.jahr !== b.r.jahr) return a.r.jahr - b.r.jahr;
     var la = Q._stufeIdx(Q.livelloMinimo(a.r)), lb = Q._stufeIdx(Q.livelloMinimo(b.r));
     return la !== lb ? la - lb : a.i - b.i;
   }).map(function (x) { return x.r; });

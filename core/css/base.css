@@ -509,7 +509,6 @@ body.drag-over::after {
 
 .libro-copertina {
   position: relative;
-  perspective: 900px;
   padding: 10px 12px 12px 10px;
   border-radius: 12px 16px 16px 12px;
   background: var(--bg-soft);
@@ -573,8 +572,7 @@ body.drag-over::after {
 .libro .segnalibro {
   position: absolute; top: -16px; left: calc(50% + 5px);
   width: 36px; height: 64px; padding: 0; border: none; cursor: pointer; z-index: 6;
-  animation: segnalibro-sway 8.5s ease-in-out infinite alternate;
-  will-change: transform, background-position, filter;
+  animation: segnalibro-sway 7s ease-in-out infinite alternate;
   background:
     linear-gradient(90deg,
       rgba(0, 0, 0, .55), rgba(255, 255, 255, .10) 10%, rgba(0, 0, 0, .10) 22%,
@@ -582,7 +580,6 @@ body.drag-over::after {
       rgba(0, 0, 0, .22) 70%, rgba(255, 255, 255, .14) 82%, rgba(0, 0, 0, .55)),
     linear-gradient(180deg, transparent 78%, rgba(0, 0, 0, .35)),
     linear-gradient(180deg, #5e1a1c, #8e2f31 18%, #701f22 42%, #9a3a3b 62%, #6a1e20 84%, #531718);
-  background-size: 220% 100%, auto, auto;
   clip-path: polygon(
     0% 3%, 4% 0%, 96% 0%, 100% 3%,
     100% 8%, 97% 14%, 100% 20%, 97% 26%, 100% 32%, 97% 38%, 100% 44%, 97% 50%,
@@ -603,34 +600,11 @@ body.drag-over::after {
 
 .libro .segnalibro.lungo { height: 210px; }
 
-/* Il movimento non è un pendolo rigido: il nastro ruota poco,
-   si storce appena (skew), si volta verso la luce (rotateY con
-   la prospettiva della copertina), le pieghe di luce viaggiano
-   lungo il velluto e l'ombra respira con lui — peso sopra,
-   aria sotto, come stoffa vera. */
 @keyframes segnalibro-sway {
-  0% {
-    transform: translateX(-50%) rotate(1.7deg) skewX(0.7deg) rotateY(5deg);
-    background-position: 0% 0, 0 0, 0 0;
-    filter: drop-shadow(3px 7px 7px rgba(0, 0, 0, .38)) brightness(1);
-  }
-  38% {
-    transform: translateX(-50%) rotate(0.5deg) skewX(0.1deg) rotateY(1deg);
-    background-position: 6% 0, 0 0, 0 0;
-    filter: drop-shadow(2px 6px 6px rgba(0, 0, 0, .34)) brightness(1.06);
-  }
-  72% {
-    transform: translateX(-50%) rotate(-0.6deg) skewX(-0.7deg) rotateY(-3deg);
-    background-position: 11% 0, 0 0, 0 0;
-    filter: drop-shadow(2px 6px 7px rgba(0, 0, 0, .30)) brightness(1.02);
-  }
-  100% {
-    transform: translateX(-50%) rotate(-1.1deg) skewX(-1.2deg) rotateY(-6deg);
-    background-position: 16% 0, 0 0, 0 0;
-    filter: drop-shadow(1px 6px 8px rgba(0, 0, 0, .28)) brightness(0.98);
-  }
+  from { transform: translateX(-50%) rotate(1.6deg); }
+  to { transform: translateX(-50%) rotate(-0.8deg); }
 }
-.libro .segnalibro:hover { animation-play-state: paused; }
+.libro .segnalibro:hover { animation-play-state: paused; filter: brightness(1.08); }
 @media (prefers-reduced-motion: reduce) { .libro .segnalibro { animation: none; } }
 
 .libro .segnalibro::after {
@@ -738,7 +712,7 @@ body.drag-over::after {
   border-bottom: 1px dotted rgba(128, 128, 128, .22);
 }
 .libro .voce-apri {
-  display: grid; grid-template-columns: 64px 1fr; align-items: center; gap: 6px;
+  display: grid; grid-template-columns: 64px 1fr; align-items: center; gap: 14px;
   width: 100%; padding: 4px 2px; min-height: 28px; background: none; border: none;
   color: var(--ink); font-family: inherit; text-align: left; cursor: pointer;
 }
