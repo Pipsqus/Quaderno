@@ -30,9 +30,18 @@ nav button:hover { color: var(--ink); }
 
 nav button.active { color: var(--ink); border-bottom: 3px solid; border-image: var(--flag) 1; }
 
-main { max-width: 1185px; margin: 0 auto; padding: 28px 18px 30px; }
+/* Su telefono la navigazione sta su una riga sola, scorrevole:
+   gli spaziatori laterali (che centrano i tab su desktop)
+   spariscono e l'ingranaggio resta in fila, raggiungibile. */
+@media (max-width: 760px) {
+  nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; justify-content: flex-start !important; }
+  nav::-webkit-scrollbar { display: none; }
+  #nav span[aria-hidden="true"] { display: none; }
+  #ingranaggio-huelle { margin-right: 0 !important; }
+  nav button { padding: 12px 10px; white-space: nowrap; }
+}
 
-footer { text-align: center; padding: 18px 0 30px; }
+main { max-width: 1185px; margin: 0 auto; padding: 28px 18px 30px; }
 
 .linklike { background: none; border: none; color: var(--muted); font-size: 13px; cursor: pointer; text-decoration: underline; font-family: inherit; }
 
@@ -105,7 +114,7 @@ textarea { min-height: 220px; resize: vertical; line-height: 1.5; }
 
 .bad { background: rgba(200, 106, 122, .12); color: var(--rosso); border-color: var(--rosso); }
 
-.badge { font-size: 12px; padding: 3px 11px; border-radius: 20px; background: rgba(143, 191, 159, .16); color: var(--verde); white-space: nowrap; }
+.badge { font-size: 13px; padding: 3px 11px; border-radius: 20px; background: rgba(143, 191, 159, .16); color: var(--verde); white-space: nowrap; }
 
 .badge.gold { background: rgba(212, 175, 106, .14); color: var(--accent); }
 
@@ -205,6 +214,12 @@ details summary { cursor: pointer; font-weight: 600; font-size: 15px; }
 
 .flashcard.flash-no { animation: flashNo .22s ease-out; }
 
+@media (prefers-reduced-motion: reduce) {
+  .flashcard.flash-si, .flashcard.flash-no { animation: none; }
+  .choices label { transition: none; }
+  .choices label:active { transform: none; }
+}
+
 .choices { transition: opacity .2s ease; }
 
 .choices label { transition: border-color .12s ease, color .12s ease, background .12s ease, transform .12s ease; }
@@ -255,23 +270,6 @@ details summary { cursor: pointer; font-weight: 600; font-size: 15px; }
 
 .lezione-link:hover { text-decoration: underline; text-decoration-color: var(--accent); }
 
-/* ---------- percorso: quattro categorie affiancate ---------- */
-.cat-grid { display: flex; flex-wrap: wrap; gap: 14px; }
-
-.cat { flex: 1 1 300px; min-width: 280px; border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; background: var(--bg-soft); }
-
-.cat h4 { font-family: var(--schrift-h, Georgia, serif); font-size: 20px; margin-bottom: 2px; }
-
-.cat-sub { color: var(--muted); font-size: 12.5px; margin-bottom: 8px; line-height: 1.45; }
-
-.cat .roadmap-item { padding: 9px 0; border-bottom: 1px solid var(--line); }
-
-.cat .roadmap-item:last-child { border-bottom: none; }
-
-.cat .roadmap-item .t { font-size: 13.5px; }
-
-.cat .roadmap-item .num { width: 26px; height: 26px; font-size: 11.5px; }
-
 /* ---------- ripassi: scelta fra carte ed esercizi ---------- */
 .mode-grid { display: flex; flex-wrap: wrap; gap: 16px; margin: 20px 0; }
 
@@ -296,7 +294,7 @@ details summary { cursor: pointer; font-weight: 600; font-size: 15px; }
 /* --- percorso: categorie richiudibili, tooltip, freccia; note a blocchi; verbi --- */
 .cat-h { cursor: pointer; user-select: none; }
 
-.cat-h .cat-n { margin-left: 9px; font-size: 12.5px; color: var(--muted); font-weight: 400; }
+.cat-h .cat-n { margin-left: 9px; font-size: 13px; color: var(--muted); font-weight: 400; }
 
 .cat-h .cat-fre { margin-left: auto; color: var(--muted); font-weight: 400; }
 
@@ -339,7 +337,7 @@ details summary { cursor: pointer; font-weight: 600; font-size: 15px; }
 
 .num[data-tip], .freccia[data-tip] { position: relative; }
 
-.lezione-link::after, .num[data-tip]::after, .freccia[data-tip]::after { content: attr(data-tip); position: absolute; left: 0; top: calc(100% + 5px); background: var(--accent); color: var(--accent-ink); padding: 5px 11px; border-radius: 10px; font-size: 12.5px; font-weight: 400; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .12s; z-index: 6; }
+.lezione-link::after, .num[data-tip]::after, .freccia[data-tip]::after { content: attr(data-tip); position: absolute; left: 0; top: calc(100% + 5px); background: var(--accent); color: var(--accent-ink); padding: 5px 11px; border-radius: 10px; font-size: 13px; font-weight: 400; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .12s; z-index: 6; }
 
 .lezione-link:hover::after, .num[data-tip]:hover::after, .freccia[data-tip]:hover::after { opacity: 1; }
 
@@ -380,7 +378,7 @@ details summary { cursor: pointer; font-weight: 600; font-size: 15px; }
 
 @media (max-width: 560px) { .verb-griglia { grid-template-columns: 1fr; } }
 
-.vmodo { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 1px; }
+.vmodo { display: block; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 1px; }
 
 .vnota { margin: 0; }
 
@@ -388,15 +386,9 @@ details summary { cursor: pointer; font-weight: 600; font-size: 15px; }
 
 .vrow { display: flex; justify-content: space-between; gap: 10px; padding: 2.5px 0; border-bottom: 1px dotted var(--line); }
 
-.vper { color: var(--muted); font-size: 12.5px; }
+.vper { color: var(--muted); font-size: 13px; }
 
 .vform { font-weight: 600; text-align: right; }
-
-.cat-grid { gap: 22px; }
-
-.cat { flex: 1 1 calc(50% - 22px); min-width: 320px; padding: 20px 22px; }
-
-.cat-ico svg { width: 20px; height: 20px; vertical-align: -4px; margin-right: 9px; color: var(--accent); }
 
 .studio-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 22px; align-items: start; margin-top: 22px; }
 
@@ -456,7 +448,7 @@ body.drag-over::after {
 
 .scopri-parola { flex: 1 1 300px; border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; background: var(--bg-soft); }
 
-.scopri-fonte { font-size: 12px; color: var(--muted); }
+.scopri-fonte { font-size: 13px; color: var(--muted); }
 
 .scopri-voce { font-family: var(--schrift-h, Georgia, serif); font-size: 26px; margin: 6px 0 12px; }
 
@@ -496,7 +488,7 @@ body.drag-over::after {
 
 .verb-custom input[type=text] { width: 190px; max-width: 60vw; box-sizing: border-box; font-size: 13.5px; }
 
-.verb-custom .btn { font-size: 12.5px; padding: 5px 12px; }
+.verb-custom .btn { font-size: 13px; padding: 5px 12px; }
 
 /* ============================================================
    IL LIBRO DEL PERCORSO
@@ -630,12 +622,7 @@ body.drag-over::after {
 .libro .capitolo-voce.attivo {
   color: var(--accent);
   border-bottom-color: transparent;
-  background: rgba(128, 128, 128, .07);
-  background:
-    linear-gradient(270deg, var(--card), transparent 24%),
-    linear-gradient(90deg, var(--card), transparent 26%),
-    radial-gradient(110% 160% at 34% 50%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 68%),
-    radial-gradient(80% 120% at 56% 50%, rgba(255, 255, 255, .08), transparent 72%);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
 }
 .libro .capitolo-num {
   font-family: var(--schrift-h, Georgia, serif); font-size: 16.5px; color: var(--muted); letter-spacing: .06em;
@@ -650,7 +637,7 @@ body.drag-over::after {
 .libro .capitolo-fatto circle { fill: none; stroke-width: 2.2; }
 .libro .capitolo-fatto .fatto-vuoto { stroke: var(--line); }
 .libro .capitolo-fatto .fatto-pieno { stroke: var(--accent); stroke-linecap: round; }
-.libro .capitolo-fatto .fatto-num { font-size: 10.5px; font-variant-numeric: tabular-nums; }
+.libro .capitolo-fatto .fatto-num { font-size: 13px; font-variant-numeric: tabular-nums; }
 .libro .capitolo-icona svg { width: 30px; height: 30px; display: block; color: var(--accent); opacity: .7; }
 .libro .capitolo-voce.attivo .capitolo-icona svg { opacity: 1; }
 .libro .capitolo-nome {
@@ -679,7 +666,7 @@ body.drag-over::after {
 
 .libro .apertura p { color: var(--muted); font-size: 15px; font-style: italic; max-width: 42ch; }
 
-.libro .indice-letteratura { color: var(--muted); font-size: 11px; margin: 3px 0 0; line-height: 1.25; opacity: .85; }
+.libro .indice-letteratura { color: var(--muted); font-size: 13px; margin: 3px 0 0; line-height: 1.35; }
 
 /* i gruppi della categoria */
 .libro .gruppi-lista { margin: 4px 0 0; }
@@ -695,7 +682,7 @@ body.drag-over::after {
 .libro .gruppo-num { font-size: 13.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .libro .gruppo-testo { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .libro .gruppo-testo b { font-family: var(--schrift-h, Georgia, serif); font-size: 16px; font-weight: 600; }
-.libro .gruppo-esempi { font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.libro .gruppo-esempi { font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .libro .gruppo-n { font-size: 13.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .libro .gruppo-fre { color: var(--muted); }
 
@@ -737,17 +724,17 @@ body.drag-over::after {
 }
 .libro .voce-copia:hover { color: var(--accent); border-color: var(--accent); background: rgba(212, 175, 106, .08); }
 .libro .voce-copia svg { width: 13px; height: 13px; display: block; }
-.libro .voce-copia.copiato { width: auto; padding: 0 8px; font-size: 10px; letter-spacing: .04em; color: var(--accent); }
-.libro .voce-copia.copia-warn { width: auto; padding: 0 8px; font-size: 11px; font-weight: 700; color: var(--rosso); border-color: var(--rosso); }
+.libro .voce-copia.copiato { width: auto; padding: 0 8px; font-size: 13px; letter-spacing: .04em; color: var(--accent); }
+.libro .voce-copia.copia-warn { width: auto; padding: 0 8px; font-size: 13px; font-weight: 700; color: var(--rosso); border-color: var(--rosso); }
 .copia-warn { color: var(--rosso) !important; border-color: var(--rosso) !important; }
 
 /* La voce del libro porta il suo stato anche nel numero: pieno verde
    quando è fatta, oro quando è in corso, vuoto quando è da fare. */
 .libro .roadmap-item .num {
-  width: 16px; height: 16px; border-radius: 50%;
+  width: 22px; height: 22px; border-radius: 50%;
   display: inline-flex; align-items: center; justify-content: center;
   border: 1px solid var(--line); background: transparent; color: var(--muted);
-  font-size: 9px; flex-shrink: 0;
+  font-size: 13px; flex-shrink: 0;
 }
 
 .libro .roadmap-item.fatto .num { background: var(--verde); border-color: var(--verde); color: #1d241a; }
@@ -879,7 +866,7 @@ body.drag-over::after {
   letter-spacing: .06em; text-transform: uppercase; margin: 1px 0 2px;
 }
 
-.libro .lato-sotto { font-size: 12.5px; color: var(--muted); font-style: italic; line-height: 1.35; margin: 0; }
+.libro .lato-sotto { font-size: 13px; color: var(--muted); font-style: italic; line-height: 1.35; margin: 0; }
 
 .libro .gruppo-voce.attivo { color: var(--accent); }
 .libro .gruppo-voce.attivo .gruppo-fre { color: var(--accent); }
@@ -893,4 +880,4 @@ body.drag-over::after {
 .libro .torna-indice:hover { color: var(--accent); }
 
 /* Le fonti di un argomento, accanto al blocco del tutore. */
-.libro .fonti-tema { font-size: 11.5px; color: var(--muted); margin: 12px 0 0; line-height: 1.4; }
+.libro .fonti-tema { font-size: 13px; color: var(--muted); margin: 12px 0 0; line-height: 1.4; }

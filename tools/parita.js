@@ -229,6 +229,49 @@ console.log("Temi, disegni:");
   });
 }
 
+/* ---------- 8. contrasto dei temi (AA su DESIGN.md) ----------
+   Testo vero (ink, muted, accent come testo, accent-ink sul suo
+   accento) almeno 4.5:1 su bg, bg-soft e card; i colori semantici
+   (verde, rosso, blu: esempi, esiti, icone) almeno 4.0:1 su bg e
+   card, le superfici dove vivono davvero. Solo esadecimali: un
+   valore non esadecimale in una variabile misurata fa fallire. */
+console.log("Contrasti:");
+{
+  function lum(hex) {
+    var h = hex.replace("#", "");
+    if (h.length === 3) h = h.charAt(0) + h.charAt(0) + h.charAt(1) + h.charAt(1) + h.charAt(2) + h.charAt(2);
+    var rgb = [0, 2, 4].map(function (i) { return parseInt(h.substr(i, 2), 16) / 255; });
+    var lin = rgb.map(function (c) { return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); });
+    return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+  }
+  function rapporto(a, b) {
+    var la = lum(a), lb = lum(b);
+    return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+  }
+  fs.readdirSync(path.join(RADICE, "themes")).filter(function (f) { return /\.css$/.test(f); }).forEach(function (f) {
+    var t = fs.readFileSync(path.join(RADICE, "themes", f), "utf8");
+    var vars = {};
+    (t.match(/:root\s*\{[^}]*\}/g) || []).forEach(function (block) {
+      block.replace(/--([a-z-]+):\s*([^;]+);/g, function (_, k, v) { vars[k] = v.trim(); });
+    });
+    function hex(k) { return /^#[0-9a-fA-F]{3,6}$/.test(vars[k] || "") ? vars[k] : null; }
+    var bassi = [];
+    ["ink", "muted", "accent"].forEach(function (fg) {
+      ["bg", "bg-soft", "card"].forEach(function (bg) {
+        if (hex(fg) && hex(bg) && rapporto(hex(fg), hex(bg)) < 4.5) bassi.push(fg + "/" + bg + "=" + rapporto(hex(fg), hex(bg)).toFixed(2));
+        else if (!hex(fg) || !hex(bg)) bassi.push(fg + "/" + bg + "=non-esadecimale");
+      });
+    });
+    if (hex("accent") && hex("accent-ink") && rapporto(hex("accent-ink"), hex("accent")) < 4.5) bassi.push("accent-ink/accent=" + rapporto(hex("accent-ink"), hex("accent")).toFixed(2));
+    ["verde", "rosso", "blu"].forEach(function (fg) {
+      ["bg", "card"].forEach(function (bg) {
+        if (hex(fg) && hex(bg) && rapporto(hex(fg), hex(bg)) < 4.0) bassi.push(fg + "/" + bg + "=" + rapporto(hex(fg), hex(bg)).toFixed(2));
+      });
+    });
+    ok(!bassi.length, "temi/" + f + ": contrasti AA" + (bassi.length ? "  BASSI: " + bassi.join(", ") : ""));
+  });
+}
+
 console.log("");
 if (FAIL) { console.log(FAIL + " verifica non superata."); process.exit(1); }
 console.log("Tutto in ordine.");

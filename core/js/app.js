@@ -481,14 +481,10 @@ Q.togliCarnevaleEinladung = function () {
   Q.render();
 }
 
-/* Ogni tema ha il suo <link>, tutti nati alla prima chiamata e
-   tenuti carichi: cambiare tema è solo un paio di flag «disabled».
-   Niente rete al clic, niente attese, niente lampi: il foglio nuovo
-   subentra nello stesso istante in cui il vecchio esce — un
-   aggiornamento di stile, non un ricaricamento. E se si cambia
-   tema in fretta non c'è più nessuna corsa: i fogli non cambiano
-   mai indirizzo, quindi nessun vecchio polling può riaccendere un
-   tema già andato. */
+/* Un solo <link> tema, vivo per tutta la pagina: cambiare tema è
+   scambiare il suo href. I fogli sono piccoli e dello stesso
+   indirizzo, quindi lo scambio è quasi istantaneo; se si cambia
+   tema in fretta l'ultimo href vince, senza corse. */
 Q._fogliTema = {};
 Q.applicaTema = function (id) {
   /* Il tema si cerca in tutto il registro (TEMI_TUTTI), non solo
@@ -498,43 +494,34 @@ Q.applicaTema = function (id) {
   Q.TEMI.forEach(function (x) { if (x.id === id) t = x; });
   if (t.id !== id) Q.TEMI_TUTTI.forEach(function (x) { if (x.id === id) t = x; });
   if (!document.head || !document.createElement) { Q.schnee(); Q.laub(); Q.bretzel(); return; }
-  /* Il link nato con la pagina (quello di index.html) viene
-     adottato come foglio del suo tema, così il primo disegno non
-     salta: gli altri temi nascono adesso, tutti precaricati —
-     anche quelli dell'altro quaderno, così un tema esotico cambia
-     all'istante, senza rete al clic. */
-  var vecchio = document.getElementById("tema-css");
-  if (vecchio) {
-    var uguale = function (u) { return String(u || "").split("?")[0].split("#")[0]; };
-    Q.TEMI_TUTTI.forEach(function (x) {
-      if (!Q._fogliTema[x.id] && uguale(vecchio.getAttribute("href")) === uguale(x.file)) Q._fogliTema[x.id] = vecchio;
-    });
-  }
-  Q.TEMI_TUTTI.forEach(function (x) {
-    if (Q._fogliTema[x.id]) return;
-    var f = document.createElement("link");
+  /* Un solo foglio tema alla volta: il link nato con la pagina
+     (quello di index.html) viene adottato e il suo href scambiato.
+     Precaricare tutti i temi come fogli spenti si è rivelato
+     inaffidabile (i fogli nati accesi per un battito possono
+     restare nella cascata): un solo link, niente miscela. Finché
+     il foglio nuovo non arriva, valgono le variabili di riserva
+     del tema di casa nell'index. */
+  var f = Q._fogliTema.link || document.getElementById("tema-css");
+  if (!f) {
+    f = document.createElement("link");
+    f.id = "tema-css";
     f.rel = "stylesheet";
-    /* Il foglio del tema non arriva? (deploy vecchio, file assente,
-       cache marcia) Se quel tema era acceso, si torna al tema di
-       casa e la campanella spiega il perché. */
-    f.onerror = function () {
-      if (Q._temaAttivo !== x.id) return;
-      var prima = Q.TEMI.filter(function (y) { return y.id !== x.id; })[0] || Q.TEMI[0];
-      try { localStorage.setItem(chiaveImp()+"-tema", prima.id); } catch (e) {}
-      if (Q.notifica) Q.notifica(Q.T("Il tema non è arrivato: il file non c'è sul sito. Probabilmente basta ripubblicare l'app."));
-      Q.applicaTema(prima.id);
-    };
     document.head.appendChild(f);
-    f.setAttribute("href", x.file);
-    f.disabled = true; /* nato acceso per un battito, poi spento: nessun
-                          lampo visibile, ma il download parte di sicuro */
-    Q._fogliTema[x.id] = f;
-  });
+  }
+  /* Il foglio del tema non arriva? (deploy vecchio, file assente,
+     cache marcia) Se quel tema era acceso, si torna al tema di
+     casa e la campanella spiega il perché. */
+  f.onerror = function () {
+    var casa = Q.TEMI[0];
+    if (!casa || Q._temaAttivo === casa.id) return;
+    try { localStorage.setItem(chiaveImp()+"-tema", casa.id); } catch (e) {}
+    if (Q.notifica) Q.notifica(Q.T("Il tema non è arrivato: il file non c'è sul sito. Probabilmente basta ripubblicare l'app."));
+    Q.applicaTema(casa.id);
+  };
+  Q._fogliTema.link = f;
   Q._temaAttivo = t.id;
-  Q.TEMI_TUTTI.forEach(function (x) {
-    var f = Q._fogliTema[x.id];
-    if (f) f.disabled = (x.id !== t.id);
-  });
+  if (f.getAttribute("href") !== t.file) f.setAttribute("href", t.file);
+  f.disabled = false;
   if (Q.render) Q.render();
   Q.schnee();
   Q.laub();
@@ -548,7 +535,7 @@ Q.temaRadice = function () {
     /* Il tema attivo si conosce: il suo foglio è il primo in cui si
        guarda; se non parla (ancora vuoto, o non agganciato), si
        passa in rassegna i fogli della pagina come prima. */
-    var attivo = Q._fogliTema && Q._fogliTema[Q._temaAttivo];
+    var attivo = (Q._fogliTema && Q._fogliTema.link) || document.getElementById("tema-css");
     var fogli = [];
     if (attivo && attivo.sheet) fogli.push(attivo.sheet);
     var tutti = document.styleSheets;

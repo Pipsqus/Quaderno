@@ -2,7 +2,7 @@
    La struttura comune sta in core/css/base-*.css; qui solo le
    variabili del tema. */
 :root {
-  color-scheme: only light;
+  color-scheme: dark;
   --bg: #1c2433;
   --bg-soft: #161d29;
   --card: #222c3d;
