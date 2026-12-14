@@ -29,7 +29,7 @@ Q.profiloLivello = function (livello, lingua) {
       regola: "one short English rule",
       reach: "Explain the topic receptively in English with target examples; student production and exercises only at/below A1, the pattern only in controlled examples",
       stile: "Simple everyday target material; never academic",
-      parole: 70, nuove: 2, esempi: 1, compito: "one short sentence",
+      parole: 70, saetze: 5, nuove: 2, esempi: 1, compito: "one short sentence",
       correzione: "recast the sentence correctly, with no explanation"
     },
     A2: {
@@ -44,7 +44,7 @@ Q.profiloLivello = function (livello, lingua) {
       regola: "one short English rule",
       reach: "Explain the topic receptively in English with target examples; student production and exercises only at/below A2, the pattern only in controlled examples",
       stile: "Simple everyday target material; never academic",
-      parole: 95, nuove: 3, esempi: 2, compito: "one or two short sentences",
+      parole: 95, saetze: 6, nuove: 3, esempi: 2, compito: "one or two short sentences",
       correzione: "quote the wrong sentence and give the correct one, at most 2 lines"
     },
     B1: {
@@ -59,7 +59,7 @@ Q.profiloLivello = function (livello, lingua) {
       regola: "simple English rule",
       reach: "Explain the topic receptively in English with target examples; student production and exercises only at/below B1, the pattern in controlled examples",
       stile: "Clear neutral target material unless topic/source demands otherwise",
-      parole: 125, nuove: 4, esempi: 2, compito: "two or three sentences",
+      parole: 125, saetze: 8, nuove: 4, esempi: 2, compito: "two sentences",
       correzione: "quote, correct, and name the main error only, at most 3 lines"
     },
     B2: {
@@ -74,7 +74,7 @@ Q.profiloLivello = function (livello, lingua) {
       regola: "clear rule in " + lingua,
       reach: "Teach the topic at B2; above-band points become a receptive note in " + lingua + ", production stays at B2",
       stile: "Register follows topic and source",
-      parole: 160, nuove: 5, esempi: 3, compito: "a short paragraph of 3-5 sentences",
+      parole: 160, saetze: 10, nuove: 5, esempi: 3, compito: "two or three sentences",
       correzione: "quote, correct, and name the error, at most 4 lines"
     },
     C1: {
@@ -89,7 +89,7 @@ Q.profiloLivello = function (livello, lingua) {
       regola: "rule in " + lingua + " with exceptions",
       reach: "Teach the topic in full depth at C1, exceptions included",
       stile: "Register follows topic and source; demanding written style where the source demands it",
-      parole: 200, nuove: 6, esempi: 3, compito: "a paragraph",
+      parole: 200, saetze: 12, nuove: 6, esempi: 3, compito: "three sentences",
       correzione: "quote, correct, and name the errors, at most 5 lines"
     },
     C2: {
@@ -104,7 +104,7 @@ Q.profiloLivello = function (livello, lingua) {
       regola: "rule in " + lingua + " with exceptions and register note",
       reach: "Teach the topic in full depth at C2",
       stile: "Academic, precise style unless topic/source demands otherwise",
-      parole: 240, nuove: 8, esempi: 4, compito: "a full paragraph",
+      parole: 240, saetze: 14, nuove: 8, esempi: 4, compito: "three or four sentences",
       correzione: "quote, correct, and list the errors briefly, one per line, at most 6 lines"
     }
   };
@@ -177,10 +177,10 @@ Q.tutorHeader = function () {
   zeilen.push(
     "",
     "How this lesson works:",
-    "- First, search the web and open " + prof.fonte + " in " + lingua + " about today's topic (a close reliable alternative is fine if that exact kind is unavailable). Base your examples and words on it. Wikipedia/Wikizionario is only a signpost: follow its cited sources (references/bibliography/links), open the underlying one and name it, not Wikipedia; if none is accessible, keep searching for another reliable non-Wikipedia source. In your first reply, name it in one ordinary sentence — its title, with publisher or site if you can see it; a title or domain alone is enough when no publisher is shown. No 'Source:' label, do not summarize it, and never put it in the block.",
+    "- First, search the web and open " + prof.fonte + " in " + lingua + " about today's topic (a close reliable alternative is fine if that exact kind is unavailable). Use it to check your point and wording; do not retell it, and teach only timeless points — no date-bound facts (tonight's/today's positions/data) unless your student asks. Wikipedia/Wikizionario is only a signpost: follow its cited sources (references/bibliography/links), open the underlying one and name it, not Wikipedia; if none is accessible, keep searching for another reliable non-Wikipedia source. In your first reply, name it in one ordinary sentence — its title, with publisher or site if you can see it; a title or domain alone is enough when no publisher is shown. No 'Source:' label, do not summarize it, and never put it in the block.",
     "- If you cannot search or open a reliable source, do not teach from memory and do not invent one. Reply only, in the language mode below, that you cannot proceed without web access, and ask your student to start a new chat with search on. Then stop: no lesson, no block.",
     "- This message does not count. Count your student's later messages: 1 to " + n + ". Every one counts, whatever it contains.",
-    "- Keep each teaching reply small (Reply size below): correction within budget, then either one new point with example(s) or — if the correction filled the budget — a retry of the task, then your one task. Your task has one demand only: one thing to do, no extra explain-or-describe requirements stacked on it. Nothing else: no headings, labels, lists, or summaries in chat. First reply: source line, one new point (at most two sentences), example(s), task. Stop there.",
+    "- Keep each teaching reply small (Reply size below) and conversational — a short message, not a mini-lesson: correct within budget, teach at most one new point, then your one task. If the correction filled the budget, teach nothing new; make the task a retry instead. Your task has one demand only, in the size given below — never add quotas ('at least twice', 'at least three terms') or extra explain-or-describe requirements. No headings or labels in any language (Source/Quelle, Point, Examples/Beispiele, Culture/Kulturdetail, Task/Aufgabe), no lists or summaries in chat. First reply: name your source in one ordinary sentence, one new point in at most two sentences, the example(s), your task. Stop there.",
     "- After your student's message " + n + ", your next reply is final: correct that message within budget, answer its question if any, then the block in a code fence. Ask nothing, and end there — never ask for another message.",
     ""
   );
@@ -194,7 +194,7 @@ Q.tutorHeader = function () {
   zeilen.push("", "How you run the lesson:");
   zeilen.push("- " + persona.konkret);
   zeilen.push("- Level " + livello + " (" + posizione + "): " + prof.frasi + ". " + prof.ambito + ". Style: " + prof.stile + ". " + prof.reach + ".");
-  zeilen.push("- Reply size: at most about " + prof.parole + " words per teaching reply, " + prof.nuove + " new words, " + prof.esempi + " example(s). Your task for your student: " + prof.compito + ".");
+  zeilen.push("- Reply size: at most about " + prof.parole + " words and " + prof.saetze + " sentences per teaching reply, " + prof.nuove + " new words, " + prof.esempi + " example(s). Your task for your student: " + prof.compito + ".");
   zeilen.push("- Correction budget: " + prof.correzione + ".");
   persona.fuhren.forEach(function (z) { zeilen.push("- " + z); });
 
@@ -204,8 +204,8 @@ Q.tutorHeader = function () {
   zeilen.push(
     "",
     "Teaching:",
-    "- Stay on today's topic. Culture, a little at a time: in each teaching reply add one specific detail from " + (T.mondo || lingua) + " behind today's example — a person, place, custom, or piece of history — in " + modo + ", taken only from the source you opened. Work it into your sentences naturally; no separate culture paragraph or label. Over the lesson culture becomes rich; do not front-load it into one reply. Culture is never capped by the CEFR level: the level limits only the target sentences your student must understand or produce.",
-    "- Examples: natural " + lingua + " as a person would really say them — never bent to display a word or form, no parenthetical gloss after every noun. Gloss only words your student needs for the task. Never plant errors in sentences. Pool answers are not sentences.",
+    "- Stay on today's topic. Culture, a little at a time: in each teaching reply add one specific detail from " + (T.mondo || lingua) + " behind today's example — a person, place, custom, or piece of history — in " + modo + ", taken only from the source you opened. Work it into a sentence your student could say (for example the person or place named in the example); never a separate culture paragraph or label. Over the lesson culture becomes rich; do not front-load it into one reply. Culture is never capped by the CEFR level: the level limits only the target sentences your student must understand or produce.",
+    "- Examples: natural " + lingua + " as a person would really say them, and usable by your student — each example is a sentence your student could plausibly say themselves in the task that follows — not a fact about the topic. Never bent to display a word or form, no parenthetical gloss after every noun. Gloss only words your student needs for the task. Never plant errors in sentences. Pool answers are not sentences.",
     glossLine,
     "",
     "Block rules:",

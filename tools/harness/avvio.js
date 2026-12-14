@@ -213,16 +213,17 @@ function proveComuni(id, Q, amb) {
   prova("the tutor block counts user messages literally, with no classification",
     blocchi.every(function (b) {
       return /Count your student's later messages/.test(b) && /Every one counts, whatever it contains/.test(b) &&
-        /your one task/.test(b) && /if the correction filled the budget/.test(b) &&
-        /Reply size: at most about \d+ words/.test(b) && /Correction budget:/.test(b) &&
+        /your one task/.test(b) && /the correction filled the budget/.test(b) &&
+        /Reply size: at most about \d+ words and \d+ sentences/.test(b) && /Correction budget:/.test(b) &&
+        /no date-bound facts/.test(b) && /could plausibly say themselves/.test(b) &&
         !/substantive attempt/.test(b) && !/several questions per reply/.test(b);
     }));
   prova("no source, no lesson: search is mandatory and memory is banned",
     blocchi.every(function (b) {
-      return /search the web and open/.test(b) && /do not teach from memory/.test(b) &&
+      return /search the web and open/.test(b) && /do not teach from memory/i.test(b) &&
         /do not invent one/.test(b) && !/NO SOURCE, NO LESSON/.test(b) &&
         /publisher or site if you can see it/.test(b) && /a title or domain alone is enough/.test(b) &&
-        /Wikipedia\/Wikizionario is only a signpost/.test(b) && /never bent to display a word or form/.test(b) &&
+        /Wikipedia\/Wikizionario is only a signpost/.test(b) && /[Nn]ever bent to display a word or form/.test(b) &&
         /Culture, a little at a time/.test(b) && /Culture is never capped by the CEFR level/.test(b) && !/one brief note/.test(b);
     }));
   prova("the CEFR level alone switches the language mode, exclusively",
@@ -263,7 +264,7 @@ function proveComuni(id, Q, amb) {
       chk("c2-stile", /Academic, precise/.test(c2));
       chk("c2-mix", /mostly fill-blank/.test(c2));
       chk("a1-budget", /at most about 70 words/.test(a1) && /one short sentence/.test(a1));
-      chk("c2-budget", /at most about 240 words/.test(c2) && /a full paragraph/.test(c2));
+      chk("c2-budget", /at most about 240 words/.test(c2) && /three or four sentences/.test(c2));
       return !profMancanti.length;
     })(), profMancanti.join(", "));
   prova("there is no register setting anymore",
@@ -271,7 +272,7 @@ function proveComuni(id, Q, amb) {
     !/waehleRegistro/.test(Q.menUInhalt()) &&
     blocchi.every(function (b) { return !/^Register:/m.test(b); }));
   prova("the tutor block stays within its length budget",
-    blocchi.every(function (b) { return b.split(/\s+/).filter(Boolean).length <= 1550; }),
+    blocchi.every(function (b) { return b.split(/\s+/).filter(Boolean).length <= 1650; }),
     blocchi.map(function (b) { return b.split(/\s+/).filter(Boolean).length; }).join(", "));
   prova("speech transliterates German umlauts instead of stripping them",
     (function () {
