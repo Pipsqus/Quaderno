@@ -222,6 +222,7 @@ function proveComuni(id, Q, amb) {
       return /search the web and open/.test(b) && /do not teach from memory/.test(b) &&
         /do not invent one/.test(b) && !/NO SOURCE, NO LESSON/.test(b) &&
         /publisher or site if you can see it/.test(b) && /a title or domain alone is enough/.test(b) &&
+        /Wikipedia\/Wikizionario is only a signpost/.test(b) && /never bent to display a word or form/.test(b) &&
         /Culture, a little at a time/.test(b) && /Culture is never capped by the CEFR level/.test(b) && !/one brief note/.test(b);
     }));
   prova("the CEFR level alone switches the language mode, exclusively",
@@ -270,7 +271,7 @@ function proveComuni(id, Q, amb) {
     !/waehleRegistro/.test(Q.menUInhalt()) &&
     blocchi.every(function (b) { return !/^Register:/m.test(b); }));
   prova("the tutor block stays within its length budget",
-    blocchi.every(function (b) { return b.split(/\s+/).filter(Boolean).length <= 1400; }),
+    blocchi.every(function (b) { return b.split(/\s+/).filter(Boolean).length <= 1550; }),
     blocchi.map(function (b) { return b.split(/\s+/).filter(Boolean).length; }).join(", "));
   prova("the tutor block does not recycle from an empty weak-word list",
     blocchi.every(function (b) {

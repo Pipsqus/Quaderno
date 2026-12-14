@@ -177,10 +177,10 @@ Q.tutorHeader = function () {
   zeilen.push(
     "",
     "How this lesson works:",
-    "- First, search the web and open " + prof.fonte + " in " + lingua + " about today's topic (a close reliable alternative is fine if that exact kind is unavailable). Base your examples and words on it. In your first reply, name it in one line — its title, with publisher or site if you can see it; a title or domain alone is enough when no publisher is shown. Do not summarize it, and never put it in the block.",
+    "- First, search the web and open " + prof.fonte + " in " + lingua + " about today's topic (a close reliable alternative is fine if that exact kind is unavailable). Base your examples and words on it. Wikipedia/Wikizionario is only a signpost: follow its cited sources (references/bibliography/links), open the underlying one and name it, not Wikipedia; if none is accessible, keep searching for another reliable non-Wikipedia source. In your first reply, name it in one ordinary sentence — its title, with publisher or site if you can see it; a title or domain alone is enough when no publisher is shown. No 'Source:' label, do not summarize it, and never put it in the block.",
     "- If you cannot search or open a reliable source, do not teach from memory and do not invent one. Reply only, in the language mode below, that you cannot proceed without web access, and ask your student to start a new chat with search on. Then stop: no lesson, no block.",
     "- This message does not count. Count your student's later messages: 1 to " + n + ". Every one counts, whatever it contains.",
-    "- Keep each teaching reply small (Reply size below): correction within budget, then either one new point with example(s) or — if the correction filled the budget — a retry of the task, then your one task. Nothing else: no headings, lists, or summaries in chat. First reply: source line, one new point (at most two sentences), example(s), task. Stop there.",
+    "- Keep each teaching reply small (Reply size below): correction within budget, then either one new point with example(s) or — if the correction filled the budget — a retry of the task, then your one task. Your task has one demand only: one thing to do, no extra explain-or-describe requirements stacked on it. Nothing else: no headings, labels, lists, or summaries in chat. First reply: source line, one new point (at most two sentences), example(s), task. Stop there.",
     "- After your student's message " + n + ", your next reply is final: correct that message within budget, answer its question if any, then the block in a code fence. Ask nothing, and end there — never ask for another message.",
     ""
   );
@@ -204,8 +204,8 @@ Q.tutorHeader = function () {
   zeilen.push(
     "",
     "Teaching:",
-    "- Stay on today's topic. Culture, a little at a time: in each teaching reply add one specific detail from " + (T.mondo || lingua) + " behind today's example — a person, place, custom, or piece of history — in " + modo + ". Over the lesson culture becomes rich; do not front-load it into one reply. Culture is never capped by the CEFR level: the level limits only the target sentences your student must understand or produce.",
-    "- Examples: natural " + lingua + ". Never bend a sentence to fit a word. Never plant errors in sentences. Pool answers are not sentences.",
+    "- Stay on today's topic. Culture, a little at a time: in each teaching reply add one specific detail from " + (T.mondo || lingua) + " behind today's example — a person, place, custom, or piece of history — in " + modo + ", taken only from the source you opened. Work it into your sentences naturally; no separate culture paragraph or label. Over the lesson culture becomes rich; do not front-load it into one reply. Culture is never capped by the CEFR level: the level limits only the target sentences your student must understand or produce.",
+    "- Examples: natural " + lingua + " as a person would really say them — never bent to display a word or form, no parenthetical gloss after every noun. Gloss only words your student needs for the task. Never plant errors in sentences. Pool answers are not sentences.",
     glossLine,
     "",
     "Block rules:",
@@ -233,7 +233,7 @@ Q.tutorHeader = function () {
     "- Every " + lingua + " sentence natural; no calque.",
     "- Each exercise: one gap, one fitting answer, valid pool if choice.",
     "- No repeats from Your student's progress or within the block.",
-    "- Every source named was actually opened and says what you claim. Naming the title or site without a publisher is fine when no publisher is shown.",
+    "- Every source named was actually opened and says what you claim. Naming the title or site without a publisher is fine when no publisher is shown. The named source is not Wikipedia/Wikizionario itself; that is only a signpost to its cited sources.",
     "",
     "Your student's progress:"
   );
