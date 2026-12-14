@@ -1169,6 +1169,7 @@ Q.paginaIndice = function (cat, gruppo, gruppi) {
         '<p class="lato-sotto">' + Q.esc(cat.sotto) + "</p>" +
       "</div>" +
       Q.listaGruppi(cat, gruppi || [], gruppo.id) +
+      '<button class="torna-indice" onclick="Q.tornaIndice()">← ' + Q.T("Indice") + "</button>" +
       "</div>";
   }
   return '<div class="indice">' + Q.CATEGORIE.map(function (c, i) {
@@ -1198,8 +1199,7 @@ Q.paginaCapitolo = function (cat, scelta, gruppo, gruppi) {
     var ls = Q.lezioniDiArgomento(scelta.chiave);
     var h = '<div class="capitolo">' +
       '<button class="torna" onclick="Q.chiudiArgomento()">← ' + Q.T("Indietro") + "</button>" +
-      '<h3 class="capitolo-titolo">' + Q.esc(scelta.titolo) + "</h3>" +
-      '<div class="capitolo-filo">❦</div>';
+      '<h3 class="capitolo-titolo">' + Q.esc(scelta.titolo) + ' <span class="capitolo-filo">❦</span></h3>';
     ls.forEach(function (x, ord) { h += Q.corpoLezione(x, scelta.chiave, ls.length > 1, ord); });
     if (!ls.length) h += Q.T('<p class="hint" style="margin:6px 0 0">Per questo argomento non c\'è ancora nessuna lezione importata.</p>');
     h += Q.bloccoTutore(scelta.chiave);
@@ -1209,8 +1209,7 @@ Q.paginaCapitolo = function (cat, scelta, gruppo, gruppi) {
   if (gruppo) {
     var dentro = Q.PERCORSO.filter(function (r) { return r.cat === cat.id && r.gruppo === gruppo.id; });
     return '<div class="capitolo">' +
-      '<h3 class="capitolo-titolo">' + Q.esc(gruppo.titolo) + "</h3>" +
-      '<div class="capitolo-filo">❦</div>' +
+      '<h3 class="capitolo-titolo">' + Q.esc(gruppo.titolo) + ' <span class="capitolo-filo">❦</span></h3>' +
       dentro.map(function (r, i) { return Q.voceIndice(r, i); }).join("") +
       "</div>";
   }

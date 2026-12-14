@@ -15,15 +15,19 @@ window.Q = window.Q || {};
 Q.CATEGORIE = [
   { id: "grammatica", titolo: "Grammatica",
     sotto: "Dalla frase al discorso: congiuntivi, tempi verbali, pronomi e il periodo complesso.",
+    literatur: "Serianni: Italiano — Grammatica italiana | Renzi/Salvi/Cardinaletti: Grande grammatica italiana di consultazione | Dardano/Trifone: Grammatica italiana | Treccani: La grammatica italiana",
     icona: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5c-2-1.5-5-2-8-2v15c3 0 6 .5 8 2 2-1.5 5-2 8-2V3c-3 0-6 .5-8 2z"/><path d="M12 5v15"/></svg>' },
   { id: "cultura",    titolo: "Cultura",
     sotto: "Dai Romani a oggi: la storia, i posti e la tavola d'Italia.",
+    literatur: "Storia d'Italia (Einaudi) | De Mauro: Storia linguistica dell'Italia unita | Ginsborg: Storia d'Italia dal dopoguerra a oggi",
     icona: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V9M9.5 21V9M14.5 21V9M19 21V9"/><path d="M3 9l9-5 9 5"/><path d="M4.5 9h15"/></svg>' },
   { id: "scienza",    titolo: "Scienza",
     sotto: "L'Italia fisica: vulcani, grotte, mari, clima, foreste e animali.",
+    literatur: "Treccani: Enciclopedia Italiana | Pignatti: Flora d'Italia | ISTAT: Annuario statistico italiano",
     icona: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20L10 7l4 7 2-3.5L21 20z"/><path d="M10 20a2 2 0 0 1 4 0"/></svg>' },
   { id: "vivo",       titolo: "Italiano vivo",
     sotto: "La lingua come si parla: modi di dire, dialetti, quotidianità.",
+    literatur: "De Mauro: GRADIT | Bertinetto/Battacchi: Lessico di frequenza | Atlante linguistico italiano (ALI)",
     icona: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></svg>' }
 ];
 

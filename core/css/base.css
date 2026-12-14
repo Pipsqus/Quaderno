@@ -502,7 +502,7 @@ body.drag-over::after {
    tema: nessun tema deve sapere com'è fatto un libro.
    ============================================================ */
 
-.libro { position: relative; margin: 0 0 18px; padding-right: 24px; }
+.libro { position: relative; margin: 0 0 18px; }
 
 .libro-copertina {
   position: relative;
@@ -562,36 +562,6 @@ body.drag-over::after {
   pointer-events: none; z-index: 2;
 }
 
-/* ---------- i segnalibri sul taglio ---------- */
-.libro .segnalibri {
-  position: absolute; right: -20px; top: 96px; bottom: 96px;
-  display: flex; flex-direction: column; justify-content: center; gap: 12px;
-  z-index: 5;
-}
-
-.libro .nastro {
-  width: 30px; height: 30px; padding: 0; border: none; cursor: pointer;
-  display: flex; align-items: center; justify-content: center;
-  border-radius: 0 9px 9px 0;
-  background: var(--nastro, var(--accent));
-  color: #f4ecdc;
-  box-shadow: 1px 2px 4px rgba(0, 0, 0, .3), inset 0 1px 0 rgba(255, 255, 255, .25);
-  opacity: .78;
-  transition: transform .25s ease, opacity .25s ease, filter .25s ease;
-}
-
-.libro .nastro:hover { opacity: 1; transform: translateX(2px); }
-.libro .nastro.attivo { opacity: 1; transform: translateX(5px); filter: brightness(1.12); }
-.libro .nastro-icona svg { width: 15px; height: 15px; display: block; }
-
-.libro .nastro[data-cat="grammatica"] { --nastro: #8c5a4a; }
-.libro .nastro[data-cat="cultura"]    { --nastro: #5f7a6a; }
-.libro .nastro[data-cat="scienza"]    { --nastro: #6a7a96; }
-.libro .nastro[data-cat="vivo"]       { --nastro: #9a7a3f; }
-
-/* ---------- il nastro segnalibro ----------
-   Lungo sull'indice (si perde nella gola), corto quando si è
-   entrati: resta in cima e riporta all'indice. */
 /* Il nastro: seta vera, non un rettangolo. I bordi ondeggiano,
    le pieghe sono bande di luce, e il nastro respira piano. */
 /* Il nastro è una tenda di velluto rosso: pesante, con le pieghe
@@ -600,15 +570,19 @@ body.drag-over::after {
   position: absolute; top: -16px; left: 50%;
   width: 48px; height: 64px; padding: 0; border: none; cursor: pointer; z-index: 6;
   background:
-    repeating-linear-gradient(118deg, rgba(255, 255, 255, .05) 0 3px, transparent 3px 11px),
-    repeating-linear-gradient(62deg, rgba(0, 0, 0, .10) 0 3px, transparent 3px 13px),
     linear-gradient(90deg,
       rgba(0, 0, 0, .55), rgba(255, 255, 255, .10) 10%, rgba(0, 0, 0, .10) 22%,
       rgba(255, 255, 255, .16) 34%, rgba(0, 0, 0, .28) 46%, rgba(255, 255, 255, .10) 58%,
       rgba(0, 0, 0, .22) 70%, rgba(255, 255, 255, .14) 82%, rgba(0, 0, 0, .55)),
     linear-gradient(180deg, transparent 78%, rgba(0, 0, 0, .35)),
     linear-gradient(180deg, #5e1a1c, #8e2f31 18%, #701f22 42%, #9a3a3b 62%, #6a1e20 84%, #531718);
-  clip-path: polygon(104.3% 0%, 104.7% 3.3%, 103.5% 6.7%, 101% 10%, 97.3% 13.3%, 92.4% 16.7%, 86.6% 20%, 80.1% 23.3%, 74.7% 26.7%, 81.5% 30%, 87.9% 33.3%, 93.5% 36.7%, 98.1% 40%, 101.6% 43.3%, 103.8% 46.7%, 104.6% 50%, 104% 53.3%, 101.9% 56.7%, 98.4% 60%, 93.6% 63.3%, 87.7% 66.7%, 80.9% 70%, 73.4% 73.3%, 65.5% 76.7%, 61.9% 80%, 67.8% 83.3%, 73.5% 86.7%, 78.7% 90%, 83.2% 93.3%, 86.8% 96.7%, 89.4% 100%, 50% 91%, -7.2% 100%, -4.2% 96.7%, 0.2% 93.3%, 5.8% 90%, 12.4% 86.7%, 19.7% 83.3%, 27.5% 80%, 26% 76.7%, 20.4% 73.3%, 15.2% 70%, 10.9% 66.7%, 7.4% 63.3%, 5% 60%, 3.9% 56.7%, 4.1% 53.3%, 5.5% 50%, 8.2% 46.7%, 12.1% 43.3%, 17.1% 40%, 22.9% 36.7%, 29.4% 33.3%, 36.3% 30%, 43.3% 26.7%, 37.7% 23.3%, 30.8% 20%, 24.3% 16.7%, 18.3% 13.3%, 13.1% 10%, 9% 6.7%, 6% 3.3%, 4.3% 0%);
+  clip-path: polygon(
+    0% 0%, 100% 0%,
+    100% 8%, 97% 14%, 100% 20%, 97% 26%, 100% 32%, 97% 38%, 100% 44%, 97% 50%,
+    100% 56%, 97% 62%, 100% 68%, 97% 74%, 100% 80%, 97% 86%, 100% 92%, 98% 97%,
+    100% 100%, 80% 97%, 62% 100%, 44% 96%, 26% 100%, 8% 97%, 0% 100%,
+    0% 92%, 3% 86%, 0% 80%, 3% 74%, 0% 68%, 3% 62%, 0% 56%, 3% 50%,
+    0% 44%, 3% 38%, 0% 32%, 3% 26%, 0% 20%, 3% 14%, 0% 8%);
   transform: translateX(-50%) rotate(-1.5deg);
   transform-origin: top center;
   animation: q-molassa 13s cubic-bezier(.45, 0, .2, 1) infinite alternate;
@@ -640,7 +614,7 @@ body.drag-over::after {
   border-right: 1px solid rgba(232, 207, 146, .28);
 }
 
-.libro .segnalibro.lungo { height: 260px; clip-path: polygon(106.2% 0%, 106.1% 3.3%, 98.6% 6.7%, 85.6% 10%, 85.7% 13.3%, 98.1% 16.7%, 105% 20%, 104.7% 23.3%, 96.9% 26.7%, 82.9% 30%, 64.9% 33.3%, 62.9% 36.7%, 75% 40%, 83.8% 43.3%, 87.7% 46.7%, 85.9% 50%, 78.9% 53.3%, 68.5% 56.7%, 74.5% 60%, 92.5% 63.3%, 105.4% 66.7%, 111.2% 70%, 108.7% 73.3%, 98.8% 76.7%, 83.3% 80%, 83.5% 83.3%, 93.9% 86.7%, 99.2% 90%, 97.8% 93.3%, 89.7% 96.7%, 76.1% 100%, 50% 97.5%, 5% 100%, -2% 96.7%, -2.1% 93.3%, 4.9% 90%, 18.2% 86.7%, 35.3% 83.3%, 40.2% 80%, 27% 76.7%, 16.7% 73.3%, 11.2% 70%, 11.5% 66.7%, 17.3% 63.3%, 27.1% 60%, 24.7% 56.7%, 6.6% 53.3%, -6.5% 50%, -12.3% 46.7%, -9.8% 43.3%, 0.3% 40%, 16.2% 36.7%, 20.3% 33.3%, 10% 30%, 4.2% 26.7%, 4.7% 23.3%, 11.6% 20%, 24% 16.7%, 39.7% 13.3%, 40.3% 10%, 25.1% 6.7%, 13% 3.3%, 6.2% 0%); }
+.libro .segnalibro.lungo { height: 260px; }
 
 .libro .segnalibro-em {
   position: absolute; left: 0; right: 0; top: 10px;
@@ -733,8 +707,8 @@ body.drag-over::after {
   font-family: inherit; font-size: 12.5px; font-weight: 600;
   font-variant-numeric: tabular-nums; color: var(--muted); cursor: inherit;
 }
-.libro .voce-titolo { font-weight: 600; font-size: 15px; }
-.libro .voce-meta { display: block; font-size: 11.5px; color: var(--muted); margin-top: 1px; line-height: 1.35; }
+.libro .voce-titolo { font-weight: 600; font-size: 14.5px; }
+.libro .voce-meta { display: block; font-size: 11px; color: var(--muted); margin-top: 1px; line-height: 1.25; }
 .libro .voce-stato {
   font-size: 8.5px; text-transform: uppercase; letter-spacing: .04em;
   color: var(--muted); text-align: center; line-height: 1.1;
@@ -747,19 +721,19 @@ body.drag-over::after {
 .libro .voce-stato.corso { color: var(--accent); }
 .libro .voce-copia {
   display: inline-flex; align-items: center; justify-content: center;
-  width: 34px; height: 34px; margin: 2px 0 0 8px; padding: 0;
+  width: 30px; height: 30px; margin: 2px 0 0 8px; padding: 0;
   background: rgba(128, 128, 128, .06);
   border: 1px solid var(--line); border-radius: 9px;
   color: var(--muted); cursor: pointer; font-family: inherit;
 }
 .libro .voce-copia:hover { color: var(--accent); border-color: var(--accent); background: rgba(212, 175, 106, .08); }
-.libro .voce-copia svg { width: 19px; height: 19px; display: block; }
+.libro .voce-copia svg { width: 17px; height: 17px; display: block; }
 .libro .voce-copia.copiato { width: auto; padding: 0 8px; font-size: 10px; letter-spacing: .04em; color: var(--accent); }
 
 /* La voce del libro porta il suo stato anche nel numero: pieno verde
    quando è fatta, oro quando è in corso, vuoto quando è da fare. */
 .libro .roadmap-item .num {
-  width: 24px; height: 24px; border-radius: 50%;
+  width: 22px; height: 22px; border-radius: 50%;
   display: inline-flex; align-items: center; justify-content: center;
   border: 1px solid var(--line); background: transparent; color: var(--muted);
   font-size: 12px; flex-shrink: 0;
@@ -781,7 +755,7 @@ body.drag-over::after {
   font-family: var(--schrift-h, Georgia, serif); font-weight: 400;
   font-size: 26px; margin: 6px 0 2px;
 }
-.libro .capitolo-filo { color: var(--accent); font-size: 14px; margin: 0 0 12px; }
+.libro .capitolo-filo { color: var(--accent); font-size: 14px; }
 
 /* il blocco per il tutore, in fondo alla lezione ma sempre pronto */
 .libro .blocco-tutore {
@@ -891,3 +865,11 @@ body.drag-over::after {
 
 .libro .gruppo-voce.attivo { color: var(--accent); }
 .libro .gruppo-voce.attivo .gruppo-fre { color: var(--accent); }
+
+.libro .torna-indice {
+  margin-top: auto; align-self: flex-start;
+  background: none; border: none; border-top: 1px solid var(--line);
+  width: 100%; padding: 10px 2px 0; text-align: left;
+  color: var(--muted); font-family: inherit; font-size: 13px; cursor: pointer;
+}
+.libro .torna-indice:hover { color: var(--accent); }

@@ -98,7 +98,7 @@ function proveComuni(id, Q, amb) {
   const primaCat = Q.pfadTab();
   const altra = Q.CATEGORIE.filter(function (c) { return c.id !== primaCat; })[0];
   Q.waehlePfadTab(altra.id);
-  prova("a thumb tab switches the chapter", Q.pfadTab() === altra.id && Q.ui().aperta === "");
+  prova("a category switch turns the chapter", Q.pfadTab() === altra.id && Q.ui().aperta === "");
   Q.waehlePfadTab(primaCat);
   prova("the book carries its ribbon bookmark", /class="segnalibro/.test(amb.documento.getElementById("app").innerHTML));
 
