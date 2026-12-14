@@ -15,35 +15,40 @@
   --rosso: #d07a5e;
   --blu: #8ba0b8;
   --flag: linear-gradient(90deg, #0d8a46, #f5f2ec, #c8383d);
-  --font-titel: "EB Garamond", Georgia, serif;
+  --font-titel: "Cinzel", Georgia, serif;
 }
 
-/* ---------- Miele: il favo e il miele che cola. ---------- */
+/* ---------- Miele: la luce d'ambra, un sole Art Déco. ---------- */
 
-header h1 { text-shadow: 0 0 20px rgba(224, 168, 63, .22); }
+/* Il titolo è un'iscrizione geometrica. */
+header h1 { text-transform: uppercase; letter-spacing: .14em; }
 
-/* Sotto il capo: il favo, e il miele che gocciola. */
-header { border-bottom: none; }
+/* Il sole che sorge dietro il titolo, coi suoi raggi. */
+header { position: relative; border-bottom: none; }
 
 header::after {
-  content: ""; display: block; height: 26px; margin-top: 10px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='26' viewBox='0 0 30 26'%3E %3Cpath d='M7.5 1 L22.5 1 L30 13 L22.5 25 L7.5 25 L0 13 Z' fill='none' stroke='%23d9a441' stroke-width='.8'/%3E %3C/svg%3E") repeat left top / 30px 26px;
+  content: ""; display: block; height: 56px; margin-top: 6px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='56' viewBox='0 0 240 56'%3E %3Cg fill='none' stroke='%23e0a83f'%3E %3Cpath d='M64 56 A56 56 0 0 1 176 56' stroke-width='1.2' opacity='.7'/%3E %3Cpath d='M76 56 A44 44 0 0 1 164 56' stroke-width='1.1' opacity='.55'/%3E %3Cpath d='M88 56 A32 32 0 0 1 152 56' stroke-width='1' opacity='.45'/%3E %3Cpath d='M100 56 A20 20 0 0 1 140 56' stroke-width='1' opacity='.4'/%3E %3C/g%3E %3Cg stroke='%23e0a83f' stroke-width='1.1' opacity='.55'%3E %3Cpath d='M120 56 L120 4'/%3E %3Cpath d='M120 56 L138 8'/%3E %3Cpath d='M120 56 L102 8'/%3E %3Cpath d='M120 56 L165 26'/%3E %3Cpath d='M120 56 L75 26'/%3E %3Cpath d='M120 56 L185 44'/%3E %3Cpath d='M120 56 L55 44'/%3E %3C/g%3E %3Cg fill='%23e0a83f'%3E %3Crect x='92' y='50' width='56' height='3' opacity='.55'/%3E %3Crect x='104' y='44' width='32' height='2.4' opacity='.45'/%3E %3Crect x='112' y='38' width='16' height='2' opacity='.35'/%3E %3C/g%3E %3Ccircle cx='120' cy='56' r='30' fill='%23e0a83f' opacity='.06'/%3E %3C/svg%3E") no-repeat center bottom / 240px 56px;
 }
 
-/* La luce ambrata della pagina, e la cera. */
+/* La pagina: luce d'ambra in alto e righe sottili. */
 body {
   background-image:
-    radial-gradient(800px 400px at 50% -10%, rgba(224, 168, 63, .08), transparent 70%),
-    repeating-linear-gradient(60deg, rgba(217, 164, 65, .012) 0 1px, transparent 1px 14px);
+    radial-gradient(700px 320px at 50% -6%, rgba(224, 168, 63, .10), transparent 70%),
+    repeating-linear-gradient(90deg, rgba(224, 168, 63, .03) 0 1px, transparent 1px 9px);
 }
 
-/* Un'ape ogni tanto. */
-.card { position: relative; z-index: 0; }
+/* Le carte hanno la cornice d'oro e il ventaglio d'angolo. */
+.card {
+  position: relative; z-index: 0;
+  border-color: rgba(224, 168, 63, .35);
+  box-shadow: inset 0 0 0 1px rgba(224, 168, 63, .10);
+}
 
 .card::after {
-  content: ""; position: absolute; right: 10px; bottom: 6px; width: 26px; height: 22px; z-index: -1;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='22' viewBox='0 0 26 22'%3E %3Cellipse cx='9' cy='6.5' rx='3.4' ry='2.4' transform='rotate(-28 9 6.5)' fill='%23f2e6c8' opacity='.75'/%3E %3Cellipse cx='17' cy='6.5' rx='3.4' ry='2.4' transform='rotate(28 17 6.5)' fill='%23f2e6c8' opacity='.75'/%3E %3Cellipse cx='13' cy='13' rx='6' ry='4.4' fill='%23d9a441'/%3E %3Cpath d='M9 11 h8 M8.6 14 h8.8 M10 17 h6' stroke='%232a1f10' stroke-width='1.4'/%3E %3Ccircle cx='19.4' cy='12.4' r='2' fill='%232a1f10'/%3E %3Cpath d='M7 10 Q5 8 4 9' stroke='%232a1f10' stroke-width='.8' fill='none'/%3E %3C/svg%3E") no-repeat right bottom / contain;
-  opacity: 0; pointer-events: none;
+  content: ""; position: absolute; left: 0; bottom: 0; width: 70px; height: 70px; z-index: -1;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='70' height='70' viewBox='0 0 70 70'%3E %3Cg fill='none' stroke='%23e0a83f'%3E %3Cpath d='M0 0 A70 70 0 0 1 70 70' stroke-width='1.2' opacity='.7'/%3E %3Cpath d='M0 16 A54 54 0 0 1 54 70' stroke-width='1' opacity='.55'/%3E %3Cpath d='M0 32 A38 38 0 0 1 38 70' stroke-width='1' opacity='.45'/%3E %3Cpath d='M0 48 A22 22 0 0 1 22 70' stroke-width='.9' opacity='.4'/%3E %3C/g%3E %3Cg stroke='%23e0a83f' stroke-width='1' opacity='.5'%3E %3Cpath d='M0 70 L70 70'/%3E %3Cpath d='M0 70 L64.7 43.1'/%3E %3Cpath d='M0 70 L49.5 20.5'/%3E %3Cpath d='M0 70 L26.9 5.3'/%3E %3Cpath d='M0 70 L0 0'/%3E %3C/g%3E %3Cg fill='%23e0a83f'%3E %3Crect x='0' y='62' width='8' height='8' opacity='.4'/%3E %3Crect x='0' y='54' width='16' height='8' opacity='.3'/%3E %3Crect x='0' y='46' width='24' height='8' opacity='.2'/%3E %3C/g%3E %3C/svg%3E") no-repeat left bottom / contain;
+  opacity: .30; pointer-events: none;
 }
 
-.card:nth-child(4n)::after { opacity: .45; }
+.card:nth-child(even)::after { left: auto; right: 0; transform: scaleX(-1); }

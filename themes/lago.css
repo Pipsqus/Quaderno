@@ -33,12 +33,6 @@ header::after {
   animation: q-canna 14s ease-in-out infinite alternate;
 }
 
-header::before {
-  content: ""; position: absolute; right: 10px; bottom: 2px; width: 58px; height: 54px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='58' height='54' viewBox='0 0 58 54'%3E %3Cg fill='%239cb4ae' opacity='.85'%3E %3Cpath d='M24 53 C24 46 26 41 29 37 L31 37 C29 42 28 47 28 53 Z'/%3E %3Cpath d='M29 53 C29 47 31 42 33 38 L35 38 C33 43 32 48 32 53 Z'/%3E %3Cpath d='M20 34 C22 27 30 24 37 27 C43 29 44 35 39 38 C33 42 24 41 20 34 Z'/%3E %3Cpath d='M24 31 C18 27 20 20 25 17 C29 14 31 10 30 6 L34 5 C36 10 34 16 30 19 C26 22 26 26 30 28 Z'/%3E %3Cpath d='M28 6 C30 2 35 2 37 6 C38 9 36 11 33 11 C30 11 28 9 28 6 Z'/%3E %3Cpath d='M36 6.5 L47 8 L36 9.5 Z'/%3E %3C/g%3E %3Ccircle cx='34' cy='6.5' r='.8' fill='%231d2b29'/%3E %3C/svg%3E") no-repeat right bottom / contain;
-  opacity: .8;
-}
-
 @keyframes q-canna {
   from { transform: rotate(0deg); }
   to   { transform: rotate(1.2deg); }
@@ -65,3 +59,10 @@ body {
 }
 
 .card:nth-child(even)::after { right: auto; left: 12px; transform: scaleX(-1); }
+
+/* L'airone in fondo alla pagina, fermo sull'acqua. */
+body::after {
+  content: ""; position: fixed; right: 10px; bottom: 0; width: 58px; height: 54px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='58' height='54' viewBox='0 0 58 54'%3E %3Cg fill='%239cb4ae' opacity='.85'%3E %3Cpath d='M24 53 C24 46 26 41 29 37 L31 37 C29 42 28 47 28 53 Z'/%3E %3Cpath d='M29 53 C29 47 31 42 33 38 L35 38 C33 43 32 48 32 53 Z'/%3E %3Cpath d='M20 34 C22 27 30 24 37 27 C43 29 44 35 39 38 C33 42 24 41 20 34 Z'/%3E %3Cpath d='M24 31 C18 27 20 20 25 17 C29 14 31 10 30 6 L34 5 C36 10 34 16 30 19 C26 22 26 26 30 28 Z'/%3E %3Cpath d='M28 6 C30 2 35 2 37 6 C38 9 36 11 33 11 C30 11 28 9 28 6 Z'/%3E %3Cpath d='M36 6.5 L47 8 L36 9.5 Z'/%3E %3C/g%3E %3Ccircle cx='34' cy='6.5' r='.8' fill='%231d2b29'/%3E %3C/svg%3E") no-repeat right bottom / contain;
+  opacity: .8; pointer-events: none; z-index: -1;
+}
