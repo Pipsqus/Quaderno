@@ -534,7 +534,7 @@ body.drag-over::after {
 
 .libro .pagina {
   position: relative;
-  height: clamp(480px, 72vh, 760px);
+  height: clamp(540px, 80vh, 860px);
   overflow-y: auto;
   padding: 22px 28px 18px;
   scrollbar-width: thin;
@@ -629,26 +629,27 @@ body.drag-over::after {
   border-bottom-color: transparent;
   background: rgba(128, 128, 128, .07);
   background:
+    linear-gradient(270deg, var(--card), transparent 24%),
     linear-gradient(90deg, var(--card), transparent 26%),
     radial-gradient(110% 160% at 34% 50%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 68%),
     radial-gradient(80% 120% at 56% 50%, rgba(255, 255, 255, .08), transparent 72%);
 }
 .libro .capitolo-num {
-  font-family: var(--schrift-h, Georgia, serif); font-size: 15px; color: var(--muted); letter-spacing: .06em;
+  font-family: var(--schrift-h, Georgia, serif); font-size: 16.5px; color: var(--muted); letter-spacing: .06em;
 }
 .libro .capitolo-voce.attivo .capitolo-num { color: var(--accent); }
-.libro .capitolo-icona svg { width: 26px; height: 26px; display: block; color: var(--accent); opacity: .7; }
+.libro .capitolo-icona svg { width: 30px; height: 30px; display: block; color: var(--accent); opacity: .7; }
 .libro .capitolo-voce.attivo .capitolo-icona svg { opacity: 1; }
 .libro .capitolo-nome {
   display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px;
-  font-family: var(--schrift-h, Georgia, serif); font-size: 17px;
+  font-family: var(--schrift-h, Georgia, serif); font-size: 20px;
   letter-spacing: .05em; text-transform: uppercase;
 }
 .libro .capitolo-sotto {
-  font-family: var(--schrift-t, Inter, sans-serif); font-size: 12px; font-style: italic;
+  font-family: var(--schrift-t, Inter, sans-serif); font-size: 13.5px; font-style: italic;
   letter-spacing: 0; text-transform: none; color: var(--muted); line-height: 1.35;
 }
-.libro .capitolo-punti { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.libro .capitolo-punti { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
 
 /* ---------- la pagina di destra ---------- */
 .libro .apertura {
@@ -656,16 +657,16 @@ body.drag-over::after {
   text-align: center; padding: 14px 10px 18px;
 }
 
-.libro .apertura-icona svg { width: 38px; height: 38px; color: var(--accent); opacity: .55; }
+.libro .apertura-icona svg { width: 44px; height: 44px; color: var(--accent); opacity: .55; }
 
 .libro .apertura h3 {
-  font-family: var(--schrift-h, Georgia, serif); font-weight: 400; font-size: 23px;
+  font-family: var(--schrift-h, Georgia, serif); font-weight: 400; font-size: 26px;
   letter-spacing: .1em; text-transform: uppercase; margin: 8px 0 6px;
 }
 
-.libro .apertura p { color: var(--muted); font-size: 13.5px; font-style: italic; max-width: 42ch; }
+.libro .apertura p { color: var(--muted); font-size: 15px; font-style: italic; max-width: 42ch; }
 
-.libro .indice-letteratura { color: var(--muted); font-size: 10.5px; margin: 5px 0 0; line-height: 1.3; opacity: .85; }
+.libro .indice-letteratura { color: var(--muted); font-size: 12px; margin: 5px 0 0; line-height: 1.3; opacity: .85; }
 
 /* i gruppi della categoria */
 .libro .gruppi-lista { margin: 4px 0 0; }
@@ -678,11 +679,11 @@ body.drag-over::after {
 }
 
 .libro .gruppo-voce:hover { color: var(--accent); }
-.libro .gruppo-num { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.libro .gruppo-num { font-size: 13.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .libro .gruppo-testo { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-.libro .gruppo-testo b { font-family: var(--schrift-h, Georgia, serif); font-size: 16px; font-weight: 600; }
-.libro .gruppo-esempi { font-size: 11.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.libro .gruppo-n { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.libro .gruppo-testo b { font-family: var(--schrift-h, Georgia, serif); font-size: 18px; font-weight: 600; }
+.libro .gruppo-esempi { font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.libro .gruppo-n { font-size: 13.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .libro .gruppo-fre { color: var(--muted); }
 
 /* una voce dell'indice dei argomenti */
@@ -698,13 +699,13 @@ body.drag-over::after {
 .libro .voce-numero { display: flex; flex-direction: column; align-items: center; gap: 3px; }
 .libro .voce-apri:hover .voce-titolo { color: var(--accent); }
 .libro .num {
-  font-family: inherit; font-size: 12.5px; font-weight: 600;
+  font-family: inherit; font-size: 14px; font-weight: 600;
   font-variant-numeric: tabular-nums; color: var(--muted); cursor: inherit;
 }
-.libro .voce-titolo { font-weight: 600; font-size: 14.5px; }
-.libro .voce-meta { display: inline; font-size: 10.5px; color: var(--muted); margin-left: 5px; line-height: 1.25; }
+.libro .voce-titolo { font-weight: 600; font-size: 16.5px; }
+.libro .voce-meta { display: inline; font-size: 12.5px; color: var(--muted); margin-left: 5px; line-height: 1.25; }
 .libro .voce-stato {
-  font-size: 8.5px; text-transform: uppercase; letter-spacing: .04em;
+  font-size: 10px; text-transform: uppercase; letter-spacing: .04em;
   color: var(--muted); text-align: center; line-height: 1.1;
 }
 .libro .voce-stato i {
@@ -715,22 +716,22 @@ body.drag-over::after {
 .libro .voce-stato.corso { color: var(--accent); }
 .libro .voce-copia {
   display: inline-flex; align-items: center; justify-content: center;
-  width: 26px; height: 26px; margin: 1px 0 0 6px; padding: 0;
+  width: 30px; height: 30px; margin: 1px 0 0 6px; padding: 0;
   background: rgba(128, 128, 128, .06);
   border: 1px solid var(--line); border-radius: 9px;
   color: var(--muted); cursor: pointer; font-family: inherit;
 }
 .libro .voce-copia:hover { color: var(--accent); border-color: var(--accent); background: rgba(212, 175, 106, .08); }
-.libro .voce-copia svg { width: 15px; height: 15px; display: block; }
+.libro .voce-copia svg { width: 17px; height: 17px; display: block; }
 .libro .voce-copia.copiato { width: auto; padding: 0 8px; font-size: 10px; letter-spacing: .04em; color: var(--accent); }
 
 /* La voce del libro porta il suo stato anche nel numero: pieno verde
    quando è fatta, oro quando è in corso, vuoto quando è da fare. */
 .libro .roadmap-item .num {
-  width: 20px; height: 20px; border-radius: 50%;
+  width: 24px; height: 24px; border-radius: 50%;
   display: inline-flex; align-items: center; justify-content: center;
   border: 1px solid var(--line); background: transparent; color: var(--muted);
-  font-size: 11px; flex-shrink: 0;
+  font-size: 12.5px; flex-shrink: 0;
 }
 
 .libro .roadmap-item.fatto .num { background: var(--verde); border-color: var(--verde); color: #1d241a; }
@@ -742,23 +743,23 @@ body.drag-over::after {
 /* ---------- il capitolo aperto ---------- */
 .libro .torna {
   background: none; border: none; color: var(--muted); cursor: pointer;
-  padding: 2px 0 8px; font-size: 13px; font-family: inherit;
+  padding: 2px 0 8px; font-size: 14.5px; font-family: inherit;
 }
 .libro .torna:hover { color: var(--accent); }
 .libro .capitolo-titolo {
   font-family: var(--schrift-h, Georgia, serif); font-weight: 400;
-  font-size: 26px; margin: 6px 0 2px; text-align: center;
+  font-size: 30px; margin: 6px 0 2px; text-align: center;
 }
-.libro .capitolo-filo { color: var(--accent); font-size: 14px; }
+.libro .capitolo-filo { color: var(--accent); font-size: 16px; }
 
 /* il blocco per il tutore, in fondo alla lezione ma sempre pronto */
 .libro .blocco-tutore {
   margin: 18px 0 4px; padding-top: 10px; border-top: 1px solid var(--line);
 }
-.libro .blocco-tutore summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+.libro .blocco-tutore summary { cursor: pointer; color: var(--muted); font-size: 14.5px; }
 .libro .blocco-tutore summary:hover { color: var(--accent); }
 .libro .blocco-testo {
-  white-space: pre-wrap; font-size: 11.5px; line-height: 1.45;
+  white-space: pre-wrap; font-size: 13px; line-height: 1.45;
   max-height: 220px; overflow: auto;
   background: var(--bg-soft); border: 1px solid var(--line); border-radius: 10px;
   padding: 10px 12px; margin: 8px 0;
@@ -836,7 +837,7 @@ body.drag-over::after {
     border-radius: 3px 3px 7px 7px; box-shadow: none;
   }
   .libro[data-foglio="capitolo"] .pagina-sin { display: none; }
-  .libro .capitolo-titolo { font-size: 23px; }
+  .libro .capitolo-titolo { font-size: 26px; }
 }
 
 /* La sezione aperta, sulla pagina di sinistra: il gruppo in cui si è
@@ -846,16 +847,16 @@ body.drag-over::after {
 .libro .lato-capo { padding: 2px 2px 8px; border-bottom: 1px solid var(--line); margin-bottom: 2px; }
 
 .libro .lato-num {
-  font-family: var(--schrift-h, Georgia, serif); font-size: 13px;
+  font-family: var(--schrift-h, Georgia, serif); font-size: 14.5px;
   color: var(--muted); letter-spacing: .08em;
 }
 
 .libro .lato-capo h4 {
-  font-family: var(--schrift-h, Georgia, serif); font-weight: 400; font-size: 18px;
+  font-family: var(--schrift-h, Georgia, serif); font-weight: 400; font-size: 22px;
   letter-spacing: .06em; text-transform: uppercase; margin: 1px 0 2px;
 }
 
-.libro .lato-sotto { font-size: 11px; color: var(--muted); font-style: italic; line-height: 1.35; margin: 0; }
+.libro .lato-sotto { font-size: 12.5px; color: var(--muted); font-style: italic; line-height: 1.35; margin: 0; }
 
 .libro .gruppo-voce.attivo { color: var(--accent); }
 .libro .gruppo-voce.attivo .gruppo-fre { color: var(--accent); }
@@ -864,6 +865,6 @@ body.drag-over::after {
   margin-top: auto; align-self: flex-start;
   background: none; border: none; border-top: 1px solid var(--line);
   width: 100%; padding: 10px 2px 0; text-align: left;
-  color: var(--muted); font-family: inherit; font-size: 13px; cursor: pointer;
+  color: var(--muted); font-family: inherit; font-size: 14.5px; cursor: pointer;
 }
 .libro .torna-indice:hover { color: var(--accent); }
