@@ -223,7 +223,7 @@ function proveComuni(id, Q, amb) {
     blocchi.every(function (b) {
       return /search the web and open/.test(b) && /need web access to teach this properly/.test(b) &&
         /stands on the opened source/.test(b) && !/NO SOURCE, NO LESSON/.test(b) &&
-        /publisher or site if you can see it/.test(b) && /a title or domain alone is enough/.test(b) &&
+        /publisher or site if shown/.test(b) && /a title or domain alone is enough/.test(b) &&
         /follow its cited sources/.test(b) && /tied closely to the task that follows/.test(b) &&
         /Culture is half the lesson/.test(b) && /cultural content itself stays rich/.test(b) && !/one brief note/.test(b);
     }));
