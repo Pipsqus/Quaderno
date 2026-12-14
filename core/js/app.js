@@ -2472,7 +2472,7 @@ Q.viewStrumenti = function () {
   var blocco = Q.bloccoTutor();
   /* Le schede si affiancano: su uno schermo largo bastano due
      colonne e Strumenti si legge tutto senza scorrere. */
-  return '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(430px,1fr));gap:0 18px;align-items:start">' +
+  return '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(430px,100%),1fr));gap:0 18px;align-items:start">' +
     Q.T('<div class="card"><h3>Importa la lezione</h3>') +
     '<div class="session-lesson"><b>1.</b> ' + Q.i(Q.T("Incolla qui sotto il blocco della lezione.")) + "</div>" +
     '<div class="session-lesson"><b>2.</b> ' + Q.i(Q.T("Premi <b>Importa la lezione</b>: entra subito nei tuoi progressi.")) + "</div>" +

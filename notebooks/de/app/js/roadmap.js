@@ -35,7 +35,7 @@ Q.CATEGORIE = [
   { id: "lebendig",    titolo: "Alltag", peso: 3,
     sotto: "Die Sprache, wie sie gesprochen wird: Redewendungen, Dialekte, Alltag.",
     literatur: "DWDS (dwds.de) | Duden Sprachwissen (duden.de) | Atlas zur deutschen Alltagssprache (adsa.de)",
-    icona: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.67a8.38 8.38 0 0 1-.9-3.76v-.01A9.5 9.5 0 0 1 12 3a9.5 9.5 0 0 1 9 9.5v-.01z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></svg>' }
+    icona: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M7.5 10h.01M12 10h.01M16.5 10h.01"/></svg>' }
 ];
 
 Q.PERCORSO = [
@@ -90,7 +90,7 @@ Q.PERCORSO = [
   /* ---- kultur: Geschichte ---- */
   { chiave: "romer-alemannen", cat: "kultur", gruppo: "geschichte", titolo: "Varusschlacht und Limes: Germanien zwischen Rom und den Germanen", fonti: "Deutsches Historisches Museum LeMO: Römerzeit und Germanen (dhm.de) | LWL-Römermuseum Haltern am See (lwl.org)" },
   { chiave: "mittelalter-hanse", cat: "kultur", gruppo: "geschichte", titolo: "Die Hanse: Kaufleute und Kontore an Nordsee und Ostsee (Europäisches Hansemuseum Lübeck)", fonti: "Europäisches Hansemuseum Lübeck (hansemuseum.eu) | DHM LeMO: Mittelalter (dhm.de)" },
-  { chiave: "reformation", cat: "kultur", gruppo: "geschichte", titolo: "Luthers Bibelübersetzung: Wie aus dem Sendbrief vom Dolmetschen Deutsch wurde", fonti: "Lutherhaus Wittenberg (lutherhaus-wittenberg.de) | DWDS: Luther und die Bibelübersetzung (dwds.de)" },
+  { chiave: "reformation", cat: "kultur", gruppo: "geschichte", titolo: "Luthers Bibelübersetzung: Wie aus dem Sendbrief vom Dolmetschen Deutsch wurde", fonti: "Lutherhaus Eisenach (lutherhaus.de) | DWDS: Luther und die Bibelübersetzung (dwds.de)" },
   { chiave: "weimarer-republik", cat: "kultur", gruppo: "geschichte", titolo: "Berlin 1925: Kabarett, Kino und Inflation in der Weimarer Republik", fonti: "DHM LeMO: Weimarer Republik (dhm.de) | Deutsche Kinemathek (kinemathek.de)" },
   { chiave: "ddr-brd", cat: "kultur", gruppo: "geschichte", titolo: "Geteiltes Deutschland: Alltag in DDR und BRD", fonti: "DHM LeMO: Geteiltes Deutschland (dhm.de) | DDR Museum Berlin (ddr-museum.de)" },
   { chiave: "wende", cat: "kultur", gruppo: "geschichte", titolo: "Mauerfall am 9. November 1989: Die Nacht, die alles änderte", fonti: "Berlin.de: Mauerfall 1989 (berlin.de) | DHM LeMO: Deutsche Einheit (dhm.de)" },
@@ -106,13 +106,13 @@ Q.PERCORSO = [
   { chiave: "literatur-gegenwart", cat: "kultur", gruppo: "literatur", titolo: "Herta Müller: Atemschaukel — Lager, Sprache, Hunger", fonti: "Herta Müller: Atemschaukel (hanser.de) | Deutsches Literaturarchiv Marbach (dla-marbach.de)" },
   /* ---- kultur: Philosophie (Werk + Frage) ---- */
   { chiave: "aufklaerung", cat: "kultur", gruppo: "denken", titolo: "Lessing und Humboldt: Bildung macht mündig", fonti: "Lessinghaus Wolfenbüttel (lessinghaus.de) | Humboldt-Universität Berlin (hu-berlin.de)" },
-  { chiave: "kant", cat: "kultur", gruppo: "denken", titolo: "Kants kategorischer Imperativ: Darf man lügen, um zu helfen?", fonti: "Kant: Grundlegung zur Metaphysik der Sitten (deutschestextarchiv.de) | Kant-Archiv Bonn (kant.uni-bonn.de)" },
-  { chiave: "leibniz", cat: "kultur", gruppo: "denken", titolo: "Leibniz: Die beste aller möglichen Welten — Theodizee", fonti: "Gottfried-Wilhelm-Leibniz-Bibliothek Hannover: Leibniz-Portal (gwlbb.de)" },
+  { chiave: "kant", cat: "kultur", gruppo: "denken", titolo: "Kants kategorischer Imperativ: Darf man lügen, um zu helfen?", fonti: "Kant: Grundlegung zur Metaphysik der Sitten (deutschestextarchiv.de) | Universität Bonn: Kant-Forschungsstelle (uni-bonn.de)" },
+  { chiave: "leibniz", cat: "kultur", gruppo: "denken", titolo: "Leibniz: Die beste aller möglichen Welten — Theodizee", fonti: "Gottfried-Wilhelm-Leibniz-Bibliothek Hannover: Leibniz-Portal (gwlb.de)" },
   { chiave: "hegel", cat: "kultur", gruppo: "denken", titolo: "Hegels Dialektik ohne Formel: Widerspruch, der weiterführt", fonti: "Hegel-Archiv der Ruhr-Universität Bochum (ruhr-uni-bochum.de)" },
   { chiave: "schopenhauer", cat: "kultur", gruppo: "denken", titolo: "Schopenhauer: Die Welt als Wille — und warum er trotzdem tröstet", fonti: "Schopenhauer-Gesellschaft (schopenhauer-gesellschaft.de) | Deutsches Textarchiv (deutschestextarchiv.de)" },
   { chiave: "marx", cat: "kultur", gruppo: "denken", titolo: "Marx: Was ist Arbeit wert? Eine Szene aus dem Kapital", fonti: "Marx-Engels-Gesamtausgabe, Berlin-Brandenburgische Akademie (bbaw.de)" },
   { chiave: "nietzsche", cat: "kultur", gruppo: "denken", titolo: "Nietzsche: „Gott ist tot“ — was der Satz 1882 wirklich meinte", fonti: "Nietzsche-Haus Sils Maria (nietzschehaus.ch) | Nietzsche-Studienzentrum Basel" },
-  { chiave: "wittgenstein", cat: "kultur", gruppo: "denken", titolo: "Wittgenstein: Sprachspiele — Bedeutung als Gebrauch", fonti: "Wittgenstein Archives Cambridge (wittgensteinarchives.ac.uk) | Wittgenstein Initiative Wien" },
+  { chiave: "wittgenstein", cat: "kultur", gruppo: "denken", titolo: "Wittgenstein: Sprachspiele — Bedeutung als Gebrauch", fonti: "Wittgenstein Archives Bergen (wab.uib.no) | Wittgenstein Initiative Wien (wittgenstein-initiative.org)" },
   { chiave: "heidegger", cat: "kultur", gruppo: "denken", titolo: "Heidegger: Das Man und die Angst im Alltag von Sein und Zeit", fonti: "Deutsches Literaturarchiv Marbach: Heidegger-Archiv (dla-marbach.de)" },
   { chiave: "frankfurter-schule", cat: "kultur", gruppo: "denken", titolo: "Adorno und Horkheimer: Dialektik der Aufklärung, heute gelesen", fonti: "Institut für Sozialforschung Frankfurt: Adorno-Archiv (ifs.uni-frankfurt.de)" },
   { chiave: "habermas", cat: "kultur", gruppo: "denken", titolo: "Habermas: Wie entsteht eine öffentliche Meinung?", fonti: "Habermas: Strukturwandel der Öffentlichkeit (suhrkamp.de)" },
@@ -131,7 +131,7 @@ Q.PERCORSO = [
   /* ---- kultur: Musik ---- */
   { chiave: "musik-barock", cat: "kultur", gruppo: "musik", titolo: "Bach in Leipzig: Thomaskirche, Kantaten, Choräle", fonti: "Bach-Archiv Leipzig (bach-leipzig.de)" },
   { chiave: "musik-klassik", cat: "kultur", gruppo: "musik", titolo: "Beethovens Fünfte: Das Klopfmotiv und das Schicksal", fonti: "Beethoven-Haus Bonn (beethoven.de)" },
-  { chiave: "musik-romantik", cat: "kultur", gruppo: "musik", titolo: "Schuberts Die schöne Müllerin: Ein Liedzyklus", fonti: "Wiener Stadt- und Landesbibliothek: Schubert (steinergasse.at) | Schubert-Institut" },
+  { chiave: "musik-romantik", cat: "kultur", gruppo: "musik", titolo: "Schuberts Die schöne Müllerin: Ein Liedzyklus", fonti: "Schubert Gesellschaft Wien (schubertgesellschaft.at) | Wienbibliothek Musiksammlung (wienbibliothek.at)" },
   { chiave: "musik-moderne", cat: "kultur", gruppo: "musik", titolo: "Schönberg: Zwölftontechnik an einem Beispiel", fonti: "Arnold Schönberg Center Wien (schoenberg.at)" },
   { chiave: "musik-oper", cat: "kultur", gruppo: "musik", titolo: "Die Zauberflöte: Mozarts Oper und ihre Deutungen", fonti: "Staatsoper Berlin (staatsoper-berlin.de) | Mozarthaus Vienna (mozarthausvienna.at)" },
   { chiave: "musik-weill", cat: "kultur", gruppo: "musik", titolo: "Brecht und Weill: Die Dreigroschenoper 1928", fonti: "Kurt Weill Foundation (kwf.org) | Deutsches Literaturarchiv Marbach (dla-marbach.de)" },

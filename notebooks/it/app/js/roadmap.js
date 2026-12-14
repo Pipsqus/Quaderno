@@ -32,7 +32,7 @@ Q.CATEGORIE = [
   { id: "vivo",       titolo: "Vita quotidiana", peso: 3,
     sotto: "La lingua come si vive: uffici, tavola, media e modi di dire.",
     literatur: "Accademia della Crusca (crusca.it) | Treccani (treccani.it)",
-    icona: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.67a8.38 8.38 0 0 1-.9-3.76v-.01A9.5 9.5 0 0 1 12 3a9.5 9.5 0 0 1 9 9.5v-.01z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></svg>' }
+    icona: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M7.5 10h.01M12 10h.01M16.5 10h.01"/></svg>' }
 ];
 
 Q.PERCORSO = [
@@ -129,12 +129,12 @@ Q.PERCORSO = [
   { chiave: "gramsci", cat: "cultura", gruppo: "pensiero", titolo: "Gramsci: Quaderni del carcere e gli intellettuali", fonti: "Istituto Gramsci (istitutogramsci.it) | Treccani: Antonio Gramsci (treccani.it)" },
   { chiave: "pasolini", cat: "cultura", gruppo: "pensiero", titolo: "Pasolini: borgate, cinema e parola libera", fonti: "Treccani: Pier Paolo Pasolini (treccani.it) | Centro Studi Pier Paolo Pasolini" },
   { chiave: "costituzione", cat: "cultura", gruppo: "pensiero", titolo: "La Costituzione del 1948: gli articoli che contano", fonti: "Senato della Repubblica: La Costituzione (senato.it)" },
-  { chiave: "don-milani", cat: "cultura", gruppo: "pensiero", titolo: "Don Milani: Lettera a una professoressa e la scuola di Barbiana", fonti: "Treccani: Lorenzo Milani (treccani.it) | Fondazione Don Lorenzo Milani" },
+  { chiave: "don-milani", cat: "cultura", gruppo: "pensiero", titolo: "Don Milani: Lettera a una professoressa e la scuola di Barbiana", fonti: "Treccani: Lorenzo Milani (treccani.it) | Fondazione Don Lorenzo Milani (fondazionedonmilani.it)" },
   /* ---- scienza: terra ---- */
   { chiave: "geografia-fisica", cat: "scienza", gruppo: "terra", titolo: "Alpi e Appennini: la spina dell'Italia", fonti: "Treccani: Alpi (treccani.it) | Club Alpino Italiano (cai.it)" },
   { chiave: "vulcani", cat: "scienza", gruppo: "terra", titolo: "Etna e Vesuvio: vulcani monitorati", fonti: "INGV: Etna e Vesuvio (ingv.it)" },
   { chiave: "grotte", cat: "scienza", gruppo: "terra", titolo: "Grotte e carsismo: la Grotta Gigante di Trieste", fonti: "Grotta Gigante Trieste (grottagigante.it) | Treccani: Carsismo (treccani.it)" },
-  { chiave: "ghiacciai", cat: "scienza", gruppo: "terra", titolo: "Ghiacciai: il grande ritiro sulle Alpi", fonti: "ISPRA: Ghiacciai in Italia (isprambiente.gov.it) | Comitato Glaciologico Italiano" },
+  { chiave: "ghiacciai", cat: "scienza", gruppo: "terra", titolo: "Ghiacciai: il grande ritiro sulle Alpi", fonti: "ISPRA: Ghiacciai in Italia (isprambiente.gov.it) | Comitato Glaciologico Italiano (glaciologia.it)" },
   { chiave: "suoli", cat: "scienza", gruppo: "terra", titolo: "Suoli e frane: quando il terreno scivola", fonti: "ISPRA: Dissesto idrogeologico (isprambiente.gov.it)" },
   { chiave: "isole", cat: "scienza", gruppo: "terra", titolo: "Sicilia: Etna, coste e isole intorno", fonti: "Parco dell'Etna (parcoetna.it) | UNESCO: Val di Noto, Sicilia (unesco.org)" },
   { chiave: "sardegna", cat: "scienza", gruppo: "terra", titolo: "Sardegna: Gennargentu e nuraghi", fonti: "Treccani: Sardegna (treccani.it) | Parco Nazionale del Gennargentu" },
@@ -161,7 +161,7 @@ Q.PERCORSO = [
   { chiave: "chat", cat: "vivo", gruppo: "parlato", titolo: "Chat e messaggi: l'italiano scritto veloce", fonti: "Accademia della Crusca: Italiano giovanile e chat (crusca.it)" },
   { chiave: "soprannomi", cat: "vivo", gruppo: "parlato", titolo: "Soprannomi: come si chiamano gli italiani tra amici", fonti: "Treccani: Soprannome (treccani.it)" },
   { chiave: "gerghi", cat: "vivo", gruppo: "parlato", titolo: "L'italiano giovane: gergo e tormentoni di oggi", fonti: "Treccani: Gergo giovanile (treccani.it) | RAI: Lingua dei giovani (rai.it)" },
-  { chiave: "dialett", cat: "vivo", gruppo: "parlato", titolo: "Dialetti e regionalismi: l'italiano dei luoghi", fonti: "Treccani: Dialetti italiani (treccani.it) | Atlante Linguistico Italiano (istaldii.it)" },
+  { chiave: "dialett", cat: "vivo", gruppo: "parlato", titolo: "Dialetti e regionalismi: l'italiano dei luoghi", fonti: "Treccani: Dialetti italiani (treccani.it)" },
   /* ---- vita quotidiana: scritto ---- */
   { chiave: "burocrazia", cat: "vivo", gruppo: "scritto", titolo: "Sportelli e burocrazia: poste, banche, visite", fonti: "Portale Italia.gov.it: Servizi e sportelli (italia.gov.it)" },
   { chiave: "lettere", cat: "vivo", gruppo: "scritto", titolo: "Lettere, moduli ed email formali: l'italiano degli uffici", fonti: "Accademia della Crusca: Lettere e moduli (crusca.it)" },
