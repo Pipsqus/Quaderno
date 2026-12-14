@@ -2151,16 +2151,20 @@ Q.filtraCard = function (id, q) {
 Q.argomentoDelGiorno = function () {
   var rimasti = Q.PERCORSO.filter(function (r) { return !Q.isFatto(r.chiave); });
   if (!rimasti.length) return null;
-  var peso = { grammatica: 1, cultura: 3, scienza: 3, vivo: 3 };
+  /* Il peso sta nella categoria (peso: 1 per la grammatica, 3 per
+     le altre): niente nomi di categoria scritti nel motore, che in
+     un altro quaderno si chiamano diversamente. */
+  var pesoDi = function (c) { var p = Number(c.peso); return p > 0 ? p : 3; };
   var g = Q.oggi(), h = 0;
   for (var i = 0; i < g.length; i++) h = (h * 31 + g.charCodeAt(i)) % 99991;
   var cats = Q.CATEGORIE.filter(function (c) {
     return rimasti.some(function (r) { return r.cat === c.id; });
   });
-  var totW = cats.reduce(function (s, c) { return s + peso[c.id]; }, 0);
-  var pick = h % totW, scelta = cats[cats.length - 1];
+  if (!cats.length) return null;
+  var totW = cats.reduce(function (s, c) { return s + pesoDi(c); }, 0) || 1;
+  var pick = ((h % totW) + totW) % totW, scelta = cats[cats.length - 1];
   for (var j = 0; j < cats.length; j++) {
-    pick -= peso[cats[j].id];
+    pick -= pesoDi(cats[j]);
     if (pick < 0) { scelta = cats[j]; break; }
   }
   var dentro = rimasti.filter(function (r) { return r.cat === scelta.id; });

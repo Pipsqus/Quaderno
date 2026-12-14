@@ -59,5 +59,22 @@ const { avviaQuaderno, proveComuni } = require("./harness/avvio");
       return l.esempio && /^Beispiel:/.test(l.titolo);
     }), esempiIniziali.map(function (l) { return l.titolo; }).join(" | "));
 
+  /* L'argomento del giorno pesa le sezioni: se un id non torna, il
+     sorteggio cade sempre sull'ultima e nessuno se ne accorge. */
+  sezione("Notizbuch (de): topic of the day");
+  const visitate = {};
+  const giorno = new Date("2026-01-01T12:00:00");
+  for (let i = 0; i < 120; i++) {
+    amb.data(giorno.toISOString().slice(0, 10));
+    const chiave = Q.argomentoDelGiorno();
+    const r = Q.PERCORSO.filter(function (x) { return x.chiave === chiave; })[0];
+    if (r) visitate[r.cat] = (visitate[r.cat] || 0) + 1;
+    giorno.setDate(giorno.getDate() + 1);
+  }
+  prova("the topic of the day visits every section",
+    Object.keys(visitate).length === Q.CATEGORIE.length, JSON.stringify(visitate));
+  prova("no section swallows the draw",
+    Q.CATEGORIE.every(function (c) { return (visitate[c.id] || 0) < 90; }), JSON.stringify(visitate));
+
   riepilogo("test-notizbuch");
 })();
