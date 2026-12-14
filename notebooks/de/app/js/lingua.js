@@ -28,6 +28,15 @@ Q.LINGUA = {
   notaGrammatica: "Grammatiknotiz",
   senzaDomanda: "Ein EXERCISE-Block fehlt q: oder a:",
   pocheOpzioni: "Eine Übung der Art choice braucht mindestens zwei Optionen:",
+  scortaAssente: "Eine Übung der Art choice braucht eine pool-Zeile mit mindestens 8 falschen Antworten:",
+  scortaCorta: "Eine Übung der Art choice braucht mindestens 8 verschiedene falsche Antworten in ihrer pool-Zeile:",
+  scortaRisposta: "Die pool-Zeile darf die richtige Antwort nicht enthalten:",
+  scortaDoppia: "Die pool-Zeile wiederholt eine falsche Antwort:",
+  scortaTipo: "Die pool-Zeile enthält etwas, das keine Antwort ist:",
+  domandaDoppia: "Die Lektion wiederholt eine Übungsfrage:",
+  lacunaMancante: "Eine Übung braucht genau eine Lücke, geschrieben ___ :",
+  tipoSconosciuto: "Ein EXERCISE-Block hat einen unbekannten Typ:",
+  esempioDoppio: "Die Lektion wiederholt einen Beispielsatz:",
 
   /* Die Übersetzungstypen, die der Tutor in den Block schreibt,
      mit der Richtung, die die App versteht. */
@@ -54,6 +63,18 @@ Q.LINGUA = {
       .replace(/ß/g, "ss");
   },
 
+  /* ---- risposte scritte: qui l'umlaut conta. ä/ö/ü si confrontano
+     con ae/oe/ue, così «haette» vale «hätte» ma «hatte» resta
+     un'altra parola. Le chiavi delle carte continuano a usare
+     piegaRisposta, che non deve cambiare: i progressi salvati
+     restano quelli. ---- */
+  piegaConfronto: function (s) {
+    return String(s).toLowerCase().trim()
+      .replace(/[.,!?;:«»„“"]/g, "").replace(/\s+/g, " ")
+      .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue")
+      .replace(/ß/g, "ss");
+  },
+
   /* ---- Sätze des Archivs: Importfehler, Ladediagnostik,
      Download-Hinweise, die Backup-Prüfung ---- */
   frasi: {
@@ -77,6 +98,13 @@ Q.LINGUA = {
     esercIncompleto: function (i) { return "Übung " + i + ": unvollständig"; },
     opzioniMancanti: function (i) { return "Übung " + i + ": Optionen fehlen"; },
     poolNonValido: function (i) { return "Übung " + i + ": pool ungültig"; },
+    tipoEsercizio: function (i) { return "Übung " + i + ": ungültiger Typ"; },
+    domandaDoppia: function (i) { return "Übung " + i + ": Frage wiederholt"; },
+    opzioneDoppia: function (i) { return "Übung " + i + ": Option wiederholt"; },
+    rispostaFuori: function (i) { return "Übung " + i + ": die Antwort steht nicht unter den Optionen"; },
+    scortaCorta: function (i) { return "Übung " + i + ": die pool-Zeile hat weniger als 8 verschiedene falsche Antworten"; },
+    scortaRisposta: function (i) { return "Übung " + i + ": die pool-Zeile enthält die richtige Antwort"; },
+    scortaDoppia: function (i) { return "Übung " + i + ": die pool-Zeile wiederholt eine Antwort"; },
     traVirgolette: function (s) { return "„" + s + "“"; }
   },
   /* ---- Die Listen des Tutors: Schwierigkeit, Register, Region.
@@ -112,19 +140,19 @@ Q.LINGUA = {
     esempioArticolo: "„Schau noch mal auf den Artikel …“",
     errori: "endings, case, word order, commas, register, prepositions, umlauts, clumsy phrasing",
     forma: "case",
-    coppia: "one letter, one case, one ending",
+    coppia: "one letter, one case or one ending, never a difference of umlaut spelling alone (the app folds ae and ä together)",
     mondo: "the German-speaking world",
     altreLingue: " or Italian",
     varieta: {
-      de: "Language variety: the standard German of Germany (Bundesdeutsches Hochdeutsch). Use German usage, institutions, places and everyday words in your examples.",
-      at: "Language variety: Austrian Standard German. Use Austrian vocabulary and usage consistently (Jänner instead of Januar, Sackerl instead of Tüte, Paradeiser instead of Tomate), Austrian institutions and places in the examples, and point out where Austrian German differs from what Germany uses.",
-      ch: "Language variety: Swiss Standard German. Always write ss instead of ß, use Swiss vocabulary (Velo instead of Fahrrad, Billett instead of Fahrkarte) and Swiss institutions and places in the examples, and point out where Swiss usage differs. Dialect words appear only marked as dialect; the lesson itself stays in standard Swiss German."
+      de: "Variety: standard German of Germany. Use German usage, institutions, places, and everyday words.",
+      at: "Variety: Austrian Standard German. Use Austrian words (Jänner, Sackerl, Paradeiser), institutions, and places. Note differences from Germany.",
+      ch: "Variety: Swiss Standard German. Always ss, never ß. Use Swiss words (Velo, Billett), institutions, and places. Note differences. Dialect only labelled as dialect."
     },
     varietaPrima: "de",
     registro: {
-      normal: "Language register: normal standard German — clear, natural Hochdeutsch of everyday life and writing. When a word or construction is strongly colloquial or strongly elevated, mark it as such in passing.",
-      akademisch: "Language register: gehoben, academic. Write elevated, precise, written-style German — the register of essays, lectures and serious newspapers — and hold the student to the same register. Rare words get a brief German explanation right away.",
-      alltag: "Language register: everyday German (Alltag). Teach and speak in relaxed, spoken German the way educated people actually talk, still correct. When the written standard differs noticeably from what you said, give the standard form in passing; the grammar in the exercises stays standard."
+      normal: "Register: normal standard German, clear and natural. Mark strongly colloquial/elevated items in passing.",
+      akademisch: "Register: elevated academic German. Target material in precise written style.",
+      alltag: "Register: everyday spoken German, correct but relaxed. Give the standard written form in passing when it differs. Exercises stay standard."
     },
     registroPrima: "normal"
   }

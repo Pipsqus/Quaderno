@@ -970,10 +970,20 @@ Q.espandiGruppi = function (catId) {
    fatto — e resta fatto finché il lavoro che l'ha fatto c'è. */
 Q.QUOTA = { parole: 20, regole: 3, esercizi: 15 };
 
+/* Un esercizio si può davvero proporre: una domanda, una risposta,
+   e per la scelta almeno due opzioni. I tipi scritti (completamento,
+   traduzione) non hanno opzioni: si rispondono a tastiera. */
+Q.esercizioMostrabile = function (e) {
+  if (!e || typeof e.domanda !== "string" || !e.domanda.trim() ||
+      typeof e.risposta !== "string" || !e.risposta.trim()) return false;
+  if (e.tipo === "scelta") return !!(e.opzioni && e.opzioni.length > 1);
+  return e.tipo === "completamento" || e.tipo === "traduzione";
+};
+
 /* Ogni esercizio della lezione conta verso la quota, tranne
    quelli eliminati: a scelta o no, scritto o no. */
 Q.esercizioValido = function (e) {
-  return e && !Q.esercizioNascosto(e.domanda);
+  return Q.esercizioMostrabile(e) && !Q.esercizioNascosto(e.domanda);
 };
 
 Q.accumulo = function (chiave) {
@@ -1355,6 +1365,8 @@ Q.apriLezioneNuovaPagina = function (chiave, ordine) {
     '.op{display:inline-block;border:1px solid var(--line,#b9b2a0);border-radius:8px;padding:2px 9px;margin:3px 4px 0 0;font-size:14px;background:none;cursor:pointer;font-family:var(--schrift-t, Georgia, serif);color:var(--ink,#2a2a24)}' +
     '.op.giusta{border-color:var(--verde,#5f7d43);color:var(--verde,#3f5c28);font-weight:600} .op.sbagliata{border-color:var(--rosso,#b04a3a);color:var(--rosso,#b04a3a)}' +
     '.op.spenta{opacity:.45;cursor:default} .escount{color:var(--muted,#8a8272);font-size:14px;margin:4px 0 8px}' +
+    '.ex input{border:1px solid var(--line,#b9b2a0);border-radius:8px;padding:4px 8px;font:inherit;background:var(--bg,#faf7ef);color:var(--ink,#2a2a24);max-width:340px}' +
+    '.ex .esito{font-size:14px;margin-top:4px} .ex .esito.si{color:var(--verde,#3f5c28)} .ex .esito.no{color:var(--rosso,#b04a3a)}' +
     '</style></head><body>' +
     '<h1>' + Q.esc(l.titolo) + '</h1><p class="meta">' + Q.esc(arg) + "</p>";
   if (l.grammatica && l.grammatica.length) {
@@ -1372,24 +1384,42 @@ Q.apriLezioneNuovaPagina = function (chiave, ordine) {
         (v.nota ? '<span class="note">' + Q.esc(v.nota) + "</span>" : "") + "</span></div>";
     });
   }
-  var esercizi = (l.esercizi || []).filter(function (e) { return e.tipo === "scelta"; });
+  var esercizi = (l.esercizi || []).filter(Q.esercizioMostrabile);
   if (esercizi.length) {
     h += "<h2>Esercizi</h2>" + Q.T('<p class="escount" id="escount">Risolti 0 su ') + esercizi.length + "</p>";
     esercizi.forEach(function (e, ei) {
       var detto = Q.dettoPuro(e.domanda);
-      h += '<div class="ex"><div class="q">' + pb(detto, Q.T("Ascolta la frase")) + Q.esc(e.domanda) + "</div>" +
-        '<div class="ops">' + Q.mescola((e.opzioni || []).slice()).map(function (o) {
+      h += '<div class="ex"><div class="q">' + pb(detto, Q.T("Ascolta la frase")) + Q.esc(e.domanda) + "</div>";
+      if (e.tipo === "scelta") {
+        h += '<div class="ops">' + Q.mescola((e.opzioni || []).slice()).map(function (o) {
           return '<button type="button" class="op"' + (o === e.risposta ? ' data-giusta="1"' : "") + ' onclick="qp(this)">' + Q.esc(o) + "</button>";
-        }).join("") + "</div></div>";
+        }).join("") + "</div>";
+      } else {
+        h += '<div class="ops"><input type="text" id="ez-' + ei + '" autocomplete="off" placeholder="' + Q.esc(Q.T("Scrivi la risposta")) + '">' +
+          '<button type="button" class="op" onclick="qs(' + ei + ')">' + Q.esc(Q.T("Conferma")) + "</button></div>" +
+          '<div class="esito" id="ez-esito-' + ei + '"></div>';
+      }
+      h += "</div>";
     });
   }
+  var risposte = esercizi.map(function (e) { return e.risposta; });
+  var scritte = esercizi.map(function (e) { return e.tipo !== "scelta"; });
+  var piega = (Q.LINGUA && typeof Q.LINGUA.piegaConfronto === "function") ? String(Q.LINGUA.piegaConfronto)
+    : (Q.LINGUA && typeof Q.LINGUA.piegaRisposta === "function") ? String(Q.LINGUA.piegaRisposta) : "";
   h += "<scr" + "ipt>" +
     "var ok=0,tot=" + esercizi.length + ";" +
+    "var risposte=" + JSON.stringify(risposte) + ",scritte=" + JSON.stringify(scritte) + ";" +
+    (piega ? "var piega=" + piega + ";" : "var piega=null;") +
+    "function p(t){t=String(t==null?'':t).toLowerCase().trim();return piega?piega(t):t.replace(/[.,!?;:]/g,'').replace(/\\s+/g,' ');}" +
     "function qp(b){var ex=b.closest('.ex');if(!ex||ex.dataset.fatto)return;" +
     "if(b.dataset.giusta){ex.dataset.fatto='1';b.classList.add('giusta');" +
     "Array.prototype.forEach.call(ex.querySelectorAll('.op'),function(o){o.disabled=true;if(o!==b)o.classList.add('spenta');});" +
     "ok++;document.getElementById('escount').textContent='Risolti '+ok+' su '+tot+(ok===tot?' \u2014 tutti giusti.':'');}" +
     "else{b.classList.add('sbagliata');setTimeout(function(){b.classList.remove('sbagliata');},900);}}" +
+    "function qs(i){if(!scritte[i])return;var inp=document.getElementById('ez-'+i),es=document.getElementById('ez-esito-'+i);if(!inp||inp.dataset.fatto)return;" +
+    "if(p(inp.value)===p(risposte[i])){inp.dataset.fatto='1';inp.disabled=true;es.textContent=" + JSON.stringify(Q.T("Giusto: «")) + "+risposte[i]+" + JSON.stringify(Q.T("»")) + ";es.className='esito si';" +
+    "ok++;document.getElementById('escount').textContent='Risolti '+ok+' su '+tot+(ok===tot?' \u2014 tutti giusti.':'');}" +
+    "else{es.textContent=" + JSON.stringify(Q.T("Sbagliato. Riprova.")) + ";es.className='esito no';}}" +
     "function qt(b){try{var u=new SpeechSynthesisUtterance(b.dataset.p);u.lang='" + voceCodice() + "';speechSynthesis.speak(u);}catch(e){}}" +
     "</scr" + "ipt>" +
     "</body></html>";
@@ -1413,7 +1443,7 @@ Q.corpoLezione = function (l, chiave, multipla, ordine) {
     Q.T('<span style="color:var(--muted);font-size:12.5px">Vai a:</span>') +
     (l.grammatica && l.grammatica.length ? salto("lp-g-" + sezione, '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>', Q.T("Grammatica")) : "") +
     (l.vocabolario && l.vocabolario.length ? salto("lp-w-" + sezione, '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 11h6"/>', Q.T("Vocabolario")) : "") +
-    ((l.esercizi || []).some(function (e) { return e.tipo === "scelta" && !Q.esercizioNascosto(e.domanda); })
+    ((l.esercizi || []).some(Q.esercizioValido)
       ? salto("lp-u-" + sezione, '<path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/>', Q.T("Esercizi")) : "") +
     "</div>";
   var h = '<div style="padding:10px 0">' +
@@ -1436,8 +1466,8 @@ Q.corpoLezione = function (l, chiave, multipla, ordine) {
         (v.nota ? '<span class="note">' + Q.esc(v.nota) + "</span>" : "") + "</span></div>";
     });
   }
-  var numScelte = (l.esercizi || []).filter(function (e) { return e.tipo === "scelta" && !Q.esercizioNascosto(e.domanda); }).length;
-  if (numScelte) h += '<h4 id="lp-u-' + sezione + Q.T('" style="font-family:var(--schrift-h, Georgia, serif);margin:12px 0 4px">Esercizi (') + numScelte + ')</h4>' + Q.eserciziLezione(l, chiave);
+  var numEsercizi = (l.esercizi || []).filter(Q.esercizioValido).length;
+  if (numEsercizi) h += '<h4 id="lp-u-' + sezione + Q.T('" style="font-family:var(--schrift-h, Georgia, serif);margin:12px 0 4px">Esercizi (') + numEsercizi + ')</h4>' + Q.eserciziLezione(l, chiave);
   var a = Q.accumulo(chiave);
   h += Q.T('<p class="hint">Quota dell\'argomento: ') + a.parole + "/" + Q.QUOTA.parole + Q.T(" parole · ") +
     a.regole + "/" + Q.QUOTA.regole + Q.T(" regole · ") + a.esercizi + "/" + Q.QUOTA.esercizi + Q.T(" esercizi") +
@@ -1463,11 +1493,12 @@ Q.corpoLezione = function (l, chiave, multipla, ordine) {
    tutti sono giusti la lezione è a posto; l'argomento diventa
    fatto quando la quota di lavoro è piena. */
 Q.eserciziLezione = function (l, chiave) {
-  var es = (l.esercizi || []).filter(function (e) { return e.tipo === "scelta" && !Q.esercizioNascosto(e.domanda); });
-  if (!Q._lezEx || Q._lezEx.chiave !== chiave || Q._lezEx.n !== es.length) {
-    Q._lezEx = { chiave: chiave, n: es.length,
+  var es = (l.esercizi || []).filter(Q.esercizioValido);
+  var firma = es.map(function (e) { return e.domanda; }).join("\u0001");
+  if (!Q._lezEx || Q._lezEx.chiave !== chiave || Q._lezEx.firma !== firma) {
+    Q._lezEx = { chiave: chiave, firma: firma, n: es.length, es: es,
       ordine: Q.mescola(es.map(function (_, i) { return i; })),
-      opz: es.map(function (e) { return Q.opzioniEsercizio(e); }),
+      opz: es.map(function (e) { return e.tipo === "scelta" ? Q.opzioniEsercizio(e) : null; }),
       giuste: es.map(function (e) { return e.risposta; }),
       risolte: {}, sbagliata: {} };
   }
@@ -1475,13 +1506,24 @@ Q.eserciziLezione = function (l, chiave) {
   var h = Q.T('<p class="hint" style="margin:2px 0 6px">Risolti ') + ris + Q.T(" su ") + es.length + (ris === es.length ? Q.T(" — tutti giusti.") : "") + "</p>";
   s.ordine.forEach(function (i) {
     var e = es[i];
-    h += '<div class="grammar-item"><div class="rule">' + Q.bottoneParla(Q.dettoPuro(e.domanda), Q.T("Ascolta la frase")) + Q.esc(e.domanda) + "</div>" +
-      '<div class="ex-mini">' + s.opz[i].map(function (o, k) {
+    h += '<div class="grammar-item"><div class="rule">' + Q.bottoneParla(Q.dettoPuro(e.domanda), Q.T("Ascolta la frase")) + Q.esc(e.domanda) + "</div>";
+    if (e.tipo === "scelta") {
+      h += '<div class="ex-mini">' + s.opz[i].map(function (o, k) {
         var cl = "";
         if (s.risolte[i]) cl = o === e.risposta ? "giusta" : "spenta";
         else if (s.sbagliata[i] === k) cl = "sbagliata";
         return "<span" + (cl ? ' class="' + cl + '"' : "") + ' onclick="Q.rispondiLezEx(' + i + "," + k + ')" style="cursor:pointer">' + Q.esc(o) + "</span>";
-      }).join("") + "</div></div>";
+      }).join("") + "</div>";
+    } else if (s.risolte[i]) {
+      h += Q.T('<p class="esito si">Giusto: «') + Q.esc(e.risposta) + Q.T("»") + "</p>";
+    } else {
+      if (s.sbagliata[i] !== undefined) h += '<p class="esito no">' + Q.esc(Q.T("Riprova")) + ".</p>";
+      h += '<div class="ex-scritta ex-mini">' +
+        '<input type="text" id="lez-ex-' + i + '" autocomplete="off" placeholder="' + Q.esc(Q.T("Scrivi la risposta")) + '"' +
+        ' onkeydown="if (event.key === &quot;Enter&quot;) { event.preventDefault(); Q.rispondiLezScritto(' + i + '); }">' +
+        '<button class="btn" onclick="Q.rispondiLezScritto(' + i + ')">' + Q.esc(Q.T("Conferma")) + "</button></div>";
+    }
+    h += "</div>";
   });
   if (ris === es.length) {
     h += Q.T('<p class="hint">Tutti giusti: questa lezione è a posto.</p>');
@@ -1497,6 +1539,21 @@ Q.rispondiLezEx = function (i, k) {
     delete s.sbagliata[i];
   } else {
     s.sbagliata[i] = k;
+  }
+  Q.render();
+};
+
+Q.rispondiLezScritto = function (i) {
+  var s = Q._lezEx;
+  if (!s || !s.es || !s.es[i] || s.risolte[i]) return;
+  var e = s.es[i];
+  var inp = document.getElementById("lez-ex-" + i);
+  if (!inp || !String(inp.value || "").trim()) return;
+  if (Q.rispostaCorretta(inp.value, e.risposta)) {
+    s.risolte[i] = true;
+    delete s.sbagliata[i];
+  } else {
+    s.sbagliata[i] = String(inp.value);
   }
   Q.render();
 };
@@ -1615,6 +1672,7 @@ Q.mescola = function (arr) {
    chi la usa la conserva nella sessione, per non ributtarla a
    ogni ridisegno. */
 Q.opzioniEsercizio = function (e) {
+  if (!e || e.tipo !== "scelta") return [];
   var giusta = e.risposta;
   var brutte = (e.pool && e.pool.length ? e.pool : (e.opzioni || []).filter(function (o) { return o && o !== giusta; }));
   brutte = Q.mescola(brutte.filter(function (o, i, a) { return o && o !== giusta && a.indexOf(o) === i; })).slice(0, 4);
@@ -1630,7 +1688,7 @@ Q.eserciziTutti = function () {
   Q.LEZIONI.forEach(function (l) {
     if (Q.lezioneNascosta(l.titolo) || Q.lezioneEsempio(l)) return;
     (l.esercizi || []).forEach(function (e) {
-      if (e.tipo === "scelta" && e.opzioni && e.opzioni.length > 1 && !Q.esercizioNascosto(e.domanda) && Q.esercizioScaduto(e.domanda)) out.push({ tipo: "ex", ex: e, lezione: l.titolo });
+      if (Q.esercizioValido(e) && Q.esercizioScaduto(e.domanda)) out.push({ tipo: "ex", ex: e, lezione: l.titolo });
     });
   });
   return out;
@@ -1831,7 +1889,7 @@ Q.inizia = function (tipo) {
   Q._sess = { coda: coda, idx: 0, giuste: 0, fatto: false, scelta: -1,
     /* opzioni mescolate una volta per sessione: rispondere non
        le rimescola sotto le dita */
-    opz: coda.map(function (it) { return it.tipo === "ex" ? Q.opzioniEsercizio(it.ex) : null; }) };
+    opz: coda.map(function (it) { return it.tipo === "ex" && it.ex.tipo === "scelta" ? Q.opzioniEsercizio(it.ex) : null; }) };
   Q.render();
 };
 
@@ -1889,16 +1947,23 @@ Q.viewRipasso = function () {
        sbagliata: l'esito deve restare in pagina. */
     var e = Q.stato.esercizi[ex.domanda];
     var giriFatti = e ? (e.giuste || 0) : 0;
-    var inScritta = giriFatti >= 2 || (s.fatto && typeof s.scrittoGiusto !== "undefined");
+    /* Gli esercizi scritti non hanno opzioni: si rispondono subito a
+       tastiera. Quelli a scelta fanno prima due giri con le opzioni,
+       poi la produzione scritta. */
+    var soloScritto = ex.tipo !== "scelta";
+    var inScritta = soloScritto || giriFatti >= 2 || (s.fatto && typeof s.scrittoGiusto !== "undefined");
     html += '<div class="ex-q">' + Q.esc(ex.domanda) + "</div>";
     if (inScritta) {
       /* Produzione: due giri con le opzioni, poi la risposta si
          scrive. Sbagliata, le opzioni tornano per una prova di
          recupero: riuscita l'esercizio è imparato, fallita torna
-         in piscina. */
-      var opz = s.opz && s.opz[s.idx] ? s.opz[s.idx] : ex.opzioni;
+         in piscina. Gli esercizi scritti non hanno recupero a
+         opzioni: sbagliati tornano subito in piscina. */
+      var opz = s.opz && s.opz[s.idx] ? s.opz[s.idx] : (ex.opzioni || []);
       html += '<div class="ex-scritta">';
-      if (s.fatto && s.scrittoGiusto === false && !s.ripreso) {
+      if (s.fatto && s.scrittoGiusto === false && soloScritto) {
+        html += Q.T('<p class="esito no">Sbagliato: la risposta era «') + Q.esc(ex.risposta) + Q.T("»") + "</p>";
+      } else if (s.fatto && s.scrittoGiusto === false && !s.ripreso) {
         html += Q.T('<p class="esito no">Sbagliato: la risposta era «') + Q.esc(ex.risposta) + Q.T("». Prova ancora:</p>") +
           '<div class="choices">' + opz.map(function (o, i) {
             return '<label onclick="Q.rispondiRipesco(' + i + ')">' + Q.esc(o) + "</label>";
@@ -1908,7 +1973,7 @@ Q.viewRipasso = function () {
           (s.ripescoGiusto ? Q.T("Recupero riuscito: «") + Q.esc(ex.risposta) + Q.T("» — si rivede fra sei mesi.")
                            : Q.T("Sbagliato ancora: l'esercizio torna in piscina.")) + "</p>";
       } else if (s.fatto) {
-        html += Q.T('<p class="esito si">Giusto: «') + Q.esc(ex.risposta) + "»</p>";
+        html += Q.T('<p class="esito si">Giusto: «') + Q.esc(ex.risposta) + Q.T("»") + "</p>";
       } else {
         html += Q.T('<p class="hint">Questa volta senza opzioni: scrivi la risposta.</p>') +
           Q.T('<input type="text" id="ex-scritto" autocomplete="off" placeholder="Scrivi la risposta"') +
@@ -1971,27 +2036,21 @@ Q.valuta = function (g) {
   }, 200);
 };
 
-/* La risposta scritta si paragona perbene: maiuscole, spazi,
-   punteggiatura e accenti non contano — «perche» è «perché». */
-Q.normalizzaRisposta = function (t) {
-  return String(t || "").toLowerCase().trim()
-    .replace(/[.,;:!?«»"“”'’()]/g, "")
-    .replace(/\s+/g, " ")
-    .replace(/à|á/g, "a").replace(/è|é/g, "e").replace(/ì|í/g, "i")
-    .replace(/ò|ó/g, "o").replace(/ù|ú/g, "u");
-};
-
 Q.rispondiScritto = function () {
   var s = Q._sess;
   if (!s || s.fatto) return;
   var inp = document.getElementById("ex-scritto");
   if (!inp || !inp.value.trim()) return;
   var ex = s.coda[s.idx].ex;
-  var corretto = Q.normalizzaRisposta(inp.value) === Q.normalizzaRisposta(ex.risposta);
+  var corretto = Q.rispostaCorretta(inp.value, ex.risposta);
   s.fatto = true; s.scrittoGiusto = corretto;
   if (corretto) {
     s.giuste++;
     Q.valutaEsercizio(ex.domanda, true);
+  } else if (ex.tipo !== "scelta") {
+    /* Un esercizio scritto non ha il recupero a opzioni: sbagliato
+       torna subito in piscina. */
+    Q.valutaEsercizio(ex.domanda, false);
   }
   Q.registra(corretto);
   Q.render();
@@ -2006,7 +2065,8 @@ Q.rispondiRipesco = function (i) {
   var s = Q._sess;
   if (!s || !s.fatto || s.scrittoGiusto !== false || s.ripreso) return;
   var ex = s.coda[s.idx].ex;
-  var opz = s.opz && s.opz[s.idx] ? s.opz[s.idx] : ex.opzioni;
+  if (!ex || ex.tipo !== "scelta") return;
+  var opz = s.opz && s.opz[s.idx] ? s.opz[s.idx] : (ex.opzioni || []);
   var corretto = !!opz[i] && opz[i] === ex.risposta;
   s.ripreso = true;
   s.ripescoGiusto = corretto;
@@ -2214,17 +2274,16 @@ Q.bloccoTutor = function (perChiave) {
   var righe = Q.tutorHeader().split("\n");
   if (perChiave) {
     righe.push("- Suggested topic for today: " + (Q.titoloChiave(perChiave) || perChiave) + " (key: " + perChiave + ")");
-    righe.push(Q.T("- Focus the whole lesson on this topic."));
     var acc = Q.accumulo(perChiave), man = Q.mancaAllaQuota(perChiave), mancano = [];
     if (man.parole) mancano.push(man.parole + " more vocabulary words");
     if (man.regole) mancano.push(man.regole + Q.T(" more grammar points"));
     if (man.esercizi) mancano.push(man.esercizi + Q.T(" more pooled exercises"));
     righe.push(Q.T("- Progress on this topic so far: ") + acc.lezioni + " lesson(s), " + acc.parole + "/" + Q.QUOTA.parole +
       " words, " + acc.regole + "/" + Q.QUOTA.regole + Q.T(" grammar points, ") + acc.esercizi + "/" + Q.QUOTA.esercizi +
-      Q.T(" pooled exercises. Topics take several lessons to complete: each new lesson must ADD, not repeat itself — new angles, new words, deeper rules (recycling old words in new contexts is welcome)."));
-    righe.push(Q.T("- What this topic still needs to count as complete: ") + (mancano.length ?
-      mancano.join(", ") + Q.T(". Run the lesson as usual; just tilt the LESSON BLOCK toward what is missing — more GRAMMAR entries if grammar points are short, more EXERCISES if exercises are short — and do not pad the block with exercises just because they are easy to produce.") :
-      Q.T("nothing, the quota is full — go deeper or pick a new angle if we keep working on it.")));
+      Q.T(" pooled exercises."));
+    righe.push(Q.T("- Still needed: ") + (mancano.length ?
+      mancano.join(", ") + Q.T(". Fill the block toward what is missing: more GRAMMAR if grammar points are short, more EXERCISES if exercises are short. Do not pad.") :
+      Q.T("nothing — quota full; go deeper.")));
   } else {
     var chi = Q.argomentoDelGiorno();
     righe.push("- Suggested topic for today: " + (chi ? (Q.titoloChiave(chi) || chi) + " (key: " + chi + ")" : Q.T("free choice — roadmap complete, review and extend")));
@@ -2232,9 +2291,9 @@ Q.bloccoTutor = function (perChiave) {
   /* il canone dell'argomento, non della sezione */
   var consigliato = perChiave || Q.argomentoDelGiorno();
   var fonti = Q.fontiDi(consigliato);
-  if (fonti) righe.push("- Authoritative references for this topic (the canon of this subject: prefer it over generic web results, and name only what you actually used): " + fonti);
-  righe.push(Q.T("- Exercises to include in the lesson block: ") + nEx + Q.T(" (mostly type choice, each with its pool of at least 8 wrong answers; fill-blank and translate-en-it / translate-it-en are welcome too. Italian only, grammar in use, never word meanings. An exercise without its pool does not count and leaves the lesson too thin to register). This target grows as I complete topics, so I keep producing more."));
-  righe.push(Q.T("- Recent lessons: ") + (recenti.length ? recenti.join(" | ") : "none yet"));
+  if (fonti) righe.push("- References for this topic — open only if you actually use them; never claim otherwise: " + fonti);
+  righe.push(Q.T("- Exercises in block: ") + nEx + Q.T(" (mostly choice, pool of at least 8; fill-blank welcome)."));
+  if (recenti.length) righe.push(Q.T("- Recent lessons: ") + recenti.join(" | "));
 
   /* Quel che si è già fatto torna utile: le parole e le regole delle
      ultime lezioni, non solo i titoli. */
@@ -2244,9 +2303,7 @@ Q.bloccoTutor = function (perChiave) {
     (l.vocabolario || []).forEach(function (v) { if (v.it) paroleViste.push(v.it); });
     (l.grammatica || []).forEach(function (g) { if (g.titolo) regoleViste.push(g.titolo); });
   });
-  righe.push("- Already covered: " + (paroleViste.length || regoleViste.length
-    ? "words: " + paroleViste.slice(0, 24).join(", ") + "; grammar: " + regoleViste.slice(0, 8).join("; ")
-    : "nothing yet"));
+  if (paroleViste.length || regoleViste.length) righe.push("- Already covered: words: " + paroleViste.slice(0, 24).join(", ") + "; grammar: " + regoleViste.slice(0, 8).join("; "));
 
   /* Il profilo del discente: quel che è stato sbagliato torna nella
      lezione, non resta nel quaderno. */
@@ -2257,18 +2314,15 @@ Q.bloccoTutor = function (perChiave) {
     var e = Q.stato.esercizi[d];
     return e && !e.giuste && !Q.esercizioNascosto(d);
   })).slice(0, 5);
-  var conErrori = Object.keys(Q.stato.carte).filter(function (k) { return (Q.stato.carte[k].errori || 0) > 0; }).length;
-  var inCorso = Q.PERCORSO.filter(function (r) { return Q.lezioniDiArgomento(r.chiave).length && !Q.isFatto(r.chiave); }).length;
-  righe.push("");
-  righe.push("ADAPTIVE PROFILE:");
-  righe.push("- Weak words: " + (deboli.length ? deboli.map(function (c) {
+  if (deboli.length || sbagliati.length || paroleViste.length || regoleViste.length) righe.push("");
+  if (deboli.length || sbagliati.length) righe.push("ADAPTIVE PROFILE:");
+  if (deboli.length) righe.push("- Weak words: " + deboli.map(function (c) {
     return c.it + " (" + (c.def || c.en) + ")" + (c.errori ? " x" + c.errori : "");
-  }).join("; ") : "none yet"));
-  righe.push("- Missed exercises: " + (sbagliati.length ? sbagliati.map(function (d) { return JSON.stringify(d); }).join("; ") : "none yet"));
-  righe.push("- Error profile: " + conErrori + " words with mistakes, " + sbagliati.length + " exercises missed, " + inCorso + " lessons in progress.");
-  righe.push("- Recycle: bring at least five of these words and one grammar point from earlier lessons back in NEW sentences and contexts; do not re-list them as new vocabulary, and never repeat their old example sentences.");
-  righe.push("- Balance: these are for recycling, not the whole lesson. Most of the lesson is NEW material.");
-  righe.push(Q.T("Start now with step 1. The lesson block comes only at the end."));
+  }).join("; "));
+  if (sbagliati.length) righe.push("- Missed exercises: " + sbagliati.map(function (d) { return JSON.stringify(d); }).join("; "));
+  if (deboli.length) righe.push("- Recycle the weak words above in new sentences; do not re-list them. Most of the lesson is new.");
+  else if (paroleViste.length || regoleViste.length) righe.push("- Recycle covered words/grammar in new sentences where natural; do not re-list them. Most of the lesson is new.");
+  righe.push(Q.T("Begin now. After user message ") + Q.tempo() + Q.T(" the next reply is final: block, then end."));
   if (Q.tutorChiusura()) righe.push(Q.tutorChiusura());
   righe.push("");
   righe.push(Q.T("--- END OF BLOCK ---"));

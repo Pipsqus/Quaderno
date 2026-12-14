@@ -128,6 +128,8 @@ const { creaAmbiente, sezione, prova, riepilogo } = require("./harness/ambiente"
   prova("eszett folds", QD.normalizza("Straße") === "strasse", QD.normalizza("Straße"));
   prova("German quotes are ignored", QD.normalizza("„Guten Tag“") === "guten tag", QD.normalizza("„Guten Tag“"));
   prova("German answer check is tolerant", QD.rispostaCorretta("Ich habe das Buch gelesen!", "ich habe das Buch gelesen"));
+  prova("German written answers keep umlaut distinctions",
+    QD.rispostaCorretta("haette", "hätte") && QD.rispostaCorretta("HÄTTE", "hätte") && !QD.rispostaCorretta("hatte", "hätte"));
 
   riepilogo("verifica-srs");
 })();

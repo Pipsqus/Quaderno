@@ -163,8 +163,8 @@ function proveComuni(id, Q, amb) {
     blocchi.every(function (b) {
       return !/Level calibration/.test(b) && !/Roadmap topics already completed/.test(b);
     }));
-  prova("the sources line names the notebook's language",
-    blocchi.every(function (b) { return b.indexOf("authentic material in " + Q.LINGUA.nome) !== -1; }),
+  prova("the search-first line names the notebook's language",
+    blocchi.every(function (b) { return b.indexOf("high-quality source in " + Q.LINGUA.nome) !== -1; }),
     Q.LINGUA.nome);
   prova("corrections no longer demand repetition",
     blocchi.every(function (b) { return !/demand it be repeated/.test(b); }));
@@ -172,10 +172,70 @@ function proveComuni(id, Q, amb) {
     blocchi.every(function (b) { return b.indexOf("THE STUDENT COPIES") !== -1; }));
   prova("no correction asks for a repetition",
     blocchi.every(function (b) { return !/repeat it once/.test(b); }));
-  prova("the tutor block carries the adaptive profile",
+  prova("the tutor block prints no empty adaptive lines",
     blocchi.every(function (b) {
-      return /ADAPTIVE PROFILE:/.test(b) && /- Weak words:/.test(b) &&
-        /- Missed exercises:/.test(b) && /- Recycle:/.test(b) && /- Already covered:/.test(b);
+      return !/- Weak words: none yet/.test(b) && !/- Missed exercises: none yet/.test(b) &&
+        !/- Error profile:/.test(b) && !/- Balance:/.test(b) &&
+        (!/ADAPTIVE PROFILE:/.test(b) || (/- Weak words:/.test(b) || /- Missed exercises:/.test(b)));
+    }));
+  /* Phase-1 contract fixes: the head and the tail must agree, the
+     format must state what the parser enforces, and the built-in
+     shape example must itself parse cleanly. */
+  prova("the tutor block bans translation exercises everywhere",
+    blocchi.every(function (b) {
+      return !/translate-(it|en|de)-/.test(b) && /No translation exercises/.test(b);
+    }));
+  prova("the tutor block states the one-gap rule for every exercise",
+    blocchi.every(function (b) {
+      return /exactly one gap written ___/.test(b) && /No hints in questions/.test(b);
+    }));
+  prova("the tutor block requires the exact roadmap key as topic",
+    blocchi.every(function (b) {
+      return /topic: exactly the key in parentheses on the Suggested topic line/.test(b);
+    }));
+  prova("the tutor block carries a shape example that parses cleanly",
+    blocchi.every(function (b) {
+      var i = b.indexOf("Example of the shape only");
+      var j = b.indexOf("Before the final reply, check silently:");
+      if (i < 0 || j < 0 || j <= i) return false;
+      var l = Q.parseBlocco(b.slice(i, j));
+      return !l.problemi.length && l.vocabolario.length === 2 &&
+        l.grammatica.length === 1 && l.esercizi.length === 2 &&
+        l.esercizi[0].pool && l.esercizi[0].pool.length >= 8;
+    }));
+  prova("the tutor block guards pools against folded duplicates",
+    blocchi.every(function (b) {
+      return /distinct after the app folds accents\/umlaut spellings/.test(b);
+    }));
+  prova("the tutor block counts user messages literally, with no classification",
+    blocchi.every(function (b) {
+      return /Count only later user messages/.test(b) && /Every later user message counts, whatever it contains/.test(b) &&
+        /set ONE task/.test(b) && !/substantive attempt/.test(b) && !/several questions per reply/.test(b);
+    }));
+  prova("no source, no lesson: search is mandatory and memory is banned",
+    blocchi.every(function (b) {
+      return /SEARCH FIRST/.test(b) && /NO SOURCE, NO LESSON/.test(b) &&
+        /Do not teach from memory/.test(b) && /Do not invent or name an unverified source/.test(b) &&
+        /in context: where it fits the topic, add one brief note on/.test(b);
+    }));
+  prova("the CEFR level alone switches the language mode, exclusively",
+    (function () {
+      var prima = Q.niveau();
+      Q.waehleNiveau("A1");
+      var basso = Q.bloccoTutor();
+      Q.waehleNiveau("C2");
+      var alto = Q.bloccoTutor();
+      Q.waehleNiveau(prima);
+      return /LANGUAGE — SUPPORT:/.test(basso) && !new RegExp("Write only " + Q.LINGUA.nome + " to the student").test(basso) &&
+        /definitions in English/.test(basso) &&
+        /LANGUAGE — IMMERSION:/.test(alto) && alto.indexOf("Write only " + Q.LINGUA.nome + " to the student") !== -1 &&
+        !/LANGUAGE — SUPPORT:/.test(alto);
+    })());
+  prova("the tutor block stays within its length budget",
+    blocchi.every(function (b) { return b.split(/\s+/).filter(Boolean).length <= 1300; }));
+  prova("the tutor block does not recycle from an empty weak-word list",
+    blocchi.every(function (b) {
+      return !/bring at least five of these words and one grammar point from earlier lessons/.test(b);
     }));
 
   /* Every theme can switch on and off without throwing. */

@@ -27,6 +27,15 @@ Q.LINGUA = {
   notaGrammatica: "Grammar note",
   senzaDomanda: "An EXERCISE block is missing q: or a:",
   pocheOpzioni: "A choice exercise needs at least two options:",
+  scortaAssente: "A choice exercise needs a pool of at least 8 wrong answers:",
+  scortaCorta: "A choice exercise needs at least 8 distinct wrong answers in its pool:",
+  scortaRisposta: "The pool must not contain the correct answer:",
+  scortaDoppia: "The pool repeats a wrong answer:",
+  scortaTipo: "The pool contains something that is not an answer:",
+  domandaDoppia: "The lesson repeats an exercise question:",
+  lacunaMancante: "An exercise needs exactly one gap written ___ :",
+  tipoSconosciuto: "An EXERCISE block has an unknown type:",
+  esempioDoppio: "The lesson repeats an example sentence:",
 
   /* I tipi di traduzione che il tutore scrive nel blocco, con la
      direzione che l'app capisce. */
@@ -74,6 +83,13 @@ Q.LINGUA = {
     esercIncompleto: function (i) { return "esercizio " + i + ": incompleto"; },
     opzioniMancanti: function (i) { return "esercizio " + i + ": opzioni mancanti"; },
     poolNonValido: function (i) { return "esercizio " + i + ": pool non valido"; },
+    tipoEsercizio: function (i) { return "esercizio " + i + ": tipo non valido"; },
+    domandaDoppia: function (i) { return "esercizio " + i + ": domanda ripetuta"; },
+    opzioneDoppia: function (i) { return "esercizio " + i + ": opzione ripetuta"; },
+    rispostaFuori: function (i) { return "esercizio " + i + ": la risposta non è tra le opzioni"; },
+    scortaCorta: function (i) { return "esercizio " + i + ": la scorta ha meno di 8 risposte sbagliate distinte"; },
+    scortaRisposta: function (i) { return "esercizio " + i + ": la scorta contiene la risposta giusta"; },
+    scortaDoppia: function (i) { return "esercizio " + i + ": la scorta ripete una risposta"; },
     traVirgolette: function (s) { return "«" + s + "»"; }
   }
 ,
@@ -86,20 +102,20 @@ Q.LINGUA = {
     esempioArticolo: "«Guarda ancora l'articolo …»",
     errori: "endings, gender and agreement, word order, commas, register, prepositions, accents, clumsy phrasing",
     forma: "form",
-    coppia: "one letter, one ending, one accent",
+    coppia: "one letter or one ending, never a difference of accent alone (the app folds accents, so è and e are the same answer there)",
     mondo: "Italy",
     altreLingue: "",
     varieta: {
-      standard: "Language variety: standard Italian (italiano comune) — the usage of national media, institutions and schooling across the whole country.",
-      nord: "Language variety: Italian with a northern regional tint (italiano regionale settentrionale): northern vocabulary, realia and everyday expressions, northern institutions and places in the examples; point out where this usage differs from the strict standard, and keep the grammar of the exercises standard.",
-      centro: "Language variety: Italian with a central regional tint (italiano regionale centrale): central vocabulary, realia and everyday expressions, central institutions and places in the examples; point out where this usage differs from the strict standard, and keep the grammar of the exercises standard.",
-      sud: "Language variety: Italian with a southern regional tint (italiano regionale meridionale): southern vocabulary, realia and everyday expressions, southern institutions and places in the examples; point out where this usage differs from the strict standard, and keep the grammar of the exercises standard."
+      standard: "Variety: standard Italian (italiano comune), national usage.",
+      nord: "Variety: northern regional tint in vocabulary, realia, institutions, and places. Note differences from standard. Exercise grammar stays standard.",
+      centro: "Variety: central regional tint in vocabulary, realia, institutions, and places. Note differences from standard. Exercise grammar stays standard.",
+      sud: "Variety: southern regional tint in vocabulary, realia, institutions, and places. Note differences from standard. Exercise grammar stays standard."
     },
     varietaPrima: "standard",
     registro: {
-      normale: "Language register: normal standard Italian — clear, natural Italian of everyday life and writing. When a word or construction is strongly colloquial or strongly elevated, mark it as such in passing.",
-      accademico: "Language register: elevated, academic Italian. Write precise, written-style Italian — the register of essays, lectures and serious newspapers — and hold the student to the same register. Rare words get a brief Italian explanation right away.",
-      quotidiano: "Language register: everyday Italian. Teach and speak in relaxed, spoken Italian the way educated people actually talk, still correct. When the written standard differs noticeably from what you said, give the standard form in passing; the grammar in the exercises stays standard."
+      normale: "Register: normal standard Italian, clear and natural. Mark strongly colloquial/elevated items in passing.",
+      accademico: "Register: elevated academic Italian. Target material in precise written style.",
+      quotidiano: "Register: everyday spoken Italian, correct but relaxed. Give the standard written form in passing when it differs. Exercises stay standard."
     },
     registroPrima: "normale"
   }

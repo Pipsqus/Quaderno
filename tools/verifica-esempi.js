@@ -32,6 +32,7 @@ QUADERNI.forEach(function (id) {
 
   let primaCapsula = null;
   let primaLezione = null;
+  let eserciziScritti = 0;
 
   file.forEach(function (nome) {
     const testo = fs.readFileSync(path.join(cartella, nome), "utf8");
@@ -59,8 +60,9 @@ QUADERNI.forEach(function (id) {
         if (e.tipo === "scelta") {
           return Array.isArray(e.opzioni) && e.opzioni.length >= 2 && e.opzioni.indexOf(e.risposta) !== -1;
         }
-        return true;
+        return e.tipo === "completamento" || e.tipo === "traduzione";
       }), es.length + " exercises");
+    eserciziScritti += es.filter(function (e) { return e.tipo === "completamento" || e.tipo === "traduzione"; }).length;
 
     prova(nome + ": grammar notes are well formed",
       (l.grammatica || []).every(function (g) { return g && typeof g.titolo === "string" && g.titolo; }));
@@ -73,6 +75,8 @@ QUADERNI.forEach(function (id) {
     prova(nome + ": round-trip gives it an id", giro.length === 1 && !!giro[0].id);
     prova(nome + ": the saved capsule carries no level", !/livello/.test(js));
   });
+
+  prova("the examples include a written exercise", eserciziScritti > 0, eserciziScritti + " written");
 
   if (!primaCapsula) return;
 

@@ -28,11 +28,14 @@ Q.normalizza = function (s) {
 };
 
 /* Tolerant answer check: ignores accents, punctuation, casing,
-   and parentheses like "(ho mangiato)" alternatives. */
+   and parentheses like "(ho mangiato)" alternatives. A language may
+   add piegaConfronto when the ordinary fold would erase a real
+   distinction (German ä/ö/ü against a/o/u). */
 Q.rispostaCorretta = function (given, expected) {
-  var g = Q.normalizza(given), e = Q.normalizza(expected);
+  var piega = (Q.LINGUA && Q.LINGUA.piegaConfronto) || Q.normalizza;
+  var g = piega(given), e = piega(expected);
   if (g === e) return true;
-  var e2 = e.replace(/\(.*?\)/g, "").replace(/\s+/g, " ").trim();
+  var e2 = piega(String(expected).replace(/\(.*?\)/g, ""));
   return g === e2;
 };
 
