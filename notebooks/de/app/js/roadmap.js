@@ -211,16 +211,16 @@ Q.GRUPPI = {
     { id: "sprache-gesellschaft", titolo: "Neuere Philosophie" }
   ],
   wissenschaft: [
-    { id: "erde",      titolo: "Gebirge, Erde und Klima" },
-    { id: "gewaesser", titolo: "Meere, Flüsse und Inseln" },
-    { id: "natur",     titolo: "Wald, Tiere und Pflanzen" },
-    { id: "mensch",    titolo: "Körper, Energie und Sterne" }
+    { id: "erde",      titolo: "Gebirge und Erde" },
+    { id: "gewaesser", titolo: "Meere und Flüsse" },
+    { id: "natur",     titolo: "Wald und Tiere" },
+    { id: "mensch",    titolo: "Körper und Sterne" }
   ],
   lebendig: [
     { id: "alltag",  titolo: "Alltag und Amt" },
-    { id: "reden",   titolo: "Redensarten und Wortgebrauch" },
-    { id: "medien",  titolo: "Medien und Schrift" },
-    { id: "mundart", titolo: "Dialekte und Stimmen" }
+    { id: "reden",   titolo: "Redensarten" },
+    { id: "medien",  titolo: "Medien" },
+    { id: "mundart", titolo: "Dialekte" }
   ]
 };
 

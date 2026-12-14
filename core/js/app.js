@@ -2067,8 +2067,8 @@ Q.cardNote = function () {
     var items = gruppi[c.id].map(function (x) {
       return '<div class="grammar-item note-item" data-q="' + Q.esc((x.g.titolo + " " + x.g.regola + " " + x.g.esempio).toLowerCase()) + '">' +
         "<b>" + Q.esc(x.g.titolo) + '</b> <span class="badge grey">' + Q.esc(x.l.titolo) + "</span>" +
-        '<div class="rule">' + Q.i(Q.esc(x.g.regola)) + "</div>" +
-        (x.g.esempio ? '<div class="example">' + Q.i(Q.esc(x.g.esempio)) + "</div>" : "") + "</div>";
+        '<div class="rule">' + Q.bottoneParla(x.g.regola, Q.T("Ascolta la regola")) + Q.i(Q.esc(x.g.regola)) + "</div>" +
+        (x.g.esempio ? '<div class="example">' + Q.bottoneParla(x.g.esempio, Q.T("Ascolta l'esempio")) + Q.i(Q.esc(x.g.esempio)) + "</div>" : "") + "</div>";
     }).join("");
     html += '<div class="nota-blocco"><h4 class="nota-sez cat-h" onclick="Q.toggleNotaCat(\'' + c.id + '\')">' + Q.esc(c.titolo) +
       '<span class="cat-n">' + gruppi[c.id].length + '</span><span class="cat-fre">' + (aperta ? "▾" : "▸") + "</span></h4>" +

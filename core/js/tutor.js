@@ -83,7 +83,7 @@ Q.tutorHeader = function () {
     "What matters most in one lesson:",
     "- Width: take the suggested topic and give it real range — the rule, the exceptions, the register, how usage shifts between regions and generations.",
     "- Cultural depth: teach " + (T.mondo || lingua) + ", not just " + lingua + " — the history, the places, the people and the customs behind the language.",
-    "- Sources: before teaching, search the web for high-quality, authentic material in " + lingua + " on the suggested topic, and anchor the lesson in it; do NOT work only from training memory.",
+    "- Sources: before teaching, search the web if you can for high-quality, authentic material in " + lingua + " on the suggested topic, and anchor the lesson in it; name the sources you actually used, and do NOT work only from training memory.",
     "",
     "How you run the lesson:"
   ];

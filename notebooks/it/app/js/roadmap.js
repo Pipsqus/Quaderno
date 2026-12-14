@@ -135,13 +135,13 @@ Q.GRUPPI = {
   ],
   cultura: [
     { id: "storia", titolo: "Storia" },
-    { id: "arte",   titolo: "Arte e musica" },
-    { id: "vita",   titolo: "Vita e paesaggio" }
+    { id: "arte",   titolo: "Arti" },
+    { id: "vita",   titolo: "Vita quotidiana" }
   ],
   scienza: [
     { id: "terra", titolo: "Terra e paesaggio" },
-    { id: "acqua", titolo: "Acqua e clima" },
-    { id: "vita",  titolo: "Natura e cielo" }
+    { id: "acqua", titolo: "Acque e clima" },
+    { id: "vita",  titolo: "Natura" }
   ],
   vivo: [
     { id: "parlato", titolo: "Parlato" },
