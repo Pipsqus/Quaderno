@@ -113,6 +113,17 @@ function proveComuni(id, Q, amb) {
   });
   prova("inline handlers were really checked", attributi > 10, attributi + " handlers");
 
+  /* The tutor block: no reviews, no weakest words, and the only CEFR
+     level it names is the one from the settings. */
+  const blocchi = [Q.bloccoTutor(), Q.bloccoTutor(Q.PERCORSO[0].chiave)];
+  prova("the tutor block drops reviews and weakest words",
+    blocchi.every(function (b) { return !/Reviews due now/.test(b) && !/Weakest words/.test(b); }));
+  prova("the tutor block keeps only the settings level",
+    blocchi.every(function (b) {
+      return !/level: [ABC][12]/.test(b) && !/\([ABC][12]\)/.test(b) &&
+        b.indexOf("CEFR band " + Q.niveau()) !== -1;
+    }));
+
   /* Every theme can switch on and off without throwing. */
   const temiRotti = [];
   Q.TEMI_TUTTI.forEach(function (t) {

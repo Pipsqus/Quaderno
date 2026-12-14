@@ -27,7 +27,7 @@ Q.normalizzaBlocco = function (t) {
 };
 
 Q.parseBlocco = function (text) {
-  var out = { titolo: lingua().lezioneVuota || "Untitled lesson", argomento: "", livello: "B2",
+  var out = { titolo: lingua().lezioneVuota || "Untitled lesson", argomento: "",
               vocabolario: [], grammatica: [], esercizi: [], problemi: [] };
   if (!text || !text.trim()) return out;
   text = Q.normalizzaBlocco(text);
@@ -47,7 +47,6 @@ Q.parseBlocco = function (text) {
       var o = kv(body);
       if (o.title) out.titolo = o.title;
       if (o.topic) out.argomento = o.topic.trim();
-      if (o.level) out.livello = o.level;
     } else if (kind === "VOCAB") {
       body.split("\n").forEach(function (ln) {
         if (!ln.trim() || ln.trim().indexOf("|") === -1) return;
@@ -108,7 +107,7 @@ Q.slug = function (s) {
 Q.lezioneToJS = function (l) {
   var dati = {
     id: l.id || Q.slug(l.titolo), titolo: l.titolo,
-    argomento: l.argomento || "", livello: l.livello || "B2",
+    argomento: l.argomento || "",
     vocabolario: l.vocabolario || [], grammatica: l.grammatica || [], esercizi: l.esercizi || []
   };
   return "window.LEZIONI.push(" + JSON.stringify(JSON.stringify(dati)) + ");\n";

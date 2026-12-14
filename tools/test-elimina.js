@@ -163,5 +163,13 @@ const { creaAmbiente, sezione, prova, riepilogo } = require("./harness/ambiente"
     !Q.stato.lezioniAdottate[id4] && !Q.stato.carte.k && !Q.stato.esercizi[suoEsercizio.domanda]);
   prova("a shutter keeps it out for good", Q.stato.nascosti.lezioni[lezione4.titolo] === true && Q.lezioneNascosta(lezione4.titolo));
 
+  sezione("legacy lesson level");
+  const legacy = JSON.parse(JSON.stringify(Q.stato));
+  legacy.lezioniAdottate = {
+    vecchia: { titolo: "Vecchia", livello: "B1", vocabolario: [{ it: "a", def: "b" }], grammatica: [], esercizi: [] }
+  };
+  prova("a legacy backup with a lesson level still imports", Q.importaBackup(JSON.stringify(legacy)) === true);
+  prova("and the level is dropped on the way in", !("livello" in Q.stato.lezioniAdottate.vecchia));
+
   riepilogo("test-elimina");
 })();

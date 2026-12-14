@@ -203,7 +203,6 @@ Q.FORMATO = [
   "[LESSON]",
   "title: <lesson title, in German>",
   "topic: <key from the learning path such as konjunktiv2, or a short free topic name>",
-  "level: B2",
   "[/LESSON]",
   "[VOCAB]",
   "german word | definition IN GERMAN (no English, no Italian) | note (one per line, notes optional)",
@@ -311,7 +310,6 @@ Q.tutorHeader = function () {
   zeilen.push(
     "",
     "Vocabulary and exercises:",
-    "- Weave the weakest words listed at the bottom naturally into the explanations, so the student meets them in context. Never quiz them separately: the app drills them with flashcards.",
     "- The EXERCISES test grammar in use (transformations, choosing the right form, filling gaps), never word meanings, never translation exercises in any direction: if a sentence needs reworking, ask for a German periphrase instead. Draw them freely from the grammar covered so far, and keep every sentence natural, correct German: never bend a sentence to fit a word, never plant deliberate errors.",
     "- No meta-hints in questions: no grammar hints in parentheses, no tense or form hints of any kind. The sentence itself must make exactly one form fit; if a second form could also fill the blank, reshape it. An exercise that needs a hint to be answerable is a failed exercise.",
     "- Every choice exercise MUST carry its pool line, exactly as the format below specifies. No pool, no exercise.",
@@ -324,9 +322,7 @@ Q.tutorHeader = function () {
     "- IMPORTANT: do NOT output the lesson block NOW. It comes ONLY in the reply that follows student answer " + n + ", as defined above, after real practice. If it appears immediately, the lesson has failed.",
     "When the exercise round is finished, output ONE lesson block in exactly this format, so the student can save it in their learning app. Put the whole block in a fenced code block (three backticks) so the line breaks survive copying:",
     "",
-    /* Das Format ist eine statische Vorlage; das Level darin folgt
-       der Wahl im Menue, damit der Vertrag nicht in sich widerspricht. */
-    Q.FORMATO.replace(/^level: B2$/m, "level: " + Q.niveau()),
+    Q.FORMATO,
     "",
     "STUDENT STATUS:"
   );

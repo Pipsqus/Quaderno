@@ -54,6 +54,15 @@ Q.migra = function (s) {
       if (typeof v !== "number") s.lezioniViste[c] = Date.now();
     }
   }
+  /* Il livello della lezione è andato in pensione: quello vero sta
+     nelle impostazioni del quaderno. Le riserve vecchie lo portano
+     ancora: si scarta entrando, invece di rifiutarle. */
+  if (s.lezioniAdottate) {
+    for (var idl in s.lezioniAdottate) {
+      var ll = s.lezioniAdottate[idl];
+      if (ll && typeof ll === "object") delete ll.livello;
+    }
+  }
   return s;
 };
 Q.salvaStato = function () {
@@ -185,6 +194,7 @@ Q.adottaTesto = function (testo, errCb) {
     var id = l.id || Q.slug(l.titolo);
     l.id = id;
     l._adottata = true;
+    delete l.livello;
     /* Chi riadotta una lezione la ri-vive: l'import nuovo solleva
        i vecchi silenzi — la lezione, le sue carte e i suoi
        esercizi tornano visibili. Il silenzio resta solo per le
@@ -412,7 +422,7 @@ Q.lezionePura = function (l) {
   var f = frasi();
   if (!l || typeof l !== "object" || Array.isArray(l)) return [f.lezioneIlleggibile || "lezione illeggibile"];
   var p = [];
-  var noti = ["id", "titolo", "argomento", "livello", "vocabolario", "grammatica", "esercizi", "_adottata", "esempio"];
+  var noti = ["id", "titolo", "argomento", "vocabolario", "grammatica", "esercizi", "_adottata", "esempio"];
   if (typeof l.titolo !== "string" || !l.titolo) p.push(f.titoloMancante || "titolo mancante");
   Object.keys(l).forEach(function (k) {
     if (noti.indexOf(k) === -1) p.push(f.campoNonPrevisto ? f.campoNonPrevisto(k) : "campo «" + k + "» non previsto");

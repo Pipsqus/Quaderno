@@ -1915,15 +1915,8 @@ Q.titoloChiave = function (chiave) {
   return t;
 };
 
-Q.livelloChiave = function (chiave) {
-  var t = null;
-  Q.PERCORSO.forEach(function (r) { if (r.chiave === chiave) t = r.livello; });
-  return t || "B2";
-};
-
 Q.bloccoTutor = function (perChiave) {
   var fatte = Q.PERCORSO.filter(function (r) { return Q.isFatto(r.chiave); }).map(function (r) { return r.chiave; });
-  var scad = Q.carteScadenza(), deboli = Q.carteDeboli();
   /* Il numero di esercizi cresce con il percorso fatto: si parte da 6,
      +1 per argomento completato, fino a 18. */
   var nEx = Math.min(18, 6 + fatte.length);
@@ -1931,7 +1924,7 @@ Q.bloccoTutor = function (perChiave) {
   var righe = Q.tutorHeader().split("\n");
   righe.push(Q.T("- Roadmap topics already completed: ") + (fatte.length ? fatte.join(", ") : "none yet"));
   if (perChiave) {
-    righe.push("- Suggested topic for today: " + (Q.titoloChiave(perChiave) || perChiave) + " (key: " + perChiave + ", level: " + Q.livelloChiave(perChiave) + ")");
+    righe.push("- Suggested topic for today: " + (Q.titoloChiave(perChiave) || perChiave) + " (key: " + perChiave + ")");
     righe.push(Q.T("- Focus the whole lesson on this topic."));
     var acc = Q.accumulo(perChiave), man = Q.mancaAllaQuota(perChiave), mancano = [];
     if (man.parole) mancano.push(man.parole + " more vocabulary words");
@@ -1945,7 +1938,7 @@ Q.bloccoTutor = function (perChiave) {
       Q.T("nothing, the quota is full — go deeper or pick a new angle if we keep working on it.")));
   } else {
     var chi = Q.argomentoDelGiorno();
-    righe.push("- Suggested topic for today: " + (chi ? (Q.titoloChiave(chi) || chi) + " (key: " + chi + ", level: " + Q.livelloChiave(chi) + ")" : Q.T("free choice — roadmap complete, review and extend")));
+    righe.push("- Suggested topic for today: " + (chi ? (Q.titoloChiave(chi) || chi) + " (key: " + chi + ")" : Q.T("free choice — roadmap complete, review and extend")));
   }
   righe.push(Q.T("- Level calibration: pitch EVERYTHING at the CEFR band given in the header above — it is the level chosen in my app's settings and the single source of truth. Every sentence you write to me, every example, and every exercise must stay inside that band: no band-hopping to sound rich. A word or construction above the band may appear only if you explain it in Italian on the spot. In the lesson block, set level: to exactly that band."));
   /* i riferimenti di categoria: il pacchetto della lingua li
@@ -1958,11 +1951,8 @@ Q.bloccoTutor = function (perChiave) {
   if (letteratura) righe.push(Q.T("- Authoritative references for this field (academic literature; treat them as the canon of this discipline and prefer them over generic web results when grounding the lesson): ") + letteratura.replace(/\|/g, "; "));
   righe.push("- All roadmap keys, by category: " + Q.CATEGORIE.map(function (cat) {
     return cat.id + " [" + Q.PERCORSO.filter(function (r) { return r.cat === cat.id; })
-      .map(function (r) { return r.chiave + " (" + Q.livelloChiave(r.chiave) + ")"; }).join(", ") + "]";
+      .map(function (r) { return r.chiave; }).join(", ") + "]";
   }).join(" | "));
-  righe.push("- Reviews due now: " + scad.length + (scad.length ? Q.T(" (weave these into the lesson naturally: ") +
-    scad.slice(0, 6).map(function (c) { return c.it; }).join("; ") + ")" : ""));
-  righe.push("- Weakest words: " + (deboli.length ? deboli.map(function (c) { return c.it + " (" + (c.def || c.en) + ")"; }).join("; ") : "none recorded yet"));
   righe.push(Q.T("- Exercises to include in the lesson block: ") + nEx + Q.T(" (mostly type choice, each with its pool of at least 8 wrong answers; fill-blank and translate-en-it / translate-it-en are welcome too. Italian only, grammar in use, never word meanings. An exercise without its pool does not count and leaves the lesson too thin to register). This target grows as I complete topics, so I keep producing more."));
   righe.push(Q.T("- Recent lessons: ") + (recenti.length ? recenti.join(" | ") : "none yet"));
   righe.push("- Today: " + Q.oggi());

@@ -42,7 +42,7 @@ QUADERNI.forEach(function (id) {
     if (!primaCapsula) { primaCapsula = testo; primaLezione = l; }
 
     prova(nome + ": has a title", typeof l.titolo === "string" && l.titolo.trim().length > 0);
-    prova(nome + ": has a CEFR level", /^[ABC][12]$/.test(l.livello || ""), l.livello);
+    prova(nome + ": carries no CEFR level", !("livello" in l), String(l.livello));
     prova(nome + ": topic exists in the roadmap",
       Q.PERCORSO.some(function (r) { return r.chiave === l.argomento; }), l.argomento);
 
@@ -67,10 +67,11 @@ QUADERNI.forEach(function (id) {
 
     const js = Q.lezioneToJS(l);
     const giro = Q.estraiLezioni(js);
-    const uguali = giro.length === 1 && ["titolo", "argomento", "livello", "vocabolario", "grammatica", "esercizi"]
+    const uguali = giro.length === 1 && ["titolo", "argomento", "vocabolario", "grammatica", "esercizi"]
       .every(function (k) { return JSON.stringify(giro[0][k]) === JSON.stringify(l[k]); });
     prova(nome + ": capsule round-trip keeps the lesson", uguali);
     prova(nome + ": round-trip gives it an id", giro.length === 1 && !!giro[0].id);
+    prova(nome + ": the saved capsule carries no level", !/livello/.test(js));
   });
 
   if (!primaCapsula) return;
