@@ -1166,7 +1166,8 @@ Q.voceIndice = function (r, i) {
     '<span class="voce-stato ' + classe + '"><i></i>' + stato + "</span></span>" +
     '<span class="voce-testo"><b class="voce-titolo">' + Q.esc(r.titolo) + "</b>" + meta + "</span>";
   return '<div class="roadmap-item ' + classe + '">' +
-    '<button class="voce-apri" onclick="Q.apriArgomento(\'' + Q.esc(r.chiave) + '\')">' + dentro + "</button>" +
+    '<button class="voce-apri"' + (meta ? ' title="' + Q.esc(meta.replace(/<[^>]*>/g, "").trim()) + '"' : "") +
+    ' onclick="Q.apriArgomento(\'' + Q.esc(r.chiave) + '\')">' + dentro + "</button>" +
     '<button class="voce-copia" title="' + Q.esc(Q.T("Copia il blocco per il tutore")) + '"' +
       ' aria-label="' + Q.esc(Q.T("Copia il blocco per il tutore")) + '"' +
       ' onclick="Q.copiaLezione(\'' + Q.esc(r.chiave) + '\', this)">' +
@@ -1211,13 +1212,18 @@ Q.paginaIndice = function (cat, gruppo, gruppi) {
   return '<div class="indice">' + Q.CATEGORIE.map(function (c, i) {
     var attiva = c.id === cat.id;
     var quanti = Q.PERCORSO.filter(function (r) { return r.cat === c.id; }).length;
+    var fatti = Q.PERCORSO.filter(function (r) { return r.cat === c.id && Q.isFatto(r.chiave); }).length;
+    var giro = quanti ? (fatti / quanti) * 50.26 : 0;
     return '<button class="capitolo-voce' + (attiva ? " attivo" : "") + '"' + (attiva ? ' aria-current="true"' : "") +
       ' onclick="Q.waehlePfadTab(\'' + c.id + '\')">' +
       '<span class="capitolo-num">' + (Q.ROMANI[i] || (i + 1)) + "</span>" +
       '<span class="capitolo-icona">' + (c.icona || "") + "</span>" +
       '<span class="capitolo-nome">' + Q.esc(c.titolo) +
         '<span class="capitolo-sotto">' + Q.esc(c.sotto) + "</span></span>" +
-      '<span class="capitolo-punti">' + quanti + "</span></button>";
+      '<span class="capitolo-fatto" title="' + fatti + " / " + quanti + '">' +
+        '<svg viewBox="0 0 20 20" aria-hidden="true"><circle class="fatto-vuoto" cx="10" cy="10" r="8"/>' +
+        '<circle class="fatto-pieno" cx="10" cy="10" r="8" stroke-dasharray="' + giro.toFixed(1) + ' 50.26"/></svg>' +
+        '<span class="fatto-num">' + fatti + "/" + quanti + "</span></span></button>";
   }).join("") + "</div>";
 };
 

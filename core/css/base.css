@@ -570,8 +570,8 @@ body.drag-over::after {
 /* Il nastro è una tenda di velluto rosso: pesante, con le pieghe
    vere, che si torce piano come melassa. */
 .libro .segnalibro {
-  position: absolute; top: -16px; left: calc(50% + 5px);
-  width: 48px; height: 64px; padding: 0; border: none; cursor: pointer; z-index: 6;
+  position: absolute; top: -16px; left: -6px;
+  width: 34px; height: 64px; padding: 0; border: none; cursor: pointer; z-index: 6;
   background:
     linear-gradient(90deg,
       rgba(0, 0, 0, .55), rgba(255, 255, 255, .10) 10%, rgba(0, 0, 0, .10) 22%,
@@ -586,7 +586,7 @@ body.drag-over::after {
     100% 100%, 80% 97%, 62% 100%, 44% 96%, 26% 100%, 8% 97%, 0% 100%,
     0% 92%, 3% 86%, 0% 80%, 3% 74%, 0% 68%, 3% 62%, 0% 56%, 3% 50%,
     0% 44%, 3% 38%, 0% 32%, 3% 26%, 0% 20%, 3% 14%, 0% 8%);
-  transform: translateX(-50%) rotate(-1.2deg);
+  transform: rotate(-1.2deg);
   transform-origin: top center;
 }
 
@@ -641,6 +641,16 @@ body.drag-over::after {
   font-family: var(--schrift-h, Georgia, serif); font-size: 16.5px; color: var(--muted); letter-spacing: .06em;
 }
 .libro .capitolo-voce.attivo .capitolo-num { color: var(--accent); }
+
+.libro .capitolo-fatto {
+  display: inline-flex; align-items: center; gap: 5px;
+  align-self: end; justify-self: end; color: var(--muted);
+}
+.libro .capitolo-fatto svg { width: 18px; height: 18px; transform: rotate(-90deg); }
+.libro .capitolo-fatto circle { fill: none; stroke-width: 2.2; }
+.libro .capitolo-fatto .fatto-vuoto { stroke: var(--line); }
+.libro .capitolo-fatto .fatto-pieno { stroke: var(--accent); stroke-linecap: round; }
+.libro .capitolo-fatto .fatto-num { font-size: 10.5px; font-variant-numeric: tabular-nums; }
 .libro .capitolo-icona svg { width: 30px; height: 30px; display: block; color: var(--accent); opacity: .7; }
 .libro .capitolo-voce.attivo .capitolo-icona svg { opacity: 1; }
 .libro .capitolo-nome {
@@ -706,7 +716,7 @@ body.drag-over::after {
   font-variant-numeric: tabular-nums; color: var(--muted); cursor: inherit;
 }
 .libro .voce-titolo { font-weight: 600; font-size: 16.5px; }
-.libro .voce-meta { display: inline; font-size: 12.5px; color: var(--muted); margin-left: 5px; line-height: 1.25; }
+.libro .voce-meta { display: none; }
 .libro .voce-stato {
   font-size: 10px; text-transform: uppercase; letter-spacing: .04em;
   color: var(--muted); text-align: center; line-height: 1.1;
@@ -731,10 +741,10 @@ body.drag-over::after {
 /* La voce del libro porta il suo stato anche nel numero: pieno verde
    quando è fatta, oro quando è in corso, vuoto quando è da fare. */
 .libro .roadmap-item .num {
-  width: 24px; height: 24px; border-radius: 50%;
+  width: 18px; height: 18px; border-radius: 50%;
   display: inline-flex; align-items: center; justify-content: center;
   border: 1px solid var(--line); background: transparent; color: var(--muted);
-  font-size: 12.5px; flex-shrink: 0;
+  font-size: 10px; flex-shrink: 0;
 }
 
 .libro .roadmap-item.fatto .num { background: var(--verde); border-color: var(--verde); color: #1d241a; }
@@ -766,6 +776,13 @@ body.drag-over::after {
   max-height: 220px; overflow: auto;
   background: var(--bg-soft); border: 1px solid var(--line); border-radius: 10px;
   padding: 10px 12px; margin: 8px 0;
+}
+
+/* Il testo del libro si legge e si copia: i bottoni non devono
+   mangiarselo. */
+.libro, .libro .pagina, .libro button, .libro .voce-titolo,
+.libro .capitolo-nome, .libro .capitolo-sotto, .libro .capitolo-titolo {
+  -webkit-user-select: text; user-select: text;
 }
 
 /* ---------- il foglio che gira ---------- */
@@ -831,12 +848,12 @@ body.drag-over::after {
   .libro .nastro { width: 38px; height: 28px; border-radius: 8px; opacity: .82; }
   .libro .nastro:hover, .libro .nastro.attivo { transform: none; }
 
-  .libro .segnalibro { left: auto; right: 10px; width: 30px; height: 48px; transform: none; animation: none; }
+  .libro .segnalibro { left: -4px; width: 26px; height: 48px; transform: none; }
   .libro .segnalibro.lungo { height: 48px; }
 
   .libro .gola { display: none; }
   .libro .pagina {
-    height: auto; overflow: visible; padding: 16px 16px 20px;
+    height: auto; overflow: visible; padding: 16px 16px 20px 26px;
     border-radius: 3px 3px 7px 7px; box-shadow: none;
   }
   .libro[data-foglio="capitolo"] .pagina-sin { display: none; }

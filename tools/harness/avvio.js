@@ -60,6 +60,8 @@ function proveComuni(id, Q, amb) {
   prova("the book shows both pages", /pagina-sin/.test(libroHtml) && /pagina-des/.test(libroHtml));
   prova("the index lists every category",
     (libroHtml.match(/class="capitolo-voce/g) || []).length === Q.CATEGORIE.length);
+  prova("every section shows its completion",
+    (libroHtml.match(/class="capitolo-fatto"/g) || []).length === Q.CATEGORIE.length);
   prova("the sandbox opened with the example lessons",
     amb.finestra.LEZIONI.length >= 2 &&
     amb.finestra.LEZIONI.every(function (l) { return l.esempio === true; }),
