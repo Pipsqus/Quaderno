@@ -1253,7 +1253,6 @@ Q.paginaCapitolo = function (cat, scelta, gruppo, gruppi) {
   var apertura = '<div class="apertura">' +
     '<div class="apertura-icona">' + (cat.icona || "") + "</div>" +
     "<h3>" + Q.esc(cat.titolo) + "</h3>" +
-    "<p>" + Q.esc(cat.sotto) + "</p>" +
     (cat.literatur ? Q.T('<p class="indice-letteratura"><b>' + Q.T("Letteratura") + ':</b> ') + Q.esc(cat.literatur).replace(/\|/g, " · ") + "</p>" : "") +
     "</div>";
 
