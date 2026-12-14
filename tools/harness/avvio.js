@@ -155,12 +155,26 @@ function proveComuni(id, Q, amb) {
   const contaChip = function () {
     return (amb.documento.getElementById("app").innerHTML.match(/onclick="Q\.scegliVerbo\(/g) || []).length;
   };
+  const posizioni = function () {
+    const html = amb.documento.getElementById("app").innerHTML;
+    const chip = [];
+    const re = /onclick="Q\.scegliVerbo\(/g;
+    let m;
+    while ((m = re.exec(html))) chip.push(m.index);
+    return { chip: chip, tasto: html.indexOf('class="verbs-more"') };
+  };
   prova("the verb list starts collapsed to five", contaChip() === 5, contaChip() + " chips");
   prova("the menu button says what it opens",
     amb.documento.getElementById("app").innerHTML.indexOf(Q.T("Altri verbi")) !== -1);
+  let pos = posizioni();
+  prova("the menu button sits right after the fifth verb",
+    pos.chip.length === 5 && pos.tasto > pos.chip[4]);
   Q.toggleVerbi();
   prova("opening the menu shows every verb", Q._verbiAperti === true && contaChip() === Q.VERBI.length,
     contaChip() + " chips");
+  pos = posizioni();
+  prova("the button keeps its place when the menu is open",
+    pos.tasto > pos.chip[4] && pos.tasto < pos.chip[5]);
   Q.toggleVerbi();
   prova("closing it brings back five", Q._verbiAperti === false && contaChip() === 5);
 }

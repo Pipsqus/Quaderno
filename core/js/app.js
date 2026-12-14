@@ -2756,16 +2756,22 @@ Q.viewVerbi = function () {
     return h + "</div>";
   };
   var elenco = Q.verbiOrdinati();
-  var visibili = Q._verbiAperti ? elenco : elenco.slice(0, 5);
-  var chips = visibili.map(function (x) {
+  var testa = elenco.slice(0, 5);
+  var coda = elenco.slice(5);
+  var chip = function (x) {
     var irregolare = !x.regolare;
     return '<button class="' + (x.inf === v.inf ? "active" : "") + '" onclick="Q.scegliVerbo(\'' + x.inf + '\')">' +
       Q.esc(cap(x.inf)) + (irregolare ? "<sup>*</sup>" : "") + "</button>";
-  }).join("") +
-    (elenco.length > 5 ?
+  };
+  /* Il tasto del menu sta sempre subito dopo i primi cinque: aperto,
+     resta in cima all'elenco lungo invece di finire in fondo, così
+     si richiude senza cercarlo. */
+  var chips = testa.map(chip).join("") +
+    (coda.length ?
       '<button class="verbs-more" aria-expanded="' + Q._verbiAperti + '" onclick="Q.toggleVerbi()">' +
       (Q._verbiAperti ? "▾ " + Q.T("Meno verbi")
-                      : "▸ " + Q.T("Altri verbi") + " (" + (elenco.length - 5) + ")") + "</button>" : "");
+                      : "▸ " + Q.T("Altri verbi") + " (" + coda.length + ")") + "</button>" : "") +
+    (Q._verbiAperti ? coda.map(chip).join("") : "");
   var h = '<div class="card"><h3>' + Q.T("Verbo: ") + Q.esc(cap(v.inf)) +
     '<span class="badge' + (v.regolare ? " grey" : "") + '" style="margin-left:10px">' + (v.regolare ? Q.T("regolare") : Q.T("irregolare")) + "</span></h3>" +
     '<div class="verb-custom">' +
