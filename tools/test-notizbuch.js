@@ -59,6 +59,20 @@ const { avviaQuaderno, proveComuni } = require("./harness/avvio");
       return l.esempio && /^Beispiel:/.test(l.titolo);
     }), esempiIniziali.map(function (l) { return l.titolo; }).join(" | "));
 
+  sezione("Notizbuch (de): topic overhaul");
+  prova("the roadmap is cut to about 120 anchored topics",
+    Q.PERCORSO.length >= 115 && Q.PERCORSO.length <= 140, Q.PERCORSO.length + " topics");
+  prova("every topic resolves a source (own or group)",
+    Q.PERCORSO.every(function (r) { return !!Q.fontiDi(r.chiave); }));
+  prova("the skill chapters are gone",
+    !["hoeren", "sprechen", "schreiben", "sprachmittlung", "aussprache", "intonation"]
+      .some(function (k) { return Q.PERCORSO.some(function (r) { return r.chiave === k; }); }));
+  prova("retired keys alias into surviving topics",
+    Q._topicKey("wortstellung") === "verbstellung" && Q._topicKey("praesens-praeteritum") === "perfekt" &&
+    Object.keys(Q.LINGUA.aliases || {}).every(function (k) {
+      return Q.PERCORSO.some(function (r) { return r.chiave === Q.LINGUA.aliases[k]; });
+    }));
+
   /* L'argomento del giorno pesa le sezioni: se un id non torna, il
      sorteggio cade sempre sull'ultima e nessuno se ne accorge. */
   sezione("Notizbuch (de): topic of the day");

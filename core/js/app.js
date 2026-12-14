@@ -976,6 +976,16 @@ Q.espandiGruppi = function (catId) {
    e versa tutto quello che ha, anche se è leggera: le lezioni
    coesistono e si sommano; quando la quota è piena l'argomento è
    fatto — e resta fatto finché il lavoro che l'ha fatto c'è. */
+/* Chiavi ritirate del percorso: le lezioni già importate sotto una
+   vecchia chiave contano per il tema che l'ha assorbita, invece di
+   restare orfane. La mappa sta nella patente della lingua (le
+   chiavi possono coincidere fra quaderni: `chat` è viva in
+   italiano e ritirata in tedesco). */
+Q._topicKey = function (argomento) {
+  var al = (Q.LINGUA && Q.LINGUA.aliases) || {};
+  return al[argomento] || argomento;
+};
+
 Q.QUOTA = { parole: 20, regole: 3, esercizi: 15 };
 
 /* Un esercizio si può davvero proporre: una domanda, una risposta,
@@ -997,7 +1007,7 @@ Q.esercizioValido = function (e) {
 Q.accumulo = function (chiave) {
   var a = { lezioni: 0, parole: 0, regole: 0, esercizi: 0 };
   Q.LEZIONI.forEach(function (l) {
-    if (l.argomento !== chiave || Q.lezioneNascosta(l.titolo) || Q.lezioneEsempio(l)) return;
+    if (Q._topicKey(l.argomento) !== chiave || Q.lezioneNascosta(l.titolo) || Q.lezioneEsempio(l)) return;
     a.lezioni++;
     a.parole += (l.vocabolario || []).length;
     a.regole += (l.grammatica || []).length;
@@ -1032,7 +1042,7 @@ Q.stessoTitolo = function (a, b) {
 /* Le lezioni vere dell'argomento, in ordine di arrivo: nessuna
    nasconde le altre, ognuna aggiunge la sua parte alla quota. */
 Q.lezioniDiArgomento = function (chiave) {
-  return Q.LEZIONI.filter(function (l) { return l.argomento === chiave && !Q.lezioneNascosta(l.titolo); });
+  return Q.LEZIONI.filter(function (l) { return Q._topicKey(l.argomento) === chiave && !Q.lezioneNascosta(l.titolo); });
 };
 
 /* Un argomento segnato a mano tempo fa scade da solo dopo sei mesi;

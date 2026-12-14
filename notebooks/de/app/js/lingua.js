@@ -127,13 +127,36 @@ Q.LINGUA = {
   varietaPrima: "de",
   /* Mindestniveau je Thema, wo die Gruppe nicht reicht. */
   stufen: {
-    "praesens": "A1", "sein-haben": "A1", "kasus": "A1", "wortstellung": "A1", "anrede": "A1", "hoeflichkeit": "A1",
-    "futur": "B1", "plusquamperfekt": "B2", "partizipien": "B2", "ersatzinfinitiv": "C1", "konjunktiv1": "C1",
-    "irrealis": "B2", "nominalstil": "C1", "genitiv": "B2", "n-deklination": "C1", "substantivierung": "C1",
-    "adjektivdekl": "B1", "informationsstruktur": "C1", "textkohaerenz": "C1",
+    "praesens": "A1", "sein-haben": "A1", "kasus": "A1", "anrede": "A1", "halligen": "A2",
+    "plusquamperfekt": "B2", "partizipien": "B2", "konjunktiv1": "C1", "musik-klassik": "B1",
+    "irrealis": "B2", "nominalstil": "C1", "genitiv": "B2", "n-deklination": "C1", "kunst-duerer": "B1",
+    "adjektivdekl": "B1",
     "kant": "C2", "hegel": "C2", "wittgenstein": "C2", "heidegger": "C2", "goethezeit": "C1",
-    "kunst-ikonographie": "C1", "musik-harmonielehre": "C1", "musik-formenlehre": "C1", "ns-zeit": "C1",
-    "holocaust-erinnerung": "C1", "politik-system": "B2", "hoeren": "A2", "sprechen": "B1"
+    "kunst-ikonographie": "C1", "ns-zeit": "C1",
+    "holocaust-erinnerung": "C1", "politik-system": "B2"
+  },
+  /* Eingezogene Themen-Schlüssel (Umbau): importierte Lektionen
+     zählen für das überlebende Thema statt zu verwaisten. */
+  aliases: {
+    "praesens-praeteritum": "perfekt", "wortstellung": "verbstellung", "tekomolo": "verbstellung",
+    "passiversatz": "passiv", "komplexe-attribute": "partizipien", "redewiedergabe": "konjunktiv1",
+    "modus-in-texten": "konjunktiv1", "hoeflich-modus": "konjunktiv2", "ersatzinfinitiv": "modalverben",
+    "als-wie": "komparativ", "partikelverben": "wortbildung", "nominalisierung": "wortbildung",
+    "substantivierung": "wortbildung", "funktionsverbgefuege": "nominalstil",
+    "genitivpraepositionen": "praepositionen", "textkohaerenz": "textsorten", "informationsstruktur": "textsorten",
+    "neue-sachlichkeit": "kunst-ns", "wiener-secession": "kunst-expressionismus",
+    "frauen-literatur": "literatur-gegenwart", "musik-lied": "musik-romantik",
+    "musik-kirchenmusik": "musik-barock", "musik-notation": "musik-barock",
+    "musik-harmonielehre": "musik-moderne", "musik-formenlehre": "musik-klassik",
+    "musik-nach1945": "musik-moderne", "kunst-techniken": "kunst-ikonographie",
+    "wetter-jahreszeiten": "wetter", "kuesten": "halligen",
+    "dialekte": "koelsch", "sprichwoerter": "redewendungen", "hoeflichkeit": "anrede",
+    "podcast": "medien", "digitale-texte": "medien", "werbung": "medien", "chat": "medien",
+    "futur": "perfekt", "pronominaladv": "prap-komplett", "komposita": "wortbildung",
+    "orthographie-interpunktion": "textsorten", "dativverben": "kasus",
+    "kaiserreich": "weimarer-republik", "verkehr": "politik-system", "musik-mittelalter": "musik-barock",
+    "kunst-barock": "kunst-romanik-gotik", "schweiz-staat": "oesterreich-staat", "musik-pop": "musik-moderne",
+    "hoehlen": "grundwasser", "insekten": "tiere", "namen": "anrede"
   },
   /* Die wenigen Wörter, die sich im Tutorblock ändern: der Text ist
      einer, in core/js/tutor.js. */
