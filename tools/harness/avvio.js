@@ -186,11 +186,11 @@ function proveComuni(id, Q, amb) {
      shape example must itself parse cleanly. */
   prova("the tutor block bans translation exercises everywhere",
     blocchi.every(function (b) {
-      return !/translate-(it|en|de)-/.test(b) && /No translation exercises/.test(b);
+      return !/translate-(it|en|de)-/.test(b) && /translation belong to your chat work/.test(b);
     }));
   prova("the tutor block states the one-gap rule for every exercise",
     blocchi.every(function (b) {
-      return /exactly one gap written ___/.test(b) && /No hints in questions/.test(b);
+      return /exactly one gap written ___/.test(b) && /sentence itself carrying everything needed/.test(b);
     }));
   prova("the tutor block requires the exact roadmap key as topic",
     blocchi.every(function (b) {
@@ -213,19 +213,19 @@ function proveComuni(id, Q, amb) {
   prova("the tutor block counts user messages literally, with no classification",
     blocchi.every(function (b) {
       return /Count your student's later messages/.test(b) && /Every one counts, whatever it contains/.test(b) &&
-        /your one task/.test(b) && /the correction filled the budget/.test(b) &&
+        /your one task/.test(b) && /correction needs the room/.test(b) &&
         /Reply size: keep teaching replies short/.test(b) && /Counts are ceilings, not targets to fill/.test(b) &&
         /Coherence over completeness/.test(b) && /Correction budget:/.test(b) &&
-        /no date-bound facts/.test(b) && /could use themselves/.test(b) &&
+        /timeless points/.test(b) && /could use themselves/.test(b) &&
         !/substantive attempt/.test(b) && !/several questions per reply/.test(b);
     }));
   prova("no source, no lesson: search is mandatory and memory is banned",
     blocchi.every(function (b) {
-      return /search the web and open/.test(b) && /do not teach from memory/i.test(b) &&
-        /do not invent one/.test(b) && !/NO SOURCE, NO LESSON/.test(b) &&
+      return /search the web and open/.test(b) && /need web access to teach this properly/.test(b) &&
+        /stands on the opened source/.test(b) && !/NO SOURCE, NO LESSON/.test(b) &&
         /publisher or site if you can see it/.test(b) && /a title or domain alone is enough/.test(b) &&
-        /Wikipedia\/Wikizionario is only a signpost/.test(b) && /[Nn]ever bent to display a word or form/.test(b) &&
-        /Culture is half the lesson/.test(b) && /Culture is never capped by the CEFR level/.test(b) && !/one brief note/.test(b);
+        /follow its cited sources/.test(b) && /tied closely to the task that follows/.test(b) &&
+        /Culture is half the lesson/.test(b) && /cultural content itself stays rich/.test(b) && !/one brief note/.test(b);
     }));
   prova("the CEFR level alone switches the language mode, exclusively",
     (function () {
