@@ -397,7 +397,8 @@ Q.statoValido = function (s) {
   var oggetto = function (v) { return !!v && typeof v === "object" && !Array.isArray(v); };
   if (!oggetto(s)) return false;
   var noti = ["lezioniViste", "carte", "tentativi", "serie", "lezioniAdottate", "nascosti",
-              "esercizi", "notifiche", "lezioniDaBackup", "audio", "quotaFatto", "weihnachtenEinladung"];
+              "esercizi", "notifiche", "lezioniDaBackup", "audio", "quotaFatto", "weihnachtenEinladung",
+              "carnevaleEinladung"];
   if (Object.keys(s).some(function (k) { return noti.indexOf(k) === -1; })) return false;
   if (!oggetto(s.lezioniViste) || !oggetto(s.carte) || !oggetto(s.serie) ||
       !oggetto(s.lezioniAdottate) || !oggetto(s.nascosti) || !oggetto(s.esercizi)) return false;

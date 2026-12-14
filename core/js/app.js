@@ -439,6 +439,23 @@ Q.togliWeihnachtenEinladung = function () {
   Q.stato.weihnachtenEinladung = Q.weihnachtenSaison();
   Q.salvaStato();
   Q.render();
+};
+
+/* Carnevale: da febbraio a metà marzo, e solo nel quaderno italiano
+   (è una festa italiana). Stessa macchina del Natale. */
+Q.carnevaleZeit = function () {
+  try {
+    var d = new Date(), m = d.getMonth(), t = d.getDate();
+    return m === 1 || (m === 2 && t <= 15);
+  } catch (e) { return false; }
+}
+Q.carnevaleSaison = function () {
+  try { return new Date().getFullYear(); } catch (e) { return 0; }
+}
+Q.togliCarnevaleEinladung = function () {
+  Q.stato.carnevaleEinladung = Q.carnevaleSaison();
+  Q.salvaStato();
+  Q.render();
 }
 
 /* Ogni tema ha il suo <link>, tutti nati alla prima chiamata e
@@ -586,6 +603,7 @@ Q.renderTemi = function () {
   var chiaveEsotici = "Temi " + (aggettivi[altra] || altra || lingua);
   var voce = function (t) {
     if (t.id === "weihnachten" && !Q.weihnachtenZeit()) return "";
+    if (t.id === "carnevale" && !Q.carnevaleZeit()) return "";
     var attivo = t.id === Q.tema();
     return '<div onclick="Q.scegliTema(\'' + t.id + '\')" title="' + Q.esc(Q.T(t.nome)) + '"' +
       ' style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;cursor:pointer;font-size:14.5px;white-space:nowrap;color:' +
@@ -715,7 +733,9 @@ Q.renderNotifiche = function () {
      non lo si manda via o si prende il tema */
   var invitoNatale = Q.weihnachtenZeit() && Q.tema() !== "weihnachten" &&
     (Q.stato.weihnachtenEinladung || 0) !== Q.weihnachtenSaison();
-  var n = (Q.stato.notifiche || []).length + ((Q.stato.lezioniDaBackup || 0) >= 5 ? 1 : 0) + (invitoNatale ? 1 : 0);
+  var invitoCarnevale = (Q.LINGUA && Q.LINGUA.id) === "it" && Q.carnevaleZeit() && Q.tema() !== "carnevale" &&
+    (Q.stato.carnevaleEinladung || 0) !== Q.carnevaleSaison();
+  var n = (Q.stato.notifiche || []).length + ((Q.stato.lezioniDaBackup || 0) >= 5 ? 1 : 0) + (invitoNatale ? 1 : 0) + (invitoCarnevale ? 1 : 0);
   var aperto = Q._menuNotifiche !== false;
   var inChiusura = Q._menuNotifiche === "chiusura";
   var campanella = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
@@ -748,6 +768,16 @@ Q.renderNotifiche = function () {
         Q.T('<span style="display:block;text-align:justify">Dal 10 dicembre al 10 gennaio il tema Natale accende luci, neve e un bosco di abeti. Provalo, se ti va.</span>') +
         Q.T('<button class="btn ghost" style="font-size:12.5px;padding:4px 12px;margin:6px 0 0" onclick="Q.chiudiNotifiche(); Q.scegliTema(\'weihnachten\')">Provalo</button></span>') +
         Q.T('<button title="Nascondi fino al prossimo Natale" onclick="Q.togliWeihnachtenEinladung()"') +
+        ' style="background:none;border:none;color:var(--rosso);cursor:pointer;font-size:15px;line-height:1;padding:5px 7px;margin:-4px -6px 0 0;border-radius:8px">✕</button>' +
+        "</div>";
+    }
+    if (invitoCarnevale) {
+      corpo += '<div style="display:flex;gap:8px;align-items:flex-start;padding:6px 0;font-size:13.5px;line-height:1.5;color:var(--ink);border-bottom:1px solid var(--line)">' +
+        '<span style="flex:1">' +
+        Q.T('<b style="display:block;text-align:center;font-size:14.5px;letter-spacing:.02em;margin:2px 0 4px">Tempo di Carnevale</b>') +
+        Q.T('<span style="display:block;text-align:justify">Da febbraio a metà marzo il tema Carnevale porta maschere, bandierine e coriandoli. Provalo, se ti va.</span>') +
+        Q.T('<button class="btn ghost" style="font-size:12.5px;padding:4px 12px;margin:6px 0 0" onclick="Q.chiudiNotifiche(); Q.scegliTema(\'carnevale\')">Provalo</button></span>') +
+        Q.T('<button title="Nascondi fino al prossimo Carnevale" onclick="Q.togliCarnevaleEinladung()"') +
         ' style="background:none;border:none;color:var(--rosso);cursor:pointer;font-size:15px;line-height:1;padding:5px 7px;margin:-4px -6px 0 0;border-radius:8px">✕</button>' +
         "</div>";
     }

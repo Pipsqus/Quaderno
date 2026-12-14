@@ -108,6 +108,17 @@ const { creaAmbiente, sezione, prova, riepilogo } = require("./harness/ambiente"
   Q.toccaSerie();
   prova("a skipped day starts over", Q.stato.serie.conteggio === 1);
 
+  sezione("Carnevale season");
+  amb.data("2026-01-31");
+  prova("January is out of season", Q.carnevaleZeit() === false);
+  amb.data("2026-02-01");
+  prova("February opens it", Q.carnevaleZeit() === true);
+  amb.data("2026-03-15");
+  prova("mid-March is the last day", Q.carnevaleZeit() === true);
+  amb.data("2026-03-16");
+  prova("after mid-March it closes", Q.carnevaleZeit() === false);
+  prova("the season is the year", Q.carnevaleSaison() === 2026);
+
   sezione("German answer folding");
   const ambDe = creaAmbiente({});
   ambDe.eseguiRel("notebooks/de/app/js/lingua.js");
