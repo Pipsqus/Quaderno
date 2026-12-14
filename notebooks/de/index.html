@@ -30,7 +30,17 @@
   </style>
 
 <link rel="stylesheet" href="/fonts/schriften.css?v=2">
-<link rel="stylesheet" id="tema-css" href="/themes/preussen.css?v=80">
+<script>
+/* Gespeichertes Thema vor dem ersten Zeichnen: der href-Tausch zur
+   Laufzeit ließ das Hausthema aufblitzen. Hier entsteht der Link
+   gleich richtig, synchron beim Parsen des head. */
+(function () {
+  var t = null;
+  try { t = localStorage.getItem("notizbuch-tema"); } catch (e) {}
+  if (!t || !/^[a-z-]+$/.test(t)) t = "preussen";
+  document.write('<link rel="stylesheet" id="tema-css" href="/themes/' + t + '.css?v=80">');
+})();
+</script>
 </head>
 <body>
 <header>

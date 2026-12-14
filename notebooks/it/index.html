@@ -30,7 +30,17 @@
   </style>
 
 <link rel="stylesheet" href="/fonts/schriften.css?v=2">
-<link rel="stylesheet" id="tema-css" href="/themes/oliva.css?v=80">
+<script>
+/* Tema memorizzato prima del primo disegno: lo scambio di href a
+   runtime lampeggiava il tema di casa. Qui il link giusto nasce
+   già giusto, sincrono nel parsing dell'head. */
+(function () {
+  var t = null;
+  try { t = localStorage.getItem("quaderno-tema"); } catch (e) {}
+  if (!t || !/^[a-z-]+$/.test(t)) t = "oliva";
+  document.write('<link rel="stylesheet" id="tema-css" href="/themes/' + t + '.css?v=80">');
+})();
+</script>
 </head>
 <body>
 <header>
