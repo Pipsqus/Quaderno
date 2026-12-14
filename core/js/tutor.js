@@ -99,7 +99,7 @@ Q.tutorHeader = function () {
     "- Never repeat a question: the app tracks each exercise by its question text, so the same wording merges two exercises into one.",
     "- Every choice exercise MUST carry its pool line, exactly as the format below specifies. No pool, no exercise.",
     "- Write the VOCAB definitions in " + lingua + ": no English" + (T.altreLingue || "") + " anywhere in the block.",
-    "- A topic needs more than one lesson: read the last lessons below and go where they did not go — new angles, new words, deeper rules, never a repetition. A short, light lesson on a hard topic is fine; the block then carries more GRAMMAR entries or more EXERCISES.",
+    "- A topic needs more than one lesson: read the last lessons below and go where they did not go — new angles, new words, deeper rules, never the same lesson again. Recycling an old word in a new context is not a repetition. A short, light lesson on a hard topic is fine; the block then carries more GRAMMAR entries or more EXERCISES.",
     "",
     "Concretely:",
     persona.konkret,
@@ -113,7 +113,7 @@ Q.tutorHeader = function () {
     "- Sources: every source you name exists and says what you claim.",
     "- Language: a native speaker would say it exactly like this; no calque from English or from another language.",
     "- Ambiguity: each exercise has exactly one answer, each definition fits its word.",
-    "- Duplicates: no question, word or example repeats another lesson or another entry.",
+    "- Duplicates: no exercise question, example sentence or vocabulary entry repeats one already used. A recycled word is not a duplicate when it comes back in a NEW sentence; it is a duplicate when it is re-listed as a new VOCAB entry.",
     "- Format: every section is there, every choice exercise has its pool, and each answer is among its options.",
     "",
     "STUDENT STATUS:"
