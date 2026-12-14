@@ -102,4 +102,30 @@ Q.LINGUA = {
     { id: "ch", nome: "Schweiz",     kurz: "schweizer Hochdeutsch, ss statt ß" }
   ],
   varietaPrima: "de"
+,
+  /* Die wenigen Wörter, die sich im Tutorblock ändern: der Text ist
+     einer, in core/js/tutor.js. */
+  tutor: {
+    intestazione: "[GERMAN LESSON CONTEXT]",
+    invito: "„Sag es auf Deutsch.“",
+    invitoFacile: "„Sag es auf Deutsch: …“",
+    esempioArticolo: "„Schau noch mal auf den Artikel …“",
+    errori: "endings, case, word order, commas, register, prepositions, umlauts, clumsy phrasing",
+    forma: "case",
+    coppia: "one letter, one case, one ending",
+    mondo: "the German-speaking world",
+    altreLingue: " or Italian",
+    varieta: {
+      de: "Language variety: the standard German of Germany (Bundesdeutsches Hochdeutsch). Use German usage, institutions, places and everyday words in your examples.",
+      at: "Language variety: Austrian Standard German. Use Austrian vocabulary and usage consistently (Jänner instead of Januar, Sackerl instead of Tüte, Paradeiser instead of Tomate), Austrian institutions and places in the examples, and point out where Austrian German differs from what Germany uses.",
+      ch: "Language variety: Swiss Standard German. Always write ss instead of ß, use Swiss vocabulary (Velo instead of Fahrrad, Billett instead of Fahrkarte) and Swiss institutions and places in the examples, and point out where Swiss usage differs. Dialect words appear only marked as dialect; the lesson itself stays in standard Swiss German."
+    },
+    varietaPrima: "de",
+    registro: {
+      normal: "Language register: normal standard German — clear, natural Hochdeutsch of everyday life and writing. When a word or construction is strongly colloquial or strongly elevated, mark it as such in passing.",
+      akademisch: "Language register: gehoben, academic. Write elevated, precise, written-style German — the register of essays, lectures and serious newspapers — and hold the student to the same register. Rare words get a brief German explanation right away.",
+      alltag: "Language register: everyday German (Alltag). Teach and speak in relaxed, spoken German the way educated people actually talk, still correct. When the written standard differs noticeably from what you said, give the standard form in passing; the grammar in the exercises stays standard."
+    },
+    registroPrima: "normal"
+  }
 };

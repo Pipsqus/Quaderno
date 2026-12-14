@@ -73,4 +73,31 @@ Q.LINGUA = {
     poolNonValido: function (i) { return "esercizio " + i + ": pool non valido"; },
     traVirgolette: function (s) { return "«" + s + "»"; }
   }
+,
+  /* Le poche parole che cambiano nel blocco per il tutore: il testo
+     è uno solo, in core/js/tutor.js. */
+  tutor: {
+    intestazione: "[ITALIANO — TUTOR LESSON CONTEXT]",
+    invito: "«Dimmelo in italiano.»",
+    invitoFacile: "«Dimmelo in italiano: …»",
+    esempioArticolo: "«Guarda ancora l'articolo …»",
+    errori: "endings, gender and agreement, word order, commas, register, prepositions, accents, clumsy phrasing",
+    forma: "form",
+    coppia: "one letter, one ending, one accent",
+    mondo: "Italy",
+    altreLingue: "",
+    varieta: {
+      standard: "Language variety: standard Italian (italiano comune) — the usage of national media, institutions and schooling across the whole country.",
+      nord: "Language variety: Italian with a northern regional tint (italiano regionale settentrionale): northern vocabulary, realia and everyday expressions, northern institutions and places in the examples; point out where this usage differs from the strict standard, and keep the grammar of the exercises standard.",
+      centro: "Language variety: Italian with a central regional tint (italiano regionale centrale): central vocabulary, realia and everyday expressions, central institutions and places in the examples; point out where this usage differs from the strict standard, and keep the grammar of the exercises standard.",
+      sud: "Language variety: Italian with a southern regional tint (italiano regionale meridionale): southern vocabulary, realia and everyday expressions, southern institutions and places in the examples; point out where this usage differs from the strict standard, and keep the grammar of the exercises standard."
+    },
+    varietaPrima: "standard",
+    registro: {
+      normale: "Language register: normal standard Italian — clear, natural Italian of everyday life and writing. When a word or construction is strongly colloquial or strongly elevated, mark it as such in passing.",
+      accademico: "Language register: elevated, academic Italian. Write precise, written-style Italian — the register of essays, lectures and serious newspapers — and hold the student to the same register. Rare words get a brief Italian explanation right away.",
+      quotidiano: "Language register: everyday Italian. Teach and speak in relaxed, spoken Italian the way educated people actually talk, still correct. When the written standard differs noticeably from what you said, give the standard form in passing; the grammar in the exercises stays standard."
+    },
+    registroPrima: "normale"
+  }
 };

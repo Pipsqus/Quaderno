@@ -1957,15 +1957,11 @@ Q.bloccoTutor = function (perChiave) {
   var letteratura = "";
   Q.CATEGORIE.forEach(function (c) { if (c.id === catLit && c.literatur) letteratura = c.literatur; });
   if (letteratura) righe.push(Q.T("- Authoritative references for this field (academic literature; treat them as the canon of this discipline and prefer them over generic web results when grounding the lesson): ") + letteratura.replace(/\|/g, "; "));
-  righe.push("- All roadmap keys, by category: " + Q.CATEGORIE.map(function (cat) {
-    return cat.id + " [" + Q.PERCORSO.filter(function (r) { return r.cat === cat.id; })
-      .map(function (r) { return r.chiave; }).join(", ") + "]";
-  }).join(" | "));
   righe.push(Q.T("- Exercises to include in the lesson block: ") + nEx + Q.T(" (mostly type choice, each with its pool of at least 8 wrong answers; fill-blank and translate-en-it / translate-it-en are welcome too. Italian only, grammar in use, never word meanings. An exercise without its pool does not count and leaves the lesson too thin to register). This target grows as I complete topics, so I keep producing more."));
   righe.push(Q.T("- Recent lessons: ") + (recenti.length ? recenti.join(" | ") : "none yet"));
   righe.push("- Today: " + Q.oggi());
   righe.push(Q.T("Start now with step 1. The lesson block comes only at the end."));
-  righe.push(Q.T("[/ITALIANO — TUTOR LESSON CONTEXT]"));
+  if (Q.tutorChiusura()) righe.push(Q.tutorChiusura());
   righe.push("");
   righe.push(Q.T("--- END OF BLOCK ---"));
   return righe.join("\n");

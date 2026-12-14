@@ -89,6 +89,10 @@ console.log("Lingue:");
    anche il dizionario Q.T, prima dell'engine. */
   var viaApp = "../core/js/app.js";
   ok(html.indexOf(viaApp) !== -1, lingua + " carica " + viaApp);
+  var viaTutor = "../core/js/tutor.js";
+  ok(html.indexOf(viaTutor) !== -1, lingua + " carica " + viaTutor);
+  var posTutor = html.indexOf(viaTutor), posApp = html.indexOf(viaApp);
+  ok(posTutor !== -1 && posApp !== -1 && posTutor < posApp, lingua + ": tutor.js sta prima di app.js");
   ok(fs.existsSync(path.join(RADICE, "core", "js", "app.js")), "core/js/app.js");
   ok(!fs.existsSync(path.join(RADICE, "notebooks", "it", "app", "js", "app.js")),
      "it/app/js NON contiene piu app.js (usa ../core)");
