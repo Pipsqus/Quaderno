@@ -6,6 +6,11 @@
 window.Q = window.Q || {};
 Q.DIZIONARIO = {
  "Indice": "Inhalt",
+ "Letteratura": "Literatur",
+ "pronta": "bereit",
+ "pronte": "bereit",
+ "pronto": "bereit",
+ "pronti": "bereit",
  "Indietro": "Zurück",
  "Il blocco per il tutore": "Der Block für den Tutor",
  "fatto": "fertig",
@@ -79,7 +84,6 @@ Q.DIZIONARIO = {
  " (mostly type choice, each with its pool of at least 8 wrong answers; fill-blank and translate-en-it / translate-it-en are welcome too. Italian only, grammar in use, never word meanings. An exercise without its pool does not count and leaves the lesson too thin to register). This target grows as I complete topics, so I keep producing more.": " (mostly type choice, each with its pool line; fill-blank is welcome). This target grows as the student completes more topics.",
  "- Recent lessons: ": "- Last lessons: ",
  "Start now with step 1. The lesson block comes only at the end.": "Begin now.",
- "--- END OF BLOCK ---": "--- ENDE DES BLOCKS ---",
  "<div class=\"card\"><h3>Importa la lezione</h3>": "<div class=\"card\"><h3>Lektion importieren</h3>",
  "Incolla qui sotto il blocco della lezione.": "Füge unten den Block der Lektion ein.",
  "Premi <b>Importa la lezione</b>: entra subito nei tuoi progressi.": "Drücke <b>Lektion importieren</b>: sie kommt sofort in deine Fortschritte.",

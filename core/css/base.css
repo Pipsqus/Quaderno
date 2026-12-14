@@ -567,7 +567,7 @@ body.drag-over::after {
 /* Il nastro è una tenda di velluto rosso: pesante, con le pieghe
    vere, che si torce piano come melassa. */
 .libro .segnalibro {
-  position: absolute; top: -16px; left: 50%;
+  position: absolute; top: -16px; left: calc(50% + 5px);
   width: 48px; height: 64px; padding: 0; border: none; cursor: pointer; z-index: 6;
   background:
     linear-gradient(90deg,
@@ -583,28 +583,8 @@ body.drag-over::after {
     100% 100%, 80% 97%, 62% 100%, 44% 96%, 26% 100%, 8% 97%, 0% 100%,
     0% 92%, 3% 86%, 0% 80%, 3% 74%, 0% 68%, 3% 62%, 0% 56%, 3% 50%,
     0% 44%, 3% 38%, 0% 32%, 3% 26%, 0% 20%, 3% 14%, 0% 8%);
-  transform: translateX(-50%) rotate(-1.5deg);
+  transform: translateX(-50%) rotate(-1.2deg);
   transform-origin: top center;
-  animation: q-molassa 13s cubic-bezier(.45, 0, .2, 1) infinite alternate;
-}
-
-@keyframes q-molassa {
-  0% {
-    transform: translateX(-50%) perspective(420px) rotateY(-7deg) rotate(-2.2deg) skewX(1.6deg);
-    filter: brightness(.92);
-  }
-  45% {
-    transform: translateX(-50%) perspective(420px) rotateY(2deg) rotate(.4deg) skewX(-.6deg);
-    filter: brightness(1.05);
-  }
-  100% {
-    transform: translateX(-50%) perspective(420px) rotateY(6deg) rotate(1.6deg) skewX(-1.4deg);
-    filter: brightness(.98);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .libro .segnalibro { animation: none; }
 }
 
 /* il filo d'oro lungo i bordi */
@@ -678,7 +658,7 @@ body.drag-over::after {
 
 .libro .gruppo-voce {
   display: grid; grid-template-columns: 34px 1fr auto auto; align-items: center; gap: 10px;
-  width: 100%; padding: 10px 4px; background: none; border: none;
+  width: 100%; padding: 7px 4px; background: none; border: none;
   border-bottom: 1px dotted var(--line);
   color: var(--ink); font-family: inherit; text-align: left; cursor: pointer;
 }
@@ -708,7 +688,7 @@ body.drag-over::after {
   font-variant-numeric: tabular-nums; color: var(--muted); cursor: inherit;
 }
 .libro .voce-titolo { font-weight: 600; font-size: 14.5px; }
-.libro .voce-meta { display: block; font-size: 11px; color: var(--muted); margin-top: 1px; line-height: 1.25; }
+.libro .voce-meta { display: inline; font-size: 10.5px; color: var(--muted); margin-left: 5px; line-height: 1.25; }
 .libro .voce-stato {
   font-size: 8.5px; text-transform: uppercase; letter-spacing: .04em;
   color: var(--muted); text-align: center; line-height: 1.1;
@@ -721,22 +701,22 @@ body.drag-over::after {
 .libro .voce-stato.corso { color: var(--accent); }
 .libro .voce-copia {
   display: inline-flex; align-items: center; justify-content: center;
-  width: 30px; height: 30px; margin: 2px 0 0 8px; padding: 0;
+  width: 26px; height: 26px; margin: 1px 0 0 6px; padding: 0;
   background: rgba(128, 128, 128, .06);
   border: 1px solid var(--line); border-radius: 9px;
   color: var(--muted); cursor: pointer; font-family: inherit;
 }
 .libro .voce-copia:hover { color: var(--accent); border-color: var(--accent); background: rgba(212, 175, 106, .08); }
-.libro .voce-copia svg { width: 17px; height: 17px; display: block; }
+.libro .voce-copia svg { width: 15px; height: 15px; display: block; }
 .libro .voce-copia.copiato { width: auto; padding: 0 8px; font-size: 10px; letter-spacing: .04em; color: var(--accent); }
 
 /* La voce del libro porta il suo stato anche nel numero: pieno verde
    quando è fatta, oro quando è in corso, vuoto quando è da fare. */
 .libro .roadmap-item .num {
-  width: 22px; height: 22px; border-radius: 50%;
+  width: 20px; height: 20px; border-radius: 50%;
   display: inline-flex; align-items: center; justify-content: center;
   border: 1px solid var(--line); background: transparent; color: var(--muted);
-  font-size: 12px; flex-shrink: 0;
+  font-size: 11px; flex-shrink: 0;
 }
 
 .libro .roadmap-item.fatto .num { background: var(--verde); border-color: var(--verde); color: #1d241a; }

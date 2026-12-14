@@ -1101,6 +1101,10 @@ Q.entraPagina = function () {
 };
 
 /* ---------- il libro del Percorso ---------- */
+/* I gruppi di una categoria: le lingue dicono solo i loro dati
+   (Q.GRUPPI), la funzione è una sola. */
+Q.gruppiDi = function (catId) { return (Q.GRUPPI && Q.GRUPPI[catId]) || null; };
+
 Q.ROMANI = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
 
 Q.voceIndice = function (r, i) {
@@ -1218,7 +1222,7 @@ Q.paginaCapitolo = function (cat, scelta, gruppo, gruppi) {
     '<div class="apertura-icona">' + (cat.icona || "") + "</div>" +
     "<h3>" + Q.esc(cat.titolo) + "</h3>" +
     "<p>" + Q.esc(cat.sotto) + "</p>" +
-    (cat.literatur ? Q.T('<p class="indice-letteratura"><b>Letteratura:</b> ') + Q.esc(cat.literatur).replace(/\|/g, " · ") + "</p>" : "") +
+    (cat.literatur ? Q.T('<p class="indice-letteratura"><b>' + Q.T("Letteratura") + ':</b> ') + Q.esc(cat.literatur).replace(/\|/g, " · ") + "</p>" : "") +
     "</div>";
 
   if (gruppi) return apertura + Q.listaGruppi(cat, gruppi, "");
@@ -1787,7 +1791,7 @@ Q.viewRipasso = function () {
     var nEx = Q.eserciziPronti();
     var mode = function (id, t, n, s1, sn) {
       return '<div class="mode' + (n ? "" : Q.T(" vuota")) + '" onclick="' + (n ? "Q.inizia('" + id + "')" : "") + '">' +
-        "<h3>" + t + "</h3><span>" + n + " " + (n === 1 ? s1 : sn) + "</span></div>";
+        "<h3>" + t + "</h3><span>" + n + " " + Q.T(n === 1 ? s1 : sn) + "</span></div>";
     };
     return '<div class="mode-grid">' +
       mode("carte", Q.T("Carte"), nCarte, "pronta", "pronte") +

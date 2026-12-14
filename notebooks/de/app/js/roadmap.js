@@ -15,19 +15,19 @@ window.Q = window.Q || {};
 Q.CATEGORIE = [
   { id: "grammatik",   titolo: "Grammatik",
     sotto: "Vom Satz zum Text: Konjunktive, Zeitformen, Pronomen und der komplexe Satz.",
-    literatur: "Duden: Die Grammatik (9. Aufl.) | Helbig/Buscha: Deutsche Grammatik – Ein Handbuch | Eisenberg: Grundriss der deutschen Grammatik | IDS: Grammis",
+    literatur: "Duden: Die Grammatik | Eisenberg: Grundriss der deutschen Grammatik",
     icona: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5c-2-1.5-5-2-8-2v15c3 0 6 .5 8 2 2-1.5 5-2 8-2V3c-3 0-6 .5-8 2z"/><path d="M12 5v15"/></svg>' },
   { id: "kultur",      titolo: "Kultur",
     sotto: "Von den Römern bis heute: Geschichte, Literatur, Kunst und Musik des deutschsprachigen Raums.",
-    literatur: "Wehler: Deutsche Gesellschaftsgeschichte | Kindlers Literatur Lexikon | Gombrich: Die Geschichte der Kunst | Die Musik in Geschichte und Gegenwart (MGG)",
+    literatur: "Wehler: Deutsche Gesellschaftsgeschichte | Kindlers Literatur Lexikon",
     icona: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V9M9.5 21V9M14.5 21V9M19 21V9"/><path d="M3 9l9-5 9 5"/><path d="M4.5 9h15"/></svg>' },
   { id: "wissenschaft", titolo: "Wissenschaft",
     sotto: "Der deutschsprachige Raum: Alpen, Meere, Wälder, Flüsse, Klima und Tiere.",
-    literatur: "Lexikon der Geowissenschaften (Spektrum) | Grzimeks Tierleben | Rothmaler: Exkursionsflora von Deutschland",
+    literatur: "Lexikon der Geowissenschaften (Spektrum) | Rothmaler: Exkursionsflora von Deutschland",
     icona: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20L10 7l4 7 2-3.5L21 20z"/><path d="M10 20a2 2 0 0 1 4 0"/></svg>' },
   { id: "lebendig",    titolo: "Lebendiges Deutsch",
     sotto: "Die Sprache, wie sie gesprochen wird: Redewendungen, Dialekte, Alltag.",
-    literatur: "Duden: Redewendungen | Ammon u. a.: Variantenwörterbuch des Deutschen | Eichhoff: Wortatlas der deutschen Umgangssprachen | Atlas zur deutschen Alltagssprache (AdA)",
+    literatur: "Ammon u. a.: Variantenwörterbuch des Deutschen | Atlas zur deutschen Alltagssprache (AdA)",
     icona: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></svg>' }
 ];
 
@@ -112,8 +112,8 @@ Q.PERCORSO = [
   { chiave: "kunst-romantik",       cat: "kultur", gruppo: "kunst", titolo: "Caspar David Friedrich und die deutsche Romantik: Landschaft als Seelenzustand" },
   { chiave: "kunst-expressionismus", cat: "kultur", gruppo: "kunst", titolo: "Jugendstil und Expressionismus: Die Brücke, der Blaue Reiter, Kandinsky" },
   { chiave: "kunst-bauhaus",        cat: "kultur", gruppo: "kunst", titolo: "Bauhaus und Neues Bauen: Gropius, Klee, Moholy-Nagy" },
-  { chiave: "kunst-nach1945",       cat: "kunst", gruppo: "heute", titolo: "Entartete Kunst und Wiederaufbau: Beuys, Baselitz, documenta" },
-  { chiave: "kunst-museen",         cat: "kunst", gruppo: "heute", titolo: "Museumsinsel, Pinakotheken, Kunsthaus: das deutsche Ausstellungswesen" },
+  { chiave: "kunst-nach1945",       cat: "kultur", gruppo: "kunst", titolo: "Entartete Kunst und Wiederaufbau: Beuys, Baselitz, documenta" },
+  { chiave: "kunst-museen",         cat: "kultur", gruppo: "kunst", titolo: "Museumsinsel, Pinakotheken, Kunsthaus: das deutsche Ausstellungswesen" },
   /* ---- kultur: Musik ---- */
   { chiave: "musik-notation",       cat: "kultur", gruppo: "musik", titolo: "Notation und Metrum: Noten, Takte, Rhythmen lesen" },
   { chiave: "musik-harmonielehre",  cat: "kultur", gruppo: "musik", titolo: "Harmonielehre: Intervalle, Dreiklänge, Kadenzen" },
@@ -163,7 +163,25 @@ Q.PERCORSO = [
   { chiave: "euphemismen",  cat: "lebendig", gruppo: "reden", titolo: "Euphemismen und Übertreibung: abschwächen und übertreiben" },
   { chiave: "lieder",       cat: "lebendig", gruppo: "medien", titolo: "Das deutsche Lied: Text, Wortschatz und Grammatik in Songs" },
   { chiave: "kueche-kneipe", cat: "lebendig", gruppo: "alltag", titolo: "Küche und Kneipe: bestellen, schmecken, bezahlen" },
-  { chiave: "werbung", cat: "lebendig", gruppo: "medien", titolo: "Werbung und Slogans: die Sprache der Verkäufer" }
+  { chiave: "werbung", cat: "lebendig", gruppo: "medien", titolo: "Werbung und Slogans: die Sprache der Verkäufer" },
+  { chiave: "interrogativ", cat: "grammatik", gruppo: "pronomen", titolo: "Interrogativpronomen: wer, was, welcher, was für ein" },
+  { chiave: "nominalisierung", cat: "grammatik", gruppo: "wortbildung", titolo: "Nominalisierung: das Lesen, das Gehen, das Schöne" },
+  { chiave: "partikelverben", cat: "grammatik", gruppo: "wortbildung", titolo: "Präpositional- und Partikelverben: aufstehen, verstehen" },
+  { chiave: "kusten", cat: "wissenschaft", gruppo: "gewaesser", titolo: "Küsten und Deiche: Nordseeküste, Ostseeküste" },
+  { chiave: "grundwasser", cat: "wissenschaft", gruppo: "gewaesser", titolo: "Grundwasser und Quellen: das Wasser unter uns" },
+  { chiave: "moore", cat: "wissenschaft", gruppo: "gewaesser", titolo: "Moore und Bruchlandschaften: das nasse Gedächtnis" },
+  { chiave: "wetter", cat: "wissenschaft", gruppo: "natur", titolo: "Wetter und Jahreszeiten im deutschsprachigen Raum" },
+  { chiave: "stadt-land", cat: "wissenschaft", gruppo: "mensch", titolo: "Stadt und Land: wie die Menschen leben" },
+  { chiave: "migration", cat: "wissenschaft", gruppo: "mensch", titolo: "Migration und Vielfalt: das heutige Deutschland" },
+  { chiave: "familie", cat: "wissenschaft", gruppo: "mensch", titolo: "Familie und Generationen: wie man zusammenlebt" },
+  { chiave: "mietvertrag", cat: "lebendig", gruppo: "alltag", titolo: "Wohnung und Mietvertrag: suchen, melden, reparieren" },
+  { chiave: "geld", cat: "lebendig", gruppo: "alltag", titolo: "Geld und Versicherung: Konto, Rechnung, Termin" },
+  { chiave: "hoeflichkeit", cat: "lebendig", gruppo: "reden", titolo: "Höflichkeit im Gespräch: bitte, danke, du oder Sie" },
+  { chiave: "podcast", cat: "lebendig", gruppo: "medien", titolo: "Podcast und Radio: das gesprochene Wort" },
+  { chiave: "digitale-texte", cat: "lebendig", gruppo: "medien", titolo: "Digitale Texte: Forum, Kommentar, Newsletter" },
+  { chiave: "bairisch", cat: "lebendig", gruppo: "mundart", titolo: "Bairisch und Schwäbisch: der Süden" },
+  { chiave: "koelsch", cat: "lebendig", gruppo: "mundart", titolo: "Kölsch und Plattdeutsch: der Norden" },
+  { chiave: "oesterreichisch", cat: "lebendig", gruppo: "mundart", titolo: "Österreichisch und Schweizerdeutsch: am Rand" }
 ];
 
 /* Die Gruppen, die die Kategorien unterteilen. Jedes Thema
@@ -195,7 +213,6 @@ Q.GRUPPI = {
     { id: "mundart", titolo: "Dialekte und Stimmen" }
   ]
 };
-Q.gruppiDi = function (catId) { return Q.GRUPPI[catId] || null; };
 
 /* Der Vertrag des Lektionsblocks zwischen Tutor und Notizbuch.
    Der Tutor schreibt ihn nur am ENDE der Lektion. */

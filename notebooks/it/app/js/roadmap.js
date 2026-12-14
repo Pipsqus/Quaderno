@@ -15,19 +15,19 @@ window.Q = window.Q || {};
 Q.CATEGORIE = [
   { id: "grammatica", titolo: "Grammatica",
     sotto: "Dalla frase al discorso: congiuntivi, tempi verbali, pronomi e il periodo complesso.",
-    literatur: "Serianni: Italiano — Grammatica italiana | Renzi/Salvi/Cardinaletti: Grande grammatica italiana di consultazione | Dardano/Trifone: Grammatica italiana | Treccani: La grammatica italiana",
+    literatur: "Serianni: Italiano — Grammatica italiana | Renzi/Salvi/Cardinaletti: Grande grammatica italiana di consultazione",
     icona: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5c-2-1.5-5-2-8-2v15c3 0 6 .5 8 2 2-1.5 5-2 8-2V3c-3 0-6 .5-8 2z"/><path d="M12 5v15"/></svg>' },
   { id: "cultura",    titolo: "Cultura",
     sotto: "Dai Romani a oggi: la storia, i posti e la tavola d'Italia.",
-    literatur: "Storia d'Italia (Einaudi) | De Mauro: Storia linguistica dell'Italia unita | Ginsborg: Storia d'Italia dal dopoguerra a oggi",
+    literatur: "Storia d'Italia (Einaudi) | De Mauro: Storia linguistica dell'Italia unita",
     icona: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V9M9.5 21V9M14.5 21V9M19 21V9"/><path d="M3 9l9-5 9 5"/><path d="M4.5 9h15"/></svg>' },
   { id: "scienza",    titolo: "Scienza",
     sotto: "L'Italia fisica: vulcani, grotte, mari, clima, foreste e animali.",
-    literatur: "Treccani: Enciclopedia Italiana | Pignatti: Flora d'Italia | ISTAT: Annuario statistico italiano",
+    literatur: "Treccani: Enciclopedia Italiana | Pignatti: Flora d'Italia",
     icona: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20L10 7l4 7 2-3.5L21 20z"/><path d="M10 20a2 2 0 0 1 4 0"/></svg>' },
   { id: "vivo",       titolo: "Italiano vivo",
     sotto: "La lingua come si parla: modi di dire, dialetti, quotidianità.",
-    literatur: "De Mauro: GRADIT | Bertinetto/Battacchi: Lessico di frequenza | Atlante linguistico italiano (ALI)",
+    literatur: "De Mauro: GRADIT | Atlante linguistico italiano (ALI)",
     icona: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></svg>' }
 ];
 
@@ -58,68 +58,94 @@ Q.PERCORSO = [
   { chiave: "dislocazioni", cat: "grammatica", gruppo: "frase", titolo: "Ordini marcati: dislocazioni a sinistra e a destra" },
   { chiave: "consecutio",  cat: "grammatica", gruppo: "verbi", titolo: "Concordanza dei tempi: congiuntivo e condizionale al passato" },
   /* ---- cultura ---- */
-  { chiave: "cibo",          cat: "cultura", titolo: "La cucina: piatti, menu e tradizioni regionali" },
-  { chiave: "riti-tavola",   cat: "cultura", titolo: "Il caffè e l'aperitivo: i rituali della tavola italiana" },
-  { chiave: "citta-arte",    cat: "cultura", titolo: "Città d'arte: Roma, Firenze, Venezia, Napoli" },
-  { chiave: "feste",         cat: "cultura", titolo: "Feste e sagre: carnevale, ferragosto, patroni" },
-  { chiave: "roma-antica",   cat: "cultura", titolo: "Roma antica: storia, vita quotidiana e parole entrate in italiano" },
-  { chiave: "comuni-dante",  cat: "cultura", titolo: "I comuni medievali e le corti: l'Italia dell'età di Dante" },
-  { chiave: "rinascimento",  cat: "cultura", titolo: "Il Rinascimento: arte, mecenatismo e lessico dell'arte" },
-  { chiave: "risorgimento",  cat: "cultura", titolo: "Il Risorgimento: l'unificazione politica e la costruzione della lingua nazionale" },
-  { chiave: "novecento",     cat: "cultura", titolo: "L'Italia del Novecento: le guerre, il fascismo, la Repubblica" },
-  { chiave: "italia-oggi",   cat: "cultura", titolo: "L'Italia di oggi: regioni, istituzioni, nord e sud" },
-  { chiave: "borghi",        cat: "cultura", titolo: "Borghi, campagna e mare: il paesaggio dell'Italia minore" },
-  { chiave: "musica-cinema", cat: "cultura", titolo: "Musica e cinema: dall'opera a Sanremo" },
-  { chiave: "magna-grecia",  cat: "cultura", titolo: "I Greci in Italia: Magna Grecia e le sue città" },
-  { chiave: "grand-tour",    cat: "cultura", titolo: "Il Grand Tour: l'Italia vista dagli stranieri" },
-  { chiave: "emigrazione",   cat: "cultura", titolo: "L'emigrazione italiana: partenze, destini e ritorni" },
-  { chiave: "moda-design",   cat: "cultura", titolo: "La moda e il design italiani: stilisti, marche, mestieri" },
-  { chiave: "liuteria",      cat: "cultura", titolo: "La liuteria: Cremona e Venezia" },
+  { chiave: "cibo",          cat: "cultura", gruppo: "vita", titolo: "La cucina: piatti, menu e tradizioni regionali" },
+  { chiave: "riti-tavola",   cat: "cultura", gruppo: "vita", titolo: "Il caffè e l'aperitivo: i rituali della tavola italiana" },
+  { chiave: "citta-arte",    cat: "cultura", gruppo: "arte", titolo: "Città d'arte: Roma, Firenze, Venezia, Napoli" },
+  { chiave: "feste",         cat: "cultura", gruppo: "vita", titolo: "Feste e sagre: carnevale, ferragosto, patroni" },
+  { chiave: "roma-antica",   cat: "cultura", gruppo: "storia", titolo: "Roma antica: storia, vita quotidiana e parole entrate in italiano" },
+  { chiave: "comuni-dante",  cat: "cultura", gruppo: "storia", titolo: "I comuni medievali e le corti: l'Italia dell'età di Dante" },
+  { chiave: "rinascimento",  cat: "cultura", gruppo: "storia", titolo: "Il Rinascimento: arte, mecenatismo e lessico dell'arte" },
+  { chiave: "risorgimento",  cat: "cultura", gruppo: "storia", titolo: "Il Risorgimento: l'unificazione politica e la costruzione della lingua nazionale" },
+  { chiave: "novecento",     cat: "cultura", gruppo: "storia", titolo: "L'Italia del Novecento: le guerre, il fascismo, la Repubblica" },
+  { chiave: "italia-oggi",   cat: "cultura", gruppo: "vita", titolo: "L'Italia di oggi: regioni, istituzioni, nord e sud" },
+  { chiave: "borghi",        cat: "cultura", gruppo: "vita", titolo: "Borghi, campagna e mare: il paesaggio dell'Italia minore" },
+  { chiave: "musica-cinema", cat: "cultura", gruppo: "arte", titolo: "Musica e cinema: dall'opera a Sanremo" },
+  { chiave: "magna-grecia",  cat: "cultura", gruppo: "storia", titolo: "I Greci in Italia: Magna Grecia e le sue città" },
+  { chiave: "grand-tour",    cat: "cultura", gruppo: "arte", titolo: "Il Grand Tour: l'Italia vista dagli stranieri" },
+  { chiave: "emigrazione",   cat: "cultura", gruppo: "vita", titolo: "L'emigrazione italiana: partenze, destini e ritorni" },
+  { chiave: "moda-design",   cat: "cultura", gruppo: "arte", titolo: "La moda e il design italiani: stilisti, marche, mestieri" },
+  { chiave: "liuteria",      cat: "cultura", gruppo: "arte", titolo: "La liuteria: Cremona e Venezia" },
   /* ---- scienza ---- */
-  { chiave: "clima",            cat: "scienza", titolo: "Clima e stagioni: mediterraneo, alpino, padano" },
-  { chiave: "mari",             cat: "scienza", titolo: "Il Mediterraneo: mari, coste, maree" },
-  { chiave: "fiumi-laghi",      cat: "scienza", titolo: "Fiumi e laghi: il Po, Garda, Como" },
-  { chiave: "animali",          cat: "scienza", titolo: "La fauna italiana: il lupo, l'orso marsicano, il delfino" },
-  { chiave: "isole",            cat: "scienza", titolo: "Le isole: Sicilia, Sardegna e le minori" },
-  { chiave: "geografia-fisica", cat: "scienza", titolo: "L'Italia fisica: Alpi, Appennini, isole" },
-  { chiave: "vulcani",          cat: "scienza", titolo: "Vulcani e terremoti: cause, zone a rischio e sorveglianza" },
-  { chiave: "uccelli",          cat: "scienza", titolo: "Gli uccelli migratori: specie, rotte e stagioni" },
-  { chiave: "piante-foreste",   cat: "scienza", titolo: "Piante e foreste: faggi, castagni, pinete" },
-  { chiave: "agricoltura",      cat: "scienza", titolo: "Vite, olivi e grano: l'agricoltura e il paesaggio" },
-  { chiave: "corpo-salute",     cat: "scienza", titolo: "Il corpo e la salute: il lessico del medico" },
-  { chiave: "grotte",           cat: "scienza", titolo: "Grotte e carsismo: come l'acqua scolpisce il sottosuolo" },
-  { chiave: "ghiacciai",        cat: "scienza", titolo: "Ghiacciai e alta montagna: il mondo sopra i duemila metri" },
-  { chiave: "parchi",           cat: "scienza", titolo: "Parchi e riserve: proteggere la natura" },
-  { chiave: "energia",          cat: "scienza", titolo: "Energia e territorio: geotermia, idroelettrico, solare" },
-  { chiave: "astro",            cat: "scienza", titolo: "Astronomia: stelle, pianeti e costellazioni" },
+  { chiave: "clima",            cat: "scienza", gruppo: "acqua", titolo: "Clima e stagioni: mediterraneo, alpino, padano" },
+  { chiave: "mari",             cat: "scienza", gruppo: "acqua", titolo: "Il Mediterraneo: mari, coste, maree" },
+  { chiave: "fiumi-laghi",      cat: "scienza", gruppo: "acqua", titolo: "Fiumi e laghi: il Po, Garda, Como" },
+  { chiave: "animali",          cat: "scienza", gruppo: "vita", titolo: "La fauna italiana: il lupo, l'orso marsicano, il delfino" },
+  { chiave: "isole",            cat: "scienza", gruppo: "terra", titolo: "Le isole: Sicilia, Sardegna e le minori" },
+  { chiave: "geografia-fisica", cat: "scienza", gruppo: "terra", titolo: "L'Italia fisica: Alpi, Appennini, isole" },
+  { chiave: "vulcani",          cat: "scienza", gruppo: "terra", titolo: "Vulcani e terremoti: cause, zone a rischio e sorveglianza" },
+  { chiave: "uccelli",          cat: "scienza", gruppo: "vita", titolo: "Gli uccelli migratori: specie, rotte e stagioni" },
+  { chiave: "piante-foreste",   cat: "scienza", gruppo: "vita", titolo: "Piante e foreste: faggi, castagni, pinete" },
+  { chiave: "agricoltura",      cat: "scienza", gruppo: "acqua", titolo: "Vite, olivi e grano: l'agricoltura e il paesaggio" },
+  { chiave: "corpo-salute",     cat: "scienza", gruppo: "vita", titolo: "Il corpo e la salute: il lessico del medico" },
+  { chiave: "grotte",           cat: "scienza", gruppo: "terra", titolo: "Grotte e carsismo: come l'acqua scolpisce il sottosuolo" },
+  { chiave: "ghiacciai",        cat: "scienza", gruppo: "terra", titolo: "Ghiacciai e alta montagna: il mondo sopra i duemila metri" },
+  { chiave: "parchi",           cat: "scienza", gruppo: "acqua", titolo: "Parchi e riserve: proteggere la natura" },
+  { chiave: "energia",          cat: "scienza", gruppo: "acqua", titolo: "Energia e territorio: geotermia, idroelettrico, solare" },
+  { chiave: "astro",            cat: "scienza", gruppo: "vita", titolo: "Astronomia: stelle, pianeti e costellazioni" },
   /* ---- italiano vivo ---- */
-  { chiave: "registro",     cat: "vivo", titolo: "Registro: tu, Lei e i gradi della cortesia" },
-  { chiave: "esclamazioni", cat: "vivo", titolo: "Interiezioni: dai, vabbè, mah, caspita" },
-  { chiave: "burocrazia",   cat: "vivo", titolo: "Sportelli e burocrazia: poste, banche, visite" },
-  { chiave: "chat",         cat: "vivo", titolo: "Chat e messaggi: l'italiano scritto veloce" },
-  { chiave: "modidire",     cat: "vivo", titolo: "I modi di dire: significato, origine e uso" },
-  { chiave: "collocaz",     cat: "vivo", titolo: "Le collocazioni: le combinazioni fisse del verbo e del nome" },
-  { chiave: "proverb",      cat: "vivo", titolo: "Proverbi e frasi fatte" },
-  { chiave: "media",        cat: "vivo", titolo: "Giornali e TV: l'italiano dell'informazione" },
-  { chiave: "ufficio",      cat: "vivo", titolo: "L'italiano del lavoro: riunioni, email, colleghi" },
-  { chiave: "soprannomi",   cat: "vivo", titolo: "Nomi e soprannomi: come si chiamano gli italiani" },
-  { chiave: "gerghi",       cat: "vivo", titolo: "L'italiano giovane: gergo e parlata di oggi" },
-  { chiave: "dialett",      cat: "vivo", titolo: "Dialetti e regionalismi: l'italiano dei luoghi" },
-  { chiave: "eufemismi",    cat: "vivo", titolo: "Eufemismi e iperbole: attenuare e esagerare" },
-  { chiave: "canzoni",      cat: "vivo", titolo: "La canzone italiana: testo, lessico e grammatica nelle canzoni" }
+  { chiave: "registro",     cat: "vivo", gruppo: "parlato", titolo: "Registro: tu, Lei e i gradi della cortesia" },
+  { chiave: "esclamazioni", cat: "vivo", gruppo: "parlato", titolo: "Interiezioni: dai, vabbè, mah, caspita" },
+  { chiave: "burocrazia",   cat: "vivo", gruppo: "scritto", titolo: "Sportelli e burocrazia: poste, banche, visite" },
+  { chiave: "chat",         cat: "vivo", gruppo: "parlato", titolo: "Chat e messaggi: l'italiano scritto veloce" },
+  { chiave: "modidire",     cat: "vivo", gruppo: "modi", titolo: "I modi di dire: significato, origine e uso" },
+  { chiave: "collocaz",     cat: "vivo", gruppo: "scritto", titolo: "Le collocazioni: le combinazioni fisse del verbo e del nome" },
+  { chiave: "proverb",      cat: "vivo", gruppo: "modi", titolo: "Proverbi e frasi fatte" },
+  { chiave: "media",        cat: "vivo", gruppo: "scritto", titolo: "Giornali e TV: l'italiano dell'informazione" },
+  { chiave: "ufficio",      cat: "vivo", gruppo: "scritto", titolo: "L'italiano del lavoro: riunioni, email, colleghi" },
+  { chiave: "soprannomi",   cat: "vivo", gruppo: "parlato", titolo: "Nomi e soprannomi: come si chiamano gli italiani" },
+  { chiave: "gerghi",       cat: "vivo", gruppo: "parlato", titolo: "L'italiano giovane: gergo e parlata di oggi" },
+  { chiave: "dialett",      cat: "vivo", gruppo: "parlato", titolo: "Dialetti e regionalismi: l'italiano dei luoghi" },
+  { chiave: "eufemismi",    cat: "vivo", gruppo: "scritto", titolo: "Eufemismi e iperbole: attenuare e esagerare" },
+  { chiave: "canzoni",      cat: "vivo", gruppo: "modi", titolo: "La canzone italiana: testo, lessico e grammatica nelle canzoni" },
+  { chiave: "teatro-opera", cat: "cultura", gruppo: "arte", titolo: "Teatro e opera: dalla commedia dell'arte alla Scala" },
+  { chiave: "suoli", cat: "scienza", gruppo: "terra", titolo: "Il suolo: tipi, erosione e frane" },
+  { chiave: "insetti", cat: "scienza", gruppo: "vita", titolo: "Gli insetti d'Italia: api, farfalle, zanzare" },
+  { chiave: "lettere", cat: "vivo", gruppo: "scritto", titolo: "Lettere e moduli: scrivere a un ufficio" },
+  { chiave: "frasi-fatte", cat: "vivo", gruppo: "modi", titolo: "Frasi fatte: a proposito, in effetti, per l'appunto" },
+  { chiave: "tormentoni", cat: "vivo", gruppo: "modi", titolo: "Tormentoni e modi del momento: dalla televisione ai social" },
+  { chiave: "proverbi-regionali", cat: "vivo", gruppo: "modi", titolo: "Proverbi regionali: il dialetto che resta nei detti" },
+  { chiave: "agg-posizione", cat: "grammatica", gruppo: "nome", titolo: "L'aggettivo: concordanza, posizione e sfumature" },
+  { chiave: "pron-diretti", cat: "grammatica", gruppo: "pronomi", titolo: "Pronomi diretti e indiretti: lo, la, gli, le" },
+  { chiave: "pron-riflessivi", cat: "grammatica", gruppo: "pronomi", titolo: "I pronomi riflessivi: mi, ti, si, ci, vi" },
+  { chiave: "pron-possessivi", cat: "grammatica", gruppo: "pronomi", titolo: "Pronomi possessivi e dimostrativi: il mio, questo" },
+  { chiave: "subordinate", cat: "grammatica", gruppo: "frase", titolo: "Le subordinate: causali, finali, temporali" }
 ];
 
-/* I gruppi che partizionano la Grammatica. Ogni argomento di
-   grammatica porta il suo "gruppo"; gli altri restano interi. */
-Q.GRUPPI_GRAMM = [
-  { id: "verbi",   titolo: "Verbi e tempi" },
-  { id: "nome",    titolo: "Il sostantivo e le parole che lo accompagnano" },
-  { id: "pronomi", titolo: "Pronomi e particelle" },
-  { id: "frase",   titolo: "Frase e discorso" }
-];
-/* I gruppi di una categoria: solo la grammatica ne ha; per le
-   altre la risposta è null, e la lista resta un'unica colonna. */
-Q.gruppiDi = function (catId) { return catId === "grammatica" ? Q.GRUPPI_GRAMM : null; };
+/* I gruppi di ogni categoria: partizionano gli argomenti e si
+   aprono come capitoli del libro. */
+Q.GRUPPI = {
+  grammatica: [
+    { id: "verbi",   titolo: "Verbi e tempi" },
+    { id: "nome",    titolo: "Il sostantivo e le parole che lo accompagnano" },
+    { id: "pronomi", titolo: "Pronomi e particelle" },
+    { id: "frase",   titolo: "Frase e discorso" }
+  ],
+  cultura: [
+    { id: "storia", titolo: "Storia e società" },
+    { id: "arte",   titolo: "Arte, musica e mestieri" },
+    { id: "vita",   titolo: "Vita quotidiana e paesaggio" }
+  ],
+  scienza: [
+    { id: "terra", titolo: "Terra e paesaggio" },
+    { id: "acqua", titolo: "Acqua, clima ed energia" },
+    { id: "vita",  titolo: "Viventi e cielo" }
+  ],
+  vivo: [
+    { id: "parlato", titolo: "Il parlato" },
+    { id: "scritto", titolo: "Lo scritto" },
+    { id: "modi",    titolo: "Modi di dire e canzoni" }
+  ]
+};
 
 /* Il contratto del blocco lezione fra il tutore e Quaderno.
    Il tutore lo produce solo alla FINE della lezione. */
