@@ -691,7 +691,7 @@ body.drag-over::after {
 .strato-giro .girante {
   position: absolute; inset: 0; transform-origin: left center;
   transform-style: preserve-3d;
-  animation: q-gira 420ms cubic-bezier(.4, .05, .2, 1) forwards;
+  animation: q-gira 200ms cubic-bezier(.4, .05, .2, 1) forwards;
 }
 
 .strato-giro .faccia {
@@ -708,17 +708,26 @@ body.drag-over::after {
 .strato-giro .fronte::after {
   content: ""; position: absolute; inset: 0;
   background: linear-gradient(90deg, transparent 45%, rgba(0, 0, 0, .35));
-  animation: q-ombra-fronte 420ms ease-in forwards;
+  animation: q-ombra-fronte 200ms ease-in forwards;
 }
 .strato-giro .retro::after {
   content: ""; position: absolute; inset: 0;
   background: linear-gradient(90deg, rgba(0, 0, 0, .3), transparent 55%);
-  animation: q-ombra-retro 420ms ease-out forwards;
+  animation: q-ombra-retro 200ms ease-out forwards;
 }
 
-@keyframes q-gira { from { transform: rotateY(0deg); } to { transform: rotateY(-168deg); } }
+@keyframes q-gira { from { transform: rotateY(0deg); } to { transform: rotateY(-95deg); } }
 @keyframes q-ombra-fronte { from { opacity: .15; } to { opacity: .85; } }
 @keyframes q-ombra-retro { from { opacity: .85; } to { opacity: .1; } }
+
+/* l'ombra che si posa quando il foglio ha scoperto la pagina */
+.libro .pagina-des.atterra::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, rgba(0, 0, 0, .28), transparent 55%);
+  animation: q-atterra .18s ease-out forwards;
+}
+@keyframes q-atterra { from { opacity: .9; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .libro .pagina-des.atterra::before { animation: none; opacity: 0; } }
 
 /* l'entrata sul telefono */
 .libro .pagina-des.entra { animation: q-entra .26s ease-out; }

@@ -152,6 +152,20 @@ Object.keys(QUADERNI).forEach(function (id) {
   prova("known conjugation: " + atteso.verbo + " present",
     !!v && JSON.stringify(v.t.pres) === JSON.stringify(atteso.presente),
     v ? v.t.pres.join(", ") : "missing");
+
+  /* Un verbo già in elenco non è un tentativo del coniugatore: si
+     apre l'elenco e la sua tessera si accende. */
+  sezione("conjugator: a known verb reveals itself: " + id);
+  Q.render = function () {};
+  const noto = Q.VERBI.filter(function (v) { return v.regolare; })[0];
+  const campo = amb.documento.createElement("input");
+  campo.id = "verbo-nuovo";
+  campo.value = noto.inf;
+  Q._verbiAperti = false;
+  Q._verbo = null;
+  Q.coniugaCustom();
+  prova("a known verb typed in the conjugator selects itself",
+    Q._verbo === noto.inf && Q._verbiAperti === true, Q._verbo + " / elenco " + Q._verbiAperti);
 });
 
 riepilogo("verifica-verbi");

@@ -1005,7 +1005,7 @@ Q.movimentoRidotto = function () {
   try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; }
 };
 
-Q.DURATA_GIRO = 420;
+Q.DURATA_GIRO = 200;
 Q._stratoGiro = null;
 
 /* Chiude subito il foglio che sta girando (o lo toglie di mezzo). */
@@ -1051,10 +1051,23 @@ Q.giraPagina = function (cambia) {
   document.body.appendChild(strato);
   Q._stratoGiro = strato;
 
-  var fine2 = function () { if (Q._stratoGiro === strato) Q.fineGiro(); };
-  var girante = strato.querySelector(".girante");
-  (girante || strato).addEventListener("animationend", fine2);
-  setTimeout(fine2, Q.DURATA_GIRO + 140);
+  /* Il foglio sparisce appena è di taglio: da lì in poi la pagina
+     nuova è già lì, e resta solo l'ombra che si posa. */
+  var fine2 = function () {
+    if (Q._stratoGiro !== strato) return;
+    Q.fineGiro();
+    Q.atterraPagina();
+  };
+  setTimeout(fine2, Q.DURATA_GIRO);
+};
+
+/* L'ombra che si posa sulla pagina appena scoperta. */
+Q.atterraPagina = function () {
+  var el = document.getElementById("pagina-des");
+  if (!el || Q.movimentoRidotto()) return;
+  el.classList.remove("atterra");
+  void el.offsetWidth;
+  el.classList.add("atterra");
 };
 
 /* Sul telefono una pagina sola entra dolcemente. */
