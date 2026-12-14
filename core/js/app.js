@@ -1112,12 +1112,12 @@ Q.paginaIndice = function (cat, argomenti, gruppi) {
     return '<button class="capitolo-voce' + (attiva ? " attivo" : "") + '"' + (attiva ? ' aria-current="true"' : "") +
       ' onclick="Q.waehlePfadTab(\'' + c.id + '\')">' +
       '<span class="capitolo-num">' + (Q.ROMANI[i] || (i + 1)) + "</span>" +
-      '<span class="capitolo-nome">' + Q.esc(c.titolo) + "</span>" +
+      '<span class="capitolo-nome">' + Q.esc(c.titolo) +
+        '<span class="capitolo-sotto">' + Q.esc(c.sotto) + "</span></span>" +
       '<span class="capitolo-punti">' + quanti + "</span></button>";
   }).join("") + "</div>";
 
   h += '<div class="indice-categoria">';
-  h += '<p class="indice-sotto">' + Q.esc(cat.sotto) + "</p>";
   if (cat.literatur) {
     h += Q.T('<p class="indice-letteratura"><b>Letteratura:</b> ') +
       Q.esc(cat.literatur).replace(/\|/g, " · ") + "</p>";
