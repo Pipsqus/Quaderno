@@ -7,6 +7,7 @@ window.Q = window.Q || {};
 Q.DIZIONARIO = {
  "Indice": "Inhalt",
  "Letteratura": "Literatur",
+ "Fonti": "Quellen",
  "pronta": "bereit",
  "pronte": "bereit",
  "pronto": "bereit",

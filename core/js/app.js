@@ -1132,6 +1132,20 @@ Q.entraPagina = function () {
   el.classList.add("entra");
 };
 
+/* Il canone di un argomento: quello scritto per lui, o quello del
+   suo gruppo (la grammatica vale per tutta la grammatica). La
+   categoria non entra: un'enciclopedia d'arte non è il canone di
+   Hegel. */
+Q.fontiDi = function (chiave) {
+  var r = null;
+  Q.PERCORSO.forEach(function (x) { if (x.chiave === chiave) r = x; });
+  if (!r) return "";
+  if (r.fonti) return r.fonti;
+  var gruppo = null;
+  (Q.gruppiDi(r.cat) || []).forEach(function (g) { if (g.id === r.gruppo) gruppo = g; });
+  return (gruppo && gruppo.fonti) || "";
+};
+
 /* ---------- il libro del Percorso ---------- */
 /* I gruppi di una categoria: le lingue dicono solo i loro dati
    (Q.GRUPPI), la funzione è una sola. */
@@ -1244,6 +1258,8 @@ Q.paginaCapitolo = function (cat, scelta, gruppo, gruppi) {
       '<h3 class="capitolo-titolo">' + Q.esc(scelta.titolo) + ' <span class="capitolo-filo">❦</span></h3>';
     ls.forEach(function (x, ord) { h += Q.corpoLezione(x, scelta.chiave, ls.length > 1, ord); });
     if (!ls.length) h += Q.T('<p class="hint" style="margin:6px 0 0">Per questo argomento non c\'è ancora nessuna lezione importata.</p>');
+    var fontiTema = Q.fontiDi(scelta.chiave);
+    if (fontiTema) h += '<p class="fonti-tema"><b>' + Q.T("Fonti") + ":</b> " + Q.esc(fontiTema.replace(/\|/g, " · ")) + "</p>";
     h += Q.bloccoTutore(scelta.chiave);
     return h + "</div>";
   }
@@ -1259,7 +1275,6 @@ Q.paginaCapitolo = function (cat, scelta, gruppo, gruppi) {
   var apertura = '<div class="apertura">' +
     '<div class="apertura-icona">' + (cat.icona || "") + "</div>" +
     "<h3>" + Q.esc(cat.titolo) + "</h3>" +
-    (cat.literatur ? Q.T('<p class="indice-letteratura"><b>' + Q.T("Letteratura") + ':</b> ') + Q.esc(cat.literatur).replace(/\|/g, " · ") + "</p>" : "") +
     "</div>";
 
   if (gruppi) return apertura + Q.listaGruppi(cat, gruppi, "");
@@ -2214,14 +2229,10 @@ Q.bloccoTutor = function (perChiave) {
     var chi = Q.argomentoDelGiorno();
     righe.push("- Suggested topic for today: " + (chi ? (Q.titoloChiave(chi) || chi) + " (key: " + chi + ")" : Q.T("free choice — roadmap complete, review and extend")));
   }
-  /* i riferimenti di categoria: il pacchetto della lingua li
-     porta (il Notizbuch ha la sua biblioteca); senza, la riga tace */
+  /* il canone dell'argomento, non della sezione */
   var consigliato = perChiave || Q.argomentoDelGiorno();
-  var catLit = null;
-  Q.PERCORSO.forEach(function (r) { if (r.chiave === consigliato) catLit = r.cat; });
-  var letteratura = "";
-  Q.CATEGORIE.forEach(function (c) { if (c.id === catLit && c.literatur) letteratura = c.literatur; });
-  if (letteratura) righe.push(Q.T("- Authoritative references for this field (academic literature; treat them as the canon of this discipline and prefer them over generic web results when grounding the lesson): ") + letteratura.replace(/\|/g, "; "));
+  var fonti = Q.fontiDi(consigliato);
+  if (fonti) righe.push("- Authoritative references for this topic (the canon of this subject: prefer it over generic web results, and name only what you actually used): " + fonti);
   righe.push(Q.T("- Exercises to include in the lesson block: ") + nEx + Q.T(" (mostly type choice, each with its pool of at least 8 wrong answers; fill-blank and translate-en-it / translate-it-en are welcome too. Italian only, grammar in use, never word meanings. An exercise without its pool does not count and leaves the lesson too thin to register). This target grows as I complete topics, so I keep producing more."));
   righe.push(Q.T("- Recent lessons: ") + (recenti.length ? recenti.join(" | ") : "none yet"));
 

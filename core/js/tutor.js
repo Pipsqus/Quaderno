@@ -98,7 +98,7 @@ Q.tutorHeader = function () {
     "- No meta-hints in questions: no grammar hints in parentheses, no tense or form hints of any kind. The sentence itself must make exactly one form fit; if a second form could also fill the blank, reshape it. An exercise that needs a hint to be answerable is a failed exercise.",
     "- Never repeat a question: the app tracks each exercise by its question text, so the same wording merges two exercises into one.",
     "- Every choice exercise MUST carry its pool line, exactly as the format below specifies. No pool, no exercise.",
-    "- Write the VOCAB definitions in " + lingua + ": no English" + (T.altreLingue || "") + " anywhere in the block.",
+    "- Write the VOCAB definitions in " + lingua + ": no English" + (T.altreLingue || "") + " in the lesson content (the keys and field names stay English).",
     "- A topic needs more than one lesson: read the last lessons below and go where they did not go — new angles, new words, deeper rules, never the same lesson again. Recycling an old word in a new context is not a repetition. A short, light lesson on a hard topic is fine; the block then carries more GRAMMAR entries or more EXERCISES.",
     "",
     "Concretely:",
@@ -114,7 +114,7 @@ Q.tutorHeader = function () {
     "- Language: a native speaker would say it exactly like this; no calque from English or from another language.",
     "- Ambiguity: each exercise has exactly one answer, each definition fits its word.",
     "- Duplicates: no exercise question, example sentence or vocabulary entry repeats one already used. A recycled word is not a duplicate when it comes back in a NEW sentence; it is a duplicate when it is re-listed as a new VOCAB entry.",
-    "- Format: every section is there, every choice exercise has its pool, and each answer is among its options.",
+    "- Format: every section is there, every choice exercise has its pool, and the pool holds only wrong answers — never the correct one.",
     "",
     "STUDENT STATUS:"
   );

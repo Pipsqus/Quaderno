@@ -127,11 +127,11 @@ Q.PERCORSO = [
    aprono come capitoli del libro. */
 Q.GRUPPI = {
   grammatica: [
-    { id: "verbi",   titolo: "Il verbo" },
-    { id: "costruzioni", titolo: "Verbi e costruzioni" },
-    { id: "nome",    titolo: "Nome e aggettivo" },
-    { id: "pronomi", titolo: "I pronomi" },
-    { id: "frase",   titolo: "La frase e il periodo" }
+    { id: "verbi",   titolo: "Il verbo", fonti: "Serianni: Italiano | Renzi/Salvi/Cardinaletti: Grande grammatica italiana di consultazione" },
+    { id: "costruzioni", titolo: "Verbi e costruzioni", fonti: "Serianni: Italiano | Renzi/Salvi/Cardinaletti: Grande grammatica italiana di consultazione" },
+    { id: "nome",    titolo: "Nome e aggettivo", fonti: "Serianni: Italiano | Renzi/Salvi/Cardinaletti: Grande grammatica italiana di consultazione" },
+    { id: "pronomi", titolo: "I pronomi", fonti: "Serianni: Italiano | Renzi/Salvi/Cardinaletti: Grande grammatica italiana di consultazione" },
+    { id: "frase",   titolo: "La frase e il periodo", fonti: "Serianni: Italiano | Renzi/Salvi/Cardinaletti: Grande grammatica italiana di consultazione" }
   ],
   cultura: [
     { id: "storia", titolo: "Storia" },

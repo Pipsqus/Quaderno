@@ -889,3 +889,6 @@ body.drag-over::after {
   color: var(--muted); font-family: inherit; font-size: 14.5px; cursor: pointer;
 }
 .libro .torna-indice:hover { color: var(--accent); }
+
+/* Le fonti di un argomento, accanto al blocco del tutore. */
+.libro .fonti-tema { font-size: 11.5px; color: var(--muted); margin: 12px 0 0; line-height: 1.4; }
