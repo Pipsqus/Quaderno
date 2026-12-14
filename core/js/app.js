@@ -146,7 +146,7 @@ Q.renderNav = function () {
     '<span aria-hidden="true" style="flex:0 0 44px;margin-left:auto"></span>' + schede +
     '<span id="ingranaggio-huelle" style="position:relative;display:inline-block;flex:0 0 44px;margin-right:auto;box-sizing:border-box">' +
     '<div role="button" tabindex="0" aria-expanded="' + (Q.menuOffen ? "true" : "false") + '"' +
-    Q.T(' title="Impostazioni: livello, difficoltà, risposte"') +
+    Q.T(' title="Impostazioni: livello, difficoltà, messaggi"') +
     ' onclick="Q.menUmschalten()" style="cursor:pointer;width:44px;box-sizing:border-box;padding:10px 0 8px;text-align:center;font-size:23px;line-height:1;color:' +
     (Q.menuOffen ? "var(--ink)" : "var(--muted)") + '">⚙</div>' +
     (Q.menuOffen ? Q.menUInhalt() : "") + "</span>";
@@ -232,8 +232,8 @@ Q.waehleVarieta = function (id) {
   if (Q.render) Q.render();
 };
 
-/* Risposte per lezione: dopo altrettante risposte mie arriva il
-   blocco. Contate esatte, dette alla lettera nel blocco del tutore. */
+/* Messaggi per lezione: dopo altrettanti miei messaggi arriva il
+   blocco. Contati alla lettera nel blocco del tutore. */
 Q.tempo = function () {
   try {
     var t = parseInt(localStorage.getItem(chiaveImp()+"-tempo"), 10);
@@ -282,8 +282,8 @@ Q.menUInhalt = function () {
     Q.T('<div style="font-weight:700;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:14px">Varietà</div>') +
     '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:8px">' + varieta + "</div>" +
     '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px">' +
-      Q.T('<div><div style="font-weight:700;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em">Risposte per lezione</div>') +
-      Q.T('<div style="font-size:12px;opacity:.8">le mie risposte, poi arriva il blocco</div></div>') +
+      Q.T('<div><div style="font-weight:700;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em">Messaggi per lezione</div>') +
+      Q.T('<div style="font-size:12px;opacity:.8">i miei messaggi, poi arriva il blocco</div></div>') +
       '<div style="display:flex;align-items:center;gap:6px">' +
         Q.T('<div role="button" tabindex="0" title="Meno" onclick="Q.tempoSchritt(-1)"') +
         ' style="cursor:pointer;width:36px;height:36px;line-height:33px;text-align:center;font-size:21px;font-weight:700;user-select:none;border:1px solid var(--line);border-radius:9px;background:var(--bg-soft);color:var(--ink)">−</div>' +
@@ -1240,7 +1240,7 @@ Q.paginaIndice = function (cat, gruppo, gruppi) {
 Q.bloccoTutore = function (chiave) {
   return '<details class="blocco-tutore"><summary>' + Q.T("Il blocco per il tutore") + "</summary>" +
     '<pre class="blocco-testo" id="blocco-tutore-testo">' + Q.esc(Q.bloccoTutor(chiave)) + "</pre>" +
-    '<button class="btn ghost" style="font-size:12.5px;padding:5px 12px;margin:0" onclick="Q.copia(document.getElementById(\'blocco-tutore-testo\').textContent, this)">' +
+    '<button class="btn ghost" style="font-size:12.5px;padding:5px 12px;margin:0" onclick="Q.copiaLezione(\'' + Q.esc(chiave) + '\', this)">' +
     Q.T("Copia negli appunti") + "</button></details>";
 };
 
@@ -2206,12 +2206,49 @@ Q.filtraCard = function (id, q) {
   });
 };
 
+/* ---------- livello minimo di un argomento ----------
+   Ogni argomento ha un livello minimo indicativo (CEFR è una
+   palla): un campo esplicito nel pacchetto (livelli/stufen per
+   chiave) vince, poi i valori per gruppo, poi per categoria. */
+Q._stufeIdx = function (s) {
+  var i = Q.NIVEAUS.indexOf(s);
+  return i >= 0 ? i : 3;
+};
+Q.livelloMinimo = function (r) {
+  if (!r) return "A1";
+  var extra = (Q.LINGUA && (Q.LINGUA.livelli || Q.LINGUA.stufen)) || {};
+  if (extra[r.chiave] && Q.NIVEAUS.indexOf(extra[r.chiave]) >= 0) return extra[r.chiave];
+  if (r.ab && Q.NIVEAUS.indexOf(r.ab) >= 0) return r.ab;
+  var perGruppo = {
+    "grammatica/verbi": "B1", "grammatica/costruzioni": "B1", "grammatica/nome": "A2", "grammatica/pronomi": "B1", "grammatica/frase": "B2",
+    "cultura/storia": "B2", "cultura/arte": "B1", "cultura/vita": "A2",
+    "scienza/terra": "B1", "scienza/acqua": "B1", "scienza/vita": "A2",
+    "vivo/parlato": "A2", "vivo/scritto": "B1", "vivo/modi": "B1",
+    "grammatik/grundlagen": "A1", "grammatik/verben": "A2", "grammatik/modus": "B1", "grammatik/nomen": "A2",
+    "grammatik/begleiter": "A2", "grammatik/pronomen": "B1", "grammatik/satz": "B1", "grammatik/text": "B2",
+    "grammatik/wortbildung": "B1", "grammatik/feinschliff": "C1",
+    "kultur/geschichte": "B2", "kultur/literatur": "B2", "kultur/kunst": "B1", "kultur/sehen": "B1",
+    "kultur/musik": "B2", "kultur/romantik-heute": "B2", "kultur/denken": "C1", "kultur/sprache-gesellschaft": "C1", "kultur/gesellschaft": "B1",
+    "wissenschaft/erde": "B1", "wissenschaft/gewaesser": "B1", "wissenschaft/natur": "A2", "wissenschaft/mensch": "B1",
+    "lebendig/alltag": "A2", "lebendig/reden": "B1", "lebendig/medien": "B1", "lebendig/mundart": "B2", "lebendig/fertigkeiten": "B2"
+  };
+  var pg = perGruppo[r.cat + "/" + r.gruppo];
+  if (pg) return pg;
+  var perKat = { grammatica: "B1", grammatik: "A2", cultura: "B2", kultur: "B2", scienza: "B1", wissenschaft: "B1", vivo: "A2", lebendig: "A2" };
+  return perKat[r.cat] || "A2";
+};
+
 /* ---------- argomento del giorno ----------
    Casuale ma stabile per tutta la giornata: grammatica al 10%,
    cultura, scienza e italiano vivo al 30%. Solo argomenti non ancora fatti. */
 Q.argomentoDelGiorno = function () {
-  var rimasti = Q.PERCORSO.filter(function (r) { return !Q.isFatto(r.chiave); });
-  if (!rimasti.length) return null;
+  var tuttiRimasti = Q.PERCORSO.filter(function (r) { return !Q.isFatto(r.chiave); });
+  if (!tuttiRimasti.length) return null;
+  /* Solo argomenti al livello scelto, più uno di slancio; se non
+     ne resta nessuno, si torna a tutti quelli non fatti. */
+  var stufe = Q._stufeIdx(Q.niveau());
+  var rimasti = tuttiRimasti.filter(function (r) { return Q._stufeIdx(Q.livelloMinimo(r)) <= stufe + 1; });
+  if (!rimasti.length) rimasti = tuttiRimasti;
   /* Il peso sta nella categoria (peso: 1 per la grammatica, 3 per
      le altre): niente nomi di categoria scritti nel motore, che in
      un altro quaderno si chiamano diversamente. */
@@ -2280,6 +2317,26 @@ Q.bloccoTutor = function (perChiave) {
   var consigliato = perChiave || Q.argomentoDelGiorno();
   var fonti = Q.fontiDi(consigliato);
   if (fonti) righe.push("- References for this topic — open only if you actually use them; never claim otherwise: " + fonti);
+  /* Già fatto su questo argomento: parole, regole e domande recenti
+     delle sue lezioni, così il tutore non ripete ciò che c'è già. */
+  var temaLess = Q.lezioniDiArgomento(consigliato).filter(function (l) { return !Q.lezioneEsempio(l); });
+  if (temaLess.length) {
+    var wT = [], fT = [], dT = [], vistiW = {}, vistiF = {}, vistiD = {};
+    temaLess.forEach(function (l) {
+      (l.vocabolario || []).forEach(function (v) {
+        if (v.it && !vistiW[v.it.toLowerCase()]) { vistiW[v.it.toLowerCase()] = true; wT.push(v.it); }
+      });
+      (l.grammatica || []).forEach(function (g) {
+        if (g.titolo && !vistiF[g.titolo.toLowerCase()]) { vistiF[g.titolo.toLowerCase()] = true; fT.push(g.titolo); }
+      });
+      (l.esercizi || []).forEach(function (e) {
+        if (e && e.domanda && !vistiD[e.domanda.toLowerCase()]) { vistiD[e.domanda.toLowerCase()] = true; dT.push(e.domanda); }
+      });
+    });
+    if (wT.length) righe.push("- Topic vocab already listed: " + wT.slice(-40).join(", "));
+    if (fT.length) righe.push("- Topic grammar already listed: " + fT.join("; "));
+    if (dT.length) righe.push("- Topic questions already set: " + dT.slice(-10).map(function (q) { return String(q).slice(0, 100); }).join(" | "));
+  }
   righe.push(Q.T("- Exercises in block: ") + nEx + Q.T(" (") + prof.mix + Q.T(", pool of at least 8 for choice)."));
   righe.push("- Block targets: " + prof.vocab + " vocab · " + prof.grammatica + " grammar · " + nEx + " exercises.");
   if (recenti.length) righe.push(Q.T("- Recent lessons: ") + recenti.join(" | "));
@@ -2319,6 +2376,40 @@ Q.bloccoTutor = function (perChiave) {
 };
 
 Q.copiaLezione = function (chiave, el) {
+  /* Argomento più difficile del livello scelto: il primo clic
+     avvisa sul bottone stesso, il secondo copia. */
+  var r = null;
+  Q.PERCORSO.forEach(function (x) { if (x.chiave === chiave) r = x; });
+  var minStufe = r ? Q.livelloMinimo(r) : null;
+  if (r && el && minStufe && Q._stufeIdx(minStufe) > Q._stufeIdx(Q.niveau())) {
+    if (!el._copiaGewarnt) {
+      el._copiaGewarnt = true;
+      el._copiaOrig = el.innerHTML;
+      el._copiaTitelOrig = el.getAttribute("title");
+      el.classList.add("copia-warn");
+      el.setAttribute("title", Q.T("Topic above your level — click again to copy"));
+      el.innerHTML = Q.esc(el.classList.contains("voce-copia")
+        ? minStufe + "+"
+        : Q.T("Harder topic (") + minStufe + Q.T("+) — click again to copy"));
+      el._copiaTimer = setTimeout(function () {
+        if (!el._copiaGewarnt) return;
+        el._copiaGewarnt = false;
+        if (el._copiaOrig != null) el.innerHTML = el._copiaOrig;
+        el._copiaOrig = null;
+        if (el._copiaTitelOrig != null) el.setAttribute("title", el._copiaTitelOrig); else el.removeAttribute("title");
+        el._copiaTitelOrig = null;
+        el.classList.remove("copia-warn");
+      }, 4500);
+      return;
+    }
+    clearTimeout(el._copiaTimer);
+    el._copiaGewarnt = false;
+    if (el._copiaOrig != null) el.innerHTML = el._copiaOrig;
+    el._copiaOrig = null;
+    if (el._copiaTitelOrig != null) el.setAttribute("title", el._copiaTitelOrig); else el.removeAttribute("title");
+    el._copiaTitelOrig = null;
+    el.classList.remove("copia-warn");
+  }
   Q.copia(Q.bloccoTutor(chiave), null, function (ok) {
     if (!el) return;
     var vecchio = el.getAttribute("data-originale") || el.innerHTML;
@@ -2445,6 +2536,18 @@ Q.cardBackup = function () {
     Q.T('<button class="btn danger" onclick="Q.azzeraTutto()">Azzera tutto</button></div>');
 };
 
+/* I problemi dell'importo in breve: i primi tre, poi il conto. */
+Q.testoProblemi = function (problemi) {
+  if (!problemi || !problemi.length) return "";
+  var s = Q.T("Saltati: ") + problemi.slice(0, 3).join("; ");
+  if (problemi.length > 3) s += " (+" + (problemi.length - 3) + ")";
+  return s + ".";
+};
+Q.formatoProblemi = function (problemi) {
+  var t = Q.testoProblemi(problemi);
+  return t ? "<br>" + Q.esc(t) : "";
+};
+
 Q.importaBlocco = function () {
   var box = document.getElementById("parse-result");
   var t = document.getElementById("paste-area").value;
@@ -2460,17 +2563,23 @@ Q.importaBlocco = function () {
     return;
   }
   if (esito.errore || (!esito.aggiunte && !esito.aggiornate)) {
-    box.innerHTML = '<div class="notice">' + Q.esc(esito.errore || Q.T("Nessuna lezione riconosciuta nel blocco.")) +
+    box.innerHTML = '<div class="notice">' + Q.esc(esito.errore || Q.T("Nessuna lezione riconosciuta nel blocco.")) + Q.formatoProblemi(esito.problemi) +
       '<p class="hint">' + Q.i(Q.T("È il testo che il tutore scrive alla fine. Copialo tutto.")) + "</p></div>";
     return;
   }
   var l = Q.parseBlocco(t);
+  /* I conteggi sono quelli salvati: i duplicati filtrati non contano. */
+  var salvata = null;
+  Object.keys(Q.stato.lezioniAdottate || {}).forEach(function (k) {
+    if (Q.stato.lezioniAdottate[k].titolo === l.titolo) salvata = Q.stato.lezioniAdottate[k];
+  });
+  if (salvata) l = salvata;
   var parti = [];
   if (l.vocabolario.length) parti.push(l.vocabolario.length + (l.vocabolario.length === 1 ? Q.T(" parola") : Q.T(" parole")));
   if (l.grammatica.length) parti.push(l.grammatica.length + (l.grammatica.length === 1 ? " nota" : " note"));
   if (l.esercizi.length) parti.push(l.esercizi.length + (l.esercizi.length === 1 ? Q.T(" esercizio") : Q.T(" esercizi")));
   box.innerHTML = Q.T('<div class="notice"><b>Lezione ') + (esito.aggiornate ? "aggiornata" : "adottata") + ":</b> " + Q.esc(l.titolo) +
-    (parti.length ? " · " + Q.esc(parti.join(" · ")) : "") + "</div>";
+    (parti.length ? " · " + Q.esc(parti.join(" · ")) : "") + Q.formatoProblemi(esito.problemi) + "</div>";
   document.getElementById("paste-area").value = "";
   Q.render();
 };
@@ -2579,13 +2688,14 @@ Q.initDrag = function () {
     document.body.classList.remove("drag-over");
     var files = e.dataTransfer && e.dataTransfer.files;
     if (!files || !files.length) return;
-    var fatte = [], errori = [], daLeggere = files.length, ripristinata = false;
+    var fatte = [], errori = [], problemi = [], daLeggere = files.length, ripristinata = false;
     Array.prototype.forEach.call(files, function (f) {
       Q.leggiFileDrop(f, function (testo) {
         if (testo == null) {
           errori.push(f.name + Q.T(": non leggibile"));
         } else {
           var es = Q.adottaTesto(testo);
+          if (es.problemi) problemi = problemi.concat(es.problemi);
           if (es.errore) errori.push(f.name + ": " + es.errore);
           else if (es.ripristinata) { ripristinata = true; fatte.push(f.name); }
           else fatte.push(f.name + (es.aggiunte ? "" : Q.T(" (aggiornata)")));
@@ -2596,6 +2706,7 @@ Q.initDrag = function () {
           else if (fatte.length === 1) msg = Q.T("Lezione adottata: ") + fatte[0] + Q.T(". Ora vive nei tuoi progressi.");
           else if (fatte.length > 1) msg = Q.T("Lezioni adottate: ") + fatte.join(", ") + Q.T(". Ora vivono nei tuoi progressi.");
           if (errori.length) msg += (msg ? " " : "") + Q.T("Non adottate: ") + errori.join("; ") + ".";
+          if (problemi.length) msg += (msg ? " " : "") + Q.testoProblemi(problemi);
           if (msg) { Q._avviso = msg; Q.vai("percorso"); }
         }
       });

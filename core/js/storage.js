@@ -174,7 +174,7 @@ function improntaLezione(l) {
    entrano nei progressi e sopravvivono al ricaricamento; gli id
    uguali aggiornano. */
 Q.adottaTesto = function (testo, errCb) {
-  var esito = { aggiunte: 0, aggiornate: 0, errore: "" };
+  var esito = { aggiunte: 0, aggiornate: 0, errore: "", problemi: [] };
   var t = String(testo || ""), lez = [];
   /* Una copia di sicurezza (il .json con le carte) trascinata o
      incollata: si ripristina, non si adotta. */
@@ -192,6 +192,7 @@ Q.adottaTesto = function (testo, errCb) {
   }
   if (/\[\s*(LESSON|VOCAB|GRAMMAR|EXERCISE)\s*\]/i.test(t)) {
     var l = Q.parseBlocco(t);
+    esito.problemi = (l.problemi || []).slice();
     delete l.problemi;
     if (Q.lezioneValida(l)) lez = [l];
     else esito.errore = frasi().bloccoVuoto || "il blocco non contiene nessuna sezione riconoscibile";
@@ -200,6 +201,17 @@ Q.adottaTesto = function (testo, errCb) {
     if (!lez.length) esito.errore = frasi().fileSconosciuto || "file non riconosciuto: ci vuole il blocco del tutore o il file .js scaricato dall'app, senza modifiche";
   }
   if (!Q.stato.lezioniAdottate) Q.stato.lezioniAdottate = {};
+  /* Domande e parole già presenti in altre lezioni: un doppione esatto
+     non entra due volte (lo segnala, non lo nasconde). */
+  var domandeGia = {}, paroleGia = {};
+  if (typeof Q.piegaScelta === "function") {
+    (Q.LEZIONI || []).forEach(function (alt) {
+      /* Gli esempi non contano: fuori da quota e ripasso, non bloccano. */
+      if (typeof Q.lezioneEsempio === "function" && Q.lezioneEsempio(alt)) return;
+      (alt.esercizi || []).forEach(function (e) { if (e && e.domanda) domandeGia[Q.piegaScelta(e.domanda)] = true; });
+      (alt.vocabolario || []).forEach(function (v) { if (v && v.it) paroleGia[Q.piegaScelta(v.it)] = true; });
+    });
+  }
   lez.forEach(function (l) {
     var id = l.id || Q.slug(l.titolo);
     /* Stesso id ma contenuto diverso: lezione nuova, non un
@@ -210,6 +222,31 @@ Q.adottaTesto = function (testo, errCb) {
       var base = id + "-" + Q.slug(l.argomento || "lezione"), nn = 2;
       id = base;
       while (Q.stato.lezioniAdottate[id] && improntaLezione(Q.stato.lezioniAdottate[id]) !== improntaLezione(l)) id = base + "-" + (nn++);
+    }
+    var identica = !!(vecchia && improntaLezione(vecchia) === improntaLezione(l));
+    if (!identica && typeof Q.piegaScelta === "function") {
+      l.esercizi = (l.esercizi || []).filter(function (e) {
+        if (e && e.domanda && domandeGia[Q.piegaScelta(e.domanda)]) {
+          esito.problemi.push((frasi().domandaGia || "Exercise already in another lesson: ") + e.domanda);
+          return false;
+        }
+        return true;
+      });
+      l.vocabolario = (l.vocabolario || []).filter(function (v) {
+        if (v && v.it && paroleGia[Q.piegaScelta(v.it)]) {
+          esito.problemi.push((frasi().parolaGia || "Word already in another lesson: ") + v.it);
+          return false;
+        }
+        return true;
+      });
+    }
+    if (!Q.lezioneValida(l)) {
+      esito.errore = frasi().bloccoVuoto || "il blocco non contiene nessuna sezione riconoscibile";
+      return;
+    }
+    if (typeof Q.piegaScelta === "function") {
+      l.esercizi.forEach(function (e) { if (e && e.domanda) domandeGia[Q.piegaScelta(e.domanda)] = true; });
+      l.vocabolario.forEach(function (v) { if (v && v.it) paroleGia[Q.piegaScelta(v.it)] = true; });
     }
     l.id = id;
     l._adottata = true;

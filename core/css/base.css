@@ -738,6 +738,8 @@ body.drag-over::after {
 .libro .voce-copia:hover { color: var(--accent); border-color: var(--accent); background: rgba(212, 175, 106, .08); }
 .libro .voce-copia svg { width: 13px; height: 13px; display: block; }
 .libro .voce-copia.copiato { width: auto; padding: 0 8px; font-size: 10px; letter-spacing: .04em; color: var(--accent); }
+.libro .voce-copia.copia-warn { width: auto; padding: 0 8px; font-size: 11px; font-weight: 700; color: var(--rosso); border-color: var(--rosso); }
+.copia-warn { color: var(--rosso) !important; border-color: var(--rosso) !important; }
 
 /* La voce del libro porta il suo stato anche nel numero: pieno verde
    quando è fatta, oro quando è in corso, vuoto quando è da fare. */

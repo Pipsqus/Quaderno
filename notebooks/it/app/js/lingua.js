@@ -90,9 +90,19 @@ Q.LINGUA = {
     scortaCorta: function (i) { return "esercizio " + i + ": la scorta ha meno di 8 risposte sbagliate distinte"; },
     scortaRisposta: function (i) { return "esercizio " + i + ": la scorta contiene la risposta giusta"; },
     scortaDoppia: function (i) { return "esercizio " + i + ": la scorta ripete una risposta"; },
+    domandaGia: "Esercizio già in un'altra lezione: ",
+    parolaGia: "Parola già in un'altra lezione: ",
     traVirgolette: function (s) { return "«" + s + "»"; }
-  }
-,
+  },
+  /* Livello minimo indicativo per argomento dove il gruppo non basta. */
+  livelli: {
+    "cong-imp": "B2", "cong-ind": "B2", "pass-rem": "B2", "ipotesi": "B2", "cond-comp": "B2",
+    "disc-ind": "B2", "dislocazioni": "C1", "consecuitio": "C1", "pron-rel": "B2", "alterati": "B2",
+    "ne-ci": "B2", "pronominali": "B2", "gerundio": "B2", "passiva": "B2", "indefiniti": "B1",
+    "pron-diretti": "A2", "pron-riflessivi": "A2", "pron-possessivi": "A2", "modali": "A2", "imperativo": "A2",
+    "citta-arte": "A2", "roma-antica": "B1", "emigrazione": "B1", "borghi": "B1", "italia-oggi": "B1",
+    "liuteria": "B2", "clima": "A2", "dialett": "B2", "gerghi": "B2", "registro": "A2"
+  },
   /* Le poche parole che cambiano nel blocco per il tutore: il testo
      è uno solo, in core/js/tutor.js. */
   tutor: {

@@ -105,6 +105,8 @@ Q.LINGUA = {
     scortaCorta: function (i) { return "Übung " + i + ": die pool-Zeile hat weniger als 8 verschiedene falsche Antworten"; },
     scortaRisposta: function (i) { return "Übung " + i + ": die pool-Zeile enthält die richtige Antwort"; },
     scortaDoppia: function (i) { return "Übung " + i + ": die pool-Zeile wiederholt eine Antwort"; },
+    domandaGia: "Übung schon in einer anderen Lektion: ",
+    parolaGia: "Wort schon in einer anderen Lektion: ",
     traVirgolette: function (s) { return "„" + s + "“"; }
   },
   /* ---- Die Listen des Tutors: Schwierigkeit und Region.
@@ -122,8 +124,17 @@ Q.LINGUA = {
     { id: "at", nome: "Österreich",  kurz: "österreichisches Hochdeutsch" },
     { id: "ch", nome: "Schweiz",     kurz: "schweizer Hochdeutsch, ss statt ß" }
   ],
-  varietaPrima: "de"
-,
+  varietaPrima: "de",
+  /* Mindestniveau je Thema, wo die Gruppe nicht reicht. */
+  stufen: {
+    "praesens": "A1", "sein-haben": "A1", "kasus": "A1", "wortstellung": "A1", "anrede": "A1", "hoeflichkeit": "A1",
+    "futur": "B1", "plusquamperfekt": "B2", "partizipien": "B2", "ersatzinfinitiv": "C1", "konjunktiv1": "C1",
+    "irrealis": "B2", "nominalstil": "C1", "genitiv": "B2", "n-deklination": "C1", "substantivierung": "C1",
+    "adjektivdekl": "B1", "informationsstruktur": "C1", "textkohaerenz": "C1",
+    "kant": "C2", "hegel": "C2", "wittgenstein": "C2", "heidegger": "C2", "goethezeit": "C1",
+    "kunst-ikonographie": "C1", "musik-harmonielehre": "C1", "musik-formenlehre": "C1", "ns-zeit": "C1",
+    "holocaust-erinnerung": "C1", "politik-system": "B2", "hoeren": "A2", "sprechen": "B1"
+  },
   /* Die wenigen Wörter, die sich im Tutorblock ändern: der Text ist
      einer, in core/js/tutor.js. */
   tutor: {

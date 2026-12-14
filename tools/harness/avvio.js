@@ -268,6 +268,78 @@ function proveComuni(id, Q, amb) {
       return !/bring at least five of these words and one grammar point from earlier lessons/.test(b);
     }));
 
+  /* Phase 3: import problems are reported, exact duplicates across
+     lessons are dropped at import (and reported), imported markup
+     stays text, and the daily topic respects the CEFR level. */
+  const tema0 = Q.PERCORSO[0].chiave;
+  const blkProblemi = "[LESSON]\ntitle: Probe Problemi\ntopic: " + tema0 + "\n[/LESSON]\n" +
+    "[VOCAB]\nzxsole | stella di prova |\n[/VOCAB]\n" +
+    "[EXERCISE]\ntype: choice\nq: Io ___ qui.\na: sono\npool: sei;;siamo\n[/EXERCISE]";
+  const esP = Q.adottaTesto(blkProblemi);
+  const salvataP = Object.values(Q.stato.lezioniAdottate).find(function (l) { return l.titolo === "Probe Problemi"; });
+  prova("import problems are returned instead of dropped silently",
+    esP.aggiunte === 1 && esP.problemi.length === 1 && /pool/.test(esP.problemi[0]) &&
+    !!salvataP && salvataP.esercizi.length === 0 && salvataP.vocabolario.length === 1,
+    JSON.stringify(esP.problemi));
+  const blkDup = "[LESSON]\ntitle: Probe Duplicati\ntopic: " + tema0 + "\n[/LESSON]\n" +
+    "[VOCAB]\nzxsole | ripetuta |\nzxnuova | nuova |\n[/VOCAB]\n" +
+    "[EXERCISE]\ntype: fill-blank\nq: Lei ___ qui.\na: è\n[/EXERCISE]";
+  const esD = Q.adottaTesto(blkDup);
+  const salvataD = Object.values(Q.stato.lezioniAdottate).find(function (l) { return l.titolo === "Probe Duplicati"; });
+  prova("a vocab entry already in another lesson is dropped and reported",
+    esD.aggiunte === 1 && esD.problemi.some(function (p) { return p.indexOf("zxsole") !== -1; }) &&
+    !!salvataD && salvataD.vocabolario.length === 1 && salvataD.vocabolario[0].it === "zxnuova" && salvataD.esercizi.length === 1,
+    JSON.stringify(esD.problemi));
+  const blkSic = "[LESSON]\ntitle: <script>alert(1)</" + "script> Prova\ntopic: " + tema0 + "\n[/LESSON]\n" +
+    "[VOCAB]\nzxsole2 | <img src=x onerror=alert(2)> |\n[/VOCAB]\n" +
+    "[GRAMMAR]\ntitle: <b>Regola</b>\nrule: usa <svg onload=alert(3)> qui\nexample: Il sole brilla.\n[/GRAMMAR]";
+  Q.adottaTesto(blkSic);
+  Q.vai("percorso");
+  Q.apriArgomento(tema0);
+  const htmlSic = amb.documento.getElementById("app").innerHTML;
+  prova("imported markup stays text on the lesson page",
+    htmlSic.indexOf("<script>alert(1)") === -1 && htmlSic.indexOf("<img src=x") === -1 &&
+    htmlSic.indexOf("<svg onload") === -1 && htmlSic.indexOf("&lt;script&gt;") !== -1 &&
+    htmlSic.indexOf("&lt;img") !== -1);
+  prova("the problems summary escapes markup",
+    Q.formatoProblemi(["<svg onload=alert(1)> rotto"]).indexOf("<svg") === -1 &&
+    Q.formatoProblemi(["<svg onload=alert(1)> rotto"]).indexOf("&lt;svg") !== -1);
+  prova("every topic resolves to a valid minimum level",
+    Q.PERCORSO.every(function (r) { return Q.NIVEAUS.indexOf(Q.livelloMinimo(r)) >= 0; }));
+  prova("the daily topic stays within one level above the chosen CEFR",
+    (function () {
+      var prima = Q.niveau(), ok = true;
+      Q.waehleNiveau("A1");
+      for (var d = 1; d <= 31 && ok; d++) {
+        amb.data("2026-01-" + String(d).padStart(2, "0"));
+        var k = Q.argomentoDelGiorno();
+        if (!k) { ok = false; break; }
+        var r = Q.PERCORSO.find(function (x) { return x.chiave === k; });
+        if (Q._stufeIdx(Q.livelloMinimo(r)) > Q._stufeIdx("A1") + 1) ok = false;
+      }
+      amb.data("2026-12-14");
+      Q.waehleNiveau(prima);
+      return ok;
+    })());
+  prova("copying a harder topic warns on the button first, copies on the second click",
+    (function () {
+      var prima = Q.niveau();
+      var r = Q.PERCORSO.find(function (x) { return Q._stufeIdx(Q.livelloMinimo(x)) > 0; });
+      Q.waehleNiveau("A1");
+      var el = amb.documento.createElement("button");
+      el.classList.add("voce-copia");
+      el.innerHTML = "COPY";
+      Q.copiaLezione(r.chiave, el);
+      var warn = !!el._copiaGewarnt && el.innerHTML.indexOf(Q.livelloMinimo(r) + "+") !== -1;
+      Q.copiaLezione(r.chiave, el);
+      var rispristinato = !el._copiaGewarnt && el.innerHTML === "COPY";
+      Q.waehleNiveau(prima);
+      return warn && rispristinato;
+    })());
+  prova("the tutor tail lists what this topic already has",
+    Q.bloccoTutor(tema0).indexOf("- Topic vocab already listed:") !== -1 &&
+    Q.bloccoTutor(tema0).indexOf("zxnuova") !== -1);
+
   /* Every theme can switch on and off without throwing. */
   const temiRotti = [];
   Q.TEMI_TUTTI.forEach(function (t) {
