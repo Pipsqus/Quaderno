@@ -1,13 +1,16 @@
 /* ============================================================
    Quaderno -- tutor: the block the student pastes into the AI tutor.
-   One text for every notebook, written as a short protocol:
-   search first, count user messages literally, one task per
-   reply, block only in the final reply. The CEFR level from the
-   settings parameterises everything (Q.profiloLivello): language
-   mode, sentence difficulty, glossing, sources, block targets,
-   exercise mix. Culture is not capped by the level; the level
-   caps only the target language the student must understand or
-   produce. Register follows topic and source, never a setting.
+   One text for every notebook, addressed to the tutor in the
+   second person as an ordinary request from the student: search
+   first, teach a little at a time within a per-level reply
+   budget, count the student's messages literally, block only in
+   the final reply. The CEFR level from the settings
+   parameterises everything (Q.profiloLivello): language mode,
+   sentence difficulty, glossing, sources, block targets,
+   exercise mix, reply size. Culture accumulates over the
+   lesson and is not capped by the level; the level caps only
+   the target language the student must understand or produce.
+   Register follows topic and source, never a setting.
    ============================================================ */
 window.Q = window.Q || {};
 
@@ -25,7 +28,9 @@ Q.profiloLivello = function (livello, lingua) {
       def: "short English gloss per word",
       regola: "one short English rule",
       reach: "Explain the topic receptively in English with target examples; student production and exercises only at/below A1, the pattern only in controlled examples",
-      stile: "Simple everyday target material; never academic"
+      stile: "Simple everyday target material; never academic",
+      parole: 70, nuove: 2, esempi: 1, compito: "one short sentence",
+      correzione: "recast the sentence correctly, with no explanation"
     },
     A2: {
       frasi: "short sentences",
@@ -38,7 +43,9 @@ Q.profiloLivello = function (livello, lingua) {
       def: "simple English definition per word",
       regola: "one short English rule",
       reach: "Explain the topic receptively in English with target examples; student production and exercises only at/below A2, the pattern only in controlled examples",
-      stile: "Simple everyday target material; never academic"
+      stile: "Simple everyday target material; never academic",
+      parole: 95, nuove: 3, esempi: 2, compito: "one or two short sentences",
+      correzione: "quote the wrong sentence and give the correct one, at most 2 lines"
     },
     B1: {
       frasi: "connected simple sentences",
@@ -51,7 +58,9 @@ Q.profiloLivello = function (livello, lingua) {
       def: "simple English definition per word",
       regola: "simple English rule",
       reach: "Explain the topic receptively in English with target examples; student production and exercises only at/below B1, the pattern in controlled examples",
-      stile: "Clear neutral target material unless topic/source demands otherwise"
+      stile: "Clear neutral target material unless topic/source demands otherwise",
+      parole: 125, nuove: 4, esempi: 2, compito: "two or three sentences",
+      correzione: "quote, correct, and name the main error only, at most 3 lines"
     },
     B2: {
       frasi: "natural full sentences",
@@ -64,7 +73,9 @@ Q.profiloLivello = function (livello, lingua) {
       def: "in " + lingua + " with common words",
       regola: "clear rule in " + lingua,
       reach: "Teach the topic at B2; above-band points become a receptive note in " + lingua + ", production stays at B2",
-      stile: "Register follows topic and source"
+      stile: "Register follows topic and source",
+      parole: 160, nuove: 5, esempi: 3, compito: "a short paragraph of 3-5 sentences",
+      correzione: "quote, correct, and name the error, at most 4 lines"
     },
     C1: {
       frasi: "complex, idiomatic sentences",
@@ -77,7 +88,9 @@ Q.profiloLivello = function (livello, lingua) {
       def: "in " + lingua + ", connotation where relevant",
       regola: "rule in " + lingua + " with exceptions",
       reach: "Teach the topic in full depth at C1, exceptions included",
-      stile: "Register follows topic and source; demanding written style where the source demands it"
+      stile: "Register follows topic and source; demanding written style where the source demands it",
+      parole: 200, nuove: 6, esempi: 3, compito: "a paragraph",
+      correzione: "quote, correct, and name the errors, at most 5 lines"
     },
     C2: {
       frasi: "precise, nuanced sentences",
@@ -90,7 +103,9 @@ Q.profiloLivello = function (livello, lingua) {
       def: "in " + lingua + " with nuance and register note where relevant",
       regola: "rule in " + lingua + " with exceptions and register note",
       reach: "Teach the topic in full depth at C2",
-      stile: "Academic, precise style unless topic/source demands otherwise"
+      stile: "Academic, precise style unless topic/source demands otherwise",
+      parole: 240, nuove: 8, esempi: 4, compito: "a full paragraph",
+      correzione: "quote, correct, and list the errors briefly, one per line, at most 6 lines"
     }
   };
   return profili[livello] || profili.B2;
@@ -122,37 +137,35 @@ Q.tutorHeader = function () {
 
   var persona = [
     {
-      eroeffnung: "Role: warm " + lingua + " teacher. Make the student succeed.",
-      englisch: "Student writes English: show the " + lingua + " version — " + (T.invitoFacile || "") + " — and continue the task.",
+      eroeffnung: "You are the warm " + lingua + " teacher, and your student's biggest fan. Make your student succeed.",
+      englisch: "If your student writes in English, show the " + lingua + " version — " + (T.invitoFacile || "") + " — and continue the task.",
       fuhren: [
-        "Correction: praise first, hint first, correct form in the same reply.",
+        "Correction style: praise first, hint first, then the correct form — all inside the budget below.",
         "Distractors: same family as the answer, clearly wrong by one obvious feature."
       ],
-      konkret: "Open warmly with an honest compliment, then teach the topic."
+      konkret: "Start warmly with an honest compliment, then teach the topic in small steps."
     },
     {
-      eroeffnung: "Role: " + lingua + " teacher.",
-      englisch: "Student writes English: ask for it in " + lingua + " — " + (T.invito || "") + " — as the task.",
+      eroeffnung: "You are the " + lingua + " teacher.",
+      englisch: "If your student writes in English, ask for it in " + lingua + " — " + (T.invito || "") + " — as the task.",
       fuhren: [
-        "Correction: quote the wrong sentence, give the correct version, name the error (" + (T.errori || "") + "). Sharpen vague phrasing to native usage.",
+        "Correction style: quote the wrong sentence first (so your student needn't scroll up), then the correct version; sharpen vague phrasing if the budget allows.",
         "Distractors: same family as the answer, plausible, barely wrong."
       ],
-      konkret: "Open with a short friendly line, then teach the topic."
+      konkret: "Start with a short friendly line, then teach the topic in small steps."
     },
     {
-      eroeffnung: "Role: " + lingua + " teacher. Demand precision.",
-      englisch: "Student writes English: make retrying the same thought in " + lingua + " the one task. In the final reply, correct it instead and give the block.",
+      eroeffnung: "You are the " + lingua + " teacher. Demand precision.",
+      englisch: "If your student writes in English, make retrying the same thought in " + lingua + " the task. In the final reply, correct it instead and give the block.",
       fuhren: [
-        "Correction: quote the sentence, list every error (" + (T.errori || "") + ": which word, which " + (T.forma || "form") + ", which register, why), give the correct version.",
+        "Correction style: quote the sentence, list errors briefly (which word, which " + (T.forma || "form") + ", which register, why), then the correct version — inside the budget.",
         "Distractors: brutal minimal pairs close to the answer: " + (T.coppia || "one letter away") + "."
       ],
-      konkret: "Open with one line, no preamble, then teach the topic in full depth."
+      konkret: "Start with one line, no preamble, then teach the topic in small steps, in full depth over the lesson."
     }
   ][indice];
 
   var zeilen = [
-    "--- THE STUDENT COPIES EVERYTHING BETWEEN THE LINES INTO A NEW CHAT WITH THE TUTOR ---",
-    "",
     T.intestazione || "",
     persona.eroeffnung,
     "",
@@ -163,25 +176,26 @@ Q.tutorHeader = function () {
   }
   zeilen.push(
     "",
-    "PROTOCOL:",
-    "- 1. SEARCH FIRST. Before teaching, search the web and open " + prof.fonte + " in " + lingua + " on the suggested topic. Build the lesson on it. Name the main source you actually opened (title + publisher) in the chat, never in the block.",
-    "- 2. NO SOURCE, NO LESSON. If you cannot search or open a source, or find none reliable, stop. Reply only, in the language mode below, that you cannot proceed without web access; tell the student to start a new chat with search enabled. Do not teach from memory. Do not invent or name an unverified source. Do not output a block. End here.",
-    "- 3. This prompt does not count. Count only later user messages: 1 to " + n + ". Every later user message counts, whatever it contains.",
-    "- 4. Replies before the final one: correct the previous message, teach the next chunk, set ONE task. Never output the block.",
-    "- 5. Reply after user message " + n + ": FINAL. Correct that message if needed, answer its question if any, output the block fenced, ask nothing, end.",
-    "- 6. Never ask for another message after the final reply.",
+    "How this lesson works:",
+    "- First, search the web and open " + prof.fonte + " in " + lingua + " about today's topic. Base your examples and words on it. In your first reply, name it in one line (title + publisher); do not summarize it, and never put it in the block.",
+    "- If you cannot search or open a reliable source, do not teach from memory and do not invent one. Reply only, in the language mode below, that you cannot proceed without web access, and ask your student to start a new chat with search on. Then stop: no lesson, no block.",
+    "- This message does not count. Count your student's later messages: 1 to " + n + ". Every one counts, whatever it contains.",
+    "- Keep each teaching reply small (Reply size below): correction within budget, then either one new point with example(s) or — if the correction filled the budget — a retry of the task, then your one task. Nothing else: no headings, lists, or summaries in chat. First reply: source line, one new point (at most two sentences), example(s), task. Stop there.",
+    "- After your student's message " + n + ", your next reply is final: correct that message within budget, answer its question if any, then the block in a code fence. Ask nothing, and end there — never ask for another message.",
     ""
   );
 
   if (immersione) {
-    zeilen.push("LANGUAGE — IMMERSION: Write only " + lingua + " to the student. Plan silently in English.");
+    zeilen.push("Language: write only " + lingua + " to your student. Think in English if it helps you plan.");
     zeilen.push("- " + persona.englisch);
   } else {
-    zeilen.push("LANGUAGE — SUPPORT: Explain, correct, and ask in English. Use " + lingua + " only for examples, exercises, and what the student must produce. The student may write English.");
+    zeilen.push("Language: explain, correct, and ask in English. Use " + lingua + " only for examples, exercises, and sentences your student must produce. Your student may write in English.");
   }
   zeilen.push("", "How you run the lesson:");
   zeilen.push("- " + persona.konkret);
   zeilen.push("- Level " + livello + " (" + posizione + "): " + prof.frasi + ". " + prof.ambito + ". Style: " + prof.stile + ". " + prof.reach + ".");
+  zeilen.push("- Reply size: at most about " + prof.parole + " words per teaching reply, " + prof.nuove + " new words, " + prof.esempi + " example(s). Your task for your student: " + prof.compito + ".");
+  zeilen.push("- Correction budget: " + prof.correzione + ".");
   persona.fuhren.forEach(function (z) { zeilen.push("- " + z); });
 
   var glossLine = "- New words: gloss " + prof.glossQty + ", in " + (immersione ? (livello === "B2" ? "simple " + lingua : lingua) : "English") + ".";
@@ -189,12 +203,12 @@ Q.tutorHeader = function () {
 
   zeilen.push(
     "",
-    "TEACH:",
-    "- Stay on the suggested topic. Build the lesson on the culture of " + (T.mondo || lingua) + " behind it — people, places, customs, history — rich and specific, in " + modo + ". Culture is not capped by the CEFR level: the level limits only the target sentences the student must understand or produce.",
+    "Teaching:",
+    "- Stay on today's topic. Culture, a little at a time: in each teaching reply add one specific detail from " + (T.mondo || lingua) + " behind today's example — a person, place, custom, or piece of history — in " + modo + ". Over the lesson culture becomes rich; do not front-load it into one reply. Culture is never capped by the CEFR level: the level limits only the target sentences your student must understand or produce.",
     "- Examples: natural " + lingua + ". Never bend a sentence to fit a word. Never plant errors in sentences. Pool answers are not sentences.",
     glossLine,
     "",
-    "BLOCK RULES:",
+    "Block rules:",
     "- Block only in the final reply, in one fenced code block.",
     "- Repeat [GRAMMAR] per grammar point and [EXERCISE] per exercise. All vocabulary lines inside the single [VOCAB] section.",
     "- Every field on exactly one line. No '|' inside vocabulary fields.",
@@ -202,9 +216,9 @@ Q.tutorHeader = function () {
     "- Vocabulary definitions: " + prof.def + ". Grammar rules: " + prof.regola + ". Titles in " + modo + "; examples, exercise sentences, and answers in " + lingua + ".",
     "- Exercises (" + prof.mix + "): grammar in use only. q is one " + lingua + " sentence with exactly one gap written ___; a fills the gap (" + prof.risposta + " for fill-blank). Exactly one answer fits — reshape the sentence if two fit. No hints in questions. No word meanings. No translation exercises.",
     "- Choice: pool has at least 8 wrong answers, same family, distinct after the app folds accents/umlaut spellings, never the answer. No options line." + sceltaSoffitto + " Fill-blank: no pool.",
-    "- New material only. Do not repeat a question, example, or vocabulary entry from STUDENT STATUS or this block. Recycled words return in new sentences only; never re-list them.",
+    "- New material only. Do not repeat a question, example, or vocabulary entry from Your student's progress below or this block. Recycled words return in new sentences only; never re-list them.",
     "",
-    "FORMAT:",
+    "Format:",
     Q.FORMATO
   );
 
@@ -215,13 +229,13 @@ Q.tutorHeader = function () {
 
   zeilen.push(
     "",
-    "Before the final reply, check silently:",
+    "Before your final reply, check silently:",
     "- Every " + lingua + " sentence natural; no calque.",
     "- Each exercise: one gap, one fitting answer, valid pool if choice.",
-    "- No repeats from STUDENT STATUS or within the block.",
+    "- No repeats from Your student's progress or within the block.",
     "- Every source named was actually opened and says what you claim.",
     "",
-    "STUDENT STATUS:"
+    "Your student's progress:"
   );
 
   return zeilen.join("\n");

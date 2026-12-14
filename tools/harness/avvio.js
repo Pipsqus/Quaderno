@@ -164,12 +164,15 @@ function proveComuni(id, Q, amb) {
       return !/Level calibration/.test(b) && !/Roadmap topics already completed/.test(b);
     }));
   prova("the search-first line names the notebook's language",
-    blocchi.every(function (b) { return b.indexOf(" in " + Q.LINGUA.nome + " on the suggested topic") !== -1; }),
+    blocchi.every(function (b) { return b.indexOf(" in " + Q.LINGUA.nome + " about today's topic") !== -1; }),
     Q.LINGUA.nome);
   prova("corrections no longer demand repetition",
     blocchi.every(function (b) { return !/demand it be repeated/.test(b); }));
-  prova("the copy line speaks of the student, in the third person",
-    blocchi.every(function (b) { return b.indexOf("THE STUDENT COPIES") !== -1; }));
+  prova("the prompt speaks to the tutor in the second person, with no copy header",
+    blocchi.every(function (b) {
+      return b.indexOf("THE STUDENT COPIES") === -1 && /You are the .* teacher/.test(b) &&
+        /Your student's progress:/.test(b) && !/STUDENT STATUS/.test(b);
+    }));
   prova("no correction asks for a repetition",
     blocchi.every(function (b) { return !/repeat it once/.test(b); }));
   prova("the tutor block prints no empty adaptive lines",
@@ -196,7 +199,7 @@ function proveComuni(id, Q, amb) {
   prova("the tutor block carries a shape example that parses cleanly",
     blocchi.every(function (b) {
       var i = b.indexOf("Example of the shape only");
-      var j = b.indexOf("Before the final reply, check silently:");
+      var j = b.indexOf("Before your final reply, check silently:");
       if (i < 0 || j < 0 || j <= i) return false;
       var l = Q.parseBlocco(b.slice(i, j));
       return !l.problemi.length && l.vocabolario.length === 2 &&
@@ -209,14 +212,16 @@ function proveComuni(id, Q, amb) {
     }));
   prova("the tutor block counts user messages literally, with no classification",
     blocchi.every(function (b) {
-      return /Count only later user messages/.test(b) && /Every later user message counts, whatever it contains/.test(b) &&
-        /set ONE task/.test(b) && !/substantive attempt/.test(b) && !/several questions per reply/.test(b);
+      return /Count your student's later messages/.test(b) && /Every one counts, whatever it contains/.test(b) &&
+        /your one task/.test(b) && /if the correction filled the budget/.test(b) &&
+        /Reply size: at most about \d+ words/.test(b) && /Correction budget:/.test(b) &&
+        !/substantive attempt/.test(b) && !/several questions per reply/.test(b);
     }));
   prova("no source, no lesson: search is mandatory and memory is banned",
     blocchi.every(function (b) {
-      return /SEARCH FIRST/.test(b) && /NO SOURCE, NO LESSON/.test(b) &&
-        /Do not teach from memory/.test(b) && /Do not invent or name an unverified source/.test(b) &&
-        /Culture is not capped by the CEFR level/.test(b) && !/one brief note/.test(b);
+      return /search the web and open/.test(b) && /do not teach from memory/.test(b) &&
+        /do not invent one/.test(b) && !/NO SOURCE, NO LESSON/.test(b) &&
+        /Culture, a little at a time/.test(b) && /Culture is never capped by the CEFR level/.test(b) && !/one brief note/.test(b);
     }));
   prova("the CEFR level alone switches the language mode, exclusively",
     (function () {
@@ -227,13 +232,13 @@ function proveComuni(id, Q, amb) {
       var alto = Q.bloccoTutor();
       Q.waehleNiveau(prima);
       var i = basso.indexOf("Example of the shape only");
-      var j = basso.indexOf("Before the final reply, check silently:");
+      var j = basso.indexOf("Before your final reply, check silently:");
       var es = (i >= 0 && j > i) ? Q.parseBlocco(basso.slice(i, j)) : { problemi: ["no example"], vocabolario: [] };
-      return /LANGUAGE — SUPPORT:/.test(basso) && !new RegExp("Write only " + Q.LINGUA.nome + " to the student").test(basso) &&
+      return /Language: explain, correct, and ask in English/.test(basso) && !new RegExp("write only " + Q.LINGUA.nome + " to your student").test(basso) &&
         /short English gloss/.test(basso) && !es.problemi.length && es.vocabolario.length === 2 &&
         /the place where people buy/.test((es.vocabolario[0] || {}).def || "") &&
-        /LANGUAGE — IMMERSION:/.test(alto) && alto.indexOf("Write only " + Q.LINGUA.nome + " to the student") !== -1 &&
-        !/LANGUAGE — SUPPORT:/.test(alto);
+        /Language: write only /.test(alto) && alto.indexOf("write only " + Q.LINGUA.nome + " to your student") !== -1 &&
+        !/Language: explain, correct, and ask in English/.test(alto);
     })());
   var profMancanti = [];
   prova("the CEFR profile parameterises counts, mix, sources, and style",
@@ -255,6 +260,8 @@ function proveComuni(id, Q, amb) {
       chk("c2-fonte", /primary or academic/.test(c2));
       chk("c2-stile", /Academic, precise/.test(c2));
       chk("c2-mix", /mostly fill-blank/.test(c2));
+      chk("a1-budget", /at most about 70 words/.test(a1) && /one short sentence/.test(a1));
+      chk("c2-budget", /at most about 240 words/.test(c2) && /a full paragraph/.test(c2));
       return !profMancanti.length;
     })(), profMancanti.join(", "));
   prova("there is no register setting anymore",
@@ -262,7 +269,8 @@ function proveComuni(id, Q, amb) {
     !/waehleRegistro/.test(Q.menUInhalt()) &&
     blocchi.every(function (b) { return !/^Register:/m.test(b); }));
   prova("the tutor block stays within its length budget",
-    blocchi.every(function (b) { return b.split(/\s+/).filter(Boolean).length <= 1300; }));
+    blocchi.every(function (b) { return b.split(/\s+/).filter(Boolean).length <= 1400; }),
+    blocchi.map(function (b) { return b.split(/\s+/).filter(Boolean).length; }).join(", "));
   prova("the tutor block does not recycle from an empty weak-word list",
     blocchi.every(function (b) {
       return !/bring at least five of these words and one grammar point from earlier lessons/.test(b);

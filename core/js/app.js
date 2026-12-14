@@ -2322,7 +2322,7 @@ Q.bloccoTutor = function (perChiave) {
     });
     if (wT.length) righe.push("- Topic vocab already listed: " + wT.slice(-40).join(", "));
     if (fT.length) righe.push("- Topic grammar already listed: " + fT.join("; "));
-    if (dT.length) righe.push("- Topic questions already set: " + dT.slice(-10).map(function (q) { return String(q).slice(0, 100); }).join(" | "));
+    if (dT.length) righe.push("- Topic questions already set: " + dT.slice(-5).map(function (q) { return String(q).slice(0, 80); }).join(" | "));
   }
   righe.push(Q.T("- Exercises in block: ") + nEx + Q.T(" (") + prof.mix + Q.T(", pool of at least 8 for choice)."));
   righe.push("- Block targets: " + prof.vocab + " vocab · " + prof.grammatica + " grammar · " + nEx + " exercises.");
@@ -2355,7 +2355,7 @@ Q.bloccoTutor = function (perChiave) {
   if (sbagliati.length) righe.push("- Missed exercises: " + sbagliati.map(function (d) { return JSON.stringify(d); }).join("; "));
   if (deboli.length) righe.push("- Recycle the weak words above in new sentences; do not re-list them. Most of the lesson is new.");
   else if (paroleViste.length || regoleViste.length) righe.push("- Recycle covered words/grammar in new sentences where natural; do not re-list them. Most of the lesson is new.");
-  righe.push(Q.T("Begin now. After user message ") + Q.tempo() + Q.T(" the next reply is final: block, then end."));
+  righe.push(Q.T("Start now. After your student's message ") + Q.tempo() + Q.T(" your next reply is final: block, then end."));
   if (Q.tutorChiusura()) righe.push(Q.tutorChiusura());
   righe.push("");
   righe.push(Q.T("--- END OF BLOCK ---"));
