@@ -866,12 +866,11 @@ Q.pfadTab = function () {
   return Q.CATEGORIE.some(function (c) { return c.id === t; }) ? t : (Q.CATEGORIE[0] || {}).id;
 };
 Q.waehlePfadTab = function (id) {
-  Q.giraPagina(function () {
-    Q.ui().pfadTab = id;
-    Q.ui().gruppo = "";
-    Q.ui().aperta = "";
-    Q.uiSalva(); Q.render();
-  });
+  /* Nessun giro: si volta solo la luce sull'indice, la pagina resta. */
+  Q.ui().pfadTab = id;
+  Q.ui().gruppo = "";
+  Q.ui().aperta = "";
+  Q.uiSalva(); Q.render();
 };
 
 /* Il gruppo di argomenti aperto sul lato destro. */
@@ -1070,6 +1069,7 @@ Q.giraPagina = function (cambia) {
   Q._girando = true;
   try { cambia(); } catch (e) { Q._girando = false; throw e; }
 
+  var stile = (typeof window !== "undefined" && window.getComputedStyle) ? window.getComputedStyle(pagina) : null;
   var strato = document.createElement("div");
   strato.className = "strato-giro";
   strato.setAttribute("aria-hidden", "true");
@@ -1081,12 +1081,17 @@ Q.giraPagina = function (cambia) {
   strato.innerHTML = '<div class="girante">' +
     '<div class="faccia fronte">' + html + "</div>" +
     '<div class="faccia retro"></div></div>';
+  var fronte = strato.querySelector(".fronte");
+  if (fronte && stile) { fronte.style.padding = stile.padding; }
+  if (fronte) { fronte.style.overflow = "hidden"; }
   /* niente id doppi, niente tasti dentro il foglio che gira */
   Array.prototype.forEach.call(strato.querySelectorAll("[id]"), function (el) { el.removeAttribute("id"); });
   Array.prototype.forEach.call(strato.querySelectorAll("button, a, input, textarea, select, [tabindex]"), function (el) {
     el.setAttribute("tabindex", "-1");
   });
   document.body.appendChild(strato);
+  /* stessa posizione di scorrimento che aveva la pagina vera */
+  if (fronte) fronte.scrollTop = pagina.scrollTop;
   Q._stratoGiro = strato;
 
   /* Il foglio sparisce appena è di taglio: da lì in poi la pagina
