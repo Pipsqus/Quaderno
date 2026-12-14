@@ -153,6 +153,22 @@ Object.keys(QUADERNI).forEach(function (id) {
     !!v && JSON.stringify(v.t.pres) === JSON.stringify(atteso.presente),
     v ? v.t.pres.join(", ") : "missing");
 
+  /* Le forme irregolari che sbagliavano davvero: restano fissate. */
+  const forme = id === "de" ? {
+    essen: { prät: ["aß", "aßest", "aß", "aßen", "aßt", "aßen"] },
+    nehmen: { prät: ["nahm", "nahmst", "nahm", "nahmen", "nahmt", "nahmen"] },
+    lesen: { prät: ["las", "lasest", "las", "lasen", "last", "lasen"] },
+    schreiben: { konj2: ["schriebe", "schriebest", "schriebe", "schrieben", "schriebet", "schrieben"] }
+  } : {};
+  Object.keys(forme).forEach(function (inf) {
+    const verbo = Q.VERBI.filter(function (x) { return x.inf === inf; })[0];
+    Object.keys(forme[inf]).forEach(function (tempo) {
+      prova(inf + " " + tempo + " is right",
+        !!verbo && JSON.stringify(verbo.t[tempo]) === JSON.stringify(forme[inf][tempo]),
+        verbo && verbo.t[tempo] ? verbo.t[tempo].join(", ") : "missing");
+    });
+  });
+
   /* Un verbo già in elenco non è un tentativo del coniugatore: si
      apre l'elenco e la sua tessera si accende. */
   sezione("conjugator: a known verb reveals itself: " + id);

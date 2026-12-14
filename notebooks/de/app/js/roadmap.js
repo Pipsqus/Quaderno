@@ -216,7 +216,20 @@ Q.PERCORSO = [
   { chiave: "gendern", cat: "lebendig", gruppo: "medien", titolo: "Gendern: Sternchen, Doppelpunkt, Streit" },
   { chiave: "anglizismen", cat: "lebendig", gruppo: "medien", titolo: "Anglizismen: downloaden, liken, Meeting" },
   { chiave: "berlinerisch", cat: "lebendig", gruppo: "mundart", titolo: "Berlinerisch: ick, det, wa" },
-  { chiave: "saechsisch", cat: "lebendig", gruppo: "mundart", titolo: "Sächsisch und Thüringisch: der Osten" }
+  { chiave: "saechsisch", cat: "lebendig", gruppo: "mundart", titolo: "Sächsisch und Thüringisch: der Osten" },
+  { chiave: "subjektive-modalitaet", cat: "grammatik", gruppo: "feinschliff", titolo: "Subjektive Modalität: müsste, dürfte, soll wohl" },
+  { chiave: "komplexe-attribute", cat: "grammatik", gruppo: "feinschliff", titolo: "Erweiterte Attribute und Appositionen: der gestern angekommene Zug" },
+  { chiave: "genitivpraepositionen", cat: "grammatik", gruppo: "feinschliff", titolo: "Genitivpräpositionen: wegen, trotz, während, statt" },
+  { chiave: "informationsstruktur", cat: "grammatik", gruppo: "feinschliff", titolo: "Informationsstruktur: Thema, Rhema, Fokus, Nachfeld" },
+  { chiave: "textsorten", cat: "grammatik", gruppo: "feinschliff", titolo: "Textsorten: Erörterung, Essay, Bericht, Protokoll, Rezension" },
+  { chiave: "ironie-ambiguitaet", cat: "grammatik", gruppo: "feinschliff", titolo: "Ironie und Ambiguität: zwischen den Zeilen" },
+  { chiave: "orthographie-interpunktion", cat: "grammatik", gruppo: "feinschliff", titolo: "Orthographie und Interpunktion: Kommas, Gedankenstrich, Semikolon" },
+  { chiave: "hoeren", cat: "lebendig", gruppo: "fertigkeiten", titolo: "Hören: Nachrichten, Podcast, Alltagsgespräch" },
+  { chiave: "sprechen", cat: "lebendig", gruppo: "fertigkeiten", titolo: "Sprechen: nachfragen, aushandeln, erzählen" },
+  { chiave: "schreiben", cat: "lebendig", gruppo: "fertigkeiten", titolo: "Schreiben: E-Mail, Bewerbung, Bericht" },
+  { chiave: "sprachmittlung", cat: "lebendig", gruppo: "fertigkeiten", titolo: "Sprachmittlung: vermitteln und übertragen" },
+  { chiave: "aussprache", cat: "lebendig", gruppo: "fertigkeiten", titolo: "Aussprache: Laute, Akzent, Rhythmus" },
+  { chiave: "intonation", cat: "lebendig", gruppo: "fertigkeiten", titolo: "Intonation: Satzmelodie und Bedeutung" }
 ];
 
 /* Die Gruppen, die die Kategorien unterteilen. Jedes Thema
@@ -231,7 +244,8 @@ Q.GRUPPI = {
     { id: "pronomen", titolo: "Die Pronomen" },
     { id: "satz",     titolo: "Der Satz" },
     { id: "text", titolo: "Der Text" },
-    { id: "wortbildung", titolo: "Die Wortbildung" }
+    { id: "wortbildung", titolo: "Die Wortbildung" },
+    { id: "feinschliff", titolo: "Feinschliff und C2" }
   ],
   kultur: [
     { id: "geschichte", titolo: "Geschichte" },
@@ -254,7 +268,8 @@ Q.GRUPPI = {
     { id: "alltag",  titolo: "Alltag und Amt" },
     { id: "reden",   titolo: "Redensarten" },
     { id: "medien",  titolo: "Medien" },
-    { id: "mundart", titolo: "Dialekte" }
+    { id: "mundart", titolo: "Dialekte" },
+    { id: "fertigkeiten", titolo: "Fertigkeiten" }
   ]
 };
 

@@ -172,6 +172,11 @@ function proveComuni(id, Q, amb) {
     blocchi.every(function (b) { return b.indexOf("THE STUDENT COPIES") !== -1; }));
   prova("no correction asks for a repetition",
     blocchi.every(function (b) { return !/repeat it once/.test(b); }));
+  prova("the tutor block carries the adaptive profile",
+    blocchi.every(function (b) {
+      return /ADAPTIVE PROFILE:/.test(b) && /- Weak words:/.test(b) &&
+        /- Missed exercises:/.test(b) && /- Recycle:/.test(b) && /- Already covered:/.test(b);
+    }));
 
   /* Every theme can switch on and off without throwing. */
   const temiRotti = [];

@@ -2224,6 +2224,36 @@ Q.bloccoTutor = function (perChiave) {
   if (letteratura) righe.push(Q.T("- Authoritative references for this field (academic literature; treat them as the canon of this discipline and prefer them over generic web results when grounding the lesson): ") + letteratura.replace(/\|/g, "; "));
   righe.push(Q.T("- Exercises to include in the lesson block: ") + nEx + Q.T(" (mostly type choice, each with its pool of at least 8 wrong answers; fill-blank and translate-en-it / translate-it-en are welcome too. Italian only, grammar in use, never word meanings. An exercise without its pool does not count and leaves the lesson too thin to register). This target grows as I complete topics, so I keep producing more."));
   righe.push(Q.T("- Recent lessons: ") + (recenti.length ? recenti.join(" | ") : "none yet"));
+
+  /* Quel che si è già fatto torna utile: le parole e le regole delle
+     ultime lezioni, non solo i titoli. */
+  var ultime = Q.LEZIONI.filter(function (l) { return !Q.lezioneEsempio(l); }).slice(-3);
+  var paroleViste = [], regoleViste = [];
+  ultime.forEach(function (l) {
+    (l.vocabolario || []).forEach(function (v) { if (v.it) paroleViste.push(v.it); });
+    (l.grammatica || []).forEach(function (g) { if (g.titolo) regoleViste.push(g.titolo); });
+  });
+  righe.push("- Already covered: " + (paroleViste.length || regoleViste.length
+    ? "words: " + paroleViste.slice(0, 24).join(", ") + "; grammar: " + regoleViste.slice(0, 8).join("; ")
+    : "nothing yet"));
+
+  /* Il profilo del discente: quel che è stato sbagliato torna nella
+     lezione, non resta nel quaderno. */
+  var deboli = Q.carteDeboli().filter(function (c) { return !Q.cartaNascosta(c); }).slice(0, 5);
+  var sbagliati = Object.keys(Q.stato.esercizi).filter(function (d) {
+    var e = Q.stato.esercizi[d];
+    return e && !e.giuste && !Q.esercizioNascosto(d);
+  }).slice(0, 5);
+  var conErrori = Object.keys(Q.stato.carte).filter(function (k) { return (Q.stato.carte[k].errori || 0) > 0; }).length;
+  var inCorso = Q.PERCORSO.filter(function (r) { return Q.lezioniDiArgomento(r.chiave).length && !Q.isFatto(r.chiave); }).length;
+  righe.push("");
+  righe.push("ADAPTIVE PROFILE:");
+  righe.push("- Weak words: " + (deboli.length ? deboli.map(function (c) {
+    return c.it + " (" + (c.def || c.en) + ")" + (c.errori ? " x" + c.errori : "");
+  }).join("; ") : "none yet"));
+  righe.push("- Missed exercises: " + (sbagliati.length ? sbagliati.map(function (d) { return JSON.stringify(d); }).join("; ") : "none yet"));
+  righe.push("- Error profile: " + conErrori + " words with mistakes, " + sbagliati.length + " exercises missed, " + inCorso + " lessons in progress.");
+  righe.push("- Recycle: bring at least five of these words and one grammar point from earlier lessons back, in new sentences; never repeat their old example sentences.");
   righe.push("- Today: " + Q.oggi());
   righe.push(Q.T("Start now with step 1. The lesson block comes only at the end."));
   if (Q.tutorChiusura()) righe.push(Q.tutorChiusura());

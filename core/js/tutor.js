@@ -109,6 +109,13 @@ Q.tutorHeader = function () {
     "",
     Q.FORMATO,
     "",
+    "Before you output the block, review it:",
+    "- Sources: every source you name exists and says what you claim.",
+    "- Language: a native speaker would say it exactly like this; no calque from English or from another language.",
+    "- Ambiguity: each exercise has exactly one answer, each definition fits its word.",
+    "- Duplicates: no question, word or example repeats another lesson or another entry.",
+    "- Format: every section is there, every choice exercise has its pool, and each answer is among its options.",
+    "",
     "STUDENT STATUS:"
   );
 
