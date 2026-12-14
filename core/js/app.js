@@ -1126,13 +1126,17 @@ Q.voceIndice = function (r, i) {
     if (rip) meta += Q.T(" · ripassata ") + rip + (rip === 1 ? Q.T(" volta") : Q.T(" volte"));
     meta += "</span>";
   }
-  var dentro = '<span class="num">' + (i + 1) + "</span>" +
-    '<span class="voce-testo"><b class="voce-titolo">' + Q.esc(r.titolo) + "</b>" + meta + "</span>" +
-    '<span class="voce-stato ' + classe + '"><i></i>' + stato + "</span>";
+  var dentro = '<span class="voce-numero"><span class="num">' + (i + 1) + "</span>" +
+    '<span class="voce-stato ' + classe + '"><i></i>' + stato + "</span></span>" +
+    '<span class="voce-testo"><b class="voce-titolo">' + Q.esc(r.titolo) + "</b>" + meta + "</span>";
   return '<div class="roadmap-item ' + classe + '">' +
     '<button class="voce-apri" onclick="Q.apriArgomento(\'' + Q.esc(r.chiave) + '\')">' + dentro + "</button>" +
     '<button class="voce-copia" title="' + Q.esc(Q.T("Copia il blocco per il tutore")) + '"' +
-      ' onclick="Q.copiaLezione(\'' + Q.esc(r.chiave) + '\', this)">✎</button>' +
+      ' aria-label="' + Q.esc(Q.T("Copia il blocco per il tutore")) + '"' +
+      ' onclick="Q.copiaLezione(\'' + Q.esc(r.chiave) + '\', this)">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>' +
+    "</button>" +
     "</div>";
 };
 
@@ -2170,10 +2174,14 @@ Q.bloccoTutor = function (perChiave) {
 Q.copiaLezione = function (chiave, el) {
   Q.copia(Q.bloccoTutor(chiave), null, function (ok) {
     if (!el) return;
-    var vecchio = el.getAttribute("data-originale") || el.textContent;
+    var vecchio = el.getAttribute("data-originale") || el.innerHTML;
     el.setAttribute("data-originale", vecchio);
-    el.textContent = ok ? Q.T("blocco copiato ✓") : Q.T("copia non riuscita");
-    setTimeout(function () { el.textContent = el.getAttribute("data-originale"); }, 2000);
+    el.innerHTML = ok ? Q.T("blocco copiato ✓") : Q.T("copia non riuscita");
+    if (el.classList) el.classList.add("copiato");
+    setTimeout(function () {
+      el.innerHTML = el.getAttribute("data-originale");
+      if (el.classList) el.classList.remove("copiato");
+    }, 2000);
   });
 };
 

@@ -594,48 +594,57 @@ body.drag-over::after {
    entrati: resta in cima e riporta all'indice. */
 /* Il nastro: seta vera, non un rettangolo. I bordi ondeggiano,
    le pieghe sono bande di luce, e il nastro respira piano. */
+/* Il nastro è una tenda di velluto rosso: pesante, con le pieghe
+   vere, che si torce piano come melassa. */
 .libro .segnalibro {
-  position: absolute; top: -14px; left: 50%;
-  width: 40px; height: 58px; padding: 0; border: none; cursor: pointer; z-index: 6;
+  position: absolute; top: -16px; left: 50%;
+  width: 48px; height: 64px; padding: 0; border: none; cursor: pointer; z-index: 6;
   background:
     linear-gradient(90deg,
-      rgba(0, 0, 0, .42), rgba(255, 255, 255, .12) 14%, rgba(255, 255, 255, .02) 30%,
-      rgba(0, 0, 0, .14) 46%, rgba(255, 255, 255, .18) 54%, rgba(0, 0, 0, .18) 68%,
-      rgba(255, 255, 255, .06) 82%, rgba(0, 0, 0, .44)),
-    linear-gradient(180deg,
-      rgba(255, 255, 255, 0), rgba(255, 255, 255, .16) 14%, rgba(255, 255, 255, 0) 30%,
-      rgba(255, 255, 255, .08) 48%, rgba(255, 255, 255, 0) 64%,
-      rgba(255, 255, 255, .12) 82%, rgba(255, 255, 255, 0)),
-    linear-gradient(180deg, #6d2323, #943a3b 26%, #7c2a2b 52%, #a04546 74%, #6d2323);
+      rgba(0, 0, 0, .55), rgba(255, 255, 255, .10) 10%, rgba(0, 0, 0, .10) 22%,
+      rgba(255, 255, 255, .16) 34%, rgba(0, 0, 0, .28) 46%, rgba(255, 255, 255, .10) 58%,
+      rgba(0, 0, 0, .22) 70%, rgba(255, 255, 255, .14) 82%, rgba(0, 0, 0, .55)),
+    linear-gradient(180deg, transparent 78%, rgba(0, 0, 0, .35)),
+    linear-gradient(180deg, #5e1a1c, #8e2f31 18%, #701f22 42%, #9a3a3b 62%, #6a1e20 84%, #531718);
   clip-path: polygon(
     0% 0%, 100% 0%,
-    100% 12%, 96% 20%, 100% 28%, 96% 36%, 100% 44%, 96% 52%, 100% 60%, 96% 68%, 100% 76%, 96% 84%, 100% 92%,
-    100% 100%, 50% calc(100% - 13px), 0% 100%,
-    0% 92%, 4% 84%, 0% 76%, 4% 68%, 0% 60%, 4% 52%, 0% 44%, 4% 36%, 0% 28%, 4% 20%, 0% 12%);
-  transform: translateX(-50%) rotate(-1.4deg);
+    100% 8%, 97% 14%, 100% 20%, 97% 26%, 100% 32%, 97% 38%, 100% 44%, 97% 50%,
+    100% 56%, 97% 62%, 100% 68%, 97% 74%, 100% 80%, 97% 86%, 100% 92%, 98% 97%,
+    100% 100%, 80% 97%, 62% 100%, 44% 96%, 26% 100%, 8% 97%, 0% 100%,
+    0% 92%, 3% 86%, 0% 80%, 3% 74%, 0% 68%, 3% 62%, 0% 56%, 3% 50%,
+    0% 44%, 3% 38%, 0% 32%, 3% 26%, 0% 20%, 3% 14%, 0% 8%);
+  transform: translateX(-50%) rotate(-1.5deg);
   transform-origin: top center;
-  box-shadow: 0 5px 12px rgba(0, 0, 0, .35);
-  transition: height .3s ease;
-  animation: q-nastro 9s ease-in-out infinite alternate;
+  animation: q-molassa 13s cubic-bezier(.45, 0, .2, 1) infinite alternate;
 }
 
-@keyframes q-nastro {
-  from { transform: translateX(-50%) rotate(-1.6deg) skewX(.7deg); filter: brightness(.98); }
-  to   { transform: translateX(-50%) rotate(1.2deg) skewX(-.7deg); filter: brightness(1.06); }
+@keyframes q-molassa {
+  0% {
+    transform: translateX(-50%) perspective(420px) rotateY(-7deg) rotate(-2.2deg) skewX(1.6deg);
+    filter: brightness(.92);
+  }
+  45% {
+    transform: translateX(-50%) perspective(420px) rotateY(2deg) rotate(.4deg) skewX(-.6deg);
+    filter: brightness(1.05);
+  }
+  100% {
+    transform: translateX(-50%) perspective(420px) rotateY(6deg) rotate(1.6deg) skewX(-1.4deg);
+    filter: brightness(.98);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .libro .segnalibro { animation: none; }
 }
 
-/* il filo d'oro cucito lungo i bordi */
+/* il filo d'oro lungo i bordi */
 .libro .segnalibro::before {
-  content: ""; position: absolute; inset: 4px 6px 18px;
-  border: 1px dashed rgba(232, 207, 146, .32);
-  border-radius: 2px;
+  content: ""; position: absolute; inset: 0 6px;
+  border-left: 1px solid rgba(232, 207, 146, .28);
+  border-right: 1px solid rgba(232, 207, 146, .28);
 }
 
-.libro .segnalibro.lungo { height: 230px; }
+.libro .segnalibro.lungo { height: 260px; }
 
 .libro .segnalibro-em {
   position: absolute; left: 0; right: 0; top: 10px;
@@ -718,10 +727,11 @@ body.drag-over::after {
   border-bottom: 1px dotted rgba(128, 128, 128, .22);
 }
 .libro .voce-apri {
-  display: grid; grid-template-columns: 26px 1fr auto; align-items: baseline; gap: 8px;
-  width: 100%; padding: 5px 2px; background: none; border: none;
+  display: grid; grid-template-columns: 54px 1fr; align-items: start; gap: 8px;
+  width: 100%; padding: 6px 2px; background: none; border: none;
   color: var(--ink); font-family: inherit; text-align: left; cursor: pointer;
 }
+.libro .voce-numero { display: flex; flex-direction: column; align-items: center; gap: 3px; }
 .libro .voce-apri:hover .voce-titolo { color: var(--accent); }
 .libro .num {
   font-family: inherit; font-size: 12.5px; font-weight: 600;
@@ -730,8 +740,8 @@ body.drag-over::after {
 .libro .voce-titolo { font-weight: 600; font-size: 15px; }
 .libro .voce-meta { display: block; font-size: 11.5px; color: var(--muted); margin-top: 1px; line-height: 1.35; }
 .libro .voce-stato {
-  font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em;
-  color: var(--muted); white-space: nowrap;
+  font-size: 8.5px; text-transform: uppercase; letter-spacing: .04em;
+  color: var(--muted); text-align: center; line-height: 1.1;
 }
 .libro .voce-stato i {
   display: inline-block; width: 6px; height: 6px; border-radius: 50%;
@@ -740,10 +750,15 @@ body.drag-over::after {
 .libro .voce-stato.fatto { color: var(--verde); }
 .libro .voce-stato.corso { color: var(--accent); }
 .libro .voce-copia {
-  background: none; border: none; color: var(--muted); cursor: pointer;
-  padding: 5px 4px; font-size: 14px; font-family: inherit;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 34px; height: 34px; margin: 2px 0 0 8px; padding: 0;
+  background: rgba(128, 128, 128, .06);
+  border: 1px solid var(--line); border-radius: 9px;
+  color: var(--muted); cursor: pointer; font-family: inherit;
 }
-.libro .voce-copia:hover { color: var(--accent); }
+.libro .voce-copia:hover { color: var(--accent); border-color: var(--accent); background: rgba(212, 175, 106, .08); }
+.libro .voce-copia svg { width: 19px; height: 19px; display: block; }
+.libro .voce-copia.copiato { width: auto; padding: 0 8px; font-size: 10px; letter-spacing: .04em; color: var(--accent); }
 
 /* La voce del libro porta il suo stato anche nel numero: pieno verde
    quando è fatta, oro quando è in corso, vuoto quando è da fare. */
