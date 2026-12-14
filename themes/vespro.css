@@ -1,7 +1,8 @@
 /*    TEMA: VESPRO (variabili e ritocchi).
-   La struttura comune sta in core/css/base-*.css; qui solo le
+   La struttura comune sta in core/css/base.css; qui solo le
    variabili del tema e le sue regole proprie. */
 :root {
+  color-scheme: only light;
   --bg: #231c27;
   --bg-soft: #1d171f;
   --card: #2b2330;
@@ -14,26 +15,82 @@
   --rosso: #c86a7a;
   --blu: #8ba0b8;
   --flag: linear-gradient(90deg, #0d8a46, #f5f2ec, #c8383d);
-  color-scheme: only light;
-  --font-titel: Georgia, serif;
+  --font-titel: "Cinzel", Georgia, serif;
 }
 
-.ok { background: rgba(143, 191, 159, .12); color: var(--verde); border-color: var(--verde); }
+/* ---------- Vespro: la campana della sera, i tetti, la candela. ---------- */
 
+/* Il cielo del capo: viola che scende nell'oro. */
+header {
+  background: linear-gradient(180deg, #241b2c 0%, #33243a 45%, #5a3d42 78%, #7a5240 100%);
+  border-bottom: none;
+}
 
-.bad { background: rgba(200, 106, 122, .12); color: var(--rosso); border-color: var(--rosso); }
+header h1 { letter-spacing: .06em; text-shadow: 0 0 18px rgba(212, 175, 106, .28); }
 
+/* Il punto del titolo è una stella a otto punte. */
+header h1::after {
+  content: ""; display: inline-block; width: .30em; height: .30em;
+  margin-left: .10em; vertical-align: .02em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E %3Cpath d='M10 0 L11.8 8.2 L20 10 L11.8 11.8 L10 20 L8.2 11.8 L0 10 L8.2 8.2 Z' fill='%23d4af6a'/%3E %3Cpath d='M10 4 L10.9 9.1 L16 10 L10.9 10.9 L10 16 L9.1 10.9 L4 10 L9.1 9.1 Z' fill='%23f0dca6' opacity='.7'/%3E %3Ccircle cx='10' cy='10' r='1.5' fill='%23fff3cf'/%3E %3C/svg%3E") no-repeat center / contain;
+}
 
-.badge { font-size: 12px; padding: 3px 11px; border-radius: 20px; background: rgba(143, 191, 159, .16); color: var(--verde); white-space: nowrap; }
+/* I tetti e il campanile sotto il titolo. */
+header::after {
+  content: ""; display: block; height: 38px; margin-top: 10px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='38' viewBox='0 0 240 38'%3E %3Cg fill='%231a1420'%3E %3Cpath d='M0 38 V24 H14 V20 L22 12 L30 20 V24 H40 V38 Z'/%3E %3Cpath d='M40 38 V28 H58 V38 Z'/%3E %3Cpath d='M58 38 V26 H62 Q62 12 74 12 Q86 12 86 26 H90 V38 Z'/%3E %3Cpath d='M74 12 V6 M71 8 H77' stroke='%231a1420' stroke-width='1.6'/%3E %3Cpath d='M90 38 V30 H104 V38 Z'/%3E %3Cpath d='M104 38 V16 H120 V38 Z'/%3E %3Cpath d='M102 16 L112 3 L122 16 Z'/%3E %3Cpath d='M150 38 V26 H168 V20 L176 13 L184 20 V26 H196 V38 Z'/%3E %3Cpath d='M196 38 V30 H210 V38 Z'/%3E %3Cpath d='M210 38 V24 H224 V20 L232 12 L240 20 V24 V38 Z'/%3E %3C/g%3E %3Cg fill='%23d4af6a' opacity='.55'%3E %3Crect x='110' y='22' width='4' height='6' rx='2'/%3E %3Crect x='66' y='28' width='4' height='5' rx='2'/%3E %3Crect x='78' y='28' width='4' height='5' rx='2'/%3E %3Crect x='160' y='30' width='3.5' height='4.5' rx='1.7'/%3E %3Crect x='171' y='30' width='3.5' height='4.5' rx='1.7'/%3E %3Crect x='218' y='28' width='3.5' height='4.5' rx='1.7'/%3E %3C/g%3E %3C/svg%3E") repeat-x left bottom / 240px 38px;
+}
 
+/* Le stelle: pochi punti fermi. */
+body {
+  background-image:
+    radial-gradient(1.2px 1.2px at 24px 36px, rgba(232, 220, 230, .5), transparent),
+    radial-gradient(1px 1px at 120px 90px, rgba(232, 220, 230, .35), transparent),
+    radial-gradient(1.6px 1.6px at 70px 140px, rgba(212, 175, 106, .35), transparent),
+    radial-gradient(1px 1px at 150px 30px, rgba(232, 220, 230, .3), transparent);
+  background-size: 180px 180px;
+}
 
-.badge.gold { background: rgba(212, 175, 106, .14); color: var(--accent); }
+/* La luna crescente, in alto a destra. */
+body::before {
+  content: ""; position: fixed; top: 84px; right: 5%; width: 64px; height: 64px;
+  border-radius: 50%;
+  box-shadow: inset -16px 10px 0 0 rgba(212, 175, 106, .10);
+  pointer-events: none; z-index: -1;
+}
 
+/* La candela in basso a sinistra: pulsa solo il suo alone. */
+body::after {
+  content: ""; position: fixed; left: 22px; bottom: 10px; width: 26px; height: 74px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='74' viewBox='0 0 26 74'%3E %3Cellipse cx='13' cy='71' rx='10' ry='2.6' fill='%233a2a1e'/%3E %3Crect x='8' y='30' width='10' height='40' rx='2' fill='%23e8dcc0'/%3E %3Cpath d='M8 36 Q5.6 42 8 48 Q10 43 9 36 Z' fill='%23e8dcc0'/%3E %3Cpath d='M18 40 Q20.4 47 18 53 Q16 47 17 40 Z' fill='%23e8dcc0'/%3E %3Cellipse cx='13' cy='30' rx='5' ry='1.7' fill='%23f4ecd8'/%3E %3Cpath d='M13 30 V25.6' stroke='%233d3226' stroke-width='1.2'/%3E %3Cpath d='M13 25.6 C9.8 21.4 11 16.6 13 13.6 C15 16.6 16.2 21.4 13 25.6 Z' fill='%23d98e3a'/%3E %3Cpath d='M13 23.6 C11.4 21 12.4 18 13 16.6 C13.6 18 14.6 21 13 23.6 Z' fill='%23f5d98a'/%3E %3Crect x='5' y='68' width='16' height='4' rx='2' fill='%234a3626'/%3E %3C/svg%3E") no-repeat left bottom / contain;
+  opacity: .75; pointer-events: none; z-index: -1;
+  animation: q-lume 4.2s ease-in-out infinite;
+}
 
-.badge.grey { background: rgba(163, 148, 168, .12); color: var(--muted); }
+@keyframes q-lume {
+  0%, 100% { filter: drop-shadow(0 0 2px rgba(212, 175, 106, .25)); opacity: .75; }
+  45%      { filter: drop-shadow(0 0 6px rgba(212, 175, 106, .45)); opacity: .82; }
+  70%      { filter: drop-shadow(0 0 3px rgba(212, 175, 106, .30)); opacity: .72; }
+}
 
+@media (prefers-reduced-motion: reduce) {
+  body::after { animation: none; filter: none; opacity: .75; }
+}
 
-.notice { background: rgba(212, 175, 106, .08); border: 1px solid rgba(212, 175, 106, .35); border-radius: 13px; padding: 12px 14px; font-size: 15px; margin: 14px 0; line-height: 1.55; }
+/* Le carte come un libro d'ore: filo d'oro e fioroni agli angoli. */
+.card {
+  position: relative;
+  box-shadow: inset 0 0 0 1px rgba(212, 175, 106, .24), inset 0 0 0 6px rgba(212, 175, 106, .05);
+}
 
-
-.notice.ok { background: rgba(143, 191, 159, .1); border-color: rgba(143, 191, 159, .4); color: var(--verde); }
+.card::before {
+  content: ""; position: absolute; inset: 4px; border-radius: 12px; pointer-events: none;
+  background-image:
+    radial-gradient(circle, rgba(212, 175, 106, .45) 1.6px, transparent 2.1px),
+    radial-gradient(circle, rgba(212, 175, 106, .45) 1.6px, transparent 2.1px),
+    radial-gradient(circle, rgba(212, 175, 106, .45) 1.6px, transparent 2.1px),
+    radial-gradient(circle, rgba(212, 175, 106, .45) 1.6px, transparent 2.1px);
+  background-size: 8px 8px;
+  background-position: 0 0, 100% 0, 0 100%, 100% 100%;
+  background-repeat: no-repeat;
+}

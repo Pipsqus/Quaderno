@@ -195,6 +195,39 @@ console.log("Dizionario:");
   }
 }
 
+/* ---------- 7. i temi sono completi e i loro disegni sono vivi ----------
+   Ogni tema dichiara tutte le variabili, ogni SVG incollato si
+   decodifica in un disegno con le sue misure, e chi anima rispetta
+   chi ha chiesto meno movimento. */
+console.log("Temi, disegni:");
+{
+  var VARIABILI = ["bg", "bg-soft", "card", "ink", "muted", "line", "accent", "accent-ink", "verde", "rosso", "blu", "flag", "font-titel"];
+  fs.readdirSync(path.join(RADICE, "themes")).filter(function (f) { return /\.css$/.test(f); }).forEach(function (f) {
+    var t = fs.readFileSync(path.join(RADICE, "themes", f), "utf8");
+    var manca = VARIABILI.filter(function (b) { return t.indexOf("--" + b + ":") === -1; });
+    ok(!manca.length, "temi/" + f + ": tutte le variabili" + (manca.length ? "  MANCA: " + manca.join(", ") : ""));
+    var uris = t.match(/data:image\/svg\+xml,[^"]*/g) || [];
+    var rotti = [];
+    uris.forEach(function (u, i) {
+      var svg = u.replace(/^data:image\/svg\+xml,/, "")
+        .replace(/%23/g, "#").replace(/%3C/g, "<").replace(/%3E/g, ">").replace(/%22/g, '"');
+      var misure = /viewBox=/.test(svg) || (/width=/.test(svg) && /height=/.test(svg));
+      if (!/^\s*<svg/.test(svg) || !misure) rotti.push(i + 1);
+    });
+    ok(!rotti.length, "temi/" + f + ": disegni leggibili (" + uris.length + ")" + (rotti.length ? "  ROTTI: " + rotti.join(", ") : ""));
+    var anima = /(^|[^-])animation\s*:/.test(t);
+    ok(!anima || /prefers-reduced-motion/.test(t), "temi/" + f + ": movimento rispettoso (reduce)");
+    var kf = (t.match(/@keyframes\s+[a-z0-9-]+/g) || []).map(function (s) { return s.split(/\s+/)[1]; });
+    var ignote = (t.match(/animation\s*:\s*[^;}]+/g) || []).filter(function (d) {
+      var valore = d.split(":")[1] || "";
+      if (/^\s*none/.test(valore)) return false;
+      var nomi = valore.split(/[\s,]+/).filter(function (x) { return /^[a-z][a-z0-9-]*$/.test(x); });
+      return !nomi.some(function (x) { return kf.indexOf(x) !== -1; });
+    });
+    ok(!ignote.length, "temi/" + f + ": animazioni definite" + (ignote.length ? "  IGNOTE: " + ignote.join(" | ") : ""));
+  });
+}
+
 console.log("");
 if (FAIL) { console.log(FAIL + " verifica non superata."); process.exit(1); }
 console.log("Tutto in ordine.");

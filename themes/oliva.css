@@ -1,7 +1,8 @@
 /*    TEMA: OLIVA (variabili e ritocchi).
-   La struttura comune sta in core/css/base-*.css; qui solo le
-   variabili del tema. */
+   La struttura comune sta in core/css/base.css; qui solo le
+   variabili del tema e le sue regole proprie. */
 :root {
+  color-scheme: only light;
   --bg: #1c2116;
   --bg-soft: #161b10;
   --card: #2a3121;
@@ -14,6 +15,59 @@
   --rosso: #d07a5e;
   --blu: #8ba0b8;
   --flag: linear-gradient(90deg, #0d8a46, #f5f2ec, #c8383d);
-  color-scheme: only light;
-  --font-titel: Georgia, serif;
+  --font-titel: "EB Garamond", Georgia, serif;
+}
+
+/* ---------- Oliva: un rametto pressato fra le pagine.
+   Nessuna animazione: è una natura morta. ---------- */
+
+/* Il punto del titolo diventa un'oliva con la sua foglia. */
+header h1::after {
+  content: ""; display: inline-block; width: .46em; height: .28em;
+  margin-left: .12em; vertical-align: .03em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='18' viewBox='0 0 30 18'%3E %3Cpath d='M8 10 Q16 2 28 5 Q20 14 8 10 Z' fill='%239aa65e'/%3E %3Cpath d='M18 7 Q22 4 27 5' fill='none' stroke='%23c9b26a' stroke-width='.8' opacity='.7'/%3E %3Cellipse cx='8' cy='11' rx='6' ry='4.4' transform='rotate(-20 8 11)' fill='%237c7433'/%3E %3Cellipse cx='6.6' cy='9.6' rx='2.1' ry='1.3' transform='rotate(-20 6.6 9.6)' fill='%23b3aa68' opacity='.8'/%3E %3C/svg%3E") no-repeat center / contain;
+}
+
+/* Sotto il capo: due fili d'oro con la fascia di foglie in mezzo. */
+header { border-bottom: none; }
+
+header::after {
+  content: ""; display: block; height: 10px; margin-top: 12px;
+  background-image:
+    linear-gradient(var(--accent), var(--accent)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='8' viewBox='0 0 26 8'%3E %3Cpath d='M0 4 H26' stroke='%23d3a75f' stroke-width='.6' opacity='.45'/%3E %3Cpath d='M6 4 Q9 1 12 4 Q9 7 6 4 Z' fill='%23a3b86a' opacity='.65'/%3E %3Cpath d='M13 4 Q16 1 19 4 Q16 7 13 4 Z' fill='%23a3b86a' opacity='.45'/%3E %3Cellipse cx='22.4' cy='4' rx='1.5' ry='1.1' fill='%23d3a75f' opacity='.6'/%3E %3C/svg%3E"),
+    linear-gradient(var(--accent), var(--accent));
+  background-size: 100% 1px, 26px 8px, 100% 1px;
+  background-position: 0 0, 0 50%, 0 100%;
+  background-repeat: no-repeat, repeat-x, no-repeat;
+  opacity: .55;
+}
+
+/* Le pagine: venature d'olivo appena visibili, e una luce calda in basso. */
+body {
+  background-image:
+    repeating-linear-gradient(78deg, rgba(163, 184, 106, .028) 0 1px, transparent 1px 9px),
+    radial-gradient(900px 500px at 85% 110%, rgba(211, 167, 95, .07), transparent 70%);
+}
+
+/* Il rametto pressato nell'angolo di ogni carta, inclinato a caso
+   fra pari e dispari. */
+.card { position: relative; z-index: 0; }
+
+.card::after {
+  content: ""; position: absolute; right: 12px; bottom: 8px;
+  width: 64px; height: 44px; z-index: -1;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='44' viewBox='0 0 64 44'%3E %3Cpath d='M3 41 Q18 33 30 24 T61 6' fill='none' stroke='%23a3b86a' stroke-width='1.1' opacity='.9'/%3E %3Cg fill='%23a3b86a'%3E %3Cpath d='M14 34 Q20 27 26 32 Q21 39 14 34 Z'/%3E %3Cpath d='M26 25 Q34 20 37 27 Q30 32 26 25 Z'/%3E %3Cpath d='M36 18 Q43 12 48 18 Q41 24 36 18 Z'/%3E %3Cpath d='M47 11 Q53 5 58 10 Q52 17 47 11 Z'/%3E %3Cpath d='M21 36 Q22 42 28 41 Q28 35 21 36 Z'/%3E %3Cpath d='M33 27 Q34 33 40 32 Q40 26 33 27 Z'/%3E %3Cpath d='M44 19 Q45 25 51 24 Q51 18 44 19 Z'/%3E %3C/g%3E %3Cellipse cx='30' cy='30' rx='3.2' ry='2.5' transform='rotate(-40 30 30)' fill='%238f8a46'/%3E %3Cellipse cx='50' cy='14' rx='3' ry='2.3' transform='rotate(-40 50 14)' fill='%238f8a46'/%3E %3C/svg%3E") no-repeat right bottom / contain;
+  opacity: .13; transform: rotate(-6deg); pointer-events: none;
+}
+
+.card:nth-child(even)::after { transform: rotate(5deg) scaleX(-1); }
+
+/* Tre punti da stampa sopra le pagine. */
+main::before {
+  content: ""; display: block; width: 54px; height: 6px; margin: 0 auto 16px;
+  background-image: radial-gradient(circle, var(--accent) 1.7px, transparent 2.2px);
+  background-size: 18px 6px;
+  background-repeat: repeat-x;
+  opacity: .5;
 }

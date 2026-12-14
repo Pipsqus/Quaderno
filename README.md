@@ -26,7 +26,7 @@ core/             the single engine: app, parser, srs, storage, themes, book, ba
 themes/           palette files, shared by all notebooks
 fonts/            shared fonts
 functions/        Cloudflare Pages functions (DWDS proxy)
-tools/            parita.js (parity guard) and the harnesses: every test-*.js / verifica-*.js runs with plain `node`
+tools/            parita.js (parity guard), the harnesses (test-*.js, verifica-*.js) and anteprima-ascii.sh for sketching art
 ```
 
 ## Security

@@ -1,7 +1,8 @@
 /*    TEMA: CAFFE (variabili e ritocchi).
-   La struttura comune sta in core/css/base-*.css; qui solo le
+   La struttura comune sta in core/css/base.css; qui solo le
    variabili del tema e le sue regole proprie. */
 :root {
+  color-scheme: only light;
   --bg: #1e1613;
   --bg-soft: #191210;
   --card: #271e18;
@@ -14,26 +15,59 @@
   --rosso: #c96a5a;
   --blu: #8ba0b8;
   --flag: linear-gradient(90deg, #0d8a46, #f5f2ec, #c8383d);
-  color-scheme: only light;
-  --font-titel: Georgia, serif;
+  --font-titel: "Cinzel", Georgia, serif;
 }
 
-.ok { background: rgba(143, 174, 131, .12); color: var(--verde); border-color: var(--verde); }
+/* ---------- Caffè: il bancone dell'espresso.
+   Nessuna animazione: la tazza è posata. ---------- */
 
+/* Il punto del titolo è un chicco. */
+header h1::after {
+  content: ""; display: inline-block; width: .34em; height: .23em;
+  margin-left: .12em; vertical-align: .02em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='16' viewBox='0 0 24 16'%3E %3Cellipse cx='12' cy='8' rx='9.6' ry='6.4' transform='rotate(-18 12 8)' fill='%23b9744e'/%3E %3Cpath d='M4.6 11.6 Q11 8.4 19.6 4.2' fill='none' stroke='%235a3524' stroke-width='1.7' stroke-linecap='round'/%3E %3Cpath d='M6.4 13 Q13 9.6 20.6 5.8' fill='none' stroke='%238a4f34' stroke-width='.9' stroke-linecap='round'/%3E %3Cellipse cx='14.6' cy='5.2' rx='2.6' ry='1.2' transform='rotate(-18 14.6 5.2)' fill='%23d69a72' opacity='.7'/%3E %3C/svg%3E") no-repeat center / contain;
+}
 
-.bad { background: rgba(201, 106, 90, .12); color: var(--rosso); border-color: var(--rosso); }
+/* Sotto il capo, una fila di chicchi. */
+header { border-bottom: none; }
 
+header::after {
+  content: ""; display: block; height: 9px; margin-top: 10px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='9' viewBox='0 0 18 9'%3E %3Cellipse cx='6' cy='4.6' rx='4.4' ry='2.9' transform='rotate(-16 6 4.6)' fill='%23cf7a52' opacity='.8'/%3E %3Cpath d='M2.4 6.2 Q6 4.6 9.8 2.8' fill='none' stroke='%235a3524' stroke-width='.9' stroke-linecap='round' opacity='.8'/%3E %3Cellipse cx='13.6' cy='4.2' rx='3.6' ry='2.4' transform='rotate(22 13.6 4.2)' fill='%23a08d7a' opacity='.55'/%3E %3Cpath d='M10.8 5.6 Q13.6 4.2 16.6 2.8' fill='none' stroke='%235a3524' stroke-width='.7' stroke-linecap='round' opacity='.55'/%3E %3C/svg%3E") repeat-x left center / 18px 9px;
+  opacity: .5;
+}
 
-.badge { font-size: 12px; padding: 3px 11px; border-radius: 20px; background: rgba(143, 174, 131, .16); color: var(--verde); white-space: nowrap; }
+/* La luce calda della lampada sopra il bancone, e il marmo in basso. */
+body {
+  background-image:
+    radial-gradient(900px 420px at 50% -8%, rgba(207, 122, 82, .10), transparent 65%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='500' height='160' viewBox='0 0 500 160'%3E %3Cg fill='none' stroke-linecap='round'%3E %3Cpath d='M-10 128 C60 112 90 138 150 120 C210 102 250 132 310 116 C370 100 410 126 510 108' stroke='%23a08d7a' stroke-width='1.1' opacity='.16'/%3E %3Cpath d='M-10 140 C70 128 100 150 170 134 C240 118 270 146 340 130 C400 116 440 138 510 124' stroke='%23a08d7a' stroke-width='.8' opacity='.12'/%3E %3Cpath d='M-10 112 C50 98 80 120 140 104 C200 88 240 112 300 98 C360 84 400 106 510 92' stroke='%23cf7a52' stroke-width='.9' opacity='.10'/%3E %3Cpath d='M-10 150 C80 142 120 158 200 146 C280 134 320 154 400 142 C450 136 480 148 510 142' stroke='%23a08d7a' stroke-width='.7' opacity='.10'/%3E %3C/g%3E %3C/svg%3E");
+  background-size: auto, 100% 200px;
+  background-position: center top, center bottom;
+  background-repeat: no-repeat, no-repeat;
+}
 
+/* Le tazze lasciano il loro cerchio sulle carte. */
+.card { position: relative; z-index: 0; }
 
-.badge.gold { background: rgba(207, 122, 82, .16); color: var(--accent); }
+.card::after {
+  content: ""; position: absolute; right: 16px; bottom: 12px; width: 74px; height: 74px; z-index: -1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, transparent 55%, rgba(160, 120, 80, .10) 56% 61%, transparent 62%),
+    radial-gradient(circle at 58% 52%, transparent 40%, rgba(160, 120, 80, .06) 41% 45%, transparent 46%);
+  transform: rotate(-14deg);
+  pointer-events: none;
+}
 
+.card:nth-child(3n)::after { right: auto; left: 14px; bottom: auto; top: 10px; transform: rotate(24deg); }
 
-.badge.grey { background: rgba(160, 141, 122, .12); color: var(--muted); }
+/* Il piattino sotto ogni titolo. */
+.card h3::after {
+  content: ""; display: block; width: 54px; height: 6px; margin-top: 6px;
+  border-bottom: 1.5px solid rgba(207, 122, 82, .45);
+  border-radius: 0 0 50% 50%;
+}
 
-
-.notice { background: rgba(207, 122, 82, .08); border: 1px solid rgba(207, 122, 82, .35); border-radius: 13px; padding: 12px 14px; font-size: 15px; margin: 14px 0; line-height: 1.55; }
-
-
-.notice.ok { background: rgba(143, 174, 131, .1); border-color: rgba(143, 174, 131, .4); color: var(--verde); }
+/* La crema sul bordo della carta da ripasso. */
+.flashcard { border-top: 3px solid rgba(207, 122, 82, .55); }

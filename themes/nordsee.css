@@ -65,3 +65,8 @@ body {
 
 /* Optischer Ausgleich: die Schrift sitzt im Zeilenkasten etwas hoch. */
 header h1 { transform: translateY(2px); }
+
+
+@media (prefers-reduced-motion: reduce) {
+  header::after { animation: none; }
+}
