@@ -101,10 +101,10 @@ function proveComuni(id, Q, amb) {
   prova("a thumb tab switches the chapter", Q.pfadTab() === altra.id && Q.ui().aperta === "");
   Q.waehlePfadTab(primaCat);
   const chiave = Q.PERCORSO.filter(function (r) { return r.cat === primaCat; })[0].chiave;
-  Q.toggleApri(chiave);
+  Q.apriArgomento(chiave);
   prova("a topic opens on the right page",
     Q.ui().aperta === chiave && /capitolo-titolo/.test(amb.documento.getElementById("app").innerHTML));
-  Q.toggleApri(chiave);
+  Q.chiudiArgomento();
   prova("and closes back", Q.ui().aperta === "");
 
   /* Every view, checked as a whole: no holes in the text, and every

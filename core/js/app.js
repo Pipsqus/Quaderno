@@ -832,11 +832,15 @@ Q.ui = function () {
   return Q._ui;
 };
 Q.uiSalva = function () { try { localStorage.setItem(chiaveImp()+"-ui", JSON.stringify(Q._ui)); } catch (e) {} };
-Q.toggleApri = function (chiave) {
-  Q.giraPagina(function () {
-    Q.ui().aperta = (Q.ui().aperta === chiave) ? "" : chiave;
-    Q.uiSalva(); Q.render();
-  });
+/* Aprire un argomento è sempre aprire (anche se è già aperto: niente
+   si chiude sotto il dito); a chiudere ci pensa il tasto «Indice». */
+Q.apriArgomento = function (chiave) {
+  if (Q.ui().aperta === chiave) return;
+  Q.giraPagina(function () { Q.ui().aperta = chiave; Q.uiSalva(); Q.render(); });
+};
+Q.chiudiArgomento = function () {
+  if (!Q.ui().aperta) return;
+  Q.giraPagina(function () { Q.ui().aperta = ""; Q.uiSalva(); Q.render(); });
 };
 /* Il mondo di argomenti scelto: resta memorizzato, come le note. */
 Q.pfadTab = function () {
@@ -1001,11 +1005,21 @@ Q.movimentoRidotto = function () {
   try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; }
 };
 
+Q.DURATA_GIRO = 420;
+Q._stratoGiro = null;
+
+/* Chiude subito il foglio che sta girando (o lo toglie di mezzo). */
+Q.fineGiro = function () {
+  Q._girando = false;
+  if (Q._stratoGiro && Q._stratoGiro.parentNode) Q._stratoGiro.parentNode.removeChild(Q._stratoGiro);
+  Q._stratoGiro = null;
+};
+
 Q.giraPagina = function (cambia) {
   var stretto = false;
   try { stretto = window.matchMedia("(max-width: 900px)").matches; } catch (e) {}
   var pagina = document.getElementById("pagina-des");
-  if (!pagina || stretto || Q._girando || Q.movimentoRidotto()) {
+  if (!pagina || stretto || Q.movimentoRidotto()) {
     cambia();
     if (stretto) Q.entraPagina();
     return;
@@ -1013,8 +1027,10 @@ Q.giraPagina = function (cambia) {
   var html = pagina.innerHTML;
   var rect = pagina.getBoundingClientRect();
   if (!rect || !rect.width || !rect.height) { cambia(); return; }
+  /* Un clic nuovo vince sul giro vecchio: prima si chiude quello. */
+  if (Q._girando) Q.fineGiro();
   Q._girando = true;
-  cambia();
+  try { cambia(); } catch (e) { Q._girando = false; throw e; }
 
   var strato = document.createElement("div");
   strato.className = "strato-giro";
@@ -1033,14 +1049,12 @@ Q.giraPagina = function (cambia) {
     el.setAttribute("tabindex", "-1");
   });
   document.body.appendChild(strato);
+  Q._stratoGiro = strato;
 
-  var fine = function () {
-    if (!Q._girando) return;
-    Q._girando = false;
-    if (strato.parentNode) strato.parentNode.removeChild(strato);
-  };
-  strato.addEventListener("animationend", fine);
-  setTimeout(fine, 900);
+  var fine2 = function () { if (Q._stratoGiro === strato) Q.fineGiro(); };
+  var girante = strato.querySelector(".girante");
+  (girante || strato).addEventListener("animationend", fine2);
+  setTimeout(fine2, Q.DURATA_GIRO + 140);
 };
 
 /* Sul telefono una pagina sola entra dolcemente. */
@@ -1082,9 +1096,7 @@ Q.voceIndice = function (r, i) {
     '<span class="voce-testo"><b class="voce-titolo">' + Q.esc(r.titolo) + "</b>" + meta + "</span>" +
     '<span class="voce-stato ' + classe + '"><i></i>' + stato + "</span>";
   return '<div class="roadmap-item">' +
-    (ls.length
-      ? '<button class="voce-apri" onclick="Q.toggleApri(\'' + Q.esc(r.chiave) + '\')">' + dentro + "</button>"
-      : '<div class="voce-apri spenta">' + dentro + "</div>") +
+    '<button class="voce-apri" onclick="Q.apriArgomento(\'' + Q.esc(r.chiave) + '\')">' + dentro + "</button>" +
     '<button class="voce-copia" title="' + Q.esc(Q.T("Copia il blocco per il tutore")) + '"' +
       ' onclick="Q.copiaLezione(\'' + Q.esc(r.chiave) + '\', this)">✎</button>' +
     "</div>";
@@ -1139,7 +1151,7 @@ Q.paginaCapitolo = function (cat, scelta) {
   }
   var ls = Q.lezioniDiArgomento(scelta.chiave);
   var h = '<div class="capitolo">' +
-    '<button class="torna" onclick="Q.toggleApri(\'' + Q.esc(scelta.chiave) + '\')">← ' + Q.T("Indice") + "</button>" +
+    '<button class="torna" onclick="Q.chiudiArgomento()">← ' + Q.T("Indice") + "</button>" +
     '<h3 class="capitolo-titolo">' + Q.esc(scelta.titolo) + "</h3>" +
     '<div class="capitolo-filo">❦</div>';
   ls.forEach(function (x, ord) { h += Q.corpoLezione(x, scelta.chiave, ls.length > 1, ord); });
