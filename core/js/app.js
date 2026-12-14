@@ -2239,11 +2239,13 @@ Q.bloccoTutor = function (perChiave) {
 
   /* Il profilo del discente: quel che è stato sbagliato torna nella
      lezione, non resta nel quaderno. */
-  var deboli = Q.carteDeboli().filter(function (c) { return !Q.cartaNascosta(c); }).slice(0, 5);
-  var sbagliati = Object.keys(Q.stato.esercizi).filter(function (d) {
+  /* Un mucchio, non sempre gli stessi: cinque pescati a caso fra i
+     deboli, così il tutore non ricicla in eterno le stesse parole. */
+  var deboli = Q.mescola(Q.carteDeboli().filter(function (c) { return !Q.cartaNascosta(c); })).slice(0, 5);
+  var sbagliati = Q.mescola(Object.keys(Q.stato.esercizi).filter(function (d) {
     var e = Q.stato.esercizi[d];
     return e && !e.giuste && !Q.esercizioNascosto(d);
-  }).slice(0, 5);
+  })).slice(0, 5);
   var conErrori = Object.keys(Q.stato.carte).filter(function (k) { return (Q.stato.carte[k].errori || 0) > 0; }).length;
   var inCorso = Q.PERCORSO.filter(function (r) { return Q.lezioniDiArgomento(r.chiave).length && !Q.isFatto(r.chiave); }).length;
   righe.push("");
@@ -2254,6 +2256,7 @@ Q.bloccoTutor = function (perChiave) {
   righe.push("- Missed exercises: " + (sbagliati.length ? sbagliati.map(function (d) { return JSON.stringify(d); }).join("; ") : "none yet"));
   righe.push("- Error profile: " + conErrori + " words with mistakes, " + sbagliati.length + " exercises missed, " + inCorso + " lessons in progress.");
   righe.push("- Recycle: bring at least five of these words and one grammar point from earlier lessons back, in new sentences; never repeat their old example sentences.");
+  righe.push("- Balance: these are for recycling, not the whole lesson. Most of the lesson is NEW material.");
   righe.push("- Today: " + Q.oggi());
   righe.push(Q.T("Start now with step 1. The lesson block comes only at the end."));
   if (Q.tutorChiusura()) righe.push(Q.tutorChiusura());
