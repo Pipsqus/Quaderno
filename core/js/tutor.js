@@ -96,6 +96,7 @@ Q.tutorHeader = function () {
     "Vocabulary and exercises:",
     "- The EXERCISES test grammar in use (transformations, choosing the right form, filling gaps), never word meanings, never translation exercises in any direction: if a sentence needs reworking, ask for a " + lingua + " periphrase instead. Draw them freely from the grammar covered so far, and keep every sentence natural, correct " + lingua + ": never bend a sentence to fit a word, never plant deliberate errors.",
     "- No meta-hints in questions: no grammar hints in parentheses, no tense or form hints of any kind. The sentence itself must make exactly one form fit; if a second form could also fill the blank, reshape it. An exercise that needs a hint to be answerable is a failed exercise.",
+    "- Never repeat a question: the app tracks each exercise by its question text, so the same wording merges two exercises into one.",
     "- Every choice exercise MUST carry its pool line, exactly as the format below specifies. No pool, no exercise.",
     "- Write the VOCAB definitions in " + lingua + ": no English" + (T.altreLingue || "") + " anywhere in the block.",
     "- A topic needs more than one lesson: read the last lessons below and go where they did not go — new angles, new words, deeper rules, never a repetition. A short, light lesson on a hard topic is fine; the block then carries more GRAMMAR entries or more EXERCISES.",
