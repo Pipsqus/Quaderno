@@ -67,6 +67,8 @@ const { avviaQuaderno, proveComuni } = require("./harness/avvio");
   prova("the skill chapters are gone",
     !["hoeren", "sprechen", "schreiben", "sprachmittlung", "aussprache", "intonation"]
       .some(function (k) { return Q.PERCORSO.some(function (r) { return r.chiave === k; }); }));
+  prova("the four categories are Sprache, Kultur, Wissenschaft, Alltag",
+    JSON.stringify(Q.CATEGORIE.map(function (c) { return c.titolo; })) === JSON.stringify(["Sprache", "Kultur", "Wissenschaft", "Alltag"]));
   prova("retired keys alias into surviving topics",
     Q._topicKey("wortstellung") === "verbstellung" && Q._topicKey("praesens-praeteritum") === "perfekt" &&
     Object.keys(Q.LINGUA.aliases || {}).every(function (k) {

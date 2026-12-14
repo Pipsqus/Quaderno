@@ -20,7 +20,7 @@ window.Q = window.Q || {};
    - wissenschaft: der deutschsprachige Raum, vom Gipfel bis zur Höhle, vom Wolf bis zur Buche;
    - lebendig: die Sprache, wie sie wirklich gesprochen wird. */
 Q.CATEGORIE = [
-  { id: "grammatik",   titolo: "Grammatik", peso: 1,
+  { id: "grammatik",   titolo: "Sprache", peso: 1,
     sotto: "Vom Satz zum Text: Konjunktive, Zeitformen, Pronomen und der komplexe Satz.",
     literatur: "Duden Sprachwissen: Grammatik (duden.de) | DWDS Grammatik (dwds.de)",
     icona: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5c-2-1.5-5-2-8-2v15c3 0 6 .5 8 2 2-1.5 5-2 8-2V3c-3 0-6 .5-8 2z"/><path d="M12 5v15"/></svg>' },
@@ -32,7 +32,7 @@ Q.CATEGORIE = [
     sotto: "Der deutschsprachige Raum: Alpen, Meere, Wälder, Flüsse, Klima und Tiere.",
     literatur: "Planet Wissen (WDR/SWR/ARD alpha) | Bundesamt für Naturschutz (bfn.de) | Umweltbundesamt (umweltbundesamt.de)",
     icona: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20L10 7l4 7 2-3.5L21 20z"/><path d="M10 20a2 2 0 0 1 4 0"/></svg>' },
-  { id: "lebendig",    titolo: "Lebendiges Deutsch", peso: 3,
+  { id: "lebendig",    titolo: "Alltag", peso: 3,
     sotto: "Die Sprache, wie sie gesprochen wird: Redewendungen, Dialekte, Alltag.",
     literatur: "DWDS (dwds.de) | Duden Sprachwissen (duden.de) | Atlas zur deutschen Alltagssprache (adsa.de)",
     icona: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.67a8.38 8.38 0 0 1-.9-3.76v-.01A9.5 9.5 0 0 1 12 3a9.5 9.5 0 0 1 9 9.5v-.01z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></svg>' }
@@ -45,11 +45,11 @@ Q.PERCORSO = [
   { chiave: "sein-haben", cat: "grammatik", gruppo: "grundlagen", titolo: "sein, haben, werden: die ersten Sätze im Alltag" },
   { chiave: "negation", cat: "grammatik", gruppo: "grundlagen", titolo: "nicht oder kein? Nein sagen auf Deutsch" },
   /* ---- grammatik: Das Substantiv ---- */
-  { chiave: "artikel", cat: "grammatik", gruppo: "nomen", titolo: "der, die, das: Artikel und Genus im Alltagswortschatz" },
-  { chiave: "plural", cat: "grammatik", gruppo: "nomen", titolo: "Plural bilden: Kind–Kinder, Wort–Wörter, Haus–Häuser" },
-  { chiave: "adjektivdekl", cat: "grammatik", gruppo: "nomen", titolo: "Adjektivendungen: der große Baum, ein großer Baum" },
-  { chiave: "genitiv", cat: "grammatik", gruppo: "nomen", titolo: "Genitiv: wessen? — die Farbe des Hauses" },
-  { chiave: "n-deklination", cat: "grammatik", gruppo: "nomen", titolo: "N-Deklination: den Studenten, dem Studenten" },
+  { chiave: "artikel", cat: "grammatik", gruppo: "grundlagen", titolo: "der, die, das: Artikel und Genus im Alltagswortschatz" },
+  { chiave: "plural", cat: "grammatik", gruppo: "grundlagen", titolo: "Plural bilden: Kind–Kinder, Wort–Wörter, Haus–Häuser" },
+  { chiave: "adjektivdekl", cat: "grammatik", gruppo: "grundlagen", titolo: "Adjektivendungen: der große Baum, ein großer Baum" },
+  { chiave: "genitiv", cat: "grammatik", gruppo: "grundlagen", titolo: "Genitiv: wessen? — die Farbe des Hauses" },
+  { chiave: "n-deklination", cat: "grammatik", gruppo: "grundlagen", titolo: "N-Deklination: den Studenten, dem Studenten" },
   /* ---- grammatik: Das Verb ---- */
   { chiave: "perfekt", cat: "grammatik", gruppo: "verben", titolo: "Perfekt oder Präteritum: ich habe gesagt, ich sagte — im Gespräch und im Bericht" },
   { chiave: "plusquamperfekt", cat: "grammatik", gruppo: "verben", titolo: "Plusquamperfekt: was vorher geschah — hatte gemacht, war gefahren" },
@@ -76,17 +76,17 @@ Q.PERCORSO = [
   { chiave: "demonstrativartikel", cat: "grammatik", gruppo: "begleiter", titolo: "Dieser, jener, derselbe: zeigen mit Demonstrativa" },
   { chiave: "komparativ", cat: "grammatik", gruppo: "begleiter", titolo: "Besser als, am besten: Komparativ und Superlativ" },
   /* ---- grammatik: Pronomen ---- */
-  { chiave: "relativsaetze", cat: "grammatik", gruppo: "pronomen", titolo: "Relativsätze: die Stadt, in der…, der Mann, der…" },
-  { chiave: "prap-komplett", cat: "grammatik", gruppo: "pronomen", titolo: "Darauf, woran, davon: auf Präpositionen antworten" },
-  { chiave: "reflexivpronomen", cat: "grammatik", gruppo: "pronomen", titolo: "Mich, dich, sich, uns: Reflexiv- und Reziprokpronomen" },
-  { chiave: "interrogativ", cat: "grammatik", gruppo: "pronomen", titolo: "Wer, was, welcher, wann: Fragen, die im Alltag stimmen" },
+  { chiave: "relativsaetze", cat: "grammatik", gruppo: "begleiter", titolo: "Relativsätze: die Stadt, in der…, der Mann, der…" },
+  { chiave: "prap-komplett", cat: "grammatik", gruppo: "begleiter", titolo: "Darauf, woran, davon: auf Präpositionen antworten" },
+  { chiave: "reflexivpronomen", cat: "grammatik", gruppo: "begleiter", titolo: "Mich, dich, sich, uns: Reflexiv- und Reziprokpronomen" },
+  { chiave: "interrogativ", cat: "grammatik", gruppo: "begleiter", titolo: "Wer, was, welcher, wann: Fragen, die im Alltag stimmen" },
   /* ---- grammatik: Wortbildung und Text ---- */
-  { chiave: "wortbildung", cat: "grammatik", gruppo: "wortbildung", titolo: "Wortbildung: aus machen wird Macher, Macherei, machbar" },
+  { chiave: "wortbildung", cat: "grammatik", gruppo: "text", titolo: "Wortbildung: aus machen wird Macher, Macherei, machbar" },
   { chiave: "nominalstil", cat: "grammatik", gruppo: "text", titolo: "Nominalstil im Amtstext: die Prüfung findet statt, statt man prüft" },
   { chiave: "passiv", cat: "grammatik", gruppo: "text", titolo: "Passiv: wird gemacht, ist gemacht — und sich lassen, sein zu" },
   { chiave: "partizipien", cat: "grammatik", gruppo: "text", titolo: "Partizipien als Adjektive: der gestern angekommene Zug" },
   { chiave: "textsorten", cat: "grammatik", gruppo: "text", titolo: "Bericht, Protokoll, Rezension: Texte mit Aufgabe und Form" },
-  { chiave: "subjektive-modalitaet", cat: "grammatik", gruppo: "feinschliff", titolo: "Subjektive Modalität: müsste, dürfte, soll wohl — so klingt Unsicherheit" },
+  { chiave: "subjektive-modalitaet", cat: "grammatik", gruppo: "modus", titolo: "Subjektive Modalität: müsste, dürfte, soll wohl — so klingt Unsicherheit" },
   /* ---- kultur: Geschichte ---- */
   { chiave: "romer-alemannen", cat: "kultur", gruppo: "geschichte", titolo: "Varusschlacht und Limes: Germanien zwischen Rom und den Germanen", fonti: "Deutsches Historisches Museum LeMO: Römerzeit und Germanen (dhm.de) | LWL-Römermuseum Haltern am See (lwl.org)" },
   { chiave: "mittelalter-hanse", cat: "kultur", gruppo: "geschichte", titolo: "Die Hanse: Kaufleute und Kontore an Nordsee und Ostsee (Europäisches Hansemuseum Lübeck)", fonti: "Europäisches Hansemuseum Lübeck (hansemuseum.eu) | DHM LeMO: Mittelalter (dhm.de)" },
@@ -111,15 +111,15 @@ Q.PERCORSO = [
   { chiave: "hegel", cat: "kultur", gruppo: "denken", titolo: "Hegels Dialektik ohne Formel: Widerspruch, der weiterführt", fonti: "Hegel-Archiv der Ruhr-Universität Bochum (ruhr-uni-bochum.de)" },
   { chiave: "schopenhauer", cat: "kultur", gruppo: "denken", titolo: "Schopenhauer: Die Welt als Wille — und warum er trotzdem tröstet", fonti: "Schopenhauer-Gesellschaft (schopenhauer-gesellschaft.de) | Deutsches Textarchiv (deutschestextarchiv.de)" },
   { chiave: "marx", cat: "kultur", gruppo: "denken", titolo: "Marx: Was ist Arbeit wert? Eine Szene aus dem Kapital", fonti: "Marx-Engels-Gesamtausgabe, Berlin-Brandenburgische Akademie (bbaw.de)" },
-  { chiave: "nietzsche", cat: "kultur", gruppo: "sprache-gesellschaft", titolo: "Nietzsche: „Gott ist tot“ — was der Satz 1882 wirklich meinte", fonti: "Nietzsche-Haus Sils Maria (nietzschehaus.ch) | Nietzsche-Studienzentrum Basel" },
-  { chiave: "wittgenstein", cat: "kultur", gruppo: "sprache-gesellschaft", titolo: "Wittgenstein: Sprachspiele — Bedeutung als Gebrauch", fonti: "Wittgenstein Archives Cambridge (wittgensteinarchives.ac.uk) | Wittgenstein Initiative Wien" },
-  { chiave: "heidegger", cat: "kultur", gruppo: "sprache-gesellschaft", titolo: "Heidegger: Das Man und die Angst im Alltag von Sein und Zeit", fonti: "Deutsches Literaturarchiv Marbach: Heidegger-Archiv (dla-marbach.de)" },
-  { chiave: "frankfurter-schule", cat: "kultur", gruppo: "sprache-gesellschaft", titolo: "Adorno und Horkheimer: Dialektik der Aufklärung, heute gelesen", fonti: "Institut für Sozialforschung Frankfurt: Adorno-Archiv (ifs.uni-frankfurt.de)" },
-  { chiave: "habermas", cat: "kultur", gruppo: "sprache-gesellschaft", titolo: "Habermas: Wie entsteht eine öffentliche Meinung?", fonti: "Habermas: Strukturwandel der Öffentlichkeit (suhrkamp.de)" },
-  { chiave: "arendt", cat: "kultur", gruppo: "sprache-gesellschaft", titolo: "Arendt: Macht und Gewalt — was Handeln bedeutet", fonti: "Hannah-Arendt-Zentrum Oldenburg (uni-oldenburg.de/arendt) | Arendt: Vita activa (piper.de)" },
+  { chiave: "nietzsche", cat: "kultur", gruppo: "denken", titolo: "Nietzsche: „Gott ist tot“ — was der Satz 1882 wirklich meinte", fonti: "Nietzsche-Haus Sils Maria (nietzschehaus.ch) | Nietzsche-Studienzentrum Basel" },
+  { chiave: "wittgenstein", cat: "kultur", gruppo: "denken", titolo: "Wittgenstein: Sprachspiele — Bedeutung als Gebrauch", fonti: "Wittgenstein Archives Cambridge (wittgensteinarchives.ac.uk) | Wittgenstein Initiative Wien" },
+  { chiave: "heidegger", cat: "kultur", gruppo: "denken", titolo: "Heidegger: Das Man und die Angst im Alltag von Sein und Zeit", fonti: "Deutsches Literaturarchiv Marbach: Heidegger-Archiv (dla-marbach.de)" },
+  { chiave: "frankfurter-schule", cat: "kultur", gruppo: "denken", titolo: "Adorno und Horkheimer: Dialektik der Aufklärung, heute gelesen", fonti: "Institut für Sozialforschung Frankfurt: Adorno-Archiv (ifs.uni-frankfurt.de)" },
+  { chiave: "habermas", cat: "kultur", gruppo: "denken", titolo: "Habermas: Wie entsteht eine öffentliche Meinung?", fonti: "Habermas: Strukturwandel der Öffentlichkeit (suhrkamp.de)" },
+  { chiave: "arendt", cat: "kultur", gruppo: "denken", titolo: "Arendt: Macht und Gewalt — was Handeln bedeutet", fonti: "Hannah-Arendt-Zentrum Oldenburg (uni-oldenburg.de/arendt) | Arendt: Vita activa (piper.de)" },
   /* ---- kultur: Kunst und Medien ---- */
-  { chiave: "kunst-ikonographie", cat: "kultur", gruppo: "sehen", titolo: "Bilder lesen mit Panofsky: die Heilige Barbara und ihre Attribute", fonti: "Warburg Institute: Panofsky und Ikonologie (warburg.sas.ac.uk) | Kunsthistorisches Museum Wien (khm.at)" },
-  { chiave: "musik-film", cat: "kultur", gruppo: "sehen", titolo: "Caligari 1920: Expressionistischer Film zwischen Kaiserreich und Republik", fonti: "Friedrich-Wilhelm-Murnau-Stiftung (murnau-stiftung.de) | filmportal.de: Das Cabinet des Dr. Caligari" },
+  { chiave: "kunst-ikonographie", cat: "kultur", gruppo: "kunst", titolo: "Bilder lesen mit Panofsky: die Heilige Barbara und ihre Attribute", fonti: "Warburg Institute: Panofsky und Ikonologie (warburg.sas.ac.uk) | Kunsthistorisches Museum Wien (khm.at)" },
+  { chiave: "musik-film", cat: "kultur", gruppo: "kunst", titolo: "Caligari 1920: Expressionistischer Film zwischen Kaiserreich und Republik", fonti: "Friedrich-Wilhelm-Murnau-Stiftung (murnau-stiftung.de) | filmportal.de: Das Cabinet des Dr. Caligari" },
   { chiave: "kunst-romanik-gotik", cat: "kultur", gruppo: "kunst", titolo: "Speyerer Dom: Romanik aus Stein", fonti: "UNESCO Welterbe Speyerer Dom (speyer.de)" },
   { chiave: "kunst-duerer", cat: "kultur", gruppo: "kunst", titolo: "Dürers Selbstbildnis im Pelzrock 1500", fonti: "Alte Pinakothek München: Dürer (pinakothek.de)" },
   { chiave: "kunst-romantik", cat: "kultur", gruppo: "kunst", titolo: "Friedrich: Der Wanderer über dem Nebelmeer", fonti: "Hamburger Kunsthalle: Caspar David Friedrich (hamburger-kunsthalle.de)" },
@@ -131,15 +131,15 @@ Q.PERCORSO = [
   /* ---- kultur: Musik ---- */
   { chiave: "musik-barock", cat: "kultur", gruppo: "musik", titolo: "Bach in Leipzig: Thomaskirche, Kantaten, Choräle", fonti: "Bach-Archiv Leipzig (bach-leipzig.de)" },
   { chiave: "musik-klassik", cat: "kultur", gruppo: "musik", titolo: "Beethovens Fünfte: Das Klopfmotiv und das Schicksal", fonti: "Beethoven-Haus Bonn (beethoven.de)" },
-  { chiave: "musik-romantik", cat: "kultur", gruppo: "romantik-heute", titolo: "Schuberts Die schöne Müllerin: Ein Liedzyklus", fonti: "Wiener Stadt- und Landesbibliothek: Schubert (steinergasse.at) | Schubert-Institut" },
-  { chiave: "musik-moderne", cat: "kultur", gruppo: "romantik-heute", titolo: "Schönberg: Zwölftontechnik an einem Beispiel", fonti: "Arnold Schönberg Center Wien (schoenberg.at)" },
-  { chiave: "musik-oper", cat: "kultur", gruppo: "romantik-heute", titolo: "Die Zauberflöte: Mozarts Oper und ihre Deutungen", fonti: "Staatsoper Berlin (staatsoper-berlin.de) | Mozarthaus Vienna (mozarthausvienna.at)" },
-  { chiave: "musik-weill", cat: "kultur", gruppo: "romantik-heute", titolo: "Brecht und Weill: Die Dreigroschenoper 1928", fonti: "Kurt Weill Foundation (kwf.org) | Deutsches Literaturarchiv Marbach (dla-marbach.de)" },
+  { chiave: "musik-romantik", cat: "kultur", gruppo: "musik", titolo: "Schuberts Die schöne Müllerin: Ein Liedzyklus", fonti: "Wiener Stadt- und Landesbibliothek: Schubert (steinergasse.at) | Schubert-Institut" },
+  { chiave: "musik-moderne", cat: "kultur", gruppo: "musik", titolo: "Schönberg: Zwölftontechnik an einem Beispiel", fonti: "Arnold Schönberg Center Wien (schoenberg.at)" },
+  { chiave: "musik-oper", cat: "kultur", gruppo: "musik", titolo: "Die Zauberflöte: Mozarts Oper und ihre Deutungen", fonti: "Staatsoper Berlin (staatsoper-berlin.de) | Mozarthaus Vienna (mozarthausvienna.at)" },
+  { chiave: "musik-weill", cat: "kultur", gruppo: "musik", titolo: "Brecht und Weill: Die Dreigroschenoper 1928", fonti: "Kurt Weill Foundation (kwf.org) | Deutsches Literaturarchiv Marbach (dla-marbach.de)" },
   /* ---- kultur: Staat und Gesellschaft ---- */
-  { chiave: "politik-system", cat: "kultur", gruppo: "gesellschaft", titolo: "Bundestag, Bundesrat, Föderalismus: Wie Gesetze entstehen", fonti: "Bundestag.de: Wie Gesetze entstehen | Bundeszentrale für politische Bildung: Föderalismus (bpb.de)" },
-  { chiave: "oesterreich-staat", cat: "kultur", gruppo: "gesellschaft", titolo: "Österreich: Bundesländer, Nationalrat und Wien", fonti: "Oesterreich.gv.at: Bundesländer und Nationalrat" },
-  { chiave: "bildung", cat: "kultur", gruppo: "gesellschaft", titolo: "Duale Ausbildung und Universität: Lernen und Arbeiten in Deutschland", fonti: "Bundesministerium für Bildung und Forschung: Duale Ausbildung (bmbf.de)" },
-  { chiave: "sport", cat: "kultur", gruppo: "gesellschaft", titolo: "Fußball in Deutschland: Vereine, Fans und die Bundesliga", fonti: "Deutscher Fußball-Bund (dfb.de) | Bundesliga.de" },
+  { chiave: "politik-system", cat: "lebendig", gruppo: "alltag", titolo: "Bundestag, Bundesrat, Föderalismus: Wie Gesetze entstehen", fonti: "Bundestag.de: Wie Gesetze entstehen | Bundeszentrale für politische Bildung: Föderalismus (bpb.de)" },
+  { chiave: "oesterreich-staat", cat: "lebendig", gruppo: "alltag", titolo: "Österreich: Bundesländer, Nationalrat und Wien", fonti: "Oesterreich.gv.at: Bundesländer und Nationalrat" },
+  { chiave: "bildung", cat: "lebendig", gruppo: "alltag", titolo: "Duale Ausbildung und Universität: Lernen und Arbeiten in Deutschland", fonti: "Bundesministerium für Bildung und Forschung: Duale Ausbildung (bmbf.de)" },
+  { chiave: "sport", cat: "lebendig", gruppo: "alltag", titolo: "Fußball in Deutschland: Vereine, Fans und die Bundesliga", fonti: "Deutscher Fußball-Bund (dfb.de) | Bundesliga.de" },
   /* ---- wissenschaft: Erde und Wasser ---- */
   { chiave: "klima", cat: "wissenschaft", gruppo: "erde", titolo: "Stadtklima: Hitzeinseln und wie Städte kühler werden", fonti: "Umweltbundesamt: Stadtklima (umweltbundesamt.de)" },
   { chiave: "wetter", cat: "wissenschaft", gruppo: "erde", titolo: "Wettervorhersage: Wie der DWD aus Messungen Prognosen macht", fonti: "Deutscher Wetterdienst (dwd.de) | Wetterdienst.de" },
@@ -165,7 +165,7 @@ Q.PERCORSO = [
   { chiave: "gesundheitssystem", cat: "wissenschaft", gruppo: "mensch", titolo: "Krankenkasse, Hausarzt, Klinik: Behandlung in Deutschland", fonti: "Bundesministerium für Gesundheit (bundesgesundheitsministerium.de)" },
   { chiave: "energie", cat: "wissenschaft", gruppo: "mensch", titolo: "Energiewende in der Lausitz: vom Braunkohleabbau zu Wind und Wasserstoff", fonti: "Bundesministerium für Wirtschaft und Klimaschutz: Lausitz (bmwk.de)" },
   /* ---- lebendig ---- */
-  { chiave: "anrede", cat: "lebendig", gruppo: "alltag", titolo: "Du oder Sie: Anrede in Büro, Geschäft und Familie", fonti: "Duden Sprachwissen: Anrede (duden.de)" },
+  { chiave: "anrede", cat: "lebendig", gruppo: "reden", titolo: "Du oder Sie: Anrede in Büro, Geschäft und Familie", fonti: "Duden Sprachwissen: Anrede (duden.de)" },
   { chiave: "buerokratie", cat: "lebendig", gruppo: "alltag", titolo: "Bürgeramt: Anmeldung, Ausweis und Bescheinigung", fonti: "service.bund.de: Bürgeramt | Berlin.de: Bürgeramt" },
   { chiave: "arbeit", cat: "lebendig", gruppo: "alltag", titolo: "E-Mail im Job: höflich, kurz und klar", fonti: "IHK: E-Mail im Beruf (ihk.de) | Duden: E-Mails schreiben (duden.de)" },
   { chiave: "mietvertrag", cat: "lebendig", gruppo: "alltag", titolo: "Wohnung suchen und einziehen: Mietvertrag, Kaution, Anmeldung", fonti: "Verbraucherzentrale: Mietvertrag und Kaution (verbraucherzentrale.de)" },
@@ -178,37 +178,29 @@ Q.PERCORSO = [
   { chiave: "lieder", cat: "lebendig", gruppo: "medien", titolo: "Volkslied heute: Wo es noch gesungen wird", fonti: "Deutsches Volksliedarchiv Freiburg (volksliedarchiv.de)" },
   { chiave: "gendern", cat: "lebendig", gruppo: "medien", titolo: "Gendern: Sternchen, Doppelpunkt und die öffentliche Debatte", fonti: "DWDS Wortverlauf: Gendern (dwds.de) | Rat für deutsche Rechtschreibung (rechtschreibrat.de)" },
   { chiave: "anglizismen", cat: "lebendig", gruppo: "medien", titolo: "Anglizismen: downloaden, liken, Meeting — und deutsche Alternativen", fonti: "DWDS Wortverlauf: Anglizismen (dwds.de) | Duden (duden.de)" },
-  { chiave: "bairisch", cat: "lebendig", gruppo: "mundart", titolo: "Bairisch und Schwäbisch: Deutsch im Süden", fonti: "DWDS Variantenwörterbuch (dwds.de)" },
-  { chiave: "koelsch", cat: "lebendig", gruppo: "mundart", titolo: "Kölsch und Plattdeutsch: Deutsch an Rhein und Küste", fonti: "DWDS Variantenwörterbuch (dwds.de)" },
-  { chiave: "saechsisch", cat: "lebendig", gruppo: "mundart", titolo: "Sächsisch und Thüringisch: Deutsch im Osten", fonti: "DWDS Variantenwörterbuch (dwds.de)" },
-  { chiave: "oesterreichisch", cat: "lebendig", gruppo: "mundart", titolo: "Österreichisches Deutsch: Jänner, Sackerl, Paradeiser", fonti: "DWDS Variantenwörterbuch: Österreichisches Deutsch (dwds.de)" }
+  { chiave: "bairisch", cat: "lebendig", gruppo: "medien", titolo: "Bairisch und Schwäbisch: Deutsch im Süden", fonti: "DWDS Variantenwörterbuch (dwds.de)" },
+  { chiave: "koelsch", cat: "lebendig", gruppo: "medien", titolo: "Kölsch und Plattdeutsch: Deutsch an Rhein und Küste", fonti: "DWDS Variantenwörterbuch (dwds.de)" },
+  { chiave: "saechsisch", cat: "lebendig", gruppo: "medien", titolo: "Sächsisch und Thüringisch: Deutsch im Osten", fonti: "DWDS Variantenwörterbuch (dwds.de)" },
+  { chiave: "oesterreichisch", cat: "lebendig", gruppo: "medien", titolo: "Österreichisches Deutsch: Jänner, Sackerl, Paradeiser", fonti: "DWDS Variantenwörterbuch: Österreichisches Deutsch (dwds.de)" }
 ];
 
 /* Die Gruppen, die die Kategorien unterteilen. Jedes Thema
    trägt sein "gruppo"; die anderen bleiben ganz. */
 Q.GRUPPI = {
   grammatik: [
-    { id: "grundlagen", titolo: "Grundlagen", fonti: "Duden Sprachwissen: Grammatik (duden.de) | DWDS Grammatik (dwds.de)" },
-    { id: "verben",   titolo: "Das Verb", fonti: "Duden Sprachwissen: Das Verb (duden.de) | DWDS Wortformen (dwds.de)" },
-    { id: "modus", titolo: "Modus und Tempus", fonti: "Duden Sprachwissen: Konjunktiv (duden.de)" },
-    { id: "nomen",    titolo: "Das Substantiv", fonti: "Duden Sprachwissen: Substantiv (duden.de)" },
-    { id: "begleiter", titolo: "Artikel und Adjektiv", fonti: "Duden Sprachwissen: Artikel, Adjektiv, Präposition (duden.de)" },
-    { id: "pronomen", titolo: "Die Pronomen", fonti: "Duden Sprachwissen: Pronomen (duden.de) | DWDS Grammatik (dwds.de)" },
-    { id: "satz",     titolo: "Der Satz", fonti: "Duden Sprachwissen: Der Satz (duden.de)" },
-    { id: "text", titolo: "Der Text", fonti: "Duden Sprachwissen: Textsorten (duden.de)" },
-    { id: "wortbildung", titolo: "Die Wortbildung", fonti: "DWDS Wortbildung und Wortverlauf (dwds.de)" },
-    { id: "feinschliff", titolo: "Feinschliff und C2", fonti: "Duden Sprachwissen: Orthografie und Interpunktion (duden.de)" }
+    { id: "grundlagen", titolo: "Wort und Kasus", fonti: "Duden Sprachwissen: Grammatik (duden.de) | DWDS Grammatik (dwds.de)" },
+    { id: "verben",   titolo: "Verb und Zeiten", fonti: "Duden Sprachwissen: Das Verb (duden.de) | DWDS Wortformen (dwds.de)" },
+    { id: "modus", titolo: "Modus und Modalität", fonti: "Duden Sprachwissen: Konjunktiv (duden.de)" },
+    { id: "satz",     titolo: "Satzbau", fonti: "Duden Sprachwissen: Der Satz (duden.de)" },
+    { id: "begleiter", titolo: "Begleiter und Pronomen", fonti: "Duden Sprachwissen: Artikel, Adjektiv, Pronomen (duden.de)" },
+    { id: "text", titolo: "Wort und Text", fonti: "DWDS Wortbildung und Wortverlauf (dwds.de) | Duden Sprachwissen: Textsorten (duden.de)" }
   ],
   kultur: [
     { id: "geschichte", titolo: "Geschichte" },
     { id: "literatur", titolo: "Literatur" },
-    { id: "kunst",      titolo: "Kunstgeschichte" },
-    { id: "sehen", titolo: "Kunst und Medien" },
-    { id: "musik",      titolo: "Musiktheorie" },
-    { id: "romantik-heute", titolo: "Musikgeschichte" },
-    { id: "denken",     titolo: "Philosophie" },
-    { id: "sprache-gesellschaft", titolo: "Neuere Philosophie" },
-    { id: "gesellschaft", titolo: "Staat und Gesellschaft" }
+    { id: "denken",     titolo: "Denken" },
+    { id: "kunst",      titolo: "Kunst und Bild" },
+    { id: "musik",      titolo: "Musik" }
   ],
   wissenschaft: [
     { id: "erde",      titolo: "Gebirge und Erde" },
@@ -217,10 +209,9 @@ Q.GRUPPI = {
     { id: "mensch",    titolo: "Körper und Sterne" }
   ],
   lebendig: [
-    { id: "alltag",  titolo: "Alltag und Amt" },
-    { id: "reden",   titolo: "Redensarten" },
-    { id: "medien",  titolo: "Medien" },
-    { id: "mundart", titolo: "Dialekte" }
+    { id: "alltag",  titolo: "Amt, Wohnen, Geld und Gesellschaft" },
+    { id: "reden",   titolo: "Sprechen und Schreiben" },
+    { id: "medien",  titolo: "Medien und Regionen" }
   ]
 };
 

@@ -101,7 +101,16 @@ Q.LINGUA = {
     "ne-ci": "B2", "pronominali": "B2", "gerundio": "B2", "passiva": "B2", "indefiniti": "B1",
     "pron-diretti": "A2", "pron-riflessivi": "A2", "pron-possessivi": "A2", "modali": "A2", "imperativo": "A2",
     "citta-arte": "A2", "roma-antica": "B1", "emigrazione": "B1", "borghi": "B1", "italia-oggi": "B1",
-    "liuteria": "B2", "clima": "A2", "dialett": "B2", "gerghi": "B2", "registro": "A2"
+    "liuteria": "B2", "clima": "A2", "dialett": "B2", "gerghi": "B2", "registro": "A2",
+    "presente": "A1", "articoli": "A1", "plurale": "A1", "nomi-genere": "A2", "negazione": "A1",
+    "interrogative": "A2", "cong-pres": "B1", "avverbi": "B1", "connettivi": "B2", "fraseologici": "B2",
+    "dante": "B2", "manzoni": "B2", "gramsci": "C1", "pasolini": "C1", "machiavelli": "C1"
+  },
+  /* Chiavi ritirate del percorso: le lezioni già importate contano
+     per il tema superstite. */
+  aliases: {
+    "proverbi-regionali": "proverb", "eufemismi": "registro",
+    "canzoni": "sanremo", "musica-cinema": "neorealismo", "coordinanti": "connettivi"
   },
   /* Le poche parole che cambiano nel blocco per il tutore: il testo
      è uno solo, in core/js/tutor.js. */

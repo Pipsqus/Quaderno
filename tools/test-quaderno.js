@@ -24,6 +24,12 @@ const { avviaQuaderno, proveComuni } = require("./harness/avvio");
   prova("the storage key is quaderno-v2", Q.STORE_KEY === "quaderno-v2", Q.STORE_KEY);
   prova("the roadmap and its categories are loaded",
     Array.isArray(Q.PERCORSO) && Q.PERCORSO.length > 0 && Array.isArray(Q.CATEGORIE) && Q.CATEGORIE.length > 0);
+  prova("the rebuilt roadmap matches the German count and categories",
+    Q.PERCORSO.length === 126 &&
+    JSON.stringify(Q.CATEGORIE.map(function (c) { return c.titolo; })) === JSON.stringify(["Lingua", "Cultura", "Scienza", "Vita quotidiana"]));
+  prova("Firenze and Venezia survived the rebuild",
+    Q.PERCORSO.some(function (r) { return r.chiave === "citta-arte" && /^Firenze/.test(r.titolo); }) &&
+    Q.PERCORSO.some(function (r) { return r.chiave === "venezia"; }));
   prova("the verbs are loaded", Array.isArray(Q.VERBI) && Q.VERBI.length > 0);
   prova("the theme list is Italian (shared themes allowed)",
     Q.TEMI.length > 0 && Q.TEMI.every(function (t) { return !t.lingue || t.lingue.indexOf("it") !== -1; }));

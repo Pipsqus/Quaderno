@@ -2266,17 +2266,16 @@ Q.livelloMinimo = function (r) {
   if (extra[r.chiave] && Q.NIVEAUS.indexOf(extra[r.chiave]) >= 0) return extra[r.chiave];
   if (r.ab && Q.NIVEAUS.indexOf(r.ab) >= 0) return r.ab;
   var perGruppo = {
-    "grammatica/verbi": "B1", "grammatica/costruzioni": "B1", "grammatica/nome": "A2", "grammatica/pronomi": "B1", "grammatica/frase": "B2",
-    "cultura/storia": "B2", "cultura/arte": "B1", "cultura/vita": "A2",
+    "grammatica/verbi": "B1", "grammatica/costruzioni": "B1", "grammatica/nome": "A2", "grammatica/pronomi": "B1", "grammatica/frase": "B2", "grammatica/discorso": "A2",
+    "cultura/storia": "B2", "cultura/arte": "B1", "cultura/letteratura": "B2", "cultura/musica": "B1", "cultura/pensiero": "C1",
     "scienza/terra": "B1", "scienza/acqua": "B1", "scienza/vita": "A2",
-    "vivo/parlato": "A2", "vivo/scritto": "B1", "vivo/modi": "B1",
-    "grammatik/grundlagen": "A1", "grammatik/verben": "A2", "grammatik/modus": "B1", "grammatik/nomen": "A2",
-    "grammatik/begleiter": "A2", "grammatik/pronomen": "B1", "grammatik/satz": "B1", "grammatik/text": "B2",
-    "grammatik/wortbildung": "B1", "grammatik/feinschliff": "C1",
-    "kultur/geschichte": "B2", "kultur/literatur": "B2", "kultur/kunst": "B1", "kultur/sehen": "B1",
-    "kultur/musik": "B2", "kultur/romantik-heute": "B2", "kultur/denken": "C1", "kultur/sprache-gesellschaft": "C1", "kultur/gesellschaft": "B1",
+    "vivo/parlato": "A2", "vivo/scritto": "B1", "vivo/modi": "B1", "vivo/paese": "A2",
+    "grammatik/grundlagen": "A2", "grammatik/verben": "A2", "grammatik/modus": "B1",
+    "grammatik/begleiter": "A2", "grammatik/satz": "B1", "grammatik/text": "B1",
+    "kultur/geschichte": "B2", "kultur/literatur": "B2", "kultur/kunst": "B1",
+    "kultur/musik": "B2", "kultur/denken": "C1",
     "wissenschaft/erde": "B1", "wissenschaft/gewaesser": "B1", "wissenschaft/natur": "A2", "wissenschaft/mensch": "B1",
-    "lebendig/alltag": "A2", "lebendig/reden": "B1", "lebendig/medien": "B1", "lebendig/mundart": "B2", "lebendig/fertigkeiten": "B2"
+    "lebendig/alltag": "A2", "lebendig/reden": "A2", "lebendig/medien": "B1"
   };
   var pg = perGruppo[r.cat + "/" + r.gruppo];
   if (pg) return pg;

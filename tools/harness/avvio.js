@@ -284,6 +284,14 @@ function proveComuni(id, Q, amb) {
       amb.finestra.speechSynthesis.speak = orig;
       return Q.LINGUA.id === "de" ? catturato === "Schoen fuer Aepfel und Uebung" : catturato === "citta piu";
     })());
+  prova("every topic resolves a source (own or group)",
+    Q.PERCORSO.every(function (r) { return !!Q.fontiDi(r.chiave); }));
+  prova("every chapter group holds at least four topics",
+    Object.keys(Q.GRUPPI).every(function (cat) {
+      return Q.GRUPPI[cat].every(function (g) {
+        return Q.PERCORSO.filter(function (r) { return r.cat === cat && r.gruppo === g.id; }).length >= 4;
+      });
+    }));
   prova("the tutor block does not recycle from an empty weak-word list",
     blocchi.every(function (b) {
       return !/bring at least five of these words and one grammar point from earlier lessons/.test(b);
