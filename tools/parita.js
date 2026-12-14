@@ -132,7 +132,7 @@ console.log("Temi:");
   if (fs.existsSync(reg)) {
     var js = fs.readFileSync(reg, "utf8");
     var file = js.match(/file: "([^"]+)"/g) || [];
-    ok(file.length >= 30, "registro temi: " + file.length + " temi (almeno 30)");
+    ok(file.length >= 29, "registro temi: " + file.length + " temi (almeno 29)");
     file.forEach(function (m) {
       var ass = m.match(/file: "([^"]+)"/)[1].replace(/\?v=[0-9]+$/, "");
       var esiste = fs.existsSync(path.join(RADICE, ass.replace(/^\//, "")));

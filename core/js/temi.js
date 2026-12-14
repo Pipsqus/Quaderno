@@ -12,7 +12,6 @@ Q.TEMI_TUTTI = [
   /* ---- Italia ---- */
   { id: "oliva",     nome: "Oliva",     file: "/themes/oliva.css?v=59",     colore: "#8a9a5b", lingue: ["it"] },
   { id: "carta",     nome: "Carta",     file: "/themes/carta.css?v=59",     colore: "#b98d4f", lingue: ["it"] },
-  { id: "caffe",     nome: "Caffè",     file: "/themes/caffe.css?v=59",     colore: "#a47148", lingue: ["it"] },
   { id: "vespro",    nome: "Vespro",    file: "/themes/vespro.css?v=59",    colore: "#7d5f96", lingue: ["it"] },
   { id: "lago",      nome: "Lago",      file: "/themes/lago.css?v=59",      colore: "#6fa89a", lingue: ["it"] },
   { id: "notte",     nome: "Notte",     file: "/themes/notte.css?v=59",     colore: "#8496c4", lingue: ["it"] },
