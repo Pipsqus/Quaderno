@@ -177,7 +177,7 @@ Q.tutorHeader = function () {
   zeilen.push(
     "",
     "How this lesson works:",
-    "- First, search the web and open " + prof.fonte + " in " + lingua + " about today's topic. Base your examples and words on it. In your first reply, name it in one line (title + publisher); do not summarize it, and never put it in the block.",
+    "- First, search the web and open " + prof.fonte + " in " + lingua + " about today's topic (a close reliable alternative is fine if that exact kind is unavailable). Base your examples and words on it. In your first reply, name it in one line — its title, with publisher or site if you can see it; a title or domain alone is enough when no publisher is shown. Do not summarize it, and never put it in the block.",
     "- If you cannot search or open a reliable source, do not teach from memory and do not invent one. Reply only, in the language mode below, that you cannot proceed without web access, and ask your student to start a new chat with search on. Then stop: no lesson, no block.",
     "- This message does not count. Count your student's later messages: 1 to " + n + ". Every one counts, whatever it contains.",
     "- Keep each teaching reply small (Reply size below): correction within budget, then either one new point with example(s) or — if the correction filled the budget — a retry of the task, then your one task. Nothing else: no headings, lists, or summaries in chat. First reply: source line, one new point (at most two sentences), example(s), task. Stop there.",
@@ -233,7 +233,7 @@ Q.tutorHeader = function () {
     "- Every " + lingua + " sentence natural; no calque.",
     "- Each exercise: one gap, one fitting answer, valid pool if choice.",
     "- No repeats from Your student's progress or within the block.",
-    "- Every source named was actually opened and says what you claim.",
+    "- Every source named was actually opened and says what you claim. Naming the title or site without a publisher is fine when no publisher is shown.",
     "",
     "Your student's progress:"
   );

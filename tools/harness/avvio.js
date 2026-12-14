@@ -221,6 +221,7 @@ function proveComuni(id, Q, amb) {
     blocchi.every(function (b) {
       return /search the web and open/.test(b) && /do not teach from memory/.test(b) &&
         /do not invent one/.test(b) && !/NO SOURCE, NO LESSON/.test(b) &&
+        /publisher or site if you can see it/.test(b) && /a title or domain alone is enough/.test(b) &&
         /Culture, a little at a time/.test(b) && /Culture is never capped by the CEFR level/.test(b) && !/one brief note/.test(b);
     }));
   prova("the CEFR level alone switches the language mode, exclusively",
