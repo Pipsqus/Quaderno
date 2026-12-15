@@ -67,7 +67,7 @@ body::before {
   background-repeat: repeat-y, repeat-y;
   background-size: 110px 300px, 110px 300px;
   background-position: left top, right top;
-  opacity: .55;
+  opacity: .72;
 }
 
 /* La polvere che danza nella luce del cielo aperto. */
@@ -145,16 +145,17 @@ body {
 
 /* In primo piano, ai bordi dello sguardo: due pilastri d'arco
    tagliati dal bordo schermo, girati verso l'arena — la
-   profondità davanti a te, non solo dietro il testo. */
+   profondità davanti a te, ma sempre dietro il contenuto:
+   inquadrano la scena senza mai coprirla. */
 main::before, main::after {
-  content: ""; position: fixed; top: 0; bottom: 0; width: 150px; z-index: 2;
+  content: ""; position: fixed; top: 0; bottom: 0; width: 170px;
   pointer-events: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='340' viewBox='0 0 150 340'%3E %3Cg fill='none' stroke='%236e5136' stroke-opacity='.55' stroke-width='5'%3E %3Cpath d='M30 340 V150 a58 58 0 0 1 116 0 V340'/%3E %3Cpath d='M52 340 V172 a36 36 0 0 1 72 0 V340' stroke-opacity='.4'/%3E %3C/g%3E %3Cpath d='M0 340 V120 Q60 100 150 130 V340 Z' fill='%235d4630' opacity='.14'/%3E %3C/svg%3E") repeat-y left top / 150px 340px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='360' viewBox='0 0 170 360'%3E %3Cpath d='M38 360 V178 a47 47 0 0 1 94 0 V360 Z' fill='%2334281c' fill-opacity='.30'/%3E %3Cg fill='none' stroke='%235d4630' stroke-opacity='.7' stroke-width='6'%3E %3Cpath d='M28 360 V168 a57 57 0 0 1 114 0 V360'/%3E %3C/g%3E %3Cpath d='M52 360 V192 a33 33 0 0 1 66 0 V360' fill='none' stroke='%235d4630' stroke-opacity='.45' stroke-width='3.5'/%3E %3Cpath d='M0 360 V110 Q70 88 170 122 V360 Z' fill='%235d4630' opacity='.16'/%3E %3C/svg%3E") repeat-y left top / 170px 360px;
 }
 
-main::before { left: -34px; transform: perspective(700px) rotateY(16deg); transform-origin: left center; }
+main::before { left: -58px; transform: perspective(700px) rotateY(16deg); transform-origin: left center; }
 
-main::after { right: -34px; transform: perspective(700px) rotateY(-16deg) scaleX(-1); transform-origin: right center; }
+main::after { right: -58px; transform: perspective(700px) rotateY(-16deg) scaleX(-1); transform-origin: right center; }
 
 @media (max-width: 900px) {
   main::before, main::after { display: none; }
