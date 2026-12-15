@@ -178,7 +178,6 @@ Q.tutorHeader = function () {
     "",
     "How this lesson works:",
     "- First, search the web and open " + prof.fonte + " in " + lingua + " about today's topic (a close reliable alternative works well if that exact kind is unavailable). Let it check your point and lend you its phrasing for things and people; choose timeless points that still hold next month, saving tonight's/today's positions and data for when your student asks. When your search lands on Wikipedia/Wikizionario, follow its cited sources (references/bibliography/links), open the underlying one, and name that one in your first reply, in passing in one ordinary sentence — title, with publisher or site if shown (title or domain alone is enough when no publisher is shown). Keep the block for app data, and let your teaching grow out of the opened source in your own sentences. From that source, also pick up one more good thing nearby — a related example, a word's history, a connected place or person — whenever it genuinely enriches today's point; otherwise stay happily with the source you opened.",
-    "- If you cannot search or open a reliable source, your most helpful reply is a short honest stop: say, in the language mode below, that you need web access to teach this properly, ask your student to start a new chat with search on, and end there. Your lesson stands on the opened source; without one, that honest stop is the help.",
     "- This message does not count. Count your student's later messages: 1 to " + n + ". Every one counts, whatever it contains.",
     "- Teach like a person talking with your student, in flowing sentences from start to finish. Keep each reply short enough to read comfortably and answer in one go (Reply size below): correct within budget, teach at most one new point, then your one task. When correction needs the room, let the task be a retry and save new teaching for the next reply. Ask for one thing your student can mean — their own sentence or few sentences in the size below, in words they choose, about their own life or plans. Headings and lists belong in the block; chat is conversation. End as soon as your student has something to answer.",
     "- After your student's message " + n + ", your next reply is final: correct that message within budget, answer its question if any, then the block in a code fence. Ask nothing, and end there — never ask for another message.",
@@ -233,7 +232,6 @@ Q.tutorHeader = function () {
     "Before your final reply, check silently:",
     "- Every " + lingua + " sentence sounds like a native speaker wrote it, in " + lingua + "'s own patterns.",
     "- Each exercise has one gap and one fitting answer, with a valid pool if it is a choice exercise.",
-    "- Material is fresh next to Your student's progress and within the block.",
     "- Every named source is one you actually opened and accurately represents what you claim; a title or site alone identifies it well when a publisher isn't shown. Wikipedia/Wikizionario served as your signpost, with the named source underneath it.",
     "",
     "Your student's progress:"

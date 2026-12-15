@@ -441,7 +441,10 @@ function proveComuni(id, Q, amb) {
         h.indexOf("⬇") !== -1 && h.indexOf(download) !== -1 &&
         h.indexOf("⧉") !== -1 && h.indexOf(textExport) !== -1 &&
         h.indexOf("display:flex;gap:10px;flex-wrap:wrap;align-items:center") !== -1 &&
-        h.indexOf(download) < h.indexOf(textExport);
+        h.indexOf(download) < h.indexOf(textExport) &&
+        h.indexOf("⤓") !== -1 && h.indexOf("⬆") !== -1 && h.indexOf("⚠") !== -1 &&
+        h.indexOf("In die Zwischenablage kopieren") === -1 && h.indexOf("Copia negli appunti") === -1 &&
+        h.indexOf("Die Lektion als Kapsel herunterladen") === -1 && h.indexOf("Scarica la lezione come capsula") === -1;
     })());
   prova("the Übungen tile is the same compact card, centred on its own row",
     (function () {
@@ -596,6 +599,20 @@ function proveComuni(id, Q, amb) {
   const blocchi = [Q.bloccoTutor(), Q.bloccoTutor(Q.PERCORSO[0].chiave)];
   prova("the tutor block drops reviews and weakest words",
     blocchi.every(function (b) { return !/Reviews due now/.test(b) && !/Weakest words/.test(b); }));
+  prova("the tutor block has no honest-stop, no exercises-in-block line, no fresh-material check and no already-covered dump",
+    blocchi.every(function (b) {
+      return b.indexOf("honest stop") === -1 && b.indexOf("Exercises in block:") === -1 &&
+        b.indexOf("Material is fresh") === -1 && b.indexOf("Already covered:") === -1 &&
+        b.indexOf("open only if you actually use them") === -1;
+    }));
+  prova("the references line sits with the named-source rule above student progress, telling the tutor to open and use it",
+    (function () {
+      var b = blocchi[1];
+      var ref = b.indexOf("- References for this topic — open the one you use and teach from it; name a source only if you actually opened it:");
+      var regel = b.indexOf("- Every named source is one you actually opened");
+      var fortschritt = b.indexOf("Your student's progress:");
+      return ref !== -1 && regel !== -1 && fortschritt !== -1 && regel < ref && ref < fortschritt;
+    })());
   prova("the tutor block keeps only the settings level",
     blocchi.every(function (b) {
       return !/level: [ABC][12]/.test(b) && !/\([ABC][12]\)/.test(b) &&
@@ -661,10 +678,10 @@ function proveComuni(id, Q, amb) {
         /timeless points/.test(b) && /could use themselves/.test(b) &&
         !/substantive attempt/.test(b) && !/several questions per reply/.test(b);
     }));
-  prova("no source, no lesson: search is mandatory and memory is banned",
+  prova("search is mandatory: open a source, follow Wikipedia to its cited source, name only what was opened",
     blocchi.every(function (b) {
-      return /search the web and open/.test(b) && /need web access to teach this properly/.test(b) &&
-        /stands on the opened source/.test(b) && !/NO SOURCE, NO LESSON/.test(b) &&
+      return /search the web and open/.test(b) && /name a source only if you actually opened it/.test(b) &&
+        !/honest stop/.test(b) && !/NO SOURCE, NO LESSON/.test(b) &&
         /publisher or site if shown/.test(b) && /title or domain alone is enough/.test(b) &&
         /follow its cited sources/.test(b) && /pick up one more good thing nearby/.test(b) && /tied closely to the task that follows/.test(b) &&
         /Culture is half the lesson/.test(b) && /cultural content itself stays rich/.test(b) && !/one brief note/.test(b);

@@ -1271,7 +1271,7 @@ Q.bloccoTutore = function (chiave) {
   return '<details class="blocco-tutore"><summary>' + Q.T("Il blocco per il tutore") + "</summary>" +
     '<pre class="blocco-testo" id="blocco-tutore-testo">' + Q.esc(Q.bloccoTutor(chiave)) + "</pre>" +
     '<button class="btn ghost" style="font-size:12.5px;padding:5px 12px;margin:0" onclick="Q.copiaLezione(\'' + Q.esc(chiave) + '\', this)">' +
-    Q.T("Copia negli appunti") + "</button></details>";
+    Q.T("⧉ Copia") + "</button></details>";
 };
 
 Q.paginaCapitolo = function (cat, scelta, gruppo, gruppi) {
@@ -1337,7 +1337,7 @@ Q.viewPercorso = function () {
   if (!tot) {
     benvenuto = Q.T('<div class="card"><h3>Benvenuto</h3>') +
       '<div class="session-lesson"><b>1.</b> ' + Q.i(Q.T("Clicca un argomento per copiare il blocco per il tutore.")) + "</div>" +
-      '<div class="session-lesson"><b>2.</b> ' + Q.i(Q.T("Incolla la lezione del tutore in <b>Strumenti</b> e premi <b>Importa la lezione</b>.")) + "</div>" +
+      '<div class="session-lesson"><b>2.</b> ' + Q.i(Q.T("Incolla la lezione del tutore in <b>Strumenti</b> e premi <b>Importa</b>.")) + "</div>" +
       '<div class="session-lesson"><b>3.</b> ' + Q.i(Q.T("Ogni giorno: <b>Lessico</b> ed <b>Esercizi</b>.")) + "</div>" +
       "</div>";
   }
@@ -3046,7 +3046,16 @@ Q.bloccoTutor = function (perChiave) {
   /* il canone dell'argomento, non della sezione */
   var consigliato = perChiave || Q.argomentoDelGiorno();
   var fonti = Q.fontiDi(consigliato);
-  if (fonti) righe.push("- References for this topic — open only if you actually use them; never claim otherwise: " + fonti);
+  if (fonti) {
+    /* Le fonti stanno con la regola dei nomi, in cima al blocco:
+       aprirle, usarle, nominarle solo se aperte davvero. */
+    var refZeile = "- References for this topic — open the one you use and teach from it; name a source only if you actually opened it: " + fonti;
+    var pIdx = righe.indexOf("Your student's progress:");
+    if (pIdx >= 0) {
+      var at = (pIdx > 0 && righe[pIdx - 1] === "") ? pIdx - 1 : pIdx;
+      righe.splice(at, 0, refZeile);
+    } else righe.push(refZeile);
+  }
   /* Già fatto su questo argomento: parole, regole e domande recenti
      delle sue lezioni, così il tutore non ripete ciò che c'è già. */
   var temaLess = Q.lezioniDiArgomento(consigliato).filter(function (l) { return !Q.lezioneEsempio(l); });
@@ -3067,19 +3076,8 @@ Q.bloccoTutor = function (perChiave) {
     if (fT.length) righe.push("- Topic grammar already listed: " + fT.join("; "));
     if (dT.length) righe.push("- Topic questions already set: " + dT.slice(-5).map(function (q) { return String(q).slice(0, 80); }).join(" | "));
   }
-  righe.push(Q.T("- Exercises in block: ") + nEx + Q.T(" (") + prof.mix + Q.T(", pool of at least 8 for choice)."));
   righe.push("- Block targets: " + prof.vocab + " vocab · " + prof.grammatica + " grammar · " + nEx + " exercises.");
   if (recenti.length) righe.push(Q.T("- Recent lessons: ") + recenti.join(" | "));
-
-  /* Quel che si è già fatto torna utile: le parole e le regole delle
-     ultime lezioni, non solo i titoli. */
-  var ultime = Q.LEZIONI.filter(function (l) { return !Q.lezioneEsempio(l); }).slice(-3);
-  var paroleViste = [], regoleViste = [];
-  ultime.forEach(function (l) {
-    (l.vocabolario || []).forEach(function (v) { if (v.it) paroleViste.push(v.it); });
-    (l.grammatica || []).forEach(function (g) { if (g.titolo) regoleViste.push(g.titolo); });
-  });
-  if (paroleViste.length || regoleViste.length) righe.push("- Already covered: words: " + paroleViste.slice(0, 24).join(", ") + "; grammar: " + regoleViste.slice(0, 8).join("; "));
 
   /* Il profilo del discente: quel che è stato sbagliato torna nella
      lezione, non resta nel quaderno. */
@@ -3090,14 +3088,13 @@ Q.bloccoTutor = function (perChiave) {
     var e = Q.stato.esercizi[d];
     return e && !e.giuste && !Q.esercizioNascosto(d);
   })).slice(0, 5);
-  if (deboli.length || sbagliati.length || paroleViste.length || regoleViste.length) righe.push("");
+  if (deboli.length || sbagliati.length) righe.push("");
   if (deboli.length || sbagliati.length) righe.push("ADAPTIVE PROFILE:");
   if (deboli.length) righe.push("- Weak words: " + deboli.map(function (c) {
     return c.it + " (" + (c.def || c.en) + ")" + (c.errori ? " x" + c.errori : "");
   }).join("; "));
   if (sbagliati.length) righe.push("- Missed exercises: " + sbagliati.map(function (d) { return JSON.stringify(d); }).join("; "));
   if (deboli.length) righe.push("- Recycle the weak words above in new sentences; do not re-list them. Most of the lesson is new.");
-  else if (paroleViste.length || regoleViste.length) righe.push("- Recycle covered words/grammar in new sentences where natural; do not re-list them. Most of the lesson is new.");
   righe.push(Q.T("Start now. After your student's message ") + Q.tempo() + Q.T(" your next reply is final: block, then end."));
   if (Q.tutorChiusura()) righe.push(Q.tutorChiusura());
   righe.push("");
@@ -3160,18 +3157,18 @@ Q.viewStrumenti = function () {
   return '<div class="strumenti-grid">' +
     Q.T('<div class="card"><h3>Importa la lezione</h3>') +
     '<div class="session-lesson"><b>1.</b> ' + Q.i(Q.T("Incolla qui sotto il blocco della lezione.")) + "</div>" +
-    '<div class="session-lesson"><b>2.</b> ' + Q.i(Q.T("Premi <b>Importa la lezione</b>: entra subito nei tuoi progressi.")) + "</div>" +
+    '<div class="session-lesson"><b>2.</b> ' + Q.i(Q.T("Premi <b>Importa</b>: la lezione entra subito nei tuoi progressi.")) + "</div>" +
     '<textarea id="paste-area" placeholder="[LESSON]&#10;title: …&#10;…&#10;[/EXERCISE]"></textarea>' +
     '<div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap">' +
-    Q.T('<button class="btn" onclick="Q.importaBlocco()">Importa la lezione</button>') +
-    Q.T('<button class="btn ghost" onclick="Q.scaricaLezione()">Scarica la lezione come capsula</button></div>') +
+    Q.T('<button class="btn" onclick="Q.importaBlocco()">⤓ Importa</button>') +
+    Q.T('<button class="btn ghost" onclick="Q.scaricaLezione()">⬇ Capsula</button></div>') +
     '<div id="parse-result"></div></div>' +
     Q.T('<div class="card"><h3>Il blocco per il tutore</h3>') +
     '<p class="sub">' + Q.i(Q.T("L'argomento si cambia nel Percorso. Qui trovi il blocco da incollare nel tutore.")) + "</p>" +
     Q.T('<div style="margin:0 0 12px"><b>Difficoltà:</b><div style="margin-top:8px">') + Q.sceltaDifficolta() + "</div></div>" +
     '<pre class="block" id="tutor-block">' + Q.esc(blocco) + "</pre>" +
-    Q.T('<div style="margin-top:12px"><button class="btn" onclick="Q.copia(document.getElementById(\'tutor-block\').textContent, this)">Copia negli appunti</button>') +
-    Q.T('<button class="btn ghost" onclick="Q.scaricaTesto(\'blocco-tutore.txt\', document.getElementById(\'tutor-block\').textContent)">Scarica come .txt</button></div>') +
+    Q.T('<div style="margin-top:12px"><button class="btn" onclick="Q.copia(document.getElementById(\'tutor-block\').textContent, this)">⧉ Copia</button>') +
+    Q.T('<button class="btn ghost" onclick="Q.scaricaTesto(\'blocco-tutore.txt\', document.getElementById(\'tutor-block\').textContent)">⬇ .txt</button></div>') +
     "</div>" +
     Q.cardBackup() +
     Q.cardAdottate() +
@@ -3242,7 +3239,7 @@ Q.cardAdottate = function () {  var adottate = Q.stato.lezioniAdottate || {};
     var l = adottate[id];
     html += '<div class="roadmap-item"><div class="t"><b>' + Q.esc(l.titolo) + "</b>" +
       (l.argomento ? '<br><span style="color:var(--muted);font-size:12.5px">' + Q.esc(Q.titoloArgomento(l.argomento)) + "</span>" : "") + "</div>" +
-      '<button class="btn ghost" onclick="Q.chiediRimuoviAdottata(\'' + Q.esc(id) + Q.T('\')">Rimuovi</button></div>');
+      '<button class="btn ghost" onclick="Q.chiediRimuoviAdottata(\'' + Q.esc(id) + Q.T('\')">✕ Rimuovi</button></div>');
   });
   return html + "</div>";
 };
@@ -3264,10 +3261,10 @@ Q.cardBackup = function () {
     '<p class="sub">' + Q.i(Q.T("Importa la tua copia per ripristinare lo stato dell'applicazione.")) + "</p>" +
     '<input type="file" id="import-file" accept=".json,application/json" style="font-size:13px;margin-bottom:10px">' +
     Q.T('<textarea id="import-area" style="min-height:110px" placeholder="…o incolla qui il testo della copia"></textarea>') +
-    Q.T('<div style="margin-top:10px"><button class="btn" onclick="Q.importa()">Ripristina la copia</button></div>') +
+    Q.T('<div style="margin-top:10px"><button class="btn" onclick="Q.importa()">⬆ Ripristina</button></div>') +
     Q.T('<h3 style="margin-top:22px">Azioni irreversibili</h3>') +
     '<p class="sub">' + Q.i(Q.T("Cancella tutto, per sempre. Prima l'app scarica una copia.")) + "</p>" +
-    Q.T('<button class="btn danger" onclick="Q.azzeraTutto()">Azzera tutto</button></div>');
+    Q.T('<button class="btn danger" onclick="Q.azzeraTutto()">⚠ Azzera tutto</button></div>');
 };
 
 /* I problemi dell'importo in breve: i primi tre, poi il conto. */
@@ -3339,7 +3336,7 @@ Q.copia = function (testo, btn, callback) {
   function fatto(ok) {
     if (btn) {
       btn.textContent = ok ? Q.T("Copiato ✓") : Q.T("Copia non riuscita: seleziona il testo e copia a mano");
-      setTimeout(function () { btn.textContent = Q.T("Copia negli appunti"); }, 2500);
+      setTimeout(function () { btn.textContent = Q.T("⧉ Copia"); }, 2500);
     }
     if (callback) callback(ok);
   }
