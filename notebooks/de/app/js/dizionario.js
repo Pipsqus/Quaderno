@@ -227,7 +227,6 @@ Q.DIZIONARIO = {
  "Parola del giorno": "Wort des Tages",
  "Nuova parola": "Neues Wort",
  "Nuovo suggerimento": "Neuer Vorschlag",
- "Vedi tutte le carte": "Alle Karten ansehen",
  "Tocca una lettera o trascina la ruota.": "Tippe einen Buchstaben oder ziehe am Rad.",
  "Le cerco sul web… un momento.": "Ich suche sie im Netz… einen Augenblick.",
  "Riprova": "Noch einmal versuchen",

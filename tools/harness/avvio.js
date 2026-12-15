@@ -571,39 +571,6 @@ function proveComuni(id, Q, amb) {
       Q._wheelRoh = (typeof vorher === "number") ? vorher : null;
       return ok;
     })());
-  prova("the all-cards browser flips through every card, due or not, without a session",
-    (function () {
-      var salvate = Q.stato.carte;
-      Q.stato.carte = {
-        k1: { it: "Alpha", def: "eins", lezione: "L1", scadenza: "2999-01-01" },
-        k2: { it: "Beta", def: "zwei", lezione: "L1", scadenza: Q.oggi() },
-        k3: { it: "Gamma", def: "drei", lezione: "L2", scadenza: "2999-01-01" }
-      };
-      Q._sess = null; Q.vai("lessico");
-      Q.alleKartenStart();
-      var h1 = amb.documento.getElementById("app").innerHTML;
-      var erstes = Q.alleKartenListe()[0].it;
-      Q.alleKartenBlatt(1);
-      var h2 = amb.documento.getElementById("app").innerHTML;
-      var zweites = Q.alleKartenListe()[1].it;
-      Q.alleKartenSpringe(2);
-      var gesprungen = Q._alleKarten && Q._alleKarten.idx === 2;
-      Q.alleKartenBlatt(-1);
-      Q.alleKartenBlatt(-1);
-      var zurueck = Q._alleKarten && Q._alleKarten.idx === 0;
-      Q.alleKartenEnde();
-      var ende = Q._alleKarten === null;
-      Q.stato.carte = salvate;
-      Q.vai("esercizi");
-      /* Come la sessione Carte: lista scorrevole con ogni carta,
-         foglio accanto, nessun esercizio né voto. */
-      return h1.indexOf('id="fc-alle"') !== -1 && h1.indexOf("1 / 3") !== -1 && h1.indexOf(erstes) !== -1 &&
-        h1.indexOf('class="carte-scroll"') !== -1 && h1.indexOf("Q.alleKartenSpringe(") !== -1 &&
-        h1.indexOf("Q.valuta(") === -1 && h1.indexOf("ex-q") === -1 &&
-        h2.indexOf("2 / 3") !== -1 && h2.indexOf(zweites) !== -1 && gesprungen && zurueck && ende &&
-        Q._sess === null;
-    })());
-
   prova("the false-friends refresh picks another pair and remembers it for today",
     (function () {
       if (typeof Q.falsiNeu !== "function" || typeof Q.cardFalsi !== "function") return true;

@@ -301,7 +301,6 @@ Q.vai = function (v) {
   /* Lessico o Esercizi di nuovo mentre una sessione è in corso:
      torna alla scelta, come "← Indietro". */
   if (v === Q.vista && (v === "lessico" || v === "esercizi") && Q._sess) { Q.annulla(); return; }
-  if (v === Q.vista && v === "lessico" && Q._alleKarten) { Q.alleKartenEnde(); return; }
   /* Percorso riparte sempre dall'indice del libro. */
   if (v === "percorso") { Q.ui().gruppo = ""; Q.ui().aperta = ""; Q.uiSalva(); }
   Q.menuOffen = false; Q.vista = v; Q.ui().vista = v; Q.uiSalva(); Q.render(); window.scrollTo(0, 0);
@@ -1933,14 +1932,12 @@ Q._modeCard = function (id, t, n, s1, sn, extra, innen) {
 };
 Q.viewLessico = function () {
   if (Q._sess && Q._sessHome(Q._sess) === "lessico") return Q.viewSessione();
-  if (Q._alleKarten) return Q.viewAlleKarten();
   /* Le Carte sono una tessera compatta accanto ai Falsche
      Freunde e alla parola del giorno (una sola, col dado):
      larghe quanto basta per il loro nome, e il clic sulle
      Carte le apre nella sessione come sempre. */
   return '<div class="lessico-cima">' +
-    Q._modeCard("carte", Q.T("▣ Carte"), Q.carteScadenza().length, "pronta", "pronte", "klein",
-      '<button type="button" class="btn ghost" style="margin-top:12px" onclick="event.stopPropagation();Q.alleKartenStart()">▦ ' + Q.T("Vedi tutte le carte") + "</button>") +
+    Q._modeCard("carte", Q.T("▣ Carte"), Q.carteScadenza().length, "pronta", "pronte", "klein") +
     Q.cardFalsi() +
     Q.sezioneScopri() +
     "</div>" +
@@ -2764,84 +2761,6 @@ Q.radDrehen = function (ev) {
   Q._wheelRoh = Q._wheelWinkel() + d * 0.08;
   Q._wheelMaleLive();
   return false;
-};
-/* Tutte le carte, non solo quelle in scadenza: un foglio da
-   sfogliare (gira, avanti/indietro) senza toccare le date SRS. */
-Q.alleKartenListe = function () {
-  var out = [];
-  Object.keys(Q.stato.carte).forEach(function (k) {
-    var c = Q.stato.carte[k];
-    if (c && c.it && !Q.cartaNascosta(c)) out.push(c);
-  });
-  out.sort(function (a, b) { return String(a.it).localeCompare(String(b.it), (Q.LINGUA && Q.LINGUA.id) || "it"); });
-  return out;
-};
-Q.alleKartenStart = function () {
-  if (!Q.alleKartenListe().length) return;
-  Q._alleKarten = { idx: 0 };
-  Q._rivelo = false;
-  Q.render();
-};
-Q.alleKartenBlatt = function (d) {
-  var l = Q.alleKartenListe();
-  if (!Q._alleKarten || !l.length) { Q._alleKarten = null; return; }
-  Q._alleKarten.idx = ((Q._alleKarten.idx + d) % l.length + l.length) % l.length;
-  Q._rivelo = false;
-  Q.render();
-};
-Q.alleKartenDrehe = function () { Q._rivelo = !Q._rivelo; Q.render(); };
-Q.alleKartenEnde = function () { Q._alleKarten = null; Q._rivelo = false; Q.render(); };
-Q.alleKartenSpringe = function (i) {
-  var l = Q.alleKartenListe();
-  if (!l.length) { Q._alleKarten = null; return; }
-  Q._alleKarten = Q._alleKarten || { idx: 0 };
-  Q._alleKarten.idx = Math.max(0, Math.min(l.length - 1, i));
-  Q._rivelo = false;
-  Q.render();
-  var el = document.querySelector ? document.querySelector(".carta-riga.corrente") : null;
-  try { if (el && el.scrollIntoView) el.scrollIntoView({ block: "nearest" }); } catch (e) {}
-};
-/* Come la sessione delle Carte (lista scorrevole + foglio), ma
-   con ogni carta e senza esercizi né voti: solo sfogliare. */
-Q.viewAlleKarten = function () {
-  var l = Q.alleKartenListe();
-  if (!l.length || !Q._alleKarten) { Q._alleKarten = null; return Q.viewLessico(); }
-  if (Q._alleKarten.idx >= l.length) Q._alleKarten.idx = 0;
-  var c = l[Q._alleKarten.idx];
-  var faellig = c.scadenza && c.scadenza <= Q.oggi();
-  var html = '<div class="card" style="padding:12px 20px"><div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted)">' +
-    Q.T('<button class="linklike" onclick="Q.alleKartenEnde()">&larr; Indietro</button>') +
-    "<span>" + (Q._alleKarten.idx + 1) + " / " + l.length + "</span><span>" + Q.esc(c.lezione || "") + "</span></div></div>";
-  var gruppi = {}, ordine = Q.CATEGORIE.map(function (x) { return x.id; }).concat(["lessico", "altro"]);
-  l.forEach(function (cc, i) {
-    var g = Q.gruppoCarta(cc);
-    (gruppi[g] = gruppi[g] || []).push({ i: i, c: cc });
-  });
-  var liste = Q.T('<div class="carte-side"><div class="carte-side-h">Le carte</div><div class="carte-scroll">');
-  ordine.forEach(function (g) {
-    if (!gruppi[g]) return;
-    var titolo = "";
-    Q.CATEGORIE.forEach(function (x) { if (x.id === g) titolo = x.titolo; });
-    if (!titolo) titolo = g === "lessico" ? Q.T("Lessico del quaderno") : Q.T("Altro");
-    liste += '<h5 class="grp-h">' + Q.esc(titolo) + '<span class="cat-n">' + gruppi[g].length + "</span></h5>" +
-      '<div class="carte-gruppo">' + gruppi[g].map(function (x) {
-        return '<button class="carta-riga' + (x.i === Q._alleKarten.idx ? " corrente" : "") + '" onclick="Q.alleKartenSpringe(' + x.i + ')">' + Q.esc(x.c.it) + "</button>";
-      }).join("") + "</div>";
-  });
-  liste += "</div></div>";
-  html += '<div class="carte-wrap">' + liste + '<div class="carte-studio">' +
-    '<div class="flashcard" id="fc-alle" onclick="Q.alleKartenDrehe()"><div class="front">' +
-    Q.bottoneParla(c.it, Q.T("Ascolta la parola")) + Q.esc(c.it) +
-    (faellig ? ' <span class="badge">' + Q.T("pronto") + "</span>" : "") + "</div>" +
-    (Q._rivelo
-      ? '<div class="back">' + Q.bottoneParla(c.def, Q.T("Ascolta la definizione")) + Q.i(Q.esc(c.def)) + "</div>" + (c.nota ? '<div class="cardnote">' + Q.esc(c.nota) + "</div>" : "")
-      : "") +
-    "</div>" +
-    '<div class="alle-nav">' +
-    '<button class="btn ghost" onclick="Q.alleKartenBlatt(-1)" aria-label="‹">←</button>' +
-    '<button class="btn ghost" onclick="Q.alleKartenBlatt(1)" aria-label="›">→</button>' +
-    "</div></div></div>";
-  return html;
 };
 Q.cardLessico = function () {
   var gruppi = {};
