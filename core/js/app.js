@@ -2636,8 +2636,12 @@ Q._wheelState = function () {
   return u.wheel;
 };
 Q._wheelNorm = function (w) { w = w % 360; return w < 0 ? w + 360 : w; };
+/* Der Winkel bleibt akkumuliert (725° sind 725°, nicht 5°):
+   sonst dreht die CSS-Transition beim Übergang über 360°
+   den langen Weg zurück. Die Buchstabenrechnung normalisiert
+   intern, Anzeige und Rast nicht. */
 Q._wheelWinkel = function () {
-  return Q._wheelNorm(typeof Q._wheelRoh === "number" ? Q._wheelRoh : Q._wheelState().winkel);
+  return typeof Q._wheelRoh === "number" ? Q._wheelRoh : Q._wheelState().winkel;
 };
 Q._wheelBuchstabe = function (w) {
   var L = Q.chiaveLessico(w.parola).charAt(0).toUpperCase();
@@ -2684,12 +2688,18 @@ Q.wheelSpringe = function (L) {
   var st = Q.wheelStand(), i = st.letters.indexOf(L);
   if (i < 0) return;
   Q._wheelRoh = null;
-  Q._wheelState().winkel = Q._wheelNorm(-i * st.step);
+  /* Nächste Umdrehung desselben Zahns zur aktuellen Lage:
+     kein Weg über 360° zurück, kein Sprung ans andere Ende. */
+  var ziel = -i * st.step;
+  var k = Math.round((Q._wheelWinkel() - ziel) / 360);
+  Q._wheelState().winkel = ziel + 360 * k;
   Q.uiSalva(); Q.render();
 };
 Q.wheelSnap = function () {
   var st = Q.wheelStand();
-  Q._wheelState().winkel = Q._wheelNorm(Math.round(Q._wheelWinkel() / st.step) * st.step);
+  var gerastet = Math.round(Q._wheelWinkel() / st.step) * st.step;
+  if (gerastet > 3600 || gerastet < -3600) gerastet = Q._wheelNorm(gerastet);
+  Q._wheelState().winkel = gerastet;
   Q._wheelRoh = null;
   Q.uiSalva();
 };

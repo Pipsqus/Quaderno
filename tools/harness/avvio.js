@@ -531,6 +531,17 @@ function proveComuni(id, Q, amb) {
       Q.vai("esercizi");
       return nachSprung.buchstabe === "K" && nachSprung.fenster[0].parola === "Koffer" && briefOk;
     })());
+  prova("the wheel keeps its accumulated angle across full turns instead of snapping back",
+    (function () {
+      var st0 = Q.wheelStand();
+      if (!st0.letters.length || st0.list.length <= Q.WHEEL_FENSTER) return true;
+      var roh = 360 - st0.step;
+      Q._wheelRoh = roh;
+      var st = Q.wheelStand();
+      var ok = st.winkel === roh && st.buchstabe === st.letters[1] && st.pos === st.starts[st.letters[1]];
+      Q._wheelRoh = null;
+      return ok;
+    })());
   prova("with only a few words the window is everything and turning does nothing",
     (function () {
       var salvate = Q.LEZIONI;
