@@ -161,6 +161,37 @@ const CASI = {
       Q.stato.esercizi[exScelta.domanda].scadenza === domani,
       JSON.stringify(Q.stato.esercizi[exScelta.domanda]));
 
+    /* No session cap: every due exercise is in the queue. */
+    const molti = [];
+    for (let i = 0; i < 15; i++) molti.push({ tipo: "completamento", domanda: "Frage " + i + " ___ ?", risposta: "x" });
+    const lMolt = { titolo: "Viele Übungen", argomento: caso.topic, grammatica: [], vocabolario: [], esercizi: molti };
+    Q.stato = Q.statoFresco();
+    Q.LEZIONI = [lMolt];
+    Q._lezEx = null;
+    prova("the ready-exercise count is not capped",
+      Q.eserciziPronti() === 15, String(Q.eserciziPronti()));
+    prova("the session queue holds every due exercise",
+      Q.costruisciCoda("ex").length === 15, String(Q.costruisciCoda("ex").length));
+    Q.iniziaTopic(caso.topic);
+    prova("a topic session holds every due exercise of the topic",
+      !!Q._sess && Q._sess.coda.length === 15, Q._sess ? String(Q._sess.coda.length) : "no session");
+    Q._sess = null;
+
+    /* In the book: an open topic shows its exercises, a completed
+       topic does not show them under its lessons anymore. */
+    Q.stato = Q.statoFresco();
+    Q.LEZIONI = [l];
+    Q._lezEx = null;
+    const corpoAperto = Q.corpoLezione(l, caso.topic, false, 0);
+    prova("an open topic still shows its exercises in the book",
+      /lp-u-|lez-ex-/.test(corpoAperto));
+    Q.stato.lezioniViste[caso.topic] = Date.now();
+    const corpoFatto = Q.corpoLezione(l, caso.topic, false, 0);
+    prova("a completed topic shows no exercises in the book",
+      !/lp-u-|lez-ex-/.test(corpoFatto) && /Argomento fatto|Thema fertig/.test(corpoFatto),
+      corpoFatto.slice(0, 200));
+    Q.stato = Q.statoFresco();
+
     /* Inside the lesson: the same exercise is a row with an input. */
     Q._sess = null;
     Q._lezEx = null;

@@ -1472,6 +1472,10 @@ Q.springeZu = function (id) {
 };
 
 Q.corpoLezione = function (l, chiave, multipla, ordine) {
+  /* Argomento fatto: qui restano grammatica e vocabolario da
+     rileggere; gli esercizi non si mostrano più nel libro —
+     stanno nella sessione degli Esercizi e nelle Notizen. */
+  var fatto = Q.isFatto(chiave);
   var sezione = String(chiave || "x").replace(/[^a-zA-Z0-9]+/g, "-") + "-" + (ordine || 0);
   var salto = function (destino, icona, testo) {
     return '<button class="btn ghost" style="font-size:12px;padding:3px 10px;margin:0;display:inline-flex;align-items:center;gap:6px" onclick="Q.springeZu(\'' + destino + '\')">' +
@@ -1481,7 +1485,7 @@ Q.corpoLezione = function (l, chiave, multipla, ordine) {
     Q.T('<span style="color:var(--muted);font-size:12.5px">Vai a:</span>') +
     (l.grammatica && l.grammatica.length ? salto("lp-g-" + sezione, '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>', Q.T("Grammatica")) : "") +
     (l.vocabolario && l.vocabolario.length ? salto("lp-w-" + sezione, '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 11h6"/>', Q.T("Vocabolario")) : "") +
-    ((l.esercizi || []).some(Q.esercizioValido)
+    (!fatto && (l.esercizi || []).some(Q.esercizioValido)
       ? salto("lp-u-" + sezione, '<path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/>', Q.T("Esercizi")) : "") +
     "</div>";
   var h = '<div style="padding:10px 0">' +
@@ -1505,8 +1509,8 @@ Q.corpoLezione = function (l, chiave, multipla, ordine) {
     });
   }
   var numEsercizi = (l.esercizi || []).filter(Q.esercizioValido).length;
-  if (numEsercizi) h += '<h4 id="lp-u-' + sezione + Q.T('" style="font-family:var(--schrift-h, Georgia, serif);margin:12px 0 4px">Esercizi (') + numEsercizi + ')</h4>' + Q.eserciziLezione(l, chiave);
-  if (Q.isFatto(chiave)) h += Q.T('<p class="hint">Argomento fatto') + (Q.dataFatto(chiave) ? Q.T(" il ") + Q.esc(Q.dataFatto(chiave)) : "") +
+  if (numEsercizi && !fatto) h += '<h4 id="lp-u-' + sezione + Q.T('" style="font-family:var(--schrift-h, Georgia, serif);margin:12px 0 4px">Esercizi (') + numEsercizi + ')</h4>' + Q.eserciziLezione(l, chiave);
+  if (fatto) h += Q.T('<p class="hint">Argomento fatto') + (Q.dataFatto(chiave) ? Q.T(" il ") + Q.esc(Q.dataFatto(chiave)) : "") +
     Q.T(": resta fatto finché c'è il lavoro che l'ha fatto.</p>");
   var argLezione = encodeURIComponent(l.titolo).replace(/'/g, "\\'");
   h += '<button class="btn ghost" style="margin-top:10px" onclick="Q.eliminaLezioneCorrente(\'' + argLezione + Q.T('\')">✕ Elimina questa lezione</button>') +
@@ -1721,7 +1725,7 @@ Q.eserciziTutti = function () {
 };
 
 Q.eserciziPronti = function () {
-  return Math.min(12, Q.eserciziTutti().length);
+  return Q.eserciziTutti().length;
 };
 
 Q.costruisciCoda = function (tipo) {
@@ -1730,7 +1734,9 @@ Q.costruisciCoda = function (tipo) {
     coda = Q.mescola(Q.carteScadenza().map(function (c) { return { tipo: "carta", c: c }; }));
   }
   if (tipo !== "carte") {
-    coda = Q.mescola(Q.eserciziTutti()).slice(0, 12);
+    /* Nessun tetto: la sessione porta tutti gli esercizi scaduti,
+       quanti sono — chi entra e fa tutto, li fa tutti. */
+    coda = Q.mescola(Q.eserciziTutti());
   }
   return coda;
 };
@@ -2365,7 +2371,7 @@ Q.iniziaTopic = function (chiave) {
     });
   });
   if (!coda.length) return;
-  coda = Q.mescola(coda).slice(0, 12);
+  coda = Q.mescola(coda);
   Q._sess = { tipo: "ex", coda: coda, idx: 0, giuste: 0, fatto: false, scelta: -1,
     opz: coda.map(function (it) { return it.ex && it.ex.tipo === "scelta" ? Q.opzioniEsercizio(it.ex) : null; }) };
   Q.render();
