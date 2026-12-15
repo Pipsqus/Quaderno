@@ -148,14 +148,15 @@ function proveComuni(id, Q, amb) {
       errore || (sporco.join(", ") + " " + rotti.join(" | ") + " " + (sbilanciati.length ? "unbalanced: " + sbilanciati.join(", ") : "")).trim());
   });
   prova("inline handlers were really checked", attributi > 10, attributi + " handlers");
-  prova("Strumenti puts the backup card where the voice card was",
+  prova("Strumenti puts backups high and the voice card last",
     (function () {
       Q.vai("strumenti");
       var h = amb.documento.getElementById("app").innerHTML;
       var b = h.indexOf(Q.T('<div class="card"><h3>Copie di sicurezza</h3>'));
       var v = h.indexOf(Q.T('<div class="card"><h3>La voce</h3>'));
       var c = h.indexOf(Q.T('<div class="card"><h3>I caratteri</h3>'));
-      return b > 0 && v > b && c > v;
+      var a = h.indexOf(Q.T('<div class="card"><h3>Lezioni adottate</h3>'));
+      return b > 0 && c > b && v > c && (a < 0 || v > a);
     })());
 
   /* The tutor block: no reviews, no weakest words, and the only CEFR

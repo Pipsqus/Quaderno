@@ -69,6 +69,14 @@ main { max-width: 1185px; margin: 0 auto; padding: 28px 18px 30px; }
 
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px; margin: 0 0 18px; }
 
+/* Strumenti impila a mosaico: niente griglia a righe dove la
+   scheda più alta lascia il vuoto sotto le vicine — le schede
+   si succedono nelle colonne e si accostano come vengono,
+   ciascuna intera (mai spezzata fra due colonne). Su schermo
+   stretto resta una colonna sola, in ordine. */
+.strumenti-grid { columns: 2 430px; column-gap: 18px; }
+.strumenti-grid > .card { break-inside: avoid; }
+
 .card h3 { font-family: var(--schrift-h, Georgia, serif); font-size: 24px; margin-bottom: 10px; }
 
 .card p.sub { color: var(--muted); font-size: 15px; margin-bottom: 12px; line-height: 1.6; }
