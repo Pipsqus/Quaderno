@@ -545,6 +545,15 @@ Q.applicaTema = function (id) {
   var token = (Q._temaRichiesta = (Q._temaRichiesta || 0) + 1);
   var casa = Q.TEMI[0];
   var nuovo = pool[t.id];
+  /* Halbfertige Wechsel von vorhin zurücknehmen: kein zweites
+     Blatt darf als stylesheet offenbleiben und per Reihenfolge
+     im Kopf über das neue gewinnen. */
+  Q.TEMI_TUTTI.forEach(function (x) {
+    var f = pool[x.id];
+    if (f && f !== nuovo && f !== Q._fogliTema.attivo && f.rel === "stylesheet") {
+      f.as = "style"; f.rel = "preload";
+    }
+  });
   var ripiega = function () {
     if (token !== Q._temaRichiesta || !casa || t.id === casa.id) return;
     try { localStorage.setItem(chiaveImp()+"-tema", casa.id); } catch (e) {}
@@ -571,6 +580,11 @@ Q.applicaTema = function (id) {
   };
   if (nuovo.sheet || nuovo._caricato || nuovo === Q._fogliTema.attivo) attivaOra();
   else {
+    /* Nicht auf das (vielleicht nie gefeuerte) Preload-load warten:
+       das Blatt jetzt als echtes Stylesheet aktivieren — der Fetch
+       startet garantiert, der Wächter unten vollendet den Wechsel,
+       sobald das Blatt da ist. Das alte Blatt bleibt bis dahin an. */
+    nuovo.rel = "stylesheet";
     nuovo.addEventListener("load", attivaOra, { once: true });
     nuovo.addEventListener("error", ripiega, { once: true });
     /* Wächter: geht das load-Ereignis je verloren (Cache, Abbruch),
