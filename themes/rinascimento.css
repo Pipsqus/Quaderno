@@ -27,65 +27,20 @@ header h1::after {
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='19' viewBox='0 0 30 19'%3E %3Cpath d='M2 16 Q15 13 28 3' stroke='%23a87b24' stroke-width='1.1' fill='none' stroke-linecap='round'/%3E %3Cg fill='%23a87b24'%3E %3Cpath d='M8 13.8 Q10 8.4 14.4 10.2 Q12.4 15.4 8 13.8 Z'/%3E %3Cpath d='M15 11.4 Q17 6.2 21.4 7.8 Q19.4 13 15 11.4 Z'/%3E %3Cpath d='M5.5 15 Q4 10.8 7 8.6 Q10 11.4 5.5 15 Z' opacity='.75'/%3E %3C/g%3E %3Ccircle cx='27' cy='3.4' r='1.3' fill='%23c9a24d' opacity='.8'/%3E %3C/svg%3E") no-repeat center / contain;
 }
 
-/* La trabeazione del capo: dentelli scolpiti in cima. */
-header::before {
-  content: ""; display: block; height: 9px; margin: -6px -28px 10px;
-  background: repeating-linear-gradient(90deg, rgba(122, 90, 38, .5) 0 7px, transparent 7px 14px);
-}
-
-/* La cornice del capo: doppio filetto d'oro con losanga al centro.
-   Il fondo è appena traslucido: le punte degli archi della
-   loggia laterale si vedono anche qui sopra. */
-header { border-bottom: none; background: rgba(230, 218, 185, .88); }
+/* La cornice del capo: doppio filetto d'oro con losanga al centro. */
+header { border-bottom: none; }
 
 header::after {
   content: ""; display: block; height: 9px; margin-top: 10px;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='9' viewBox='0 0 120 9'%3E %3Cpath d='M0 3 H52 M68 3 H120' stroke='%23a87b24' stroke-width='1.4' opacity='.7'/%3E %3Cpath d='M0 6.5 H52 M68 6.5 H120' stroke='%2331518f' stroke-width='.8' opacity='.55'/%3E %3Cpath d='M60 0 L64.5 4.5 L60 9 L55.5 4.5 Z' fill='%23a87b24' opacity='.85'/%3E %3C/svg%3E") repeat-x center / 120px 9px;
 }
 
-/* Il fondo è uno spazio solo: soffitto a cassettoni in cima,
-   parete affrescata in mezzo, e sotto i piedi il pavimento a
-   scacchi in prospettiva che converge al punto di fuga. */
+/* Il fondo è una parete affrescata: grandi archi appena visibili. */
 body {
   background-image:
-    repeating-linear-gradient(0deg, transparent 0 34px, rgba(168, 123, 36, .10) 34px 36px),
-    repeating-linear-gradient(90deg, transparent 0 54px, rgba(168, 123, 36, .10) 54px 56px),
     radial-gradient(560px 300px at 12% -40px, rgba(49, 81, 143, .07), transparent 70%),
     radial-gradient(520px 280px at 88% 30%, rgba(166, 61, 42, .05), transparent 70%),
-    radial-gradient(700px 380px at 50% 115%, rgba(168, 123, 36, .06), transparent 70%),
-    linear-gradient(180deg, var(--bg) 0%, transparent 30%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='190' viewBox='0 0 1200 190' preserveAspectRatio='none'%3E%3Cpolygon points='454,0 506,0 478,12 410,12' fill='%23e9dfc6' fill-opacity='0.16'/%3E%3Cpolygon points='506,0 537,0 519,12 478,12' fill='%239fb0c0' fill-opacity='0.16'/%3E%3Cpolygon points='537,0 565,0 555,12 519,12' fill='%23e9dfc6' fill-opacity='0.16'/%3E%3Cpolygon points='565,0 586,0 582,12 555,12' fill='%239fb0c0' fill-opacity='0.16'/%3E%3Cpolygon points='586,0 600,0 600,12 582,12' fill='%23e9dfc6' fill-opacity='0.16'/%3E%3Cpolygon points='600,0 614,0 618,12 600,12' fill='%239fb0c0' fill-opacity='0.16'/%3E%3Cpolygon points='614,0 635,0 645,12 618,12' fill='%23e9dfc6' fill-opacity='0.16'/%3E%3Cpolygon points='635,0 663,0 681,12 645,12' fill='%239fb0c0' fill-opacity='0.16'/%3E%3Cpolygon points='663,0 694,0 722,12 681,12' fill='%23e9dfc6' fill-opacity='0.16'/%3E%3Cpolygon points='694,0 746,0 790,12 722,12' fill='%239fb0c0' fill-opacity='0.16'/%3E%3Cpolygon points='410,12 478,12 440,28 352,28' fill='%239fb0c0' fill-opacity='0.26'/%3E%3Cpolygon points='478,12 519,12 494,28 440,28' fill='%23e9dfc6' fill-opacity='0.26'/%3E%3Cpolygon points='519,12 555,12 541,28 494,28' fill='%239fb0c0' fill-opacity='0.26'/%3E%3Cpolygon points='555,12 582,12 576,28 541,28' fill='%23e9dfc6' fill-opacity='0.26'/%3E%3Cpolygon points='582,12 600,12 600,28 576,28' fill='%239fb0c0' fill-opacity='0.26'/%3E%3Cpolygon points='600,12 618,12 624,28 600,28' fill='%23e9dfc6' fill-opacity='0.26'/%3E%3Cpolygon points='618,12 645,12 659,28 624,28' fill='%239fb0c0' fill-opacity='0.26'/%3E%3Cpolygon points='645,12 681,12 706,28 659,28' fill='%23e9dfc6' fill-opacity='0.26'/%3E%3Cpolygon points='681,12 722,12 760,28 706,28' fill='%239fb0c0' fill-opacity='0.26'/%3E%3Cpolygon points='722,12 790,12 848,28 760,28' fill='%23e9dfc6' fill-opacity='0.26'/%3E%3Cpolygon points='352,28 440,28 389,50 271,50' fill='%23e9dfc6' fill-opacity='0.38'/%3E%3Cpolygon points='440,28 494,28 459,50 389,50' fill='%239fb0c0' fill-opacity='0.38'/%3E%3Cpolygon points='494,28 541,28 522,50 459,50' fill='%23e9dfc6' fill-opacity='0.38'/%3E%3Cpolygon points='541,28 576,28 569,50 522,50' fill='%239fb0c0' fill-opacity='0.38'/%3E%3Cpolygon points='576,28 600,28 600,50 569,50' fill='%23e9dfc6' fill-opacity='0.38'/%3E%3Cpolygon points='600,28 624,28 631,50 600,50' fill='%239fb0c0' fill-opacity='0.38'/%3E%3Cpolygon points='624,28 659,28 678,50 631,50' fill='%23e9dfc6' fill-opacity='0.38'/%3E%3Cpolygon points='659,28 706,28 741,50 678,50' fill='%239fb0c0' fill-opacity='0.38'/%3E%3Cpolygon points='706,28 760,28 811,50 741,50' fill='%23e9dfc6' fill-opacity='0.38'/%3E%3Cpolygon points='760,28 848,28 929,50 811,50' fill='%239fb0c0' fill-opacity='0.38'/%3E%3Cpolygon points='271,50 389,50 318,80 162,80' fill='%239fb0c0' fill-opacity='0.5'/%3E%3Cpolygon points='389,50 459,50 412,80 318,80' fill='%23e9dfc6' fill-opacity='0.5'/%3E%3Cpolygon points='459,50 522,50 496,80 412,80' fill='%239fb0c0' fill-opacity='0.5'/%3E%3Cpolygon points='522,50 569,50 558,80 496,80' fill='%23e9dfc6' fill-opacity='0.5'/%3E%3Cpolygon points='569,50 600,50 600,80 558,80' fill='%239fb0c0' fill-opacity='0.5'/%3E%3Cpolygon points='600,50 631,50 642,80 600,80' fill='%23e9dfc6' fill-opacity='0.5'/%3E%3Cpolygon points='631,50 678,50 704,80 642,80' fill='%239fb0c0' fill-opacity='0.5'/%3E%3Cpolygon points='678,50 741,50 788,80 704,80' fill='%23e9dfc6' fill-opacity='0.5'/%3E%3Cpolygon points='741,50 811,50 882,80 788,80' fill='%239fb0c0' fill-opacity='0.5'/%3E%3Cpolygon points='811,50 929,50 1038,80 882,80' fill='%23e9dfc6' fill-opacity='0.5'/%3E%3Cpolygon points='162,80 318,80 224,120 16,120' fill='%23e9dfc6' fill-opacity='0.62'/%3E%3Cpolygon points='318,80 412,80 350,120 224,120' fill='%239fb0c0' fill-opacity='0.62'/%3E%3Cpolygon points='412,80 496,80 461,120 350,120' fill='%23e9dfc6' fill-opacity='0.62'/%3E%3Cpolygon points='496,80 558,80 544,120 461,120' fill='%239fb0c0' fill-opacity='0.62'/%3E%3Cpolygon points='558,80 600,80 600,120 544,120' fill='%23e9dfc6' fill-opacity='0.62'/%3E%3Cpolygon points='600,80 642,80 656,120 600,120' fill='%239fb0c0' fill-opacity='0.62'/%3E%3Cpolygon points='642,80 704,80 739,120 656,120' fill='%23e9dfc6' fill-opacity='0.62'/%3E%3Cpolygon points='704,80 788,80 850,120 739,120' fill='%239fb0c0' fill-opacity='0.62'/%3E%3Cpolygon points='788,80 882,80 976,120 850,120' fill='%23e9dfc6' fill-opacity='0.62'/%3E%3Cpolygon points='882,80 1038,80 1184,120 976,120' fill='%239fb0c0' fill-opacity='0.62'/%3E%3Cpolygon points='16,120 224,120 60,190 -240,190' fill='%239fb0c0' fill-opacity='0.75'/%3E%3Cpolygon points='224,120 350,120 240,190 60,190' fill='%23e9dfc6' fill-opacity='0.75'/%3E%3Cpolygon points='350,120 461,120 400,190 240,190' fill='%239fb0c0' fill-opacity='0.75'/%3E%3Cpolygon points='461,120 544,120 520,190 400,190' fill='%23e9dfc6' fill-opacity='0.75'/%3E%3Cpolygon points='544,120 600,120 600,190 520,190' fill='%239fb0c0' fill-opacity='0.75'/%3E%3Cpolygon points='600,120 656,120 680,190 600,190' fill='%23e9dfc6' fill-opacity='0.75'/%3E%3Cpolygon points='656,120 739,120 800,190 680,190' fill='%239fb0c0' fill-opacity='0.75'/%3E%3Cpolygon points='739,120 850,120 960,190 800,190' fill='%23e9dfc6' fill-opacity='0.75'/%3E%3Cpolygon points='850,120 976,120 1140,190 960,190' fill='%239fb0c0' fill-opacity='0.75'/%3E%3Cpolygon points='976,120 1184,120 1440,190 1140,190' fill='%23e9dfc6' fill-opacity='0.75'/%3E%3C/svg%3E");
-  background-repeat: no-repeat, no-repeat, repeat, repeat, repeat, no-repeat, no-repeat;
-  background-size: 100% 150px, 100% 150px, auto, auto, auto, 100% 190px, 100% 190px;
-  background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 50% 100%, 50% 100%;
-}
-
-/* La grande apertura: un arco tondo che inquadra tutta la scena
-   come l'arcata aperta di una loggia verso il giardino. */
-body::after {
-  content: ""; position: fixed; left: 50%; top: 3vh; transform: translateX(-50%);
-  width: min(94vw, 1150px); height: 62vh; z-index: -1; pointer-events: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='600' viewBox='0 0 800 600' preserveAspectRatio='none'%3E %3Cg fill='none' stroke='%23a87b24'%3E %3Cpath d='M60 600 V230 a340 340 0 0 1 680 0 V600' stroke-width='4' opacity='.5'/%3E %3Cpath d='M92 600 V246 a308 308 0 0 1 616 0 V600' stroke-width='1.6' opacity='.35'/%3E %3C/g%3E %3C/svg%3E") no-repeat center / 100% 100%;
-  opacity: .55;
-}
-
-@media (max-width: 760px) {
-  body::after { display: none; }
-}
-
-/* Ai margini, le logge laterali: archi tondi su colonnine,
-   dietro la parete affrescata, mai sopra il testo. */
-body::before {
-  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='260' viewBox='0 0 90 260'%3E %3Cg fill='none' stroke='%238a6a44' stroke-opacity='.5' stroke-width='3'%3E %3Cpath d='M12 260 V112 a33 33 0 0 1 66 0 V260'/%3E %3C/g%3E %3Cpath d='M24 260 V132 a21 21 0 0 1 42 0 V260' fill='none' stroke='%238a6a44' stroke-opacity='.35' stroke-width='2'/%3E %3C/svg%3E");
-  background-repeat: repeat-y, repeat-y;
-  background-size: 90px 260px, 90px 260px;
-  background-position: left top, right top;
-  opacity: .6;
-}
-
-@media (max-width: 1100px) {
-  body::before { display: none; }
+    radial-gradient(700px 380px at 50% 115%, rgba(168, 123, 36, .06), transparent 70%);
 }
 
 /* Le carte hanno la doppia cornice a foglia d'oro. */
