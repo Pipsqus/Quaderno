@@ -3823,33 +3823,17 @@ Q.scopriCard = function (parole, fallback) {
    e il tempo in oro; su un telefono la griglia
    scende a due colonne, poi a una: niente resta nascosto. */
 
-/* L'elenco dei verbi si raccoglie in un menu: la lista intera
-   occupava troppo spazio, soprattutto sul telefono, e serve di
-   rado. I primi cinque restano in ordine (sono quelli che si
-   cercano davvero), gli altri vanno in alfabeto. */
-Q._verbiAperti = false;
-/* L'ultimo verbo riconosciuto dal coniugatore: esce dal menu da solo. */
-Q._verboScelto = "";
+/* L'elenco dei verbi si raccoglie in un menu a tendina: la lista
+   intera occupava troppo spazio, soprattutto sul telefono, e
+   serve di rado. I primi cinque restano in ordine (sono quelli
+   che si cercano davvero), gli altri vanno in alfabeto dentro
+   un <select>: il verbo scelto, se è degli altri, si vede lì. */
 Q.verbiOrdinati = function () {
   var lingua = (Q.LINGUA && Q.LINGUA.id) || "it";
   var testa = Q.VERBI.slice(0, 5);
   var coda = Q.VERBI.slice(5).slice().sort(function (a, b) {
     return String(a.inf).localeCompare(String(b.inf), lingua);
   });
-  return testa.concat(coda);
-};
-Q.toggleVerbi = function () {
-  Q._verbiAperti = !Q._verbiAperti;
-  Q._verboScelto = "";
-  Q.render();
-};
-/* Quel che si vede nell'elenco: i primi cinque, poi il verbo trovato
-   da solo, o tutto se il menu è aperto. */
-Q.verbiVisibili = function () {
-  var elenco = Q.verbiOrdinati();
-  var testa = elenco.slice(0, 5);
-  var coda = Q._verbiAperti ? elenco.slice(5)
-    : elenco.slice(5).filter(function (v) { return v.inf === Q._verboScelto; });
   return testa.concat(coda);
 };
 
@@ -3879,22 +3863,26 @@ Q.viewVerbi = function () {
   };
   var elenco = Q.verbiOrdinati();
   var testa = elenco.slice(0, 5);
-  var coda = Q.verbiVisibili().slice(5);
+  var resto = elenco.slice(5);
+  var nelResto = resto.some(function (x) { return x.inf === v.inf; });
   var perJs = function (s) { return String(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'"); };
   var chip = function (x) {
     var irregolare = !x.regolare;
     return '<button class="' + (x.inf === v.inf ? "active" : "") + '" onclick="Q.scegliVerbo(\'' + perJs(x.inf) + '\')">' +
       Q.esc(cap(x.inf)) + (irregolare ? "<sup>*</sup>" : "") + "</button>";
   };
-  /* Il tasto del menu sta sempre subito dopo i primi cinque: aperto,
-     resta in cima all'elenco lungo invece di finire in fondo, così
-     si richiude senza cercarlo. */
-  var chips = testa.map(chip).join("") +
-    (elenco.length > 5 ?
-      '<button class="verbs-more" aria-expanded="' + Q._verbiAperti + '" onclick="Q.toggleVerbi()">' +
-      (Q._verbiAperti ? "▾ " + Q.T("Meno verbi")
-                      : "▸ " + Q.T("Altri verbi") + " (" + (elenco.length - 5) + ")") + "</button>" : "") +
-    coda.map(chip).join("");
+  /* Il menu a tendina sta subito dopo i primi cinque: contiene
+     tutti gli altri in alfabeto, e quando il verbo scelto è fra
+     loro lo mostra già aperto sul suo nome. */
+  var menu = resto.length ?
+    '<select class="verb-dropdown" onchange="Q.scegliVerbo(this.value)" aria-label="' + Q.esc(Q.T("Altri verbi")) + '">' +
+      '<option value="" disabled' + (nelResto ? "" : " selected") + ">" + Q.T("Altri verbi") + " (" + resto.length + ")</option>" +
+      resto.map(function (x) {
+        return '<option value="' + Q.esc(x.inf) + '"' + (x.inf === v.inf ? " selected" : "") + ">" +
+          Q.esc(cap(x.inf)) + (x.regolare ? "" : " *") + "</option>";
+      }).join("") +
+    "</select>" : "";
+  var chips = testa.map(chip).join("") + menu;
   var h = '<div class="card"><h3>' + Q.T("Verbo: ") + Q.esc(cap(v.inf)) +
     '<span class="badge' + (v.regolare ? " grey" : "") + '" style="margin-left:10px">' + (v.regolare ? Q.T("regolare") : Q.T("irregolare")) + "</span></h3>" +
     '<div class="verb-custom">' +

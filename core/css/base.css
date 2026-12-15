@@ -532,8 +532,10 @@ button.fan-chip:not(.attivo):hover { border-color: var(--accent); }
 
 .verb-chips button.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 
-/* Il menu dei verbi: un tasto discreto che apre il resto dell'elenco. */
-.verb-chips button.verbs-more { border-style: dashed; background: transparent; color: var(--muted); }
+/* Il menu dei verbi: una tendina discreta con il resto dell'elenco. */
+.verb-dropdown { width: 100%; border: 1px dashed var(--line); background: var(--bg-soft); color: var(--muted); border-radius: 10px; padding: 9px 12px; font-size: 14.5px; cursor: pointer; font-family: inherit; }
+
+.verb-dropdown:hover, .verb-dropdown:focus { border-color: var(--accent); color: var(--ink); }
 
 /* --- verbi: una griglia sola, quattro colonne di tempi ---
    L'ordine lo dà la lingua (verbiGriglia): le prime due colonne

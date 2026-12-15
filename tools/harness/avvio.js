@@ -840,7 +840,6 @@ function proveComuni(id, Q, amb) {
     coda.every(function (v, i) { return i === 0 || coda[i - 1].inf.localeCompare(v.inf, Q.LINGUA.id) <= 0; }),
     coda.slice(0, 5).map(function (v) { return v.inf; }).join(", "));
 
-  Q._verbiAperti = false;
   Q.vai("verbi");
   const contaChip = function () {
     return (amb.documento.getElementById("app").innerHTML.match(/onclick="Q\.scegliVerbo\(/g) || []).length;
@@ -851,29 +850,26 @@ function proveComuni(id, Q, amb) {
     const re = /onclick="Q\.scegliVerbo\(/g;
     let m;
     while ((m = re.exec(html))) chip.push(m.index);
-    return { chip: chip, tasto: html.indexOf('class="verbs-more"') };
+    return { chip: chip, menu: html.indexOf('class="verb-dropdown"') };
   };
-  prova("the verb list starts collapsed to five", contaChip() === 5, contaChip() + " chips");
-  prova("the menu button says what it opens",
-    amb.documento.getElementById("app").innerHTML.indexOf(Q.T("Altri verbi")) !== -1);
-  let pos = posizioni();
-  prova("the menu button sits right after the fifth verb",
-    pos.chip.length === 5 && pos.tasto > pos.chip[4]);
-  Q.toggleVerbi();
-  prova("opening the menu shows every verb", Q._verbiAperti === true && contaChip() === Q.VERBI.length,
+  prova("the verb list shows five chips and a dropdown, not the full list",
+    contaChip() === 5 && amb.documento.getElementById("app").innerHTML.indexOf('class="verb-dropdown"') !== -1 &&
+    amb.documento.getElementById("app").innerHTML.indexOf("verbs-more") === -1,
     contaChip() + " chips");
-  pos = posizioni();
-  prova("the button keeps its place when the menu is open",
-    pos.tasto > pos.chip[4] && pos.tasto < pos.chip[5]);
-  Q.toggleVerbi();
-  prova("closing it brings back five", Q._verbiAperti === false && contaChip() === 5);
-  Q._verbiAperti = false;
-  Q._verboScelto = Q.verbiOrdinati()[7].inf;
-  const uscito = Q.verbiVisibili().map(function (x) { return x.inf; });
-  prova("a matched verb comes out of the menu alone",
-    uscito.length === 6 && uscito[5] === Q._verboScelto &&
-    uscito.slice(0, 5).join() === Q.VERBI.slice(0, 5).map(function (x) { return x.inf; }).join());
-  Q._verboScelto = "";
+  prova("the dropdown says what it opens and holds every other verb",
+    amb.documento.getElementById("app").innerHTML.indexOf(Q.T("Altri verbi")) !== -1 &&
+    (amb.documento.getElementById("app").innerHTML.match(/<option value=/g) || []).length === Q.VERBI.length - 5 + 1);
+  let pos = posizioni();
+  prova("the dropdown sits right after the fifth verb",
+    pos.chip.length === 5 && pos.menu > pos.chip[4]);
+  const codaVerb = Q.verbiOrdinati()[7].inf;
+  Q.scegliVerbo(codaVerb);
+  const nachWahl = amb.documento.getElementById("app").innerHTML;
+  prova("a verb chosen from the dropdown stays shown in it, still with five chips",
+    contaChip() === 5 &&
+    nachWahl.indexOf('<option value="' + codaVerb + '" selected>') !== -1 &&
+    nachWahl.indexOf(Q.T("Verbo: ")) !== -1);
+  Q.scegliVerbo(Q.VERBI[0].inf);
 }
 
 module.exports = { avviaQuaderno, proveComuni, onclickRotti, decodifica };

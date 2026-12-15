@@ -24,7 +24,7 @@ Q.koniugiereSchwach = function (inf) {
   t.prät = [st + "te", st + "test", st + "te", st + "ten", st + "tet", st + "ten"];
   t.konj2 = t.prät;
   t.KI = [ichEnd, eTief ? st + "st" : st + "est", ichEnd, wirEnd, eTief ? st + "t" : st + "et", wirEnd];
-  t.impr = [duExtra ? st + "e" : st, st + "en Sie", st + "en wir", erEnd];
+  t.impr = [eTief ? ichEnd : (duExtra ? st + "e" : st), st + "en Sie", st + "en wir", erEnd];
   t.pI = st + "end";
   t.pp = Q.partizipZwei(inf, st);
   return t;
@@ -202,7 +202,137 @@ Q.VERBI = [
   { inf: "wohnen", aux: "haben", pp: "gewohnt", pI: "wohnend", impr: ["wohn", "wohnen Sie", "wohnen wir", "wohnt"] },
   { inf: "spielen", aux: "haben", pp: "gespielt", pI: "spielend", impr: ["spiel", "spielen Sie", "spielen wir", "spielt"] },
   { inf: "sagen", aux: "haben", pp: "gesagt", pI: "sagend", impr: ["sag", "sagen Sie", "sagen wir", "sagt"] },
-  { inf: "fragen", aux: "haben", pp: "gefragt", pI: "fragend", impr: ["frag", "fragen Sie", "fragen wir", "fragt"] }
+  { inf: "fragen", aux: "haben", pp: "gefragt", pI: "fragend", impr: ["frag", "fragen Sie", "fragen wir", "fragt"] },
+  /* Weitere starke Verben und schwache Alltagsverben: die
+     schwachen brauchen nur den Infinitiv (der Rest wird
+     geregelt erzeugt), die starken ihre Stammreihen. */
+  { inf: "kaufen", aux: "haben" },
+  { inf: "hoffen", aux: "haben" },
+  { inf: "glauben", aux: "haben" },
+  { inf: "antworten", aux: "haben" },
+  { inf: "erklären", aux: "haben" },
+  { inf: "erzählen", aux: "haben" },
+  { inf: "besuchen", aux: "haben" },
+  { inf: "kochen", aux: "haben" },
+  { inf: "duschen", aux: "haben" },
+  { inf: "danken", aux: "haben" },
+  { inf: "probieren", aux: "haben" },
+  { inf: "diskutieren", aux: "haben" },
+  { inf: "fotografieren", aux: "haben" },
+  { inf: "passieren", aux: "sein" },
+  { inf: "singen", aux: "haben", pp: "gesungen", pI: "singend", impr: ["sing", "singen Sie", "singen wir", "singt"],
+    prät: ["sang", "sangst", "sang", "sangen", "sangt", "sangen"],
+    konj2: ["sänge", "sängest", "sänge", "sängen", "sänget", "sängen"] },
+  { inf: "helfen", aux: "haben", pp: "geholfen", pI: "helfend", impr: ["hilf", "helfen Sie", "helfen wir", "helft"],
+    präs: ["helfe", "hilfst", "hilft", "helfen", "helft", "helfen"],
+    prät: ["half", "halfst", "half", "halfen", "halft", "halfen"],
+    konj2: ["hülfe", "hülfest", "hülfe", "hülfen", "hülfet", "hülfen"] },
+  { inf: "fliegen", aux: "sein", pp: "geflogen", pI: "fliegend", impr: ["flieg", "fliegen Sie", "fliegen wir", "fliegt"],
+    prät: ["flog", "flogst", "flog", "flogen", "flogt", "flogen"],
+    konj2: ["flöge", "flögest", "flöge", "flögen", "flöget", "flögen"] },
+  { inf: "ziehen", aux: "haben", pp: "gezogen", pI: "ziehend", impr: ["zieh", "ziehen Sie", "ziehen wir", "zieht"],
+    prät: ["zog", "zogst", "zog", "zogen", "zogt", "zogen"],
+    konj2: ["zöge", "zögest", "zöge", "zögen", "zöget", "zögen"] },
+  { inf: "heißen", aux: "haben", pp: "geheißen", pI: "heißend", impr: ["heiß", "heißen Sie", "heißen wir", "heißt"],
+    präs: ["heiße", "heißt", "heißt", "heißen", "heißt", "heißen"],
+    prät: ["hieß", "hießest", "hieß", "hießen", "hießt", "hießen"],
+    konj2: ["hieße", "hießest", "hieße", "hießen", "hießet", "hießen"] },
+  { inf: "beißen", aux: "haben", pp: "gebissen", pI: "beißend", impr: ["beiß", "beißen Sie", "beißen wir", "beißt"],
+    präs: ["beiße", "beißt", "beißt", "beißen", "beißt", "beißen"],
+    prät: ["biss", "bissest", "biss", "bissen", "bisst", "bissen"],
+    konj2: ["bisse", "bissest", "bisse", "bissen", "bisset", "bissen"] },
+  { inf: "leiden", aux: "haben", pp: "gelitten", pI: "leidend", impr: ["leide", "leiden Sie", "leiden wir", "leidet"],
+    prät: ["litt", "littest", "litt", "litten", "littet", "litten"],
+    konj2: ["litte", "littest", "litte", "litten", "littet", "litten"] },
+  { inf: "meiden", aux: "haben", pp: "gemieden", pI: "meidend", impr: ["meide", "meiden Sie", "meiden wir", "meidet"],
+    prät: ["mied", "miedest", "mied", "mieden", "miedet", "mieden"],
+    konj2: ["miede", "miedest", "miede", "mieden", "miedet", "mieden"] },
+  { inf: "schneiden", aux: "haben", pp: "geschnitten", pI: "schneidend", impr: ["schneid", "schneiden Sie", "schneiden wir", "schneidet"],
+    prät: ["schnitt", "schnittest", "schnitt", "schnitten", "schnittet", "schnitten"],
+    konj2: ["schnitte", "schnittest", "schnitte", "schnitten", "schnittet", "schnitten"] },
+  { inf: "greifen", aux: "haben", pp: "gegriffen", pI: "greifend", impr: ["greif", "greifen Sie", "greifen wir", "greift"],
+    prät: ["griff", "griffst", "griff", "griffen", "grifft", "griffen"],
+    konj2: ["griffe", "griffest", "griffe", "griffen", "griffet", "griffen"] },
+  { inf: "pfeifen", aux: "haben", pp: "gepfiffen", pI: "pfeifend", impr: ["pfeif", "pfeifen Sie", "pfeifen wir", "pfeift"],
+    prät: ["pfiff", "pfiffst", "pfiff", "pfiffen", "pfifft", "pfiffen"],
+    konj2: ["pfiffe", "pfiffest", "pfiffe", "pfiffen", "pfiffet", "pfiffen"] },
+  { inf: "reiten", aux: "sein", pp: "geritten", pI: "reitend", impr: ["reit", "reiten Sie", "reiten wir", "reitet"],
+    prät: ["ritt", "rittest", "ritt", "ritten", "rittet", "ritten"],
+    konj2: ["ritte", "rittest", "ritte", "ritten", "rittet", "ritten"] },
+  { inf: "steigen", aux: "sein", pp: "gestiegen", pI: "steigend", impr: ["steig", "steigen Sie", "steigen wir", "steigt"],
+    prät: ["stieg", "stiegest", "stieg", "stiegen", "stieget", "stiegen"],
+    konj2: ["stiege", "stiegest", "stiege", "stiegen", "stieget", "stiegen"] },
+  { inf: "werfen", aux: "haben", pp: "geworfen", pI: "werfend", impr: ["wirf", "werfen Sie", "werfen wir", "werft"],
+    präs: ["werfe", "wirfst", "wirft", "werfen", "werft", "werfen"],
+    prät: ["warf", "warfst", "warf", "warfen", "warft", "warfen"],
+    konj2: ["würfe", "würfest", "würfe", "würfen", "würfet", "würfen"] },
+  { inf: "genießen", aux: "haben", pp: "genossen", pI: "genießend", impr: ["genieß", "genießen Sie", "genießen wir", "genießt"],
+    präs: ["genieße", "genießt", "genießt", "genießen", "genießt", "genießen"],
+    prät: ["genoss", "genossest", "genoss", "genossen", "genosst", "genossen"],
+    konj2: ["genösse", "genössest", "genösse", "genössen", "genösset", "genössen"] },
+  { inf: "schießen", aux: "haben", pp: "geschossen", pI: "schießend", impr: ["schieß", "schießen Sie", "schießen wir", "schießt"],
+    präs: ["schieße", "schießt", "schießt", "schießen", "schießt", "schießen"],
+    prät: ["schoss", "schossest", "schoss", "schossen", "schosst", "schossen"],
+    konj2: ["schösse", "schössest", "schösse", "schössen", "schösset", "schössen"] },
+  { inf: "fließen", aux: "sein", pp: "geflossen", pI: "fließend", impr: ["fließ", "fließen Sie", "fließen wir", "fließt"],
+    präs: ["fließe", "fließt", "fließt", "fließen", "fließt", "fließen"],
+    prät: ["floss", "flossest", "floss", "flossen", "flosst", "flossen"],
+    konj2: ["flösse", "flössest", "flösse", "flössen", "flösset", "flössen"] },
+  { inf: "gießen", aux: "haben", pp: "gegossen", pI: "gießend", impr: ["gieß", "gießen Sie", "gießen wir", "gießt"],
+    präs: ["gieße", "gießt", "gießt", "gießen", "gießt", "gießen"],
+    prät: ["goss", "gossest", "goss", "gossen", "gosst", "gossen"],
+    konj2: ["gösse", "gössest", "gösse", "gössen", "gösset", "gössen"] },
+  { inf: "schwimmen", aux: "sein", pp: "geschwommen", pI: "schwimmend", impr: ["schwimm", "schwimmen Sie", "schwimmen wir", "schwimmt"],
+    prät: ["schwamm", "schwammst", "schwamm", "schwammen", "schwammt", "schwammen"],
+    konj2: ["schwämme", "schwämmest", "schwämme", "schwämmen", "schwämmet", "schwämmen"] },
+  { inf: "beginnen", aux: "haben", pp: "begonnen", pI: "beginnend", impr: ["beginn", "beginnen Sie", "beginnen wir", "beginnt"],
+    prät: ["begann", "begannst", "begann", "begannen", "begannt", "begannen"],
+    konj2: ["begänne", "begännest", "begänne", "begännen", "begännet", "begännen"] },
+  { inf: "gewinnen", aux: "haben", pp: "gewonnen", pI: "gewinnend", impr: ["gewinn", "gewinnen Sie", "gewinnen wir", "gewinnt"],
+    prät: ["gewann", "gewannst", "gewann", "gewannen", "gewannt", "gewannen"],
+    konj2: ["gewänne", "gewännest", "gewänne", "gewännen", "gewännet", "gewännen"] },
+  { inf: "springen", aux: "sein", pp: "gesprungen", pI: "springend", impr: ["spring", "springen Sie", "springen wir", "springt"],
+    prät: ["sprang", "sprangst", "sprang", "sprangen", "sprangt", "sprangen"],
+    konj2: ["spränge", "sprängest", "spränge", "sprängen", "spränget", "sprängen"] },
+  { inf: "rufen", aux: "haben", pp: "gerufen", pI: "rufend", impr: ["ruf", "rufen Sie", "rufen wir", "ruft"],
+    prät: ["rief", "riefest", "rief", "riefen", "riefet", "riefen"],
+    konj2: ["riefe", "riefest", "riefe", "riefen", "riefet", "riefen"] },
+  { inf: "stoßen", aux: "haben", pp: "gestoßen", pI: "stoßend", impr: ["stoß", "stoßen Sie", "stoßen wir", "stoßt"],
+    präs: ["stoße", "stößt", "stößt", "stoßen", "stoßt", "stoßen"],
+    prät: ["stieß", "stießest", "stieß", "stießen", "stießet", "stießen"],
+    konj2: ["stieße", "stießest", "stieße", "stießen", "stießet", "stießen"] },
+  { inf: "tun", aux: "haben", pp: "getan", pI: "tuend", impr: ["tu", "tun Sie", "tun wir", "tut"],
+    präs: ["tue", "tust", "tut", "tun", "tut", "tun"],
+    prät: ["tat", "tatest", "tat", "taten", "tatet", "taten"],
+    konj2: ["täte", "tätest", "täte", "täten", "tätet", "täten"] },
+  { inf: "bitten", aux: "haben", pp: "gebeten", pI: "bittend", impr: ["bitte", "bitten Sie", "bitten wir", "bittet"],
+    prät: ["bat", "batest", "bat", "baten", "batet", "baten"],
+    konj2: ["bäte", "bätest", "bäte", "bäten", "bätet", "bäten"] },
+  { inf: "liegen", aux: "haben", pp: "gelegen", pI: "liegend", impr: ["lieg", "liegen Sie", "liegen wir", "liegt"],
+    prät: ["lag", "lagst", "lag", "lagen", "lagt", "lagen"],
+    konj2: ["läge", "lägest", "läge", "lägen", "läget", "lägen"] },
+  { inf: "sitzen", aux: "haben", pp: "gesessen", pI: "sitzend", impr: ["sitz", "sitzen Sie", "sitzen wir", "sitzt"],
+    präs: ["sitze", "sitzt", "sitzt", "sitzen", "sitzt", "sitzen"],
+    prät: ["saß", "saßest", "saß", "saßen", "saßt", "saßen"],
+    konj2: ["säße", "säßest", "säße", "säßen", "säße\u0074", "säßen"] },
+  { inf: "stehen", aux: "haben", pp: "gestanden", pI: "stehend", impr: ["steh", "stehen Sie", "stehen wir", "steht"],
+    prät: ["stand", "standst", "stand", "standen", "standt", "standen"],
+    konj2: ["stünde", "stündest", "stünde", "stünden", "stündet", "stünden"] },
+  { inf: "lassen", aux: "haben", pp: "gelassen", pI: "lassend", impr: ["lass", "lassen Sie", "lassen wir", "lasst"],
+    präs: ["lasse", "lässt", "lässt", "lassen", "lasst", "lassen"],
+    prät: ["ließ", "ließest", "ließ", "ließen", "ließet", "ließen"],
+    konj2: ["ließe", "ließest", "ließe", "ließen", "ließet", "ließen"] },
+  { inf: "fallen", aux: "sein", pp: "gefallen", pI: "fallend", impr: ["fall", "fallen Sie", "fallen wir", "fallt"],
+    präs: ["falle", "fällst", "fällt", "fallen", "fallt", "fallen"],
+    prät: ["fiel", "fielst", "fiel", "fielen", "fielt", "fielen"],
+    konj2: ["fiele", "fielest", "fiele", "fielen", "fielet", "fielen"] },
+  { inf: "waschen", aux: "haben", pp: "gewaschen", pI: "waschend", impr: ["wasch", "waschen Sie", "waschen wir", "wascht"],
+    präs: ["wasche", "wäschst", "wäscht", "waschen", "wascht", "waschen"],
+    prät: ["wusch", "wuschst", "wusch", "wuschen", "wuscht", "wuschen"],
+    konj2: ["wüsche", "wüschest", "wüsche", "wüschen", "wüschet", "wüschen"] },
+  { inf: "verstehen", aux: "haben", pp: "verstanden", pI: "verstehend", impr: ["versteh", "verstehen Sie", "verstehen wir", "versteht"],
+    prät: ["verstand", "verstandst", "verstand", "verstanden", "verstandt", "verstanden"],
+    konj2: ["verstünde", "verstündest", "verstünde", "verstünden", "verstündet", "verstünden"] }
 ];
 
 /* Vervollständigt die Daten: die schwachen Verben werden nur
@@ -226,6 +356,8 @@ Q.PREP_VERBI = function () {
       if (v.impr === null) v.t.impr = null;
       if (v.pp) v.t.pp = v.pp;
       if (v.pI) v.t.pI = v.pI;
+      if (!v.pp) v.pp = v.t.pp;
+      if (!v.pI) v.pI = v.t.pI;
       v.regolare = !v.präs && !v.prät && !v.konj2;
       if (v.rifl) {
         ["pres", "prät", "konj2", "KI"].forEach(function (k) {
@@ -286,16 +418,65 @@ Q.coniugaVerbo = function (p) {
         return f + " " + P[i];
       });
     });
+    if (t.impr) t.impr = t.impr.map(function (f, i) {
+      return f + " " + ["dich", "sich", "uns", "euch"][i];
+    });
   }
   return t;
 };
 
+/* Trennbare Verben beim Tippen: Vorsilbe + bekannter Stamm
+   werden getrennt gebaut (aufstehen → stehe auf, aufgestanden,
+   aufzustehen). Doppelte Vorsilben (hervorbringen) bleiben
+   aus, damit es nicht doppelt trennt. */
+Q._SEP_PRAEFIXE = ["weiter", "fest", "weg", "her", "hin", "vor", "mit", "nach", "auf", "aus", "ein", "an", "ab", "zu", "bei", "um"];
+Q._sepSplit = function (inf) {
+  for (var i = 0; i < Q._SEP_PRAEFIXE.length; i++) {
+    var p = Q._SEP_PRAEFIXE[i];
+    if (inf && inf.length > p.length + 2 && inf.indexOf(p) === 0) {
+      var rest = inf.slice(p.length);
+      if (Q.verboValido(rest)) return { praefix: p, rest: rest };
+    }
+  }
+  return null;
+};
+
+/* Bewegungsverben mit sein, deren Stamm mit haben geht
+   (aufstehen: ist aufgestanden, stehen: hat gestanden). */
+Q._AUX_SEIN = { aufstehen: 1, aufwachen: 1, erwachen: 1, einschlafen: 1, ausrutschen: 1, umfallen: 1 };
+
 Q.verboCostruito = function (inf) {
   var p = Q.verboValido(inf);
   if (!p) return null;
+  var sep = Q._sepSplit(p.base);
+  if (sep && Q._sepSplit(sep.rest)) sep = null;
+  if (sep) {
+    var stamm = null;
+    Q.VERBI.forEach(function (x) { if (x.inf === sep.rest) stamm = x; });
+    if (!stamm) {
+      var sp = Q.verboValido(sep.rest);
+      if (sp) stamm = Q.verboCostruito(p.rifl ? "sich " + sep.rest : sep.rest);
+    }
+    if (stamm && stamm.t) {
+      var ts = {}, pron = ["dich", "sich", "uns", "euch"];
+      ["pres", "prät", "konj2", "KI"].forEach(function (k) {
+        if (stamm.t[k]) ts[k] = stamm.t[k].map(function (f) { return f + " " + sep.praefix; });
+      });
+      ts.impr = stamm.t.impr ? stamm.t.impr.map(function (f, i) {
+        return p.rifl ? f + " " + pron[i] + " " + sep.praefix : f + " " + sep.praefix;
+      }) : null;
+      ts.pp = sep.praefix + stamm.pp;
+      ts.pI = sep.praefix + (stamm.t.pI || "");
+      return {
+        inf: p.inf, aux: Q._AUX_SEIN[p.base] ? "sein" : (stamm.aux || "haben"), pp: ts.pp, pI: ts.pI,
+        t: ts, regolare: stamm.regolare !== false, suMisura: true, rifl: p.rifl,
+        sep: true, zuInf: sep.praefix + "zu" + sep.rest
+      };
+    }
+  }
   var t = Q.coniugaVerbo(p);
   return {
-    inf: p.inf, aux: "haben", pp: t.pp, pI: t.pI,
+    inf: p.inf, aux: Q._AUX_SEIN[p.base] ? "sein" : "haben", pp: t.pp, pI: t.pI,
     t: t, regolare: true, suMisura: true, rifl: p.rifl
   };
 };
@@ -310,7 +491,7 @@ Q.coniugaCustom = function () {
     var noto = null;
     Q.VERBI.forEach(function (x) { if (x.inf === p.base || x.inf === p.inf) noto = x; });
     Q._verboCustom = "";
-    if (noto) { Q._verbo = noto.inf; Q._verboScelto = noto.inf; Q._verbiAperti = false; }
+    if (noto) { Q._verbo = noto.inf; }
     else { Q._verboCustom = p.inf; Q._verbo = p.inf; }
   }
   Q.render();
@@ -350,15 +531,15 @@ Q.verbiGriglia = function (v, C) {
   if (v.t.impr) g.push(t("Imperativ", "Gegenwart", v.t.impr, persImp));
   else g.push({ nota: "Ohne Imperativ." });
   g.push(
-    { modo: "", titolo: "Infinitiv", forme: [v.inf, "zu " + v.inf, C.infPerf], persone: ["Gegenwart", "zu-Infinitiv", "Vergangenheit"], aCapo: true },
+    { modo: "", titolo: "Infinitiv", forme: [v.inf, v.zuInf || "zu " + v.inf, C.infPerf], persone: ["Gegenwart", "zu-Infinitiv", "Vergangenheit"], aCapo: true },
     t("", "Partizip", [(v.pI || v.t.pI || "-").trim(), v.pp], ["Partizip I", "Partizip II"])
   );
   return g;
 };
 
 Q.verbiSuggeri = function (v, C) {
-  return (v.suMisura ? '<p class="hint">Nach den Regeln der schwachen Verben gebaut (Hilfsverb haben' +
-    (v.rifl ? ", reflexives Verbum" : "") +
-    '); die berühmten unregelmäßigen Partizipien werden erkannt (gesprochen, geschrieben, gefunden…). ' +
+  return (v.suMisura ? '<p class="hint">Nach den Regeln gebaut (Hilfsverb ' + (v.aux === "sein" ? "sein" : "haben") +
+    (v.rifl ? ", reflexives Verbum" : "") + (v.sep ? ", trennbares Verbum" : "") +
+    '); die berühmten unregelmäßigen Partizipien werden erkannt (gesprochen, geschrieben, gefunden, aufgestanden…). ' +
     "Wenn eine Form nicht stimmt, ist das Verbum stark.</p>" : "");
 };
