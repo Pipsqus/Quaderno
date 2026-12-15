@@ -53,18 +53,6 @@ body {
   background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0;
 }
 
-/* I vomitoria ai margini: tre ordini di archi a tutta altezza,
-   dietro ogni contenuto — le punte degli archi salgono fino al
-   capo e si vedono in trasparenza attraverso la sua fascia. */
-body::before {
-  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='320' viewBox='0 0 120 320'%3E %3Cg fill='none' stroke='%237a5a3c' stroke-opacity='.55' stroke-width='3'%3E %3Cpath d='M14 96 V52 a19 19 0 0 1 38 0 V96 M68 96 V52 a19 19 0 0 1 38 0 V96'/%3E %3Cpath d='M8 212 V158 a24 24 0 0 1 48 0 V212 M64 212 V158 a24 24 0 0 1 48 0 V212'/%3E %3Cpath d='M2 320 V268 a29 29 0 0 1 58 0 V320 M66 320 V268 a29 29 0 0 1 58 0 V320'/%3E %3C/g%3E %3Cg fill='%2334281c' fill-opacity='.16'%3E %3Cpath d='M20 96 V58 a13 13 0 0 1 26 0 V96 Z M74 96 V58 a13 13 0 0 1 26 0 V96 Z'/%3E %3Cpath d='M15 212 V166 a17 17 0 0 1 34 0 V212 Z M71 212 V166 a17 17 0 0 1 34 0 V212 Z'/%3E %3C/g%3E %3C/svg%3E");
-  background-repeat: repeat-y, repeat-y;
-  background-size: 120px 320px, 120px 320px;
-  background-position: left top, right top;
-  opacity: .8;
-}
-
 /* La polvere che danza nella luce del cielo aperto. */
 body::after {
   content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
@@ -106,20 +94,13 @@ header h1::after {
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='22' viewBox='0 0 30 22'%3E %3Cg fill='none' stroke='%238a3220' stroke-width='1.3' stroke-linecap='round'%3E %3Cpath d='M25 3 Q10 2 5 12 Q3 17 7 20'/%3E %3Cpath d='M5 3 Q20 2 25 12 Q27 17 23 20'/%3E %3C/g%3E %3Cg fill='%238a3220'%3E %3Cpath d='M9 5 Q12 4 12.5 7.5 Q9.6 8 9 5 Z'/%3E %3Cpath d='M21 5 Q18 4 17.5 7.5 Q20.4 8 21 5 Z'/%3E %3Cpath d='M5.5 12 Q8.5 12.5 8 15.5 Q5.4 14.6 5.5 12 Z'/%3E %3Cpath d='M24.5 12 Q21.5 12.5 22 15.5 Q24.6 14.6 24.5 12 Z'/%3E %3C/g%3E %3C/svg%3E") no-repeat center / contain;
 }
 
-/* L'arcata del capo segue la curva dell'anfiteatro: gli archi
-   si alzano al centro e calano ai lati, come in prospettiva. */
-header {
-  border-bottom: none;
-  background: linear-gradient(180deg, rgba(217, 200, 166, .86), rgba(205, 182, 150, .86) 70%, rgba(194, 171, 128, .86));
-}
-
 header::after {
-  content: ""; display: block; height: 58px; margin-top: 10px;
+  content: ""; display: block; height: 72px; margin-top: 10px;
   background-image:
     linear-gradient(100deg, transparent 42%, rgba(255, 240, 200, .20) 50%, transparent 58%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='64' viewBox='0 0 600 64' preserveAspectRatio='none'%3E %3Cdefs%3E %3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E %3Cstop offset='0' stop-color='%23dcc9a4'/%3E %3Cstop offset='.55' stop-color='%23c9b088'/%3E %3Cstop offset='1' stop-color='%23b39468'/%3E %3C/linearGradient%3E %3CradialGradient id='d' cx='.5' cy='.28' r='.85'%3E %3Cstop offset='0' stop-color='%23241a10'/%3E %3Cstop offset='.75' stop-color='%233a2a1a'/%3E %3Cstop offset='1' stop-color='%235d4630'/%3E %3C/radialGradient%3E %3C/defs%3E %3Cpath fill='url(%23g)' d='M0 14 Q300 -6 600 14 V64 H0 Z'/%3E %3Cpath fill='url(%23d)' d='M16 64 V34 a28 28 0 0 1 56 0 V64 Z M92 64 V27 a30 30 0 0 1 60 0 V64 Z M172 64 V21 a32 32 0 0 1 64 0 V64 Z M256 64 V18 a34 34 0 0 1 68 0 V64 Z M344 64 V21 a32 32 0 0 1 64 0 V64 Z M428 64 V27 a30 30 0 0 1 60 0 V64 Z M508 64 V34 a28 28 0 0 1 56 0 V64 Z'/%3E %3Cpath d='M18 38 a28 28 0 0 1 52 0 M94 31 a30 30 0 0 1 56 0 M174 25 a32 32 0 0 1 60 0 M258 22 a34 34 0 0 1 64 0 M346 25 a32 32 0 0 1 60 0 M430 31 a30 30 0 0 1 56 0 M510 38 a28 28 0 0 1 52 0' fill='none' stroke='%23fff0c8' stroke-opacity='.5' stroke-width='3'/%3E %3Cpath d='M0 14 Q300 -6 600 14' fill='none' stroke='%238a6a44' stroke-width='2.4' opacity='.8'/%3E %3C/svg%3E");
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='72' viewBox='0 0 600 72' preserveAspectRatio='none'%3E %3Cdefs%3E %3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E %3Cstop offset='0' stop-color='%23dcc9a4'/%3E %3Cstop offset='.55' stop-color='%23c9b088'/%3E %3Cstop offset='1' stop-color='%23b39468'/%3E %3C/linearGradient%3E %3CradialGradient id='d' cx='.5' cy='.28' r='.85'%3E %3Cstop offset='0' stop-color='%23241a10'/%3E %3Cstop offset='.75' stop-color='%233a2a1a'/%3E %3Cstop offset='1' stop-color='%235d4630'/%3E %3C/radialGradient%3E %3C/defs%3E %3Cpath fill='url(%23g)' d='M0 16 Q300 2 600 16 V72 H0 Z'/%3E %3Cpath fill='url(%23d)' d='M16 72 V56 a28 28 0 0 1 56 0 V72 Z M92 72 V54 a30 30 0 0 1 60 0 V72 Z M172 72 V52 a32 32 0 0 1 64 0 V72 Z M256 72 V50 a34 34 0 0 1 68 0 V72 Z M344 72 V52 a32 32 0 0 1 64 0 V72 Z M428 72 V54 a30 30 0 0 1 60 0 V72 Z M508 72 V56 a28 28 0 0 1 56 0 V72 Z'/%3E %3Cpath d='M19 56 A25 25 0 0 1 69 56 M95 54 A27 27 0 0 1 149 54 M175 52 A29 29 0 0 1 233 52 M259 50 A31 31 0 0 1 321 50 M347 52 A29 29 0 0 1 405 52 M431 54 A27 27 0 0 1 485 54 M511 56 A25 25 0 0 1 561 56' fill='none' stroke='%23fff0c8' stroke-opacity='.5' stroke-width='2.6'/%3E %3Cpath d='M0 16 Q300 2 600 16' fill='none' stroke='%238a6a44' stroke-width='2.4' opacity='.8'/%3E %3C/svg%3E");
   background-repeat: repeat-x, repeat-x;
-  background-size: 220% 100%, 600px 64px;
+  background-size: 220% 100%, 600px 72px;
   background-position: 120% 0, 0 0;
   animation: q-bogenlicht 8s ease-in-out infinite alternate;
 }
@@ -134,7 +115,7 @@ header::after {
 }
 
 /* Nav e sezione: fascia di pietra scura, lettere chiare. */
-nav { background: rgba(58, 43, 29, .92); border-bottom: 3px solid #8a3220; }
+nav { background: #3a2b1d; border-bottom: 3px solid #8a3220; }
 
 nav button { color: #e9dcc3; }
 
