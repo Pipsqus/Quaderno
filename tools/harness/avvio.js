@@ -320,6 +320,25 @@ function proveComuni(id, Q, amb) {
       return true;
     })());
   prova("group rows carry a progress dot", /gruppo-dot/.test(libroHtml));
+  prova("a group dot turns green only when every topic is done",
+    (function () {
+      var cat0 = Q.CATEGORIE[0], gruppi0 = Q.gruppiDi(cat0.id) || [];
+      if (!gruppi0.length) return true;
+      var lista0 = Q.PERCORSO.filter(function (r) { return r.cat === cat0.id && r.gruppo === gruppi0[0].id; });
+      if (lista0.length < 2) return true;
+      var salvate = {};
+      lista0.forEach(function (r) { salvate[r.chiave] = Q.stato.lezioniViste[r.chiave]; });
+      Q.stato.lezioniViste[lista0[0].chiave] = Date.now();
+      var uno = Q.listaGruppi(cat0, gruppi0, "");
+      lista0.forEach(function (r) { Q.stato.lezioniViste[r.chiave] = Date.now(); });
+      var tutti = Q.listaGruppi(cat0, gruppi0, "");
+      lista0.forEach(function (r) {
+        if (salvate[r.chiave] === undefined) delete Q.stato.lezioniViste[r.chiave];
+        else Q.stato.lezioniViste[r.chiave] = salvate[r.chiave];
+      });
+      var mUno = uno.match(/gruppo-dot ([a-z]+)/), mTutti = tutti.match(/gruppo-dot ([a-z]+)/);
+      return !!mUno && mUno[1] === "corso" && !!mTutti && mTutti[1] === "fatto";
+    })());
   prova("every chapter group holds at least four topics",
     Object.keys(Q.GRUPPI).every(function (cat) {
       return Q.GRUPPI[cat].every(function (g) {

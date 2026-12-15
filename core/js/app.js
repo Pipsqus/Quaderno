@@ -1226,9 +1226,12 @@ Q.listaGruppi = function (cat, gruppi, attivo) {
   return '<div class="gruppi-lista">' + gruppi.map(function (g, i) {
     var lista = Q.PERCORSO.filter(function (r) { return r.cat === cat.id && r.gruppo === g.id; });
     if (!lista.length) return "";
-    var statoGruppo = lista.some(function (r) { return Q.isFatto(r.chiave); }) ? "fatto"
+    /* Verde solo quando ogni argomento del gruppo è fatto:
+       anche un solo argomento finito lascia il punto giallo
+       ("in corso"), come un argomento iniziato ma non finito. */
+    var statoGruppo = lista.every(function (r) { return Q.isFatto(r.chiave); }) ? "fatto"
       : (lista.some(function (r) {
-          return Q.lezioniDiArgomento(r.chiave).some(function (l) { return !Q.lezioneEsempio(l); });
+          return Q.isFatto(r.chiave) || Q.lezioniDiArgomento(r.chiave).some(function (l) { return !Q.lezioneEsempio(l); });
         }) ? "corso" : "vuoto");
     return '<button class="gruppo-voce' + (attivo === g.id ? " attivo" : "") + '" onclick="Q.apriGruppo(\'' + g.id + '\')">' +
       '<span class="gruppo-num"><i class="gruppo-dot ' + statoGruppo + '"></i>' + ("0" + (i + 1)).slice(-2) + "</span>" +
