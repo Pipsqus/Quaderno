@@ -1242,9 +1242,9 @@ Q.paginaIndice = function (cat, gruppo, gruppi) {
   var giorno = Q.argomentoDelGiorno();
   var giornoHtml = giorno
     ? '<div class="giorno-link" role="button" tabindex="0" onclick="Q.apriArgomentoDelGiorno()" onkeydown="if(event.key===\'Enter\')Q.apriArgomentoDelGiorno()">' +
-      '<span class="giorno-etichetta">' + Q.T("Argomento del giorno") + "</span>" +
-      '<span class="giorno-rerollzeile"><button type="button" class="btn ghost giorno-reroll" onclick="event.stopPropagation();Q.rerollTagThema()">⟳ ' + Q.T("Nuovo suggerimento") + "</button>" +
-      '<span class="giorno-titolo">' + Q.esc(Q.titoloArgomento(giorno)) + "</span>" +
+      '<span class="giorno-kopfzeile"><span class="giorno-etichetta">' + Q.T("Argomento del giorno") + "</span>" +
+      '<button type="button" class="btn ghost giorno-reroll" onclick="event.stopPropagation();Q.rerollTagThema()" title="' + Q.esc(Q.T("Nuovo suggerimento")) + '" aria-label="' + Q.esc(Q.T("Nuovo suggerimento")) + '">⟳</button></span>' +
+      '<span class="giorno-rerollzeile"><span class="giorno-titolo">' + Q.esc(Q.titoloArgomento(giorno)) + "</span>" +
       '<span class="giorno-freccia" aria-hidden="true">→</span></span></div>'
     : "";
   return '<div class="indice">' + Q.CATEGORIE.map(function (c, i) {
@@ -1492,7 +1492,7 @@ Q.corpoLezione = function (l, chiave, multipla, ordine) {
   if (Q.isFatto(chiave)) h += Q.T('<p class="hint">Argomento fatto') + (Q.dataFatto(chiave) ? Q.T(" il ") + Q.esc(Q.dataFatto(chiave)) : "") +
     Q.T(": resta fatto finché c'è il lavoro che l'ha fatto.</p>");
   var argLezione = encodeURIComponent(l.titolo).replace(/'/g, "\\'");
-  h += '<button class="btn ghost" style="margin-top:10px" onclick="Q.eliminaLezioneCorrente(\'' + argLezione + Q.T('\')">Elimina questa lezione</button>') +
+  h += '<button class="btn ghost" style="margin-top:10px" onclick="Q.eliminaLezioneCorrente(\'' + argLezione + Q.T('\')">✕ Elimina questa lezione</button>') +
     Q.T('<p class="hint" style="margin-top:4px">Se il tutore ha toppato: la lezione esce dai progressi con tutto quello che ha creato. L\'esportazione fatta dopo non la contiene più.</p>');
   return h + "</div>";
 };
@@ -1927,9 +1927,9 @@ Q._sessHome = function (s) {
   var it = s && s.coda && s.coda[0];
   return it && it.tipo === "ex" ? "esercizi" : "lessico";
 };
-Q._modeCard = function (id, t, n, s1, sn, extra) {
+Q._modeCard = function (id, t, n, s1, sn, extra, innen) {
   return '<div class="mode' + (extra ? " " + extra : "") + (n ? "" : Q.T(" vuota")) + '" onclick="' + (n ? "Q.inizia('" + id + "')" : "") + '">' +
-    "<h3>" + t + "</h3><span>" + n + " " + Q.T(n === 1 ? s1 : sn) + "</span></div>";
+    "<h3>" + t + "</h3><span>" + n + " " + Q.T(n === 1 ? s1 : sn) + "</span>" + (innen || "") + "</div>";
 };
 Q.viewLessico = function () {
   if (Q._sess && Q._sessHome(Q._sess) === "lessico") return Q.viewSessione();
@@ -1939,7 +1939,8 @@ Q.viewLessico = function () {
      larghe quanto basta per il loro nome, e il clic sulle
      Carte le apre nella sessione come sempre. */
   return '<div class="lessico-cima">' +
-    Q._modeCard("carte", Q.T("Carte"), Q.carteScadenza().length, "pronta", "pronte", "klein") +
+    Q._modeCard("carte", Q.T("▣ Carte"), Q.carteScadenza().length, "pronta", "pronte", "klein",
+      '<button type="button" class="btn ghost" style="margin-top:12px" onclick="event.stopPropagation();Q.alleKartenStart()">▦ ' + Q.T("Vedi tutte le carte") + "</button>") +
     Q.cardFalsi() +
     Q.sezioneScopri() +
     "</div>" +
@@ -1949,7 +1950,7 @@ Q.viewEsercizi = function () {
   if (Q._sess && Q._sessHome(Q._sess) === "esercizi") return Q.viewSessione();
   /* Stessa tessera compatta delle Carte; da sola sta centrata. */
   return '<div class="esercizi-cima">' +
-    Q._modeCard("ex", Q.T("Esercizi"), Q.eserciziPronti(), "pronto", "pronti", "klein") +
+    Q._modeCard("ex", Q.T("✎ Esercizi"), Q.eserciziPronti(), "pronto", "pronti", "klein") +
     "</div>" +
     Q.cardNote();
 };
@@ -1964,7 +1965,7 @@ Q.viewSessione = function () {
     var casa = Q._sessHome(s);
     Q._sess = null;
     return '<div class="empty"><span class="big">' + (s.giuste === s.coda.length ? "&#10003;" : "&#128218;") + "</span><b>" + p + "</b><br>" +
-      '<button class="btn" onclick="Q.vai(\'' + casa + '\')">' + Q.T("Ricomincia") + "</button></div>";
+      '<button class="btn" onclick="Q.vai(\'' + casa + '\')">⟳ ' + Q.T("Ricomincia") + "</button></div>";
   }
   var item = s.coda[s.idx];
   var da = item.tipo === "carta" ? (item.c.lezione || "") : (item.lezione || "");
@@ -1985,7 +1986,7 @@ Q.viewSessione = function () {
         '<button class="grade si" onclick="Q.valuta(2)">&#10003;</button></div>' +
         Q.T('<button class="btn ghost" style="margin:10px 0 0" onclick="Q.avantiSubito()">Avanti &rarr;</button>');
     }
-    html += Q.T('<button class="linklike" style="font-size:12px;color:var(--muted)" onclick="Q.eliminaCartaCorrente()">Elimina la carta</button>');
+    html += Q.T('<button class="linklike" style="font-size:12px;color:var(--muted)" onclick="Q.eliminaCartaCorrente()">✕ Elimina la carta</button>');
     html += "</div></div>";
   } else {
     var ex = item.ex;
@@ -2024,7 +2025,7 @@ Q.viewSessione = function () {
         html += Q.T('<p class="hint">Questa volta senza opzioni: scrivi la risposta.</p>') +
           Q.T('<input type="text" id="ex-scritto" autocomplete="off" placeholder="Scrivi la risposta"') +
           ' onkeydown="if (event.key === &quot;Enter&quot;) { event.preventDefault(); Q.rispondiScritto(); }">' +
-          Q.T('<button class="btn" style="margin-top:8px" onclick="Q.rispondiScritto()">Conferma</button>');
+          Q.T('<button class="btn" style="margin-top:8px" onclick="Q.rispondiScritto()">✓ Conferma</button>');
       }
       html += "</div>";
     } else {
@@ -2043,7 +2044,7 @@ Q.viewSessione = function () {
     }
     html += '<div style="display:flex;align-items:center;gap:12px;margin:10px 0 0">' +
       (s.fatto ? Q.T('<button class="btn" onclick="Q.avantiSubito()">Avanti &rarr;</button>') : "<span></span>") +
-      Q.T('<button class="linklike" style="font-size:12px;color:var(--muted);margin-left:auto" onclick="Q.eliminaEsercizioCorrente()">Elimina l\'esercizio</button></div>');
+      Q.T('<button class="linklike" style="font-size:12px;color:var(--muted);margin-left:auto" onclick="Q.eliminaEsercizioCorrente()">✕ Elimina l\'esercizio</button></div>');
     /* La lezione sotto l'esercizio: apribile anche prima di
        rispondere — si studia, non si fa un test a tempo. */
     var lez = null;
@@ -2244,6 +2245,7 @@ Q._fanStato = function () {
   if (typeof u.fan.cerca.regole !== "boolean") u.fan.cerca.regole = true;
   if (typeof u.fan.cerca.esercizi !== "boolean") u.fan.cerca.esercizi = false;
   if (typeof u.fan.cerca.argomenti !== "boolean") u.fan.cerca.argomenti = false;
+  if (typeof u.fan.alleOffen !== "boolean") u.fan.alleOffen = false;
   return u.fan;
 };
 Q._fanScope = function () {
@@ -2277,6 +2279,30 @@ Q.fanCentro = function (centro) {
 };
 /* Una foglia (o un risultato di ricerca): il ventaglio si
    ricentra sul suo gruppo e la foglia resta segnata. */
+/* Hover-Navigation im Fächer: wer über einen Zweig fährt, rückt
+   ihn nach kurzer Absicht ins Zentrum — Kategorie, dann Gruppe,
+   dann Blatt — ganz ohne Klick. Verlassen bricht ab, damit der
+   Weg zu den Kindern (die darunter auftauchen) nicht stört. */
+Q._fanHoverTok = 0;
+Q.fanHoverAus = function () {
+  Q._fanHoverTok++;
+  if (Q._fanHoverTimer) clearTimeout(Q._fanHoverTimer);
+  Q._fanHoverTimer = null;
+};
+Q._fanHoverPlan = function (cb) {
+  var tk = ++Q._fanHoverTok;
+  Q._fanHoverCb = function () { if (tk === Q._fanHoverTok) cb(); };
+  if (Q._fanHoverTimer) clearTimeout(Q._fanHoverTimer);
+  Q._fanHoverTimer = setTimeout(Q._fanHoverCb, 140);
+};
+Q.fanHoverCentro = function (id) { Q._fanHoverPlan(function () { Q.fanCentro(id); }); };
+Q.fanHoverTopic = function (chiave) { Q._fanHoverPlan(function () { Q.fanApri(chiave); }); };
+Q.fanAlleToggle = function () {
+  var f = Q._fanStato();
+  f.alleOffen = !f.alleOffen;
+  Q.uiSalva(); Q.render();
+};
+
 Q.fanApri = function (chiave) {
   var f = Q._fanStato();
   var r = null;
@@ -2465,9 +2491,10 @@ Q.cardNote = function () {
   if (centro === "altro" && !chiaviOrfane.length) centro = "";
   f.centro = centro;
 
-  var nodo = function (etichetta, lessons, azione, attivo) {
+  var nodo = function (etichetta, lessons, azione, attivo, hover) {
     var c = Q._fanTestoConti(Q._fanConto(lessons));
-    return '<button type="button" class="fan-nodo' + (attivo ? " attivo" : "") + '" onclick="' + azione + '">' +
+    return '<button type="button" class="fan-nodo' + (attivo ? " attivo" : "") + '" onclick="' + azione + '"' +
+      (hover ? ' onmouseover="' + hover + '" onmouseout="Q.fanHoverAus()"' : "") + ">" +
       "<b>" + Q.esc(etichetta) + "</b>" +
       (c ? '<span class="fan-sub">' + Q.esc(c) + "</span>" : "") + "</button>";
   };
@@ -2478,13 +2505,13 @@ Q.cardNote = function () {
   if (!centro) {
     Q.CATEGORIE.forEach(function (c) {
       var ls = lezioniDi(chiaviCat(c.id));
-      if (ls.length) nodi.push(nodo(c.titolo, ls, "Q.fanCentro('" + c.id + "')", false));
+      if (ls.length) nodi.push(nodo(c.titolo, ls, "Q.fanCentro('" + c.id + "')", false, "Q.fanHoverCentro('" + c.id + "')"));
     });
-    if (chiaviOrfane.length) nodi.push(nodo(Q.T("Altro"), lezioniDi(chiaviOrfane), "Q.fanCentro('altro')", false));
+    if (chiaviOrfane.length) nodi.push(nodo(Q.T("Altro"), lezioniDi(chiaviOrfane), "Q.fanCentro('altro')", false, "Q.fanHoverCentro('altro')"));
   } else if (centro === "altro") {
     centroTitolo = Q.T("Altro"); centroLessons = lezioniDi(chiaviOrfane);
     chiaviOrfane.forEach(function (k) {
-      nodi.push(nodo(k, lezioniDi([k]), "Q.fanApri('" + k + "')", f.topic === k));
+      nodi.push(nodo(k, lezioniDi([k]), "Q.fanApri('" + k + "')", f.topic === k, "Q.fanHoverTopic('" + k + "')"));
     });
   } else if (grpObj) {
     centroTitolo = grpObj.titolo;
@@ -2494,7 +2521,7 @@ Q.cardNote = function () {
     Q.PERCORSO.filter(function (r) { return r.cat === parti[0] && r.gruppo === parti[1]; })
       .filter(function (r) { return lezioniDi([r.chiave]).length; })
       .forEach(function (r) {
-        nodi.push(nodo(r.titolo, lezioniDi([r.chiave]), "Q.fanApri('" + r.chiave + "')", f.topic === r.chiave));
+        nodi.push(nodo(r.titolo, lezioniDi([r.chiave]), "Q.fanApri('" + r.chiave + "')", f.topic === r.chiave, "Q.fanHoverTopic('" + r.chiave + "')"));
       });
   } else {
     centroTitolo = catObj ? catObj.titolo : centro;
@@ -2505,7 +2532,8 @@ Q.cardNote = function () {
     });
     gruppiCon.forEach(function (g) {
       var ks = Q.PERCORSO.filter(function (r) { return r.cat === centro && r.gruppo === g.id; }).map(function (r) { return r.chiave; });
-      nodi.push(nodo(g.titolo, lezioniDi(ks), "Q.fanCentro('" + centro + "/" + g.id + "')", false));
+      nodi.push(nodo(g.titolo, lezioniDi(ks), "Q.fanCentro('" + centro + "/" + g.id + "')", false,
+        "Q.fanHoverCentro('" + centro + "/" + g.id + "')"));
     });
   }
 
@@ -2522,14 +2550,48 @@ Q.cardNote = function () {
   }
   var centroSub = Q._fanTestoConti(Q._fanConto(centroLessons));
 
-  var html = '<div class="card" id="card-note"><h3>' + Q.T("Note") + "</h3>" +
-    '<div class="fan-cerca-riga"><div class="searchbox fan-cerca-box"><input type="text" id="fan-cerca" placeholder="' + Q.esc(Q.T("Cerca nelle note…")) + '" oninput="Q.cercaFan(this.value)"></div>' +
-    '<div class="fan-scope-riga" id="fan-leve" role="group">' + Q._fanScopeHtmlLeve() + "</div></div>" +
-    '<div id="fan-risultati"></div>' +
-    '<div class="fan-sentiero">' + sentiero + "</div>" +
+  /* Aufgeklappt: der ganze Baum in Ruhe — Kategorien, Gruppen,
+     Blätter untereinander, statt eines Zweigs nach dem anderen. */
+  var fanBlock = "";
+  if (f.alleOffen) {
+    fanBlock = '<div class="fan-alle">';
+    Q.CATEGORIE.forEach(function (c) {
+      var cls = lezioniDi(chiaviCat(c.id));
+      if (!cls.length) return;
+      fanBlock += '<h4 class="fan-alle-cat">' + Q.esc(c.titolo) + '<span class="cat-n">' + cls.length + "</span></h4>";
+      (Q.gruppiDi(c.id) || []).forEach(function (g) {
+        var rows = Q.PERCORSO.filter(function (r) { return r.cat === c.id && r.gruppo === g.id; })
+          .filter(function (r) { return lezioniDi([r.chiave]).length; });
+        if (!rows.length) return;
+        fanBlock += '<h5 class="fan-alle-grp">' + Q.esc(g.titolo) + '</h5><div class="fan-alle-themen">' +
+          rows.map(function (r) {
+            var cc = Q._fanTestoConti(Q._fanConto(lezioniDi([r.chiave])));
+            return '<button type="button" class="fan-alle-thema' + (f.topic === r.chiave ? " aktiv" : "") + '" onclick="Q.fanApri(\'' + r.chiave + '\')">' +
+              "<b>" + Q.esc(r.titolo) + "</b>" + (cc ? '<span class="fan-sub">' + Q.esc(cc) + "</span>" : "") + "</button>";
+          }).join("") + "</div>";
+      });
+    });
+    if (chiaviOrfane.length) {
+      fanBlock += '<h4 class="fan-alle-cat">' + Q.T("Altro") + '<span class="cat-n">' + lezioniDi(chiaviOrfane).length + "</span></h4>" +
+        '<div class="fan-alle-themen">' + chiaviOrfane.map(function (k) {
+          return '<button type="button" class="fan-alle-thema' + (f.topic === k ? " aktiv" : "") + '" onclick="Q.fanApri(\'' + Q.esc(k) + '\')"><b>' + Q.esc(k) + "</b></button>";
+        }).join("") + "</div>";
+    }
+    fanBlock += "</div>";
+  } else {
+    fanBlock += '<div class="fan-sentiero">' + sentiero + "</div>" +
     '<div class="fan-centro-wrap' + (nodi.length ? "" : " leer") + '"><div class="fan-centro-nodo"><b>' + Q.esc(centroTitolo) + "</b>" +
     (centroSub ? '<span class="fan-sub">' + Q.esc(centroSub) + "</span>" : "") + "</div></div>" +
     '<div class="fan-rami' + (nodi.length ? "" : " leer") + '">' + Q._fanRighe(nodi) + "</div>";
+  }
+
+  var html = '<div class="card" id="card-note"><div class="card-kopf"><h3>' + Q.T("Note") + "</h3>" +
+    '<button type="button" class="btn ghost" style="flex:0 0 auto" onclick="Q.fanAlleToggle()">' +
+    (f.alleOffen ? "⤡ " : "⤢ ") + Q.T(f.alleOffen ? "Comprimi tutto" : "Espandi tutte le note") + "</button></div>" +
+    '<div class="fan-cerca-riga"><div class="searchbox fan-cerca-box"><input type="text" id="fan-cerca" placeholder="' + Q.esc(Q.T("Cerca nelle note…")) + '" oninput="Q.cercaFan(this.value)"></div>' +
+    '<div class="fan-scope-riga" id="fan-leve" role="group">' + Q._fanScopeHtmlLeve() + "</div></div>" +
+    '<div id="fan-risultati"></div>' +
+    fanBlock;
   if (!tutte.length) html += '<p class="hint">' + Q.i(Q.T("Le note arrivano con le lezioni.")) + "</p>";
   if (f.topic && (perChiave[f.topic] || []).length) html += Q._fanDettaglio(idx, f.topic);
   return html + "</div>";
@@ -2801,8 +2863,7 @@ Q.cardLessico = function () {
     '<div class="wheel-rad-box">' + Q.wheelScheibeHtml(st) +
     '<div class="wheel-fenster-box"><div class="lessico-parole wheel-fenster" id="wheel-fenster">' + Q.wheelFensterHtml() + "</div>" +
     '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">' +
-    '<button class="btn ghost wheel-auf" onclick="Q.wheelAufklappen()">' + Q.T(st.offen ? "Riduci l'elenco" : "Espandi l'elenco") + "</button>" +
-    '<button class="btn ghost wheel-auf" onclick="Q.alleKartenStart()">' + Q.T("Vedi tutte le carte") + "</button></div>" +
+    '<button class="btn ghost wheel-auf" onclick="Q.wheelAufklappen()">' + (st.offen ? "⤡ " : "⤢ ") + Q.T(st.offen ? "Riduci l'elenco" : "Espandi l'elenco") + "</button></div>" +
     '<p class="hint" style="margin-top:8px">' + Q.i(Q.T("Tocca una lettera o trascina la ruota.")) + "</p></div></div>" +
     '<div id="wheel-liste"' + (st.offen ? "" : ' style="display:none"') + ">";
   Object.keys(gruppi).sort().forEach(function (L) {
@@ -2900,7 +2961,7 @@ Q.sortRadHtml = function () {
     return '<button type="button" class="fan-scope' + (modus === id ? " attivo" : "") + '" aria-pressed="' + (modus === id ? "true" : "false") + '" onclick="Q.setzeSortierung(\'' + id + '\')">' + Q.T(label) + "</button>";
   };
   return '<div class="sort-rad">' +
-    '<button type="button" class="sort-rad-knopf" aria-expanded="' + offen + '" title="' + Q.esc(Q.T("Ordine")) + '" aria-label="' + Q.esc(Q.T("Ordine")) + '" onclick="Q.sortRadToggle()">⟳</button>' +
+    '<button type="button" class="sort-rad-knopf" aria-expanded="' + offen + '" title="' + Q.esc(Q.T("Ordine")) + '" aria-label="' + Q.esc(Q.T("Ordine")) + '" onclick="Q.sortRadToggle()">↕</button>' +
     (offen ? '<div class="sort-rad-optionen">' + opt("datum", "Per data") + opt("stufe", "Per difficoltà") + "</div>" : "") +
     "</div>";
 };
@@ -3000,13 +3061,22 @@ Q.argomentoDelGiorno = function () {
   return chiave;
 };
 Q.rerollTagThema = function () {
-  var stufe = Q._stufeIdx(Q.niveau());
-  var pool = Q.PERCORSO.filter(function (r) {
-    return !Q.isFatto(r.chiave) && Q._stufeIdx(Q.livelloMinimo(r)) <= stufe + 1;
-  });
-  if (!pool.length) pool = Q.PERCORSO.filter(function (r) { return !Q.isFatto(r.chiave); });
+  /* Gerollt wird nur aus der gewählten Stufe: erst alle
+     unerledigten Themen genau dieser Stufe, dann die nächste
+     Stufe nach oben, bis eine Stufe übrig ist. */
+  var stufen = Q.NIVEAUS || ["A1", "A2", "B1", "B2", "C1", "C2"];
+  var start = Math.max(0, stufen.indexOf(Q.niveau()));
+  var offen = function (stufe) {
+    return Q.PERCORSO.filter(function (r) {
+      return !Q.isFatto(r.chiave) && Q.livelloMinimo(r) === stufe;
+    });
+  };
+  var pool = [];
+  for (var s = start; s < stufen.length && !pool.length; s++) pool = offen(stufen[s]);
+  for (var t = start - 1; t >= 0 && !pool.length; t--) pool = offen(stufen[t]);
   var aktuell = Q.argomentoDelGiorno();
-  pool = pool.filter(function (r) { return r.chiave !== aktuell; });
+  var ohneAktuell = pool.filter(function (r) { return r.chiave !== aktuell; });
+  if (ohneAktuell.length) pool = ohneAktuell;
   if (!pool.length) return;
   var pick = pool[Math.floor(Math.random() * pool.length)];
   Q.ui().tagThema = { giorno: Q.oggi(), chiave: pick.chiave };
@@ -3198,7 +3268,7 @@ Q.viewStrumenti = function () {
     Q.T('<div style="margin:0 0 12px"><b>Difficoltà:</b><div style="margin-top:8px">') + Q.sceltaDifficolta() + "</div></div>" +
     '<pre class="block" id="tutor-block">' + Q.esc(blocco) + "</pre>" +
     Q.T('<div style="margin-top:12px"><button class="btn" onclick="Q.copia(document.getElementById(\'tutor-block\').textContent, this)">⧉ Copia</button>') +
-    Q.T('<button class="btn ghost" onclick="Q.scaricaTesto(\'blocco-tutore.txt\', document.getElementById(\'tutor-block\').textContent)">⬇ .txt</button></div>') +
+    Q.T('<button class="btn ghost" onclick="Q.scaricaTesto(\'blocco-tutore.txt\', document.getElementById(\'tutor-block\').textContent)">⬇ Scarica</button></div>') +
     "</div>" +
     Q.cardBackup() +
     Q.cardAdottate() +
@@ -3810,6 +3880,26 @@ Q.scopriCache = function () {
   return null;
 };
 
+/* Zufallswörter aus dem Wikizionario-Generator: wirklich
+   zufällig bei jedem Wurf. Die DWDS-Suche nach einem Buchstaben
+   liefert dagegen immer dieselben ersten Treffer (Gram, Liter,
+   Millimeter …) — die bleibt nur noch der Notweg. */
+Q.scopriZufallWiki = function () {
+  var url = "https://de.wiktionary.org/w/api.php?action=query&generator=random&grnnamespace=0&grnlimit=14&format=json&origin=*";
+  return Q.scopriUnTentativo({ url: url, tempo: 15000 }).then(function (testo) {
+    var dati = JSON.parse(testo);
+    var seiten = dati && dati.query && dati.query.pages;
+    if (!seiten) throw new Error(Q.T("risposta inattesa"));
+    return Object.keys(seiten).map(function (k) { return seiten[k].title; })
+      .filter(function (w) {
+        return w && w.length >= 3 && w.indexOf(" ") === -1 && w.indexOf(":") === -1 && w.indexOf("#") === -1;
+      })
+      .map(function (w) {
+        return { lemma: w, url: "https://de.wiktionary.org/wiki/" + encodeURIComponent(w) };
+      });
+  });
+};
+
 Q.scopriCarica = function () {
   var neu = !!Q._scopriReroll;
   Q._scopriReroll = false;
@@ -3827,7 +3917,7 @@ Q.scopriCarica = function () {
        lista locale. Le spiegazioni arrivano prima dal DWDS,
        poi dal Wikizionario. */
     var percorsi = Q.scopriVerlauf().map(function (e) { return e.wort; });
-    Q.scopriZufall(12, neu).catch(function (e) {
+    Q.scopriZufallWiki().catch(function () { return Q.scopriZufall(12, neu); }).catch(function (e) {
       if (typeof console !== "undefined" && console.warn) console.warn(Q.T(Q.T("Scopri: il Wikizionario non risponde:")), e && e.message);
       return [];
     }).then(function (candidati) {
@@ -3838,7 +3928,8 @@ Q.scopriCarica = function () {
       for (var i = 0; i < 2; i++) {
         if (!fresche.length) break;
         var k = fresche.splice(Math.floor(Math.random() * fresche.length), 1)[0];
-        parole.push({ parola: k.lemma, url: k.url || ("https://www.dwds.de/wb/" + encodeURIComponent(k.lemma)), fonte: "DWDS" });
+        parole.push({ parola: k.lemma, url: k.url || ("https://www.dwds.de/wb/" + encodeURIComponent(k.lemma)),
+          fonte: (k.url || "").indexOf("wiktionary") !== -1 ? "Wikizionario" : "DWDS" });
       }
       var libere = Q.scopriFallback(neu).filter(function (f) {
         return !parole.some(function (w) { return w.parola.toLowerCase() === f.parola.toLowerCase(); });
@@ -3931,7 +4022,7 @@ Q.scopriRiprova = function () {
 Q.scopriCard = function (parole, fallback, mitKnopf) {
   var tedesco = (Q.LINGUA && Q.LINGUA.id) === "de";
   var coda = fallback
-    ? '<p class="hint">' + Q.i(Q.T(Q.T("Il Wikizionario non risponde: parole dall'elenco locale."))) + ' <button class="btn ghost" style="font-size:12.5px;padding:5px 12px;margin:0" onclick="Q.scopriRiprova()">' + Q.T(Q.T("Riprova")) + '</button></p>'
+    ? '<p class="hint">' + Q.i(Q.T(Q.T("Il Wikizionario non risponde: parole dall'elenco locale."))) + ' <button class="btn ghost" style="font-size:12.5px;padding:5px 12px;margin:0" onclick="Q.scopriRiprova()">⟳ ' + Q.T(Q.T("Riprova")) + '</button></p>'
     : "";
   var sorgenti = tedesco ? "" :
     '<p class="sub scopri-sorgenti">' + Q.i("Parole da ") +
@@ -4023,7 +4114,7 @@ Q.viewVerbi = function () {
     '<div class="verb-custom">' +
     '<input type="text" id="verbo-nuovo" placeholder="' + Q.esc(Q.T("Un altro verbo")) + '" value="' + Q.esc(Q._verboCustom) + '" ' +
     'onkeydown="if (event.key === \'Enter\') Q.coniugaCustom()">' +
-    '<button class="btn ghost" onclick="Q.coniugaCustom()">' + Q.T("Coniuga") + "</button>" +
+    '<button class="btn ghost" onclick="Q.coniugaCustom()">⚙ ' + Q.T("Coniuga") + "</button>" +
     (typeof Q.verboCustomExtra === "function" ? Q.verboCustomExtra() : "") +
     (Q._verboCustomErr ? '<p class="hint" style="color:var(--rosso);font-size:12px;flex-basis:100%;margin:4px 0 0">' + Q.esc(Q._verboCustomErr) + "</p>" : "") +
     "</div>" +

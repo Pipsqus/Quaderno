@@ -195,7 +195,7 @@ function proveComuni(id, Q, amb) {
       Q._sess = null; Q.vai("lessico");
       var h = amb.documento.getElementById("app").innerHTML;
       return h.indexOf('id="card-lessico"') !== -1 &&
-        h.indexOf("<h3>" + Q.T("Carte") + "</h3>") !== -1 &&
+        h.indexOf("<h3>" + Q.T("▣ Carte") + "</h3>") !== -1 &&
         h.indexOf(Q.T("Parola del giorno")) !== -1;
     })());
   prova("the Übungen tab carries the exercise session and Notizen",
@@ -203,7 +203,7 @@ function proveComuni(id, Q, amb) {
       Q._sess = null; Q.vai("esercizi");
       var h = amb.documento.getElementById("app").innerHTML;
       return h.indexOf('id="card-note"') !== -1 &&
-        h.indexOf("<h3>" + Q.T("Esercizi") + "</h3>") !== -1;
+        h.indexOf("<h3>" + Q.T("✎ Esercizi") + "</h3>") !== -1;
     })());
   prova("a finished Carte session restarts into the Lexikon tab, an exercise one into Übungen",
     (function () {
@@ -635,6 +635,53 @@ function proveComuni(id, Q, amb) {
   const blocchi = [Q.bloccoTutor(), Q.bloccoTutor(Q.PERCORSO[0].chiave)];
   prova("the tutor block drops reviews and weakest words",
     blocchi.every(function (b) { return !/Reviews due now/.test(b) && !/Weakest words/.test(b); }));
+  prova("the Thema reroll draws only from the exact selected bracket, climbing only when it is exhausted",
+    (function () {
+      var stufen = Q.NIVEAUS, start = Math.max(0, stufen.indexOf(Q.niveau()));
+      var satte = [];
+      for (var s = start; s < stufen.length; s++) {
+        var pool = Q.PERCORSO.filter(function (r) { return Q.livelloMinimo(r) === stufen[s] && !Q.isFatto(r.chiave); });
+        if (pool.length) { satte = pool; break; }
+      }
+      Q.ui().tagThema = null;
+      Q.rerollTagThema();
+      var gewaehlt = Q.argomentoDelGiorno();
+      var ok = !!Q.ui().tagThema && Q.ui().tagThema.chiave === gewaehlt &&
+        (satte.some(function (r) { return r.chiave === gewaehlt; }) || !satte.length);
+      Q.ui().tagThema = null;
+      Q.vai("percorso");
+      return ok;
+    })());
+  prova("hovering a fan branch recentres it after the intent delay, and leaving cancels",
+    (function () {
+      var cat = Q.CATEGORIE.filter(function (c) { return (Q.gruppiDi(c.id) || []).length; })[0];
+      Q.ui().fan = { centro: "", topic: "" };
+      Q.vai("esercizi");
+      var htmlVorher = amb.documento.getElementById("app").innerHTML;
+      var hatHover = htmlVorher.indexOf("onmouseover=\"Q.fanHoverCentro('" + cat.id + "')\"") !== -1;
+      Q.fanHoverCentro(cat.id);
+      var geplant = Q._fanHoverCb;
+      Q.fanHoverAus();
+      if (geplant) geplant();
+      var abgebrochen = Q._fanStato().centro === "";
+      Q.fanHoverCentro(cat.id);
+      if (Q._fanHoverCb) Q._fanHoverCb();
+      var ok = hatHover && abgebrochen && Q._fanStato().centro === cat.id;
+      Q.ui().fan = { centro: "", topic: "" }; Q.vai("esercizi");
+      return ok;
+    })());
+  prova("Alle Notizen aufklappen shows the whole tree at once and folds back",
+    (function () {
+      Q.ui().fan = { centro: "", topic: "", alleOffen: true };
+      Q.vai("esercizi");
+      var h = amb.documento.getElementById("app").innerHTML;
+      var katzen = Q.CATEGORIE.some(function (c) { return h.indexOf("fan-alle-cat") !== -1; });
+      var hatKnopf = h.indexOf("Q.fanAlleToggle()") !== -1;
+      Q.fanAlleToggle();
+      var zurueck = Q._fanStato().alleOffen === false;
+      Q.vai("esercizi");
+      return katzen && hatKnopf && zurueck && h.indexOf("fan-alle-thema") !== -1;
+    })());
   prova("the tutor block has no honest-stop, no exercises-in-block line, no fresh-material check and no already-covered dump",
     blocchi.every(function (b) {
       return b.indexOf("honest stop") === -1 && b.indexOf("Exercises in block:") === -1 &&
