@@ -901,7 +901,11 @@ body.drag-over::after {
 
 /* La sezione aperta, sulla pagina di sinistra: il gruppo in cui si è
    resta segnato. */
-.libro .lato-categoria { display: flex; flex-direction: column; min-height: 100%; }
+/* Il blocco sta centrato nella pagina come tutto il resto:
+   testata, gruppi e ritorno insieme, non incollati ai bordi.
+   Col contenuto più alto della pagina il contenitore cresce
+   (min-height) e la pagina scorre dall'alto, niente tagli. */
+.libro .lato-categoria { display: flex; flex-direction: column; justify-content: center; min-height: 100%; }
 
 .libro .lato-capo { padding: 2px 2px 8px; border-bottom: 1px solid var(--line); margin-bottom: 2px; text-align: center; }
 
@@ -921,7 +925,7 @@ body.drag-over::after {
 .libro .gruppo-voce.attivo .gruppo-fre { color: var(--accent); }
 
 .libro .torna-indice {
-  margin-top: auto; align-self: flex-start;
+  margin-top: 16px;
   background: none; border: none; border-top: 1px solid var(--line);
   width: 100%; padding: 10px 2px 0; text-align: center;
   color: var(--muted); font-family: inherit; font-size: 14.5px; cursor: pointer;
