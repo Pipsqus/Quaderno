@@ -1241,11 +1241,11 @@ Q.paginaIndice = function (cat, gruppo, gruppi) {
   }
   var giorno = Q.argomentoDelGiorno();
   var giornoHtml = giorno
-    ? '<div class="giorno-wrap"><button type="button" class="giorno-link" onclick="Q.apriArgomentoDelGiorno()">' +
+    ? '<div class="giorno-link" role="button" tabindex="0" onclick="Q.apriArgomentoDelGiorno()" onkeydown="if(event.key===\'Enter\')Q.apriArgomentoDelGiorno()">' +
       '<span class="giorno-etichetta">' + Q.T("Argomento del giorno") + "</span>" +
+      '<span class="giorno-rerollzeile"><button type="button" class="btn ghost giorno-reroll" onclick="event.stopPropagation();Q.rerollTagThema()">⟳ ' + Q.T("Nuovo suggerimento") + "</button>" +
       '<span class="giorno-titolo">' + Q.esc(Q.titoloArgomento(giorno)) + "</span>" +
-      '<span class="giorno-freccia" aria-hidden="true">→</span></button>' +
-      '<button type="button" class="btn ghost giorno-reroll" onclick="Q.rerollTagThema()">🎲 ' + Q.T("Nuovo suggerimento") + "</button></div>"
+      '<span class="giorno-freccia" aria-hidden="true">→</span></span></div>'
     : "";
   return '<div class="indice">' + Q.CATEGORIE.map(function (c, i) {
     var attiva = c.id === cat.id;
@@ -2729,6 +2729,18 @@ Q.alleKartenBlatt = function (d) {
 };
 Q.alleKartenDrehe = function () { Q._rivelo = !Q._rivelo; Q.render(); };
 Q.alleKartenEnde = function () { Q._alleKarten = null; Q._rivelo = false; Q.render(); };
+Q.alleKartenSpringe = function (i) {
+  var l = Q.alleKartenListe();
+  if (!l.length) { Q._alleKarten = null; return; }
+  Q._alleKarten = Q._alleKarten || { idx: 0 };
+  Q._alleKarten.idx = Math.max(0, Math.min(l.length - 1, i));
+  Q._rivelo = false;
+  Q.render();
+  var el = document.querySelector ? document.querySelector(".carta-riga.corrente") : null;
+  try { if (el && el.scrollIntoView) el.scrollIntoView({ block: "nearest" }); } catch (e) {}
+};
+/* Come la sessione delle Carte (lista scorrevole + foglio), ma
+   con ogni carta e senza esercizi né voti: solo sfogliare. */
 Q.viewAlleKarten = function () {
   var l = Q.alleKartenListe();
   if (!l.length || !Q._alleKarten) { Q._alleKarten = null; return Q.viewLessico(); }
@@ -2738,7 +2750,25 @@ Q.viewAlleKarten = function () {
   var html = '<div class="card" style="padding:12px 20px"><div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted)">' +
     Q.T('<button class="linklike" onclick="Q.alleKartenEnde()">&larr; Indietro</button>') +
     "<span>" + (Q._alleKarten.idx + 1) + " / " + l.length + "</span><span>" + Q.esc(c.lezione || "") + "</span></div></div>";
-  html += '<div class="alle-wrap"><div class="flashcard" id="fc-alle" onclick="Q.alleKartenDrehe()"><div class="front">' +
+  var gruppi = {}, ordine = Q.CATEGORIE.map(function (x) { return x.id; }).concat(["lessico", "altro"]);
+  l.forEach(function (cc, i) {
+    var g = Q.gruppoCarta(cc);
+    (gruppi[g] = gruppi[g] || []).push({ i: i, c: cc });
+  });
+  var liste = Q.T('<div class="carte-side"><div class="carte-side-h">Le carte</div><div class="carte-scroll">');
+  ordine.forEach(function (g) {
+    if (!gruppi[g]) return;
+    var titolo = "";
+    Q.CATEGORIE.forEach(function (x) { if (x.id === g) titolo = x.titolo; });
+    if (!titolo) titolo = g === "lessico" ? Q.T("Lessico del quaderno") : Q.T("Altro");
+    liste += '<h5 class="grp-h">' + Q.esc(titolo) + '<span class="cat-n">' + gruppi[g].length + "</span></h5>" +
+      '<div class="carte-gruppo">' + gruppi[g].map(function (x) {
+        return '<button class="carta-riga' + (x.i === Q._alleKarten.idx ? " corrente" : "") + '" onclick="Q.alleKartenSpringe(' + x.i + ')">' + Q.esc(x.c.it) + "</button>";
+      }).join("") + "</div>";
+  });
+  liste += "</div></div>";
+  html += '<div class="carte-wrap">' + liste + '<div class="carte-studio">' +
+    '<div class="flashcard" id="fc-alle" onclick="Q.alleKartenDrehe()"><div class="front">' +
     Q.bottoneParla(c.it, Q.T("Ascolta la parola")) + Q.esc(c.it) +
     (faellig ? ' <span class="badge">' + Q.T("pronto") + "</span>" : "") + "</div>" +
     (Q._rivelo
@@ -2748,7 +2778,7 @@ Q.viewAlleKarten = function () {
     '<div class="alle-nav">' +
     '<button class="btn ghost" onclick="Q.alleKartenBlatt(-1)" aria-label="‹">←</button>' +
     '<button class="btn ghost" onclick="Q.alleKartenBlatt(1)" aria-label="›">→</button>' +
-    "</div></div>";
+    "</div></div></div>";
   return html;
 };
 Q.cardLessico = function () {
@@ -3686,12 +3716,22 @@ Q.SCOPRI_FALLBACK_DE = ["Sehnsucht", "Fernweh", "Alltag", "Ehrgeiz", "Gelassenhe
   "Brötchen", "Spaziergang", "Feierabend", "Wochenende", "Handschuh", "Fernseher",
   "Kühlschrank", "Wattwurm", "Leuchtturm", "Herberge", "Mühle", "Zäsur"];
 
-Q.scopriFallback = function () {
-  var g = Q.oggi(), n = 0;
-  for (var i = 0; i < g.length; i++) n = (n * 31 + g.charCodeAt(i)) % 100000;
+Q.scopriFallback = function (zufall) {
   var tedesco = (Q.LINGUA && Q.LINGUA.id) === "de";
   var lista = tedesco ? Q.SCOPRI_FALLBACK_DE : Q.SCOPRI_FALLBACK;
-  return [lista[n % lista.length], lista[(n + 7) % lista.length]].map(function (p) {
+  var paar;
+  if (zufall) {
+    /* Beim Neu-Würfeln nicht das Tagespaar wiederholen: zwei
+       zufällige, verschiedene Wörter aus der Liste. */
+    var i1 = Math.floor(Math.random() * lista.length), i2 = i1;
+    while (i2 === i1) i2 = Math.floor(Math.random() * lista.length);
+    paar = [lista[i1], lista[i2]];
+  } else {
+    var g = Q.oggi(), n = 0;
+    for (var i = 0; i < g.length; i++) n = (n * 31 + g.charCodeAt(i)) % 100000;
+    paar = [lista[n % lista.length], lista[(n + 7) % lista.length]];
+  }
+  return paar.map(function (p) {
     return { parola: p,
              url: tedesco ? "https://de.wiktionary.org/wiki/" + encodeURIComponent(p)
                           : "https://www.treccani.it/vocabolario/" + p + "/",
@@ -3720,8 +3760,14 @@ Q.scopriDwds = function (parola) {
 
 /* Il caso del DWDS: otto parole a caso del giorno. Le parole di
    una lettera e le sigle (x, J, WG…) non sono parole di oggi. */
-Q.scopriZufall = function (n) {
-  var url = "/dwds/api/wb/zufall?tag=" + Q.oggi() + "&n=" + (n || 8);
+Q.scopriZufall = function (n, zufall) {
+  /* Beim Neu-Würfeln bekommt die Anfrage einen eigenen Tag:
+     der Vermittler zwischenspeichert nach der vollen Adresse,
+     mit dem Tag des Tages käme sonst zehn Minuten lang dieselbe
+     Liste zurück — und alle gesehenen Wörter herausgefiltert
+     bliebe am Ende nur noch ein einziges übrigen. */
+  var tag = zufall ? Q.oggi() + "-" + Math.floor(Math.random() * 1e9) : Q.oggi();
+  var url = "/dwds/api/wb/zufall?tag=" + tag + "&n=" + (n || 8);
   return Q.scopriUnTentativo({ url: url, tempo: 15000, testa: { "X-Notizbuch": "1" } }).then(function (testo) {
     var dati = JSON.parse(testo);
     if (!Array.isArray(dati)) throw new Error(Q.T("risposta inattesa"));
@@ -3765,6 +3811,8 @@ Q.scopriCache = function () {
 };
 
 Q.scopriCarica = function () {
+  var neu = !!Q._scopriReroll;
+  Q._scopriReroll = false;
   var tedesco = (Q.LINGUA && Q.LINGUA.id) === "de";
   if (typeof fetch !== "function") {
     /* senza rete niente cache: le parole locali si mostrano e
@@ -3779,7 +3827,7 @@ Q.scopriCarica = function () {
        lista locale. Le spiegazioni arrivano prima dal DWDS,
        poi dal Wikizionario. */
     var percorsi = Q.scopriVerlauf().map(function (e) { return e.wort; });
-    Q.scopriZufall(12).catch(function (e) {
+    Q.scopriZufall(12, neu).catch(function (e) {
       if (typeof console !== "undefined" && console.warn) console.warn(Q.T(Q.T("Scopri: il Wikizionario non risponde:")), e && e.message);
       return [];
     }).then(function (candidati) {
@@ -3792,7 +3840,7 @@ Q.scopriCarica = function () {
         var k = fresche.splice(Math.floor(Math.random() * fresche.length), 1)[0];
         parole.push({ parola: k.lemma, url: k.url || ("https://www.dwds.de/wb/" + encodeURIComponent(k.lemma)), fonte: "DWDS" });
       }
-      var libere = Q.scopriFallback().filter(function (f) {
+      var libere = Q.scopriFallback(neu).filter(function (f) {
         return !parole.some(function (w) { return w.parola.toLowerCase() === f.parola.toLowerCase(); });
       });
       while (parole.length < 2 && libere.length) parole.push(libere.shift());
@@ -3840,7 +3888,7 @@ Q.scopriCarica = function () {
       return;
     }
     var p = web[0];
-    var libere = Q.scopriFallback().filter(function (f) {
+    var libere = Q.scopriFallback(neu).filter(function (f) {
       return p.parola.toLowerCase() !== f.parola.toLowerCase();
     });
     var parole = [p].concat(libere.slice(0, 2 - 1));
@@ -3872,6 +3920,9 @@ Q.scopriAvvia = function () {
 };
 
 Q.scopriRiprova = function () {
+  /* Neu würfeln statt nur neu versuchen: die frische Anfrage
+     bekommt einen eigenen Tag und die Ersatzliste lost aus. */
+  Q._scopriReroll = true;
   Q._scopri = null;
   try { localStorage.removeItem(chiaveImp()+"-scopri"); } catch (e) {}
   Q.render();
@@ -3887,15 +3938,15 @@ Q.scopriCard = function (parole, fallback, mitKnopf) {
     '<a href="https://it.wiktionary.org/wiki/Pagina_principale" target="_blank" rel="noopener noreferrer">Wikizionario</a>' + Q.i(" e dal ") +
     '<a href="https://www.treccani.it/" target="_blank" rel="noopener noreferrer">vocabolario Treccani</a>.</p>';
   var knopf = mitKnopf
-    ? '<div style="margin-top:12px"><button class="btn ghost" onclick="Q.scopriRiprova()">🎲 ' + Q.T("Nuova parola") + "</button></div>"
+    ? '<button type="button" class="btn ghost card-erfrisch" onclick="Q.scopriRiprova()" title="' + Q.esc(Q.T("Nuova parola")) + '" aria-label="' + Q.esc(Q.T("Nuova parola")) + '">⟳</button>'
     : "";
-  return '<div class="card"><h3>' + Q.T(Q.T("Parola del giorno")) + '</h3>' + sorgenti +
+  return '<div class="card"><div class="card-kopf"><h3>' + Q.T(Q.T("Parola del giorno")) + "</h3>" + knopf + "</div>" + sorgenti +
     '<div class="scopri-griglia">' + parole.map(function (p) {
       return '<div class="scopri-parola"><span class="scopri-fonte">' + Q.esc(p.fonte) + "</span>" +
         '<div class="scopri-voce">' + Q.bottoneParla(p.parola, Q.T(Q.T("Ascolta la parola"))) + '<a href="' + Q.esc(p.url) + '" target="_blank" rel="noopener noreferrer">' + Q.esc(p.parola) + "</a></div>" +
         (p.spiega ? '<div class="scopri-spiega">' + Q.esc(p.spiega) + "</div>" : "") +
         "</div>";
-    }).join("") + "</div>" + coda + knopf + "</div>";
+    }).join("") + "</div>" + coda + "</div>";
 };
 
 /* ---------- verbi: una vista sola per tutte le lingue ----------

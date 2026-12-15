@@ -103,6 +103,10 @@ Q.FALSI_DE = [
    Platz bedeutet, dass jedes Paar länger im Umlauf bleibt. Die
    Sprache entscheidet das Datum, wie das Paar; alle sehen dasselbe. */
 Q.falsiDelGiorno = function () {
+  var ov = Q.ui && Q.ui().falsiZufall;
+  if (ov && ov.tag === Q.oggi() && ov.a) {
+    return { a: ov.a, b: ov.b, nota: ov.nota, lingua: ov.lingua };
+  }
   var g = Q.oggi(), n = 0;
   for (var i = 0; i < g.length; i++) n = (n * 31 + g.charCodeAt(i)) % 100000;
   var en = (n % 2) === 0;
@@ -127,11 +131,23 @@ Q.bandiera = function (tipo) {
     '<rect width="5" height="10" fill="#0d8a46"/><rect x="5" width="4" height="10" fill="#f5f2ec"/><rect x="9" width="5" height="10" fill="#c8383d"/>');
 };
 
+Q.falsiNeu = function () {
+  var cur = Q.falsiDelGiorno();
+  var alle = [];
+  Q.FALSI_EN.forEach(function (c) { alle.push({ a: c.a, b: c.b, nota: c.nota, lingua: "englisch" }); });
+  Q.FALSI_DE.forEach(function (c) { alle.push({ a: c.a, b: c.b, nota: c.nota, lingua: "italienisch" }); });
+  var pool = alle.filter(function (c) { return c.a !== cur.a || c.b !== cur.b; });
+  var pick = pool[Math.floor(Math.random() * pool.length)];
+  Q.ui().falsiZufall = { tag: Q.oggi(), a: pick.a, b: pick.b, nota: pick.nota, lingua: pick.lingua };
+  Q.uiSalva(); Q.render();
+};
+
 Q.cardFalsi = function () {
   var c = Q.falsiDelGiorno();
   var en = c.lingua === "englisch";
-  return '<div class="card"><h3>Falsche Freunde des Tages</h3>' +
-    '<p class="sub">' + Q.i("Wörter, die sich ähneln, aber Verschiedenes sagen: jeden Tag ein neues.") + "</p>" +
+  return '<div class="card"><div class="card-kopf"><h3>Falsche Freunde des Tages</h3>' +
+    '<button type="button" class="btn ghost card-erfrisch" onclick="Q.falsiNeu()" title="Neues Paar" aria-label="Neues Paar">⟳</button></div>' +
+    '<p class="sub">' + Q.i("Ähnlich, aber nicht dasselbe: jeden Tag ein neues Paar.") + "</p>" +
     '<div class="grammar-item" style="margin:12px 0">' +
       '<div>' + Q.bandiera("de") + " <b>" + Q.esc(c.a) + '</b> <span style="color:var(--muted)">≠</span> ' +
       Q.bandiera(en ? "en" : "it") + " <b>" + Q.esc(c.b) + "</b></div>" +

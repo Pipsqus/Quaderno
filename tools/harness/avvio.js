@@ -122,6 +122,7 @@ function proveComuni(id, Q, amb) {
       if (!chiaveGiorno) return h.indexOf("giorno-link") === -1;
       return h.indexOf('class="giorno-link"') !== -1 &&
         h.indexOf("Q.apriArgomentoDelGiorno()") !== -1 &&
+        h.indexOf("Q.rerollTagThema()") > h.indexOf('class="giorno-link"') &&
         h.indexOf(Q.esc(Q.titoloArgomento(chiaveGiorno))) !== -1;
     })());
   prova("following the day link opens the suggested topic in its category and group",
@@ -583,15 +584,50 @@ function proveComuni(id, Q, amb) {
       Q.alleKartenBlatt(1);
       var h2 = amb.documento.getElementById("app").innerHTML;
       var zweites = Q.alleKartenListe()[1].it;
+      Q.alleKartenSpringe(2);
+      var gesprungen = Q._alleKarten && Q._alleKarten.idx === 2;
+      Q.alleKartenBlatt(-1);
       Q.alleKartenBlatt(-1);
       var zurueck = Q._alleKarten && Q._alleKarten.idx === 0;
       Q.alleKartenEnde();
       var ende = Q._alleKarten === null;
       Q.stato.carte = salvate;
       Q.vai("esercizi");
+      /* Come la sessione Carte: lista scorrevole con ogni carta,
+         foglio accanto, nessun esercizio né voto. */
       return h1.indexOf('id="fc-alle"') !== -1 && h1.indexOf("1 / 3") !== -1 && h1.indexOf(erstes) !== -1 &&
-        h2.indexOf("2 / 3") !== -1 && h2.indexOf(zweites) !== -1 && zurueck && ende &&
+        h1.indexOf('class="carte-scroll"') !== -1 && h1.indexOf("Q.alleKartenSpringe(") !== -1 &&
+        h1.indexOf("Q.valuta(") === -1 && h1.indexOf("ex-q") === -1 &&
+        h2.indexOf("2 / 3") !== -1 && h2.indexOf(zweites) !== -1 && gesprungen && zurueck && ende &&
         Q._sess === null;
+    })());
+
+  prova("the false-friends refresh picks another pair and remembers it for today",
+    (function () {
+      if (typeof Q.falsiNeu !== "function" || typeof Q.cardFalsi !== "function") return true;
+      var vorher = Q.falsiDelGiorno();
+      var html = Q.cardFalsi();
+      Q.falsiNeu();
+      var nachher = Q.falsiDelGiorno();
+      var ov = Q.ui().falsiZufall;
+      var reset = Q.ui().falsiZufall = null;
+      return html.indexOf("Q.falsiNeu()") !== -1 && html.indexOf("⟳") !== -1 &&
+        !!ov && ov.tag === Q.oggi() && (nachher.a !== vorher.a || nachher.b !== vorher.b) && reset === null;
+    })());
+  prova("rerolling the word of the day asks for a fresh fetch and a random fallback",
+    (function () {
+      var gesehen = {};
+      for (var i = 0; i < 24; i++) {
+        var p = Q.scopriFallback(true);
+        if (p.length !== 2 || p[0].parola === p[1].parola) return false;
+        gesehen[p[0].parola] = true;
+      }
+      var viele = Object.keys(gesehen).length > 3;
+      var tagVorher = Q._scopriReroll;
+      Q.scopriRiprova();
+      var flagOk = Q._scopriReroll === true;
+      Q._scopriReroll = !!tagVorher;
+      return viele && flagOk;
     })());
 
   /* The tutor block: no reviews, no weakest words, and the only CEFR
