@@ -535,9 +535,13 @@ body.drag-over::after {
 
 .libro .pagina {
   position: relative;
+  display: flex; flex-direction: column;
   height: clamp(480px, 72vh, 760px);
   overflow-y: auto;
-  padding: 14px 26px 12px;
+  /* Margini simmetrici e larghi: il testo sta in una colonna
+     centrata nella pagina, e dal lato della gola resta un
+     corridoio libero tutto intorno al nastro. */
+  padding: 22px 48px 20px;
   scrollbar-width: thin;
   scrollbar-color: var(--line) transparent;
 }
@@ -546,14 +550,31 @@ body.drag-over::after {
 .libro .pagina::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
 
 .libro .pagina-sin {
-  padding-right: 24px; border-radius: 3px 0 0 3px;
-  box-shadow: inset -26px 0 30px -30px rgba(0, 0, 0, .6);
+  border-radius: 3px 0 0 3px;
+  box-shadow: inset -38px 0 44px -42px rgba(0, 0, 0, .6);
 }
 
 .libro .pagina-des {
-  padding-left: 24px; border-radius: 0 7px 7px 0;
-  box-shadow: inset 26px 0 30px -30px rgba(0, 0, 0, .6);
+  border-radius: 0 7px 7px 0;
+  box-shadow: inset 38px 0 44px -42px rgba(0, 0, 0, .6);
 }
+
+/* I contenuti tendono al centro anche in verticale: i margini
+   automatici assorbono lo spazio libero quando la pagina è più
+   alta del contenuto e spariscono da soli quando il contenuto
+   trabocca — niente contenuti tagliati in cima allo scroll. */
+.libro .pagina-des > .capitolo { margin-top: auto; margin-bottom: auto; }
+.libro .pagina-des > .apertura { margin-top: auto; }
+.libro .pagina-des > .gruppi-lista { margin-bottom: auto; }
+
+/* Nessun figlio di pagina può allargare la pagina oltre il
+   viewport: la larghezza minima di un item flessibile o in
+   griglia è la sua min-content, e un sottotitolo nowrap la
+   rende lunga quanto il testo intero. */
+.libro .pagina > * { min-width: 0; }
+.libro .capitolo-nome { min-width: 0; }
+.libro .gruppo-testo, .libro .gruppo-esempi { min-width: 0; }
+.libro .voce-titolo { min-width: 0; }
 
 /* la gola fra le due pagine */
 .libro .gola {
@@ -646,7 +667,7 @@ body.drag-over::after {
 
 .libro .capitolo-fatto {
   display: inline-flex; align-items: center; gap: 5px;
-  align-self: end; justify-self: end; color: var(--muted);
+  align-self: center; justify-self: end; color: var(--muted);
 }
 .libro .capitolo-fatto svg { width: 18px; height: 18px; transform: rotate(-90deg); }
 .libro .capitolo-fatto circle { fill: none; stroke-width: 2.2; }
@@ -763,6 +784,7 @@ body.drag-over::after {
 
 /* ---------- il capitolo aperto ---------- */
 .libro .torna {
+  display: block; width: 100%; text-align: center;
   background: none; border: none; color: var(--muted); cursor: pointer;
   padding: 2px 0 8px; font-size: 14.5px; font-family: inherit;
 }
@@ -844,7 +866,9 @@ body.drag-over::after {
 
 /* ---------- il telefono ---------- */
 @media (max-width: 900px) {
+  html, body { overflow-x: hidden; }
   .libro { padding-right: 0; }
+  .libro .capitolo-voce { max-width: 100%; }
   .libro-copertina { padding: 8px; border-radius: 12px; }
   .libro-copertina::before { inset: 4px; border-radius: 9px; }
   .libro-pagine { grid-template-columns: 1fr; border-radius: 3px 3px 7px 7px; }
@@ -872,7 +896,7 @@ body.drag-over::after {
    resta segnato. */
 .libro .lato-categoria { display: flex; flex-direction: column; min-height: 100%; }
 
-.libro .lato-capo { padding: 2px 2px 8px; border-bottom: 1px solid var(--line); margin-bottom: 2px; }
+.libro .lato-capo { padding: 2px 2px 8px; border-bottom: 1px solid var(--line); margin-bottom: 2px; text-align: center; }
 
 .libro .lato-num {
   font-family: var(--schrift-h, Georgia, serif); font-size: 16px;
@@ -892,10 +916,10 @@ body.drag-over::after {
 .libro .torna-indice {
   margin-top: auto; align-self: flex-start;
   background: none; border: none; border-top: 1px solid var(--line);
-  width: 100%; padding: 10px 2px 0; text-align: left;
+  width: 100%; padding: 10px 2px 0; text-align: center;
   color: var(--muted); font-family: inherit; font-size: 14.5px; cursor: pointer;
 }
 .libro .torna-indice:hover { color: var(--accent); }
 
 /* Le fonti di un argomento, accanto al blocco del tutore. */
-.libro .fonti-tema { font-size: 14px; color: var(--muted); margin: 12px 0 0; line-height: 1.4; }
+.libro .fonti-tema { font-size: 14px; color: var(--muted); margin: 12px 0 0; line-height: 1.4; text-align: center; }
