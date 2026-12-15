@@ -35,7 +35,18 @@ Q.FALSI_EN = [
   { a: "Stipendium", b: "stipend", nota: "das Stipendium = die Studienförderung · stipend = das Gehalt (Geistliche, Praktikanten)" },
   { a: "Tag", b: "tag", nota: "der Tag = der Zeitabschnitt von 24 Stunden · tag = das Etikett, das Schildchen" },
   { a: "Wagen", b: "wagon", nota: "der Wagen = das Auto, der Wagen · wagon = der Güterwagen, der Planwagen" },
-  { a: "winken", b: "to wink", nota: "winken = mit der Hand grüßen · to wink = zwinkern, mit dem Auge blinzeln" }
+  { a: "winken", b: "to wink", nota: "winken = mit der Hand grüßen · to wink = zwinkern, mit dem Auge blinzeln" },
+  { a: "Beamer", b: "beamer", nota: "der Beamer = der Projektor · beamer (ugs. en) = der BMW" },
+  { a: "Handy", b: "handy", nota: "das Handy = das Mobiltelefon · handy = praktisch, griffbereit" },
+  { a: "Mist", b: "mist", nota: "der Mist = der Dünger; Unsinn (ugs.) · mist = der Nebel" },
+  { a: "Rat", b: "rat", nota: "der Rat = der Ratschlag, das Gremium · rat = die Ratte" },
+  { a: "Arm", b: "arm", nota: "der Arm = der Körperteil · arm = die Waffe; ärmlich" },
+  { a: "Art", b: "art", nota: "die Art = die Weise, die Sorte · art = die Kunst" },
+  { a: "fast", b: "fast", nota: "fast = beinahe · fast = schnell" },
+  { a: "hell", b: "hell", nota: "hell = licht, klar · hell = die Hölle" },
+  { a: "Mutter", b: "to mutter", nota: "die Mutter = die Mama · to mutter = leise murmeln" },
+  { a: "Steuer", b: "to steer", nota: "die Steuer = die Abgabe · to steer = lenken, steuern" },
+  { a: "Mappe", b: "map", nota: "die Mappe = die Aktentasche · map = die Landkarte" }
 ];
 
 Q.FALSI_DE = [
@@ -96,7 +107,16 @@ Q.FALSI_DE = [
   { a: "Tresor", b: "tesoro", nota: "der Tresor = der Safe · il tesoro = der Schatz" },
   { a: "Weiche", b: "vecchia", nota: "die Weiche = das Gleisumleitungswerk · la vecchia = die Alte" },
   { a: "Weste", b: "veste", nota: "die Weste = das Kleidungsstück ohne Ärmel · la veste = das Kleid, das Gewand" },
-  { a: "Ziel", b: "zelo", nota: "das Ziel = das Ende der Fahrt, das Ziel · lo zelo = der Eifer" }
+  { a: "Ziel", b: "zelo", nota: "das Ziel = das Ende der Fahrt, das Ziel · lo zelo = der Eifer" },
+  { a: "Salat", b: "salato", nota: "der Salat = die Schüssel Grünes · salato = gesalzen" },
+  { a: "Tasche", b: "tasca", nota: "die Tasche = die Umhängetasche · la tasca = die Hosentasche" },
+  { a: "Buch", b: "buco", nota: "das Buch = das gebundene Werk · il buco = das Loch" },
+  { a: "Kopf", b: "coppa", nota: "der Kopf = der Schädel · la coppa = die Schale, der Pokal" },
+  { a: "Lust", b: "lusso", nota: "die Lust = das Verlangen, die Freude · il lusso = der Luxus" },
+  { a: "Mann", b: "mano", nota: "der Mann = der Erwachsene männlichen Geschlechts · la mano = die Hand" },
+  { a: "Nass", b: "naso", nota: "nass = feucht · il naso = die Nase" },
+  { a: "Rat", b: "ratto", nota: "der Rat = der Ratschlag, das Gremium · il ratto = die Ratte" },
+  { a: "Stadt", b: "stato", nota: "die Stadt = die Großstadt · lo stato = der Staat" }
 ];
 
 /* Ein Paar pro Tag, mal Englisch mal Italienisch: ein einzelner

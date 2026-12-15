@@ -972,7 +972,7 @@ body.drag-over::after {
 
 /* una voce dell'indice dei argomenti */
 .libro .roadmap-item {
-  display: grid; grid-template-columns: 1fr auto; align-items: start;
+  display: grid; grid-template-columns: 1fr auto; align-items: center;
   padding: 0; gap: 0;
   border-bottom: 1px dotted rgba(128, 128, 128, .22);
 }
@@ -1000,14 +1000,14 @@ body.drag-over::after {
 .libro .voce-stato.fatto { color: var(--verde); }
 .libro .voce-stato.corso { color: var(--accent); }
 .libro .voce-copia {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 22px; height: 22px; margin: 0 0 0 4px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center; align-self: center;
+  width: 36px; height: 36px; margin: 0 0 0 6px; padding: 0;
   background: rgba(128, 128, 128, .06);
-  border: 1px solid var(--line); border-radius: 9px;
+  border: 1px solid var(--line); border-radius: 10px;
   color: var(--muted); cursor: pointer; font-family: inherit;
 }
 .libro .voce-copia:hover { color: var(--accent); border-color: var(--accent); background: rgba(212, 175, 106, .08); }
-.libro .voce-copia svg { width: 13px; height: 13px; display: block; }
+.libro .voce-copia svg { width: 16px; height: 16px; display: block; }
 .libro .voce-copia.copiato { width: auto; padding: 0 8px; font-size: 13px; letter-spacing: .04em; color: var(--accent); }
 .libro .voce-copia.copia-warn { width: auto; padding: 0 8px; font-size: 13px; font-weight: 700; color: var(--rosso); border-color: var(--rosso); }
 .copia-warn { color: var(--rosso) !important; border-color: var(--rosso) !important; }

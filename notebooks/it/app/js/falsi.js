@@ -56,7 +56,17 @@ Q.FALSI_EN = [
   { a: "testo", b: "test", nota: "testo = testo, lettere di canzone · test = esame" },
   { a: "vestire", b: "to vest", nota: "vestire = indossare · to vest = rivestire (di un ruolo, di un potere)" },
   { a: "vocabolario", b: "vocabulary", nota: "il vocabolario = il dizionario · vocabulary = l'insieme delle parole che si conoscono" },
-  { a: "voto", b: "veto", nota: "il voto = la valutazione, la votazione · veto = il divieto opposto a una decisione" }
+  { a: "voto", b: "veto", nota: "il voto = la valutazione, la votazione · veto = il divieto opposto a una decisione" },
+  { a: "calle", b: "to call", nota: "la calle (Venezia) = la viuzza · to call = chiamare" },
+  { a: "drogheria", b: "drugstore", nota: "la drogheria (uso antico) = il negozio di spezie e coloniali · drugstore = la farmacia con un po' di tutto" },
+  { a: "effettivo", b: "effective", nota: "effettivo = reale, in forza · effective = efficace" },
+  { a: "gente", b: "genteel", nota: "la gente = le persone, la folla · genteel = distinto, raffinato" },
+  { a: "geniale", b: "genial", nota: "geniale = che ha genio · genial = cordiale, socievole" },
+  { a: "lunatico", b: "lunatic", nota: "lunatico = capriccioso · lunatic = pazzo (antico, offensivo)" },
+  { a: "petrolio", b: "petrol", nota: "il petrolio = il greggio · petrol (en) = la benzina" },
+  { a: "regalo", b: "regal", nota: "il regalo = il dono · regal = regale, maestoso" },
+  { a: "sano", b: "sane", nota: "sano = in buona salute · sane = sano di mente, sensato" },
+  { a: "simpatico", b: "sympathetic", nota: "simpatico = gradevole, che sta simpatico · sympathetic = comprensivo, solidale" }
 ];
 
 Q.FALSI_DE = [
@@ -118,7 +128,16 @@ Q.FALSI_DE = [
   { a: "Tresor", b: "tesoro", nota: "der Tresor = la cassaforte · il tesoro = der Schatz" },
   { a: "Weiche", b: "vecchia", nota: "die Weiche = il deviatoio (della ferrovia) · la vecchia = die Alte" },
   { a: "Weste", b: "veste", nota: "die Weste = il gilet · la veste = das Kleid, l'abito" },
-  { a: "Ziel", b: "zelo", nota: "das Ziel = l'obiettivo, il traguardo · lo zelo = der Eifer" }
+  { a: "Ziel", b: "zelo", nota: "das Ziel = l'obiettivo, il traguardo · lo zelo = der Eifer" },
+  { a: "Salat", b: "salato", nota: "der Salat = l'insalata · salato = salato (agg.)" },
+  { a: "Tasche", b: "tasca", nota: "die Tasche = la borsa · la tasca = la tasca (dei pantaloni)" },
+  { a: "Buch", b: "buco", nota: "das Buch = il libro · il buco = buco, foro" },
+  { a: "Kopf", b: "coppa", nota: "der Kopf = la testa · la coppa = la ciotola, la coppa" },
+  { a: "Lust", b: "lusso", nota: "die Lust = il desiderio, il piacere · il lusso = der Luxus" },
+  { a: "Mann", b: "mano", nota: "der Mann = l'uomo · la mano = die Hand" },
+  { a: "Nass", b: "naso", nota: "nass = bagnato, umido · il naso = die Nase" },
+  { a: "Rat", b: "ratto", nota: "der Rat = il consiglio · il ratto = il ratto (animale)" },
+  { a: "Stadt", b: "stato", nota: "die Stadt = la città · lo stato = lo Stato" }
 ];
 
 /* Una coppia al giorno, ora inglese ora tedesca: un solo spazio
