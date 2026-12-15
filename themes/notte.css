@@ -66,12 +66,13 @@ body::before {
   body::before { animation: none; }
 }
 
-/* Il gufo nell'angolo delle carte. */
+/* Il gufo nell'angolo delle carte: un barbagianni posato sul
+   ramo, dischi facciali, ala a strati e ventre chiazzato. */
 .card { position: relative; z-index: 0; }
 
 .card::after {
-  content: ""; position: absolute; right: 10px; bottom: 6px; width: 40px; height: 46px; z-index: -1;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='46' viewBox='0 0 40 46'%3E %3Cpath d='M2 40 Q14 36 24 39 Q32 41 38 38' stroke='%234a3a2a' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E %3Cpath d='M12 5 L13.5 12.5 C12.5 20 14 29 20 34 C26 29 27.5 20 26.5 12.5 L28 5 L24 10.5 Q20 8.2 16 10.5 Z' fill='%239aa3b8' opacity='.85'/%3E %3Ccircle cx='18' cy='19' r='2.1' fill='%23121520'/%3E %3Ccircle cx='24' cy='19' r='2.1' fill='%23121520'/%3E %3Ccircle cx='18.5' cy='18.3' r='.6' fill='%23e8e2c8'/%3E %3Ccircle cx='24.5' cy='18.3' r='.6' fill='%23e8e2c8'/%3E %3Cpath d='M21 22 L19.6 24.2 L22.4 24.2 Z' fill='%23d9a441'/%3E %3Cpath d='M18 34 L16 37 M22 34 L24 37' stroke='%23d9a441' stroke-width='1.1' stroke-linecap='round'/%3E %3C/svg%3E") no-repeat right bottom / contain;
-  opacity: .22; pointer-events: none;
+  content: ""; position: absolute; right: 10px; bottom: 6px; width: 54px; height: 61px; z-index: -1;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='72' viewBox='0 0 64 72'%3E %3Cpath d='M4 62 Q32 56 60 61' stroke='%234a3a2a' stroke-width='3' fill='none' stroke-linecap='round'/%3E %3Cpath d='M20 8 L26 14.5 Q32 10.5 38 14.5 L44 8 L43.5 19 C45 28 47 40 44 49 C41.5 56.5 37 60 32 60.5 C27 60 22.5 56.5 20 49 C17 40 19 28 20.5 19 Z' fill='%235b6a8c'/%3E %3Cpath d='M20 8 L26 14.5 M44 8 L38 14.5' stroke='%233d4a68' stroke-width='1.4' stroke-linecap='round' fill='none'/%3E %3Ccircle cx='26' cy='24' r='7.4' fill='%23d3daf0' opacity='.92'/%3E %3Ccircle cx='38' cy='24' r='7.4' fill='%23d3daf0' opacity='.92'/%3E %3Cpath d='M32 17.5 L32 27' stroke='%235b6a8c' stroke-width='1.2' opacity='.5'/%3E %3Ccircle cx='26' cy='23.5' r='2.5' fill='%23141824'/%3E %3Ccircle cx='38' cy='23.5' r='2.5' fill='%23141824'/%3E %3Ccircle cx='26.9' cy='22.6' r='.8' fill='%23f2ecd8'/%3E %3Ccircle cx='38.9' cy='22.6' r='.8' fill='%23f2ecd8'/%3E %3Cpath d='M29.6 27.2 L34.4 27.2 L32 31.4 Z' fill='%23d9a441'/%3E %3Cellipse cx='32' cy='46' rx='7.2' ry='9.4' fill='%23aeb8cc' opacity='.55'/%3E %3Cg fill='%235b6a8c' opacity='.65'%3E %3Ccircle cx='29' cy='42' r='1'/%3E %3Ccircle cx='35' cy='44' r='1'/%3E %3Ccircle cx='31' cy='48' r='1'/%3E %3Ccircle cx='34' cy='51' r='.9'/%3E %3Ccircle cx='28.5' cy='50' r='.9'/%3E %3C/g%3E %3Cpath d='M40.5 35 C44.5 39.5 44.5 47.5 40.5 52.5 C37.8 47 37.8 40.5 40.5 35 Z' fill='%2346536e' opacity='.6'/%3E %3Cpath d='M41 39.5 C43 43 43 47.5 41.2 50.5 M39.8 43.5 C41 46 41 48.8 40.2 50.8' stroke='%23333f5c' stroke-width='.9' fill='none' opacity='.7'/%3E %3Cpath d='M24.5 59 Q27 62.5 30 60.5 M34 60.5 Q37 62.5 39.5 59' stroke='%23d9a441' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E %3C/svg%3E") no-repeat right bottom / contain;
+  opacity: .3; pointer-events: none;
 }
 
