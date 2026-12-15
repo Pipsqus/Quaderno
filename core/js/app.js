@@ -2310,13 +2310,6 @@ Q._fanHoverPlan = function (cb, el, ms) {
 };
 Q.fanHoverCentro = function (id, el) { Q._fanHoverPlan(function () { Q.fanCentro(id); }, el); };
 Q.fanHoverTopic = function (chiave, el) { Q._fanHoverPlan(function () { Q.fanApri(chiave); }, el); };
-/* Auf der Parkscheibe darf der Hover einen Moment länger
-   brauchen als im Fächer: der Zahn füllt sich erst, dann springt
-   die Scheibe. Klick springt weiter sofort. */
-Q.WHEEL_HOVER_MS = 650;
-Q.fanHoverTooth = function (letter, el) {
-  Q._fanHoverPlan(function () { Q.wheelSpringe(letter); }, el, Q.WHEEL_HOVER_MS);
-};
 Q.fanAlleToggle = function () {
   var f = Q._fanStato();
   f.alleOffen = !f.alleOffen;
@@ -2732,7 +2725,7 @@ Q.wheelScheibeHtml = function (st) {
   st = st || Q.wheelStand();
   var zaehne = st.letters.map(function (L, i) {
     var ang = (i * st.step).toFixed(2);
-    return '<button type="button" class="wheel-zahn' + (L === st.buchstabe ? " aktiv" : "") + '" data-letter="' + L + '" style="transform:rotate(' + ang + 'deg) translateY(-104px)" onclick="Q.wheelSpringe(\'' + L + '\')" onmouseover="Q.fanHoverTooth(\'' + L + '\',this)" onmouseout="Q.fanHoverAus(this)" aria-label="' + L + '">' + L + "</button>";
+    return '<button type="button" class="wheel-zahn' + (L === st.buchstabe ? " aktiv" : "") + '" data-letter="' + L + '" style="transform:rotate(' + ang + 'deg) translateY(-104px)" onclick="Q.wheelSpringe(\'' + L + '\')" aria-label="' + L + '">' + L + "</button>";
   }).join("");
   return '<div class="wheel-scheibe-wrap"><div class="wheel-zeiger" aria-hidden="true">▼</div>' +
     '<div class="wheel-scheibe" id="wheel-scheibe" style="transform:rotate(' + st.winkel + 'deg)" onpointerdown="Q.radStart(event)" onwheel="return Q.radDrehen(event)">' + zaehne + "</div>" +
@@ -3989,14 +3982,10 @@ Q.scopriRiprova = function () {
 };
 
 Q.scopriCard = function (parole, fallback, mitKnopf) {
-  var tedesco = (Q.LINGUA && Q.LINGUA.id) === "de";
   var coda = fallback
     ? '<p class="hint">' + Q.i(Q.T(Q.T("Il Wikizionario non risponde: parole dall'elenco locale."))) + ' <button class="btn ghost" style="font-size:12.5px;padding:5px 12px;margin:0" onclick="Q.scopriRiprova()">⟳ ' + Q.T(Q.T("Riprova")) + '</button></p>'
     : "";
-  var sorgenti = tedesco ? "" :
-    '<p class="sub scopri-sorgenti">' + Q.i("Parole da ") +
-    '<a href="https://it.wiktionary.org/wiki/Pagina_principale" target="_blank" rel="noopener noreferrer">Wikizionario</a>' + Q.i(" e dal ") +
-    '<a href="https://www.treccani.it/" target="_blank" rel="noopener noreferrer">vocabolario Treccani</a>.</p>';
+  var sorgenti = "";
   var knopf = mitKnopf
     ? '<button type="button" class="btn ghost card-erfrisch" onclick="Q.scopriRiprova()" title="' + Q.esc(Q.T("Nuova parola")) + '" aria-label="' + Q.esc(Q.T("Nuova parola")) + '">⟳</button>'
     : "";

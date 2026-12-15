@@ -555,6 +555,7 @@ function proveComuni(id, Q, amb) {
       Q.wheelAufklappen();
       Q.vai("esercizi");
       return zu.indexOf('id="wheel-scheibe"') !== -1 && zahne >= 2 &&
+        zu.indexOf("fanHoverTooth") === -1 &&
         zu.indexOf('id="wheel-fenster"') !== -1 && zu.indexOf("Q.wheelAufklappen()") !== -1 &&
         zu.indexOf('style="display:none"') !== -1 &&
         offen && auf.indexOf('id="wheel-liste"') !== -1 && auf.indexOf('style="display:none"') === -1;
@@ -572,35 +573,6 @@ function proveComuni(id, Q, amb) {
       var ok = r === true && Q._wheelRoh === vorher;
       Q._wheelRoh = (typeof vorher === "number") ? vorher : null;
       return ok;
-    })());
-  prova("hovering a wheel tooth fills it, then jumps after the longer wheel delay",
-    (function () {
-      var salvate = Q.LEZIONI;
-      var worte = [];
-      ["Apfel", "Birne", "Dach", "Essen", "Fuchs", "Garten", "Haus", "Insel", "Johann", "Koffer",
-       "Lampe", "Mond", "Nacht", "Ofen", "Pferd", "Quittung", "Reise", "Stadt", "Tisch", "Ufer",
-       "Vogel", "Wasser", "Xylophon", "Yoga", "Zebra", "Zucker", "Zeitung", "Zettel"].forEach(function (w, i) {
-        worte.push({ it: w, def: "Sinn " + i });
-      });
-      Q.LEZIONI = [{ titolo: "Radhover", argomento: "perfekt", grammatica: [], esercizi: [], vocabolario: worte }];
-      Q._wheelRoh = null; Q.ui().wheel = { winkel: 0, offen: false };
-      Q.vai("lessico");
-      var el = { classList: { _s: {},
-        add: function (c) { this._s[c] = 1; },
-        remove: function (c) { delete this._s[c]; },
-        contains: function (c) { return !!this._s[c]; } } };
-      Q.fanHoverTooth("K", el);
-      var fuellt = el.classList.contains("fan-laden");
-      var html = amb.documento.getElementById("app").innerHTML;
-      Q.fanHoverAus(el);
-      var weg = !el.classList.contains("fan-laden") && Q.wheelStand().buchstabe === "A";
-      Q.fanHoverTooth("K", el);
-      if (Q._fanHoverCb) Q._fanHoverCb();
-      var gesprungen = Q.wheelStand().buchstabe === "K";
-      Q._wheelRoh = null; Q.ui().wheel = { winkel: 0, offen: false };
-      Q.LEZIONI = salvate;
-      Q.vai("esercizi");
-      return fuellt && weg && gesprungen && html.indexOf("Q.fanHoverTooth(") !== -1 && Q.WHEEL_HOVER_MS > Q.FAN_LADE_MS;
     })());
   prova("the false-friends refresh picks another pair and remembers it for today",
     (function () {

@@ -312,12 +312,6 @@ details summary { cursor: pointer; font-weight: 600; font-size: 15px; }
 
 .wheel-zahn.aktiv { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 
-/* Zahn-Hover auf der Parkscheibe: füllt sich in der Theme-Farbe,
-   bis der Sprung fällig ist (650ms, länger als im Fächer). */
-.wheel-zahn { overflow: hidden; }
-
-.wheel-zahn.fan-laden::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--accent); opacity: .28; border-radius: 50%; animation: fan-ladebalken .65s linear forwards; pointer-events: none; }
-
 .wheel-mitte { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 86px; height: 86px; border-radius: 50%; border: 2px solid var(--accent); background: var(--card); color: var(--ink); font-family: var(--schrift-h, Georgia, serif); font-size: 36px; cursor: pointer; z-index: 2; padding: 0; }
 
 .wheel-mitte:hover { background: var(--bg-soft); }
@@ -492,7 +486,7 @@ button.fan-chip:not(.attivo):hover { border-color: var(--accent); }
 
 @keyframes fan-ladebalken { from { width: 0; } to { width: 100%; } }
 
-@media (prefers-reduced-motion: reduce) { .fan-nodo.fan-laden::after, .wheel-zahn.fan-laden::after { animation: none; width: 100%; } }
+@media (prefers-reduced-motion: reduce) { .fan-nodo.fan-laden::after { animation: none; width: 100%; } }
 
 @keyframes fan-entra { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
@@ -707,11 +701,6 @@ body.drag-over::after {
 .wort-karte .scopri-parola { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
 
 .wort-karte .scopri-spiega { flex: 0 1 auto; min-height: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
-
-/* --- scopri: i rimandi alle due fonti --- */
-.scopri-sorgenti a { color: var(--accent); font-weight: 600; text-decoration: none; }
-
-.scopri-sorgenti a:hover { text-decoration: underline; }
 
 /* --- lezione aperta in pagina: gli esercizi con la risposta --- */
 .ex-mini { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
