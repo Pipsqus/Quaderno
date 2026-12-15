@@ -151,6 +151,12 @@ function proveComuni(id, Q, amb) {
   const pagina = amb.documento.getElementById("app").innerHTML;
   prova("a topic opens on the right page", Q.ui().aperta === chiave && /capitolo-titolo/.test(pagina));
   prova("the topic page carries the tutor block", /blocco-tutore-testo/.test(pagina));
+  prova("the topic page shows the quota at the top and no missing-items hint anywhere",
+    (function () {
+      var q = pagina.indexOf(Q.T('<p class="hint">Quota dell\'argomento: '));
+      return q !== -1 && q < pagina.indexOf("blocco-tutore") &&
+        pagina.indexOf("Mancano ancora") === -1 && pagina.indexOf("Es fehlen noch") === -1;
+    })());
   Q.chiudiArgomento();
   prova("and closes back", Q.ui().aperta === "");
 
@@ -189,7 +195,7 @@ function proveComuni(id, Q, amb) {
       var h = amb.documento.getElementById("app").innerHTML;
       return h.indexOf('id="card-lessico"') !== -1 &&
         h.indexOf("<h3>" + Q.T("Carte") + "</h3>") !== -1 &&
-        h.indexOf(Q.T("Parole di oggi")) !== -1;
+        h.indexOf(Q.T("Parola del giorno")) !== -1;
     })());
   prova("the Übungen tab carries the exercise session and Notizen",
     (function () {
@@ -283,8 +289,10 @@ function proveComuni(id, Q, amb) {
         if (g.id !== geschichte && minStufe(g.id) < minStufe(geschichte)) kunst = g.id;
       });
       Q.setzeSortierung("datum");
+      Q.ui().sortOffen = true;
       Q.vai("percorso");
       var hDatum = amb.documento.getElementById("app").innerHTML;
+      Q.ui().sortOffen = false;
       var gDatum = (Q.gruppiDi(catId) || []).map(function (g) { return g.id; });
       Q.setzeSortierung("stufe");
       var gStufe = (Q.gruppiDi(catId) || []).map(function (g) { return g.id; });
@@ -294,9 +302,10 @@ function proveComuni(id, Q, amb) {
       return Q._sortModus() === "datum" &&
         gDatum[0] === geschichte && gDatum.indexOf(kunst) > 0 &&
         gStufe.indexOf(kunst) < gStufe.indexOf(geschichte) &&
-        hDatum.indexOf('class="pfad-sort"') !== -1 &&
+        hDatum.indexOf('class="sort-rad-knopf"') !== -1 &&
         hDatum.indexOf("Q.setzeSortierung('datum')") !== -1 &&
-        hDatum.indexOf("Q.setzeSortierung('stufe')") !== -1;
+        hDatum.indexOf("Q.setzeSortierung('stufe')") !== -1 &&
+        hDatum.indexOf("pfad-sort") === -1;
     })());
   prova("in a group only topic leaves with lessons inside are shown",
     (function () {
@@ -444,18 +453,35 @@ function proveComuni(id, Q, amb) {
     })());
   prova("the Lexikon top tiles a compact Karten card beside Falsche Freunde, above the lexicon",
     (function () {
-      Q._sess = null; Q.vai("lessico");
+      Q._sess = null;
+      /* Seed the word-of-the-day cache with two words: the card
+         in the top row must show exactly one, with a reroll. */
+      var seeded = [];
+      try {
+        var probe = JSON.stringify({ v: 2, giorno: Q.oggi(), fallback: false, parole: [
+          { parola: "Testwort", fonte: "Probe", url: "https://example.org/a", spiega: "eins" },
+          { parola: "Zweitwort", fonte: "Probe", url: "https://example.org/b", spiega: "zwei" }
+        ] });
+        ["notizbuch-scopri", "quaderno-scopri"].forEach(function (k) {
+          amb.finestra.localStorage.setItem(k, probe); seeded.push(k);
+        });
+      } catch (e) {}
+      Q.vai("lessico");
       var h = amb.documento.getElementById("app").innerHTML;
       var cima = h.indexOf('class="lessico-cima"');
       var falsi = h.search(/Falsche Freunde|Falsi amici/);
       var lex = h.indexOf('id="card-lessico"');
       var css = "";
       try { css = fs.readFileSync(path.join(amb.dir, "../../core/css/base.css"), "utf8"); } catch (e) {}
-      return cima !== -1 && h.indexOf('class="mode klein') !== -1 &&
+      var einWort = (h.match(/scopri-parola/g) || []).length === 1 && h.indexOf("Testwort") !== -1;
+      var ok = cima !== -1 && h.indexOf('class="mode klein') !== -1 &&
         falsi > cima && lex > falsi &&
-        h.indexOf(Q.T("Parole di oggi")) > lex &&
+        h.indexOf(Q.T("Parola del giorno")) > falsi && h.indexOf(Q.T("Parola del giorno")) < lex &&
+        h.indexOf("Q.scopriRiprova()") !== -1 && einWort &&
         /\.lessico-cima \{[^}]*align-items: stretch/.test(css) &&
         /\.mode\.klein \{[^}]*justify-content: center/.test(css);
+      try { seeded.forEach(function (k) { amb.finestra.localStorage.removeItem(k); }); } catch (e) {}
+      return ok;
     })());
 
   prova("the wheel window always shows at least the minimum words, in sorted order",
@@ -524,6 +550,45 @@ function proveComuni(id, Q, amb) {
         zu.indexOf('id="wheel-fenster"') !== -1 && zu.indexOf("Q.wheelAufklappen()") !== -1 &&
         zu.indexOf('style="display:none"') !== -1 &&
         offen && auf.indexOf('id="wheel-liste"') !== -1 && auf.indexOf('style="display:none"') === -1;
+    })());
+
+  prova("clicking a wheel tooth does not start a drag",
+    (function () {
+      var vorher = Q._wheelRoh;
+      var ev = {
+        target: { closest: function (s) { return s === ".wheel-zahn" ? {} : null; } },
+        currentTarget: { getBoundingClientRect: function () { return { left: 0, top: 0, width: 100, height: 100 }; } },
+        clientX: 10, clientY: 10
+      };
+      var r = Q.radStart(ev);
+      var ok = r === true && Q._wheelRoh === vorher;
+      Q._wheelRoh = (typeof vorher === "number") ? vorher : null;
+      return ok;
+    })());
+  prova("the all-cards browser flips through every card, due or not, without a session",
+    (function () {
+      var salvate = Q.stato.carte;
+      Q.stato.carte = {
+        k1: { it: "Alpha", def: "eins", lezione: "L1", scadenza: "2999-01-01" },
+        k2: { it: "Beta", def: "zwei", lezione: "L1", scadenza: Q.oggi() },
+        k3: { it: "Gamma", def: "drei", lezione: "L2", scadenza: "2999-01-01" }
+      };
+      Q._sess = null; Q.vai("lessico");
+      Q.alleKartenStart();
+      var h1 = amb.documento.getElementById("app").innerHTML;
+      var erstes = Q.alleKartenListe()[0].it;
+      Q.alleKartenBlatt(1);
+      var h2 = amb.documento.getElementById("app").innerHTML;
+      var zweites = Q.alleKartenListe()[1].it;
+      Q.alleKartenBlatt(-1);
+      var zurueck = Q._alleKarten && Q._alleKarten.idx === 0;
+      Q.alleKartenEnde();
+      var ende = Q._alleKarten === null;
+      Q.stato.carte = salvate;
+      Q.vai("esercizi");
+      return h1.indexOf('id="fc-alle"') !== -1 && h1.indexOf("1 / 3") !== -1 && h1.indexOf(erstes) !== -1 &&
+        h2.indexOf("2 / 3") !== -1 && h2.indexOf(zweites) !== -1 && zurueck && ende &&
+        Q._sess === null;
     })());
 
   /* The tutor block: no reviews, no weakest words, and the only CEFR

@@ -315,6 +315,13 @@ details summary { cursor: pointer; font-weight: 600; font-size: 15px; }
 
 .wheel-auf { margin-top: 10px; }
 
+/* Sfogliare tutte le carte: foglio centrato, frecce sotto. */
+.alle-wrap { max-width: 640px; margin: 20px auto; }
+
+.alle-nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 14px; }
+
+.alle-nav .btn { font-size: 20px; line-height: 1; padding: 10px 22px; }
+
 .lezione-link { cursor: pointer; }
 
 .lezione-link:hover { text-decoration: underline; text-decoration-color: var(--accent); }
@@ -325,7 +332,12 @@ details summary { cursor: pointer; font-weight: 600; font-size: 15px; }
 /* Lessico, in cima: le Carte sono una tessera compatta accanto
    ai Falsche Freunde — larghe quanto basta per il nome, pronte
    ad aprirsi nella sessione al clic. */
-.lessico-cima { display: grid; grid-template-columns: minmax(230px, 320px) 1fr; gap: 18px; align-items: stretch; margin: 20px 0 18px; }
+.lessico-cima { display: grid; grid-template-columns: minmax(210px, 290px) 1fr 1fr; gap: 18px; align-items: stretch; margin: 20px 0 18px; }
+
+@media (max-width: 1100px) {
+  .lessico-cima { grid-template-columns: minmax(200px, 280px) 1fr; }
+  .lessico-cima > .card:last-child { grid-column: 1 / -1; }
+}
 
 .lessico-cima .card { margin: 0; }
 
@@ -495,13 +507,28 @@ button.fan-chip:not(.attivo):hover { border-color: var(--accent); }
 
 .fan-scope.attivo { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 
-/* Le leve dell'ordine del libro: sopra il libro, a destra. */
-.pfad-sort { display: flex; gap: 6px; align-items: center; justify-content: flex-end; flex-wrap: wrap; margin: 16px 2px 10px; }
+/* La ruota della Sortierung: sulla pagina destra del libro,
+   un disco chiuso; aperto mostra le due opzioni sotto. */
+.sort-rad { position: absolute; top: 10px; right: 12px; z-index: 6; text-align: right; }
 
-.pfad-sort-label { color: var(--muted); font-size: 13px; margin-right: 2px; }
+.sort-rad-knopf { width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--accent); background: var(--card); color: var(--accent); font-size: 22px; line-height: 1; cursor: pointer; font-family: inherit; padding: 0; transition: transform .25s ease; }
+
+.sort-rad-knopf:hover { filter: brightness(1.08); }
+
+.sort-rad-knopf[aria-expanded="true"] { transform: rotate(90deg); }
+
+@media (prefers-reduced-motion: reduce) { .sort-rad-knopf { transition: none; } }
+
+.sort-rad-optionen { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; margin-top: 8px; }
 
 /* Il collegamento all'argomento del giorno, in fondo all'indice
    del libro: stessa chiave che suggerisce il blocco tutore. */
+.giorno-wrap { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; }
+
+.giorno-wrap .giorno-link { width: 100%; }
+
+.giorno-reroll { margin-top: 6px; font-size: 13px; padding: 5px 12px; }
+
 .giorno-link { flex: 0 0 auto; display: flex; align-items: baseline; gap: 12px; width: 100%; text-align: left; margin-top: 14px; padding: 12px 16px; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 12px; background: var(--bg-soft); color: var(--ink); cursor: pointer; font-family: inherit; }
 
 .giorno-link:hover { border-color: var(--accent); border-left-color: var(--accent); }
