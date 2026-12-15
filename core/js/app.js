@@ -1930,14 +1930,18 @@ Q._sessHome = function (s) {
   var it = s && s.coda && s.coda[0];
   return it && it.tipo === "ex" ? "esercizi" : "lessico";
 };
-Q._modeCard = function (id, t, n, s1, sn) {
-  return '<div class="mode' + (n ? "" : Q.T(" vuota")) + '" onclick="' + (n ? "Q.inizia('" + id + "')" : "") + '">' +
+Q._modeCard = function (id, t, n, s1, sn, extra) {
+  return '<div class="mode' + (extra ? " " + extra : "") + (n ? "" : Q.T(" vuota")) + '" onclick="' + (n ? "Q.inizia('" + id + "')" : "") + '">' +
     "<h3>" + t + "</h3><span>" + n + " " + Q.T(n === 1 ? s1 : sn) + "</span></div>";
 };
 Q.viewLessico = function () {
   if (Q._sess && Q._sessHome(Q._sess) === "lessico") return Q.viewSessione();
-  return '<div class="mode-grid">' +
-    Q._modeCard("carte", Q.T("Carte"), Q.carteScadenza().length, "pronta", "pronte") +
+  /* Le Carte sono una tessera compatta accanto ai Falsche
+     Freunde: larghe quanto basta per il loro nome, e il clic
+     le apre nella sessione come sempre. */
+  return '<div class="lessico-cima">' +
+    Q._modeCard("carte", Q.T("Carte"), Q.carteScadenza().length, "pronta", "pronte", "klein") +
+    Q.cardFalsi() +
     "</div>" +
     Q.cardLessico() +
     Q.sezioneScopri();
@@ -2874,9 +2878,8 @@ Q.viewStrumenti = function () {
     Q.T('<button class="btn ghost" onclick="Q.scaricaTesto(\'blocco-tutore.txt\', document.getElementById(\'tutor-block\').textContent)">Scarica come .txt</button></div>') +
     "</div>" +
     Q.cardBackup() +
-    Q.cardCaratteri() +
     Q.cardAdottate() +
-    Q.cardVoce() +
+    Q.cardCaratteri() +
     "</div>";
 };
 
@@ -2899,10 +2902,10 @@ Q.sceltaDifficolta = function (compatto) {
   return t + '</div>';
 };
 
-/* La scheda della voce: ultima in fondo a Strumenti, è
-   l'impostazione che si tocca di rado. */
+/* La voce è una sezione della scheda dei caratteri: Schriften
+   und Stimme, una scheda sola in fondo a Strumenti. */
 Q.cardVoce = function () {
-  return Q.T('<div class="card"><h3>La voce</h3>') +
+  return Q.T('<h3 style="margin-top:22px">La voce</h3>') +
     '<p class="sub">' + Q.i(Q.T("La voce che legge le parole. «Automatica» è la migliore del computer.")) + "</p>" +
     '<select class="voce-scelta" onchange="Q.scegliVoceN(parseInt(this.value, 10))">' +
     '<option value="-1"' + (Q.voce() ? "" : " selected") + Q.T('>Automatica (la migliore installata)</option>') +
@@ -2910,14 +2913,13 @@ Q.cardVoce = function () {
       return '<option value="' + i + '"' + ((v.voiceURI || v.name) === Q.voce() ? " selected" : "") + ">" + Q.esc(v.name) + "</option>";
     }).join("") +
     "</select>" +
-    (Q.vociItaliane().length ? "" : Q.T('<p class="hint">Nessuna voce trovata: ricarica la pagina.</p>')) +
-    "</div>";
+    (Q.vociItaliane().length ? "" : Q.T('<p class="hint">Nessuna voce trovata: ricarica la pagina.</p>'));
 };
 
 /* La scheda dei caratteri: un rigo di chip per slot, ognuno scritto
    col suo font. "Tema" restituisce la scelta al tema. */
 Q.cardCaratteri = function () {
-  var h = Q.T('<div class="card"><h3>I caratteri</h3>') +
+  var h = Q.T('<div class="card"><h3>Caratteri e voce</h3>') +
     '<p class="sub">' + Q.i(Q.T("Il carattere di titolo, intestazioni e testo — sopra a tutti i temi. «Tema» lascia decidere al tema.")) + "</p>";
   h += Q.SCHRIFT_SLOTS.map(function (slot) {
     var chips = Q.SCHRIFTEN.filter(function (f) { return slot.fonten.indexOf(f.id) >= 0; }).map(function (f) {
@@ -2930,7 +2932,7 @@ Q.cardCaratteri = function () {
     }).join("");
     return '<div style="margin:12px 0 0"><b>' + slot.nome + ':</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">' + chips + "</div></div>";
   }).join("");
-  return h + "</div>";
+  return h + Q.cardVoce() + "</div>";
 };
 
 /* Le lezioni adottate col trascinamento vivono nei progressi:
@@ -2960,8 +2962,8 @@ Q.cardBackup = function () {
     '<p class="sub">' + (Q.storageOK
       ? Q.i(Q.T("Tutto si salva da solo. Scarica una copia ogni tanto: dentro c'è tutto."))
       : Q.i(Q.T("Questo browser non ricorda: salva una copia a ogni sessione."))) + "</p>" +
-    Q.T('<div style="margin:14px 0"><button class="btn" style="font-size:15px;padding:10px 18px" onclick="Q.esportaBackup()">Salva una copia dei progressi</button></div>') +
-    Q.T('<button class="btn ghost" onclick="Q.copia(JSON.stringify(Q.stato), this, function (ok) { if (ok) { Q.stato.lezioniDaBackup = 0; Q.salvaStato(); } })">Copia il testo di riserva</button>') +
+    Q.T('<div style="margin:14px 0"><button class="btn" style="font-size:15px;padding:10px 18px" onclick="Q.esportaBackup()">⬇ Esporta come download</button></div>') +
+    Q.T('<button class="btn ghost" onclick="Q.copia(JSON.stringify(Q.stato), this, function (ok) { if (ok) { Q.stato.lezioniDaBackup = 0; Q.salvaStato(); } })">⧉ Esporta come testo</button>') +
     Q.T('<h3 style="margin-top:22px">Rimetti tutto a posto</h3>') +
     '<p class="sub">' + Q.i(Q.T("Importa la tua copia per ripristinare lo stato dell'applicazione.")) + "</p>" +
     '<input type="file" id="import-file" accept=".json,application/json" style="font-size:13px;margin-bottom:10px">' +
@@ -3701,8 +3703,8 @@ Q.viewVerbi = function () {
   return h;
 };
 
-/* Parole di oggi e falsi amici: ex Entdecken, ora una sezione
-   in fondo alla scheda Lessico. */
+/* Parole di oggi: ex Entdecken, ora in fondo alla scheda
+   Lessico (i falsi amici stanno accanto alle Carte, in cima). */
 Q.sezioneScopri = function () {
   var c = Q.scopriCache();
   var scheda;
@@ -3714,8 +3716,7 @@ Q.sezioneScopri = function () {
     if (Q._scopri !== "in corso") { Q._scopri = "in corso"; Q.scopriCarica(); }
     scheda = Q.T('<div class="card"><h3>Parole di oggi</h3><p class="hint">') + Q.i(Q.T("Le cerco sul web… un momento.")) + "</p></div>";
   }
-  return '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:0 18px;align-items:start">' +
-    scheda + Q.cardFalsi() + "</div>";
+  return scheda;
 };
 
 /* ---------- avvio ---------- */

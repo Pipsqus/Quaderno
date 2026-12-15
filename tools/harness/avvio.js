@@ -372,15 +372,32 @@ function proveComuni(id, Q, amb) {
       Q.ui().fan = { centro: "", topic: "" }; Q.vai("esercizi");
       return ok;
     })());
-  prova("Strumenti puts backups high and the voice card last",
+  prova("Strumenti puts the tutor block high, backups next, and Schriften-und-Stimme (voice inside it) last",
     (function () {
       Q.vai("strumenti");
       var h = amb.documento.getElementById("app").innerHTML;
+      var t = h.indexOf(Q.T('<div class="card"><h3>Il blocco per il tutore</h3>'));
       var b = h.indexOf(Q.T('<div class="card"><h3>Copie di sicurezza</h3>'));
-      var v = h.indexOf(Q.T('<div class="card"><h3>La voce</h3>'));
-      var c = h.indexOf(Q.T('<div class="card"><h3>I caratteri</h3>'));
+      var c = h.indexOf(Q.T('<div class="card"><h3>Caratteri e voce</h3>'));
       var a = h.indexOf(Q.T('<div class="card"><h3>Lezioni adottate</h3>'));
-      return b > 0 && c > b && v > c && (a < 0 || v > a);
+      var v = h.indexOf("voce-scelta");
+      var download = (Q.LINGUA && Q.LINGUA.id === "de") ? "Als Download exportieren" : "Esporta come download";
+      var textExport = (Q.LINGUA && Q.LINGUA.id === "de") ? "Als Text exportieren" : "Esporta come testo";
+      return t > 0 && b > t && c > b && (a < 0 || c > a) &&
+        v > c && h.indexOf(Q.T('<h3 style="margin-top:22px">La voce</h3>')) > c &&
+        h.indexOf("⬇") !== -1 && h.indexOf(download) !== -1 &&
+        h.indexOf("⧉") !== -1 && h.indexOf(textExport) !== -1;
+    })());
+  prova("the Lexikon top tiles a compact Karten card beside Falsche Freunde, above the lexicon",
+    (function () {
+      Q._sess = null; Q.vai("lessico");
+      var h = amb.documento.getElementById("app").innerHTML;
+      var cima = h.indexOf('class="lessico-cima"');
+      var falsi = h.search(/Falsche Freunde|Falsi amici/);
+      var lex = h.indexOf('id="card-lessico"');
+      return cima !== -1 && h.indexOf('class="mode klein') !== -1 &&
+        falsi > cima && lex > falsi &&
+        h.indexOf(Q.T("Parole di oggi")) > lex;
     })());
 
   /* The tutor block: no reviews, no weakest words, and the only CEFR
