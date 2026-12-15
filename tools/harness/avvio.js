@@ -335,6 +335,13 @@ function proveComuni(id, Q, amb) {
       var ok = Q._fanStato().centro === row.cat + "/" + row.gruppo &&
         h.indexOf('id="fan-dettaglio"') !== -1 && h.indexOf(Q.esc(row.titolo)) !== -1 &&
         h.indexOf("fanApri('" + row.chiave + "')") !== -1 && h.indexOf('class="fan-nodo attivo"') !== -1;
+      /* Hovering the already-open leaf must not start the fill again. */
+      var blattEl = { classList: { _s: {},
+        add: function (c) { this._s[c] = 1; },
+        remove: function (c) { delete this._s[c]; },
+        contains: function (c) { return !!this._s[c]; } } };
+      Q.fanHoverTopic(row.chiave, blattEl);
+      ok = ok && !blattEl.classList.contains("fan-laden");
       Q.ui().fan = { centro: "", topic: "" }; Q.vai("esercizi");
       return ok;
     })());

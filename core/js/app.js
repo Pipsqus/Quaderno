@@ -2308,8 +2308,17 @@ Q._fanHoverPlan = function (cb, el, ms) {
   } catch (e) {}
   Q._fanHoverTimer = setTimeout(Q._fanHoverCb, typeof ms === "number" ? ms : Q.FAN_LADE_MS);
 };
-Q.fanHoverCentro = function (id, el) { Q._fanHoverPlan(function () { Q.fanCentro(id); }, el); };
-Q.fanHoverTopic = function (chiave, el) { Q._fanHoverPlan(function () { Q.fanApri(chiave); }, el); };
+Q.fanHoverCentro = function (id, el) {
+  if (Q._fanStato().centro === id) return;
+  Q._fanHoverPlan(function () { Q.fanCentro(id); }, el);
+};
+/* Das Blatt ist die letzte Ebene: ist es schon offen, tut der
+   Hover nichts — sonst füllte sich der Balken endlos gegen die
+   frisch gerenderte, unveränderte Ansicht unter dem Cursor. */
+Q.fanHoverTopic = function (chiave, el) {
+  if (Q._fanStato().topic === chiave) return;
+  Q._fanHoverPlan(function () { Q.fanApri(chiave); }, el);
+};
 Q.fanAlleToggle = function () {
   var f = Q._fanStato();
   f.alleOffen = !f.alleOffen;
