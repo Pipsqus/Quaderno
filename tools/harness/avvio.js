@@ -153,11 +153,12 @@ function proveComuni(id, Q, amb) {
   const pagina = amb.documento.getElementById("app").innerHTML;
   prova("a topic opens on the right page", Q.ui().aperta === chiave && /capitolo-titolo/.test(pagina));
   prova("the topic page carries the tutor block", /blocco-tutore-testo/.test(pagina));
-  prova("the topic page shows the quota at the top and no missing-items hint anywhere",
+  prova("the topic page shows the quota at the top, no missing-items hint, and no day-topic block inside the topic",
     (function () {
       var q = pagina.indexOf(Q.T('<p class="hint">Quota dell\'argomento: '));
       return q !== -1 && q < pagina.indexOf("blocco-tutore") &&
-        pagina.indexOf("Mancano ancora") === -1 && pagina.indexOf("Es fehlen noch") === -1;
+        pagina.indexOf("Mancano ancora") === -1 && pagina.indexOf("Es fehlen noch") === -1 &&
+        pagina.indexOf("tag-block") === -1;
     })());
   Q.chiudiArgomento();
   prova("and closes back", Q.ui().aperta === "");

@@ -1284,7 +1284,9 @@ Q.paginaCapitolo = function (cat, scelta, gruppo, gruppi) {
     var fontiTema = Q.fontiDi(scelta.chiave);
     if (fontiTema) h += '<p class="fonti-tema"><b>' + Q.T("Fonti") + ":</b> " + Q.esc(fontiTema.replace(/\|/g, " · ")) + "</p>";
     h += Q.bloccoTutore(scelta.chiave);
-    return rad + h + "</div>" + tagBlock;
+    /* Il blocco del giorno sta solo sulla vista del capitolo
+       attivo, non dentro un argomento aperto. */
+    return rad + h + "</div>";
   }
 
   if (gruppo) {
