@@ -507,7 +507,7 @@ function proveComuni(id, Q, amb) {
       return st.fenster.length === Q.WHEEL_FENSTER && st.pos === 0 &&
         sortiert.indexOf("Wort00") === 0 && sortiert.indexOf("Wort00,Wort01") === 0;
     })());
-  prova("clicking a tooth jumps the wheel to that letter, and releasing a drag snaps to the nearest tooth",
+  prova("clicking a tooth jumps the wheel to that letter, and releasing a drag rests exactly where it was left (no snap)",
     (function () {
       var salvate = Q.LEZIONI;
       var worte = [];
@@ -522,10 +522,12 @@ function proveComuni(id, Q, amb) {
       Q.wheelSpringe("K");
       var nachSprung = Q.wheelStand();
       var step = nachSprung.step;
-      Q._wheelRoh = nachSprung.winkel + step * 0.4;
-      Q.wheelSnap();
+      var rohVor = nachSprung.winkel + step * 0.4;
+      Q._wheelRoh = rohVor;
+      Q.radEnde(0);
       var gerastet = Q.ui().wheel.winkel;
-      var briefOk = Math.abs(((gerastet / step) - Math.round(gerastet / step))) < 1e-9 && Q._wheelRoh === null;
+      var briefOk = gerastet === rohVor && Q._wheelRoh === null &&
+        Math.abs(((gerastet / step) - Math.round(gerastet / step))) > 0.05;
       Q._wheelRoh = null; Q.ui().wheel = { winkel: 0, offen: false };
       Q.LEZIONI = salvate;
       Q.vai("esercizi");

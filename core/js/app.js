@@ -2695,13 +2695,27 @@ Q.wheelSpringe = function (L) {
   Q._wheelState().winkel = ziel + 360 * k;
   Q.uiSalva(); Q.render();
 };
-Q.wheelSnap = function () {
-  var st = Q.wheelStand();
-  var gerastet = Math.round(Q._wheelWinkel() / st.step) * st.step;
-  if (gerastet > 3600 || gerastet < -3600) gerastet = Q._wheelNorm(gerastet);
-  Q._wheelState().winkel = gerastet;
-  Q._wheelRoh = null;
-  Q.uiSalva();
+/* Loslassen rastet NICHT ein: die Scheibe bleibt, wo sie ist,
+   und ein Schwung dreht sie mit Schwung weiter, bis sie von
+   selbst ausrollt — durchdrehen ohne Rückspringen. */
+Q.radEnde = function (v) {
+  var geschw = (typeof v === "number" && isFinite(v)) ? v : 0;
+  var fertig = function () {
+    var w = Q._wheelWinkel();
+    Q._wheelState().winkel = (w > 3600 || w < -3600) ? Q._wheelNorm(w) : w;
+    Q._wheelRoh = null;
+    Q.uiSalva();
+    Q.render();
+  };
+  if (Math.abs(geschw) < 0.08 || typeof requestAnimationFrame !== "function") { fertig(); return; }
+  var schritt = function () {
+    if (Math.abs(geschw) < 0.08) { fertig(); return; }
+    Q._wheelRoh = Q._wheelWinkel() + geschw;
+    geschw *= 0.95;
+    Q._wheelMaleLive();
+    requestAnimationFrame(schritt);
+  };
+  requestAnimationFrame(schritt);
 };
 Q.wheelAufklappen = function () {
   var s = Q._wheelState();
@@ -2764,18 +2778,25 @@ Q.radStart = function (ev) {
   try { r = el.getBoundingClientRect(); } catch (e) {}
   if (r && r.width) { cx = r.left + r.width / 2; cy = r.top + r.height / 2; }
   var a0 = Math.atan2(ev.clientY - cy, ev.clientX - cx), w0 = Q._wheelWinkel(), zug = true;
+  var aLetzt = a0, geschw = 0, gesamt = 0;
   var move = function (e) {
     if (!zug) return;
     var a = Math.atan2(e.clientY - cy, e.clientX - cx);
-    Q._wheelRoh = w0 + (a - a0) * 180 / Math.PI;
+    var diff = a - aLetzt;
+    while (diff > Math.PI) diff -= 2 * Math.PI;
+    while (diff < -Math.PI) diff += 2 * Math.PI;
+    var grad = diff * 180 / Math.PI;
+    geschw = geschw * 0.7 + grad * 0.3;
+    gesamt += grad;
+    aLetzt = a;
+    Q._wheelRoh = w0 + gesamt;
     Q._wheelMaleLive();
   };
   var up = function () {
     window.removeEventListener("pointermove", move);
     window.removeEventListener("pointerup", up);
     zug = false;
-    Q.wheelSnap();
-    Q.render();
+    Q.radEnde(geschw);
   };
   window.addEventListener("pointermove", move);
   window.addEventListener("pointerup", up);
