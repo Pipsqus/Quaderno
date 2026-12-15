@@ -919,42 +919,8 @@ Q.tornaIndice = function () {
     Q.uiSalva(); Q.render();
   });
 };
-/* Le note iniziano chiuse: si apre la categoria che serve, e
-   "Espandi tutto" le mostra tutte. Con tutto aperto, il bottone
-   resta colorato e un altro clic richiude tutto. */
-Q.categorieConNote = function () {
-  var cats = {};
-  Q.LEZIONI.forEach(function (l) {
-    if (!(l.grammatica || []).length) return;
-    var cat = "altro";
-    for (var i = 0; i < Q.PERCORSO.length; i++) {
-      if (Q.PERCORSO[i].chiave === l.argomento) { cat = Q.PERCORSO[i].cat; break; }
-    }
-    cats[cat] = true;
-  });
-  return Object.keys(cats);
-};
-Q.tutteNoteAperte = function () {
-  var cats = Q.categorieConNote();
-  return cats.length > 0 && cats.every(function (id) { return Q.notaAperta(id); });
-};
-Q.notaAperta = function (id) {
-  var u = Q.ui();
-  return !!(u.note && u.note[id] === true);
-};
-Q.toggleNotaCat = function (id) {
-  var u = Q.ui();
-  u.note = u.note || {};
-  u.note[id] = !Q.notaAperta(id);
-  Q.uiSalva(); Q.render();
-};
-Q.espandiNote = function () {
-  var u = Q.ui();
-  u.note = u.note || {};
-  var apri = !Q.tutteNoteAperte();
-  Q.CATEGORIE.forEach(function (c) { u.note[c.id] = apri; });
-  Q.uiSalva(); Q.render();
-};
+/* Le note vivono nel ventaglio (fan) della scheda Esercizi:
+   un ramo alla volta, centro che si sposta — vedi Q.cardNote. */
 
 /* I gruppi dentro Grammatica: partizionano gli argomenti e
    partono chiusi; la categoria, invece, parte aperta. "Espandi
@@ -2203,34 +2169,289 @@ Q.avantiSubito = function () {
   if (Q._sess) Q.prossimo();
 };
 
-/* ---------- note: grammatica + lessico ---------- */
-/* ---------- note e lessico: due card affiancate nei Ripassi ---------- */
-Q.cardNote = function () {
-  var gruppi = {};
+/* ---------- note: il ventaglio ----------
+   Un ramo alla volta: il centro è in cima, i figli si aprono a
+   ventaglio sotto, orizzontali. Cliccare un nodo lo porta al
+   centro (le Blick si sposta, non si scende in un sottomenu);
+   una foglia-argomento apre il dettaglio sotto il ventaglio.
+   Lo stato sta in ui.fan: {centro: ""|cat|"cat/gruppo"|"altro",
+   topic: chiave}. Le lezioni fuori percorso (argomento non
+   risolto) finiscono nel ramo "Altro", visibile come gli altri. */
+Q._fanIndex = function () {
+  var perChiave = {}, chiavi = {};
+  Q.PERCORSO.forEach(function (r) { chiavi[r.chiave] = r; });
   Q.LEZIONI.forEach(function (l) {
-    var cat = "altro";
-    for (var i = 0; i < Q.PERCORSO.length; i++) {
-      if (Q.PERCORSO[i].chiave === l.argomento) { cat = Q.PERCORSO[i].cat; break; }
-    }
-    (l.grammatica || []).forEach(function (g) { (gruppi[cat] = gruppi[cat] || []).push({ l: l, g: g }); });
+    if (Q.lezioneNascosta(l.titolo)) return;
+    var k = Q._topicKey(l.argomento);
+    (perChiave[k] = perChiave[k] || []).push(l);
   });
-  var html = Q.T('<div class="card" id="card-note"><h3 style="display:flex;align-items:baseline;gap:12px">Note ') +
-    '<button class="btn' + (Q.tutteNoteAperte() ? "" : " ghost") + Q.T('" style="font-size:12.5px;padding:5px 12px;margin:0" onclick="Q.espandiNote()">Espandi tutto</button></h3>') +
-    Q.T('<div class="searchbox"><input type="text" placeholder="Cerca nelle note…" oninput="Q.filtraCard(\'card-note\', this.value)"></div>');
-  var cats = Q.CATEGORIE.filter(function (c) { return gruppi[c.id]; });
-  if (!cats.length) html += '<p class="hint">' + Q.i(Q.T("Le note arrivano con le lezioni.")) + "</p>";
-  cats.forEach(function (c) {
-    var aperta = Q.notaAperta(c.id);
-    var items = gruppi[c.id].map(function (x) {
-      return '<div class="grammar-item note-item" data-q="' + Q.esc((x.g.titolo + " " + x.g.regola + " " + x.g.esempio).toLowerCase()) + '">' +
-        "<b>" + Q.esc(x.g.titolo) + '</b> <span class="badge grey">' + Q.esc(x.l.titolo) + "</span>" +
-        '<div class="rule">' + Q.bottoneParla(x.g.regola, Q.T("Ascolta la regola")) + Q.i(Q.esc(x.g.regola)) + "</div>" +
-        (x.g.esempio ? '<div class="example">' + Q.bottoneParla(x.g.esempio, Q.T("Ascolta l'esempio")) + Q.i(Q.esc(x.g.esempio)) + "</div>" : "") + "</div>";
+  return { perChiave: perChiave, chiavi: chiavi };
+};
+/* Regole unite: lo stesso punto detto da lezioni diverse è una
+   sola regola, con tutte le lezioni come distintivo; testo ed
+   esempio vengono dall'ultima lezione che lo ripete. */
+Q.regoleUnite = function (lessons) {
+  var visti = {}, out = [];
+  (lessons || []).forEach(function (l) {
+    (l.grammatica || []).forEach(function (g) {
+      var k = Q.piegaScelta(g.titolo || "") || Q.piegaScelta(g.regola || "") || ("r" + out.length);
+      var rec = visti[k];
+      if (rec) {
+        rec.regola = g.regola || rec.regola;
+        rec.esempio = g.esempio || rec.esempio;
+        if (rec.lezioni.indexOf(l) === -1) rec.lezioni.push(l);
+        return;
+      }
+      rec = { titolo: g.titolo || "", regola: g.regola || "", esempio: g.esempio || "", lezioni: [l] };
+      visti[k] = rec; out.push(rec);
+    });
+  });
+  return out;
+};
+Q._fanConto = function (lessons) {
+  var ex = 0;
+  (lessons || []).forEach(function (l) {
+    (l.esercizi || []).forEach(function (e) { if (Q.esercizioValido(e)) ex++; });
+  });
+  return { regole: Q.regoleUnite(lessons).length, esercizi: ex };
+};
+Q._fanTestoConti = function (c) {
+  var t = "";
+  if (c.regole) t += c.regole + Q.T(c.regole === 1 ? " regola" : " regole");
+  if (c.esercizi) t += (t ? " · " : "") + c.esercizi + Q.T(c.esercizi === 1 ? " esercizio" : " esercizi");
+  return t;
+};
+Q._fanStato = function () {
+  var u = Q.ui();
+  u.fan = u.fan || { centro: "", topic: "" };
+  if (typeof u.fan.centro !== "string") u.fan.centro = "";
+  if (typeof u.fan.topic !== "string") u.fan.topic = "";
+  return u.fan;
+};
+Q.fanCentro = function (centro) {
+  var f = Q._fanStato();
+  f.centro = centro || ""; f.topic = "";
+  Q.uiSalva(); Q.render();
+};
+/* Una foglia (o un risultato di ricerca): il ventaglio si
+   ricentra sul suo gruppo e la foglia resta segnata. */
+Q.fanApri = function (chiave) {
+  var f = Q._fanStato();
+  var r = null;
+  Q.PERCORSO.forEach(function (x) { if (x.chiave === chiave) r = x; });
+  f.topic = chiave;
+  f.centro = r ? (r.cat + "/" + r.gruppo) : "altro";
+  Q.uiSalva(); Q.render();
+};
+/* Gli esercizi di questo argomento, e solo questi, in sessione. */
+Q.iniziaTopic = function (chiave) {
+  var coda = [];
+  Q.lezioniDiArgomento(chiave).forEach(function (l) {
+    if (Q.lezioneEsempio(l)) return;
+    (l.esercizi || []).forEach(function (e) {
+      if (Q.esercizioValido(e) && Q.esercizioScaduto(e.domanda)) coda.push({ tipo: "ex", ex: e, lezione: l.titolo });
+    });
+  });
+  if (!coda.length) return;
+  coda = Q.mescola(coda).slice(0, 12);
+  Q._sess = { tipo: "ex", coda: coda, idx: 0, giuste: 0, fatto: false, scelta: -1,
+    opz: coda.map(function (it) { return it.ex && it.ex.tipo === "scelta" ? Q.opzioniEsercizio(it.ex) : null; }) };
+  Q.render();
+};
+/* ---------- ricerca fuzzy nelle note ----------
+   Punteggio: esatto > prefisso > sottostringa > tutti i token >
+   sottosequenza. La casella non ricostruisce la pagina (il
+   cursore resterebbe fermo): i risultati vanno in un riquadro
+   sotto, e un clic ricentra il ventaglio sul risultato. */
+Q._piegaCerca = function (s) {
+  if (typeof Q.piegaScelta === "function") return Q.piegaScelta(s);
+  return Q.normalizza(String(s == null ? "" : s));
+};
+Q._punteggioCerca = function (q, testo) {
+  var t = Q._piegaCerca(testo);
+  if (!q || !t) return -1;
+  if (t === q) return 100;
+  if (t.indexOf(q) === 0) return 80;
+  var i = t.indexOf(q);
+  if (i > 0) return 60 - Math.min(20, i);
+  if (q.split(/\s+/).every(function (tok) { return t.indexOf(tok) !== -1; })) return 40;
+  var p = 0;
+  for (var j = 0; j < t.length && p < q.length; j++) if (t.charAt(j) === q.charAt(p)) p++;
+  return p === q.length ? 20 : -1;
+};
+Q.cercaFanElenco = function (valore) {
+  var q = Q._piegaCerca(valore), out = [];
+  if (!q) return out;
+  var idx = Q._fanIndex();
+  var raccogli = function (chiave, titoloTopic) {
+    (idx.perChiave[chiave] || []).forEach(function (l) {
+      (l.grammatica || []).forEach(function (g) {
+        var sc = Q._punteggioCerca(q, (g.titolo || "") + " " + (g.regola || "") + " " + (g.esempio || ""));
+        if (sc >= 0) out.push({ score: sc + 2, tipo: "Regola", chiave: chiave, testo: g.titolo || g.regola || "", titolo: titoloTopic });
+      });
+      (l.esercizi || []).forEach(function (e) {
+        if (!Q.esercizioValido(e)) return;
+        var sc2 = Q._punteggioCerca(q, (e.domanda || "") + " " + (e.risposta || ""));
+        if (sc2 >= 0) out.push({ score: sc2 + 1, tipo: "Esercizio", chiave: chiave, testo: e.domanda || "", titolo: titoloTopic });
+      });
+    });
+  };
+  Q.PERCORSO.forEach(function (r) {
+    var s = Q._punteggioCerca(q, r.titolo);
+    if (s >= 0) out.push({ score: s, tipo: "Argomento", chiave: r.chiave, testo: r.titolo, titolo: r.titolo });
+    raccogli(r.chiave, r.titolo);
+  });
+  Object.keys(idx.perChiave).forEach(function (k) {
+    if (idx.chiavi[k]) return;
+    var sc = Q._punteggioCerca(q, k);
+    if (sc >= 0) out.push({ score: sc, tipo: "Argomento", chiave: k, testo: k, titolo: k });
+    raccogli(k, k);
+  });
+  out.sort(function (a, b) { return b.score - a.score; });
+  var visti = {}, res = [];
+  out.forEach(function (h) {
+    var kk = h.chiave + "|" + h.tipo + "|" + Q._piegaCerca(h.testo);
+    if (visti[kk]) return;
+    visti[kk] = true; res.push(h);
+  });
+  return res;
+};
+Q.cercaFan = function (valore) {
+  var box = document.getElementById("fan-risultati");
+  if (!box) return;
+  if (!String(valore || "").trim()) { box.innerHTML = ""; return; }
+  var hits = Q.cercaFanElenco(valore);
+  if (!hits.length) {
+    box.innerHTML = '<p class="hint">' + Q.i(Q.T("Nessun risultato.")) + "</p>";
+    return;
+  }
+  box.innerHTML = '<div class="fan-risultati">' + hits.slice(0, 8).map(function (h) {
+    return '<button type="button" class="fan-risulto" onclick="Q.fanApri(\'' + Q.esc(h.chiave) + '\')">' +
+      '<span class="badge grey">' + Q.T(h.tipo) + "</span> <b>" + Q.esc(h.testo) + "</b>" +
+      ' <span class="fan-risulto-topic">' + Q.esc(h.titolo) + "</span></button>";
+  }).join("") + "</div>";
+};
+/* Il dettaglio di un argomento: regole unite (con le lezioni che
+   le dicono) ed esercizi con il loro stato; da qui parte anche
+   la sessione sui soli esercizi dell'argomento. */
+Q._fanDettaglio = function (idx, chiave) {
+  var lessons = idx.perChiave[chiave] || [];
+  var row = idx.chiavi[chiave] || null;
+  var html = '<div class="fan-dettaglio" id="fan-dettaglio"><h4>' + Q.esc(row ? row.titolo : chiave) + "</h4>";
+  var regole = Q.regoleUnite(lessons);
+  if (regole.length) {
+    html += "<h5>" + Q.T("Regole") + "</h5>" + regole.map(function (g) {
+      return '<div class="grammar-item"><b>' + Q.esc(g.titolo) + "</b>" +
+        g.lezioni.map(function (l) { return ' <span class="badge grey">' + Q.esc(l.titolo) + "</span>"; }).join("") +
+        '<div class="rule">' + Q.bottoneParla(g.regola, Q.T("Ascolta la regola")) + Q.i(Q.esc(g.regola)) + "</div>" +
+        (g.esempio ? '<div class="example">' + Q.bottoneParla(g.esempio, Q.T("Ascolta l'esempio")) + Q.i(Q.esc(g.esempio)) + "</div>" : "") + "</div>";
     }).join("");
-    html += '<div class="nota-blocco"><h4 class="nota-sez cat-h" onclick="Q.toggleNotaCat(\'' + c.id + '\')">' + Q.esc(c.titolo) +
-      '<span class="cat-n">' + gruppi[c.id].length + '</span><span class="cat-fre">' + (aperta ? "▾" : "▸") + "</span></h4>" +
-      '<div class="nota-items" data-cat="' + c.id + '"' + (aperta ? "" : ' style="display:none"') + ">" + items + "</div></div>";
+  } else {
+    html += '<p class="hint">' + Q.i(Q.T("Questo argomento non ha regole.")) + "</p>";
+  }
+  var exBox = [];
+  lessons.forEach(function (l) {
+    (l.esercizi || []).forEach(function (e) { if (Q.esercizioValido(e)) exBox.push({ e: e, l: l }); });
   });
+  if (exBox.length) {
+    html += "<h5>" + Q.T("Esercizi") + "</h5>";
+    exBox.forEach(function (x) {
+      var st = Q.stato.esercizi[x.e.domanda];
+      var badge = Q.esercizioScaduto(x.e.domanda)
+        ? '<span class="badge">' + Q.T("pronto") + "</span>"
+        : '<span class="badge grey">' + ((st && st.giuste) || 0) + Q.T(st && st.giuste === 1 ? " volta" : " volte") + "</span>";
+      html += '<div class="fan-esercizio"><span>' + Q.esc(x.e.domanda) + "</span>" + badge + "</div>";
+    });
+    var pronti = exBox.some(function (x) { return !Q.lezioneEsempio(x.l) && Q.esercizioScaduto(x.e.domanda); });
+    if (pronti) {
+      html += '<button class="btn" style="margin-top:10px" onclick="Q.iniziaTopic(\'' + Q.esc(chiave) + '\')">' + Q.T("Prova questi esercizi") + "</button>";
+    }
+  }
+  return html + "</div>";
+};
+Q.cardNote = function () {
+  var idx = Q._fanIndex();
+  var f = Q._fanStato();
+  var perChiave = idx.perChiave;
+  var lezioniDi = function (chiavi) {
+    var out = [];
+    (chiavi || []).forEach(function (k) { (perChiave[k] || []).forEach(function (l) { out.push(l); }); });
+    return out;
+  };
+  var chiaviCat = function (catId) {
+    return Q.PERCORSO.filter(function (r) { return r.cat === catId; }).map(function (r) { return r.chiave; });
+  };
+  var chiaviOrfane = Object.keys(perChiave).filter(function (k) { return !idx.chiavi[k]; });
+  var tutte = lezioniDi(Object.keys(idx.chiavi).concat(chiaviOrfane));
+  /* Il centro deve esistere davvero: se la mappa è cambiata, si
+     riparte dalla radice invece di un ramo fantasma. */
+  var centro = f.centro || "";
+  var parti = centro.split("/");
+  var catObj = null, grpObj = null;
+  Q.CATEGORIE.forEach(function (c) { if (c.id === centro || c.id === parti[0]) catObj = c; });
+  if (centro && centro !== "altro" && !catObj) centro = "";
+  if (centro.indexOf("/") !== -1 && centro !== "altro") {
+    var gs = Q.gruppiDi(parti[0]) || [];
+    gs.forEach(function (g) { if (g.id === parti[1]) grpObj = g; });
+    if (!grpObj) centro = parti[0];
+  }
+  if (centro === "altro" && !chiaviOrfane.length) centro = "";
+  f.centro = centro;
+
+  var nodo = function (etichetta, lessons, azione, attivo) {
+    var c = Q._fanTestoConti(Q._fanConto(lessons));
+    return '<button type="button" class="fan-nodo' + (attivo ? " attivo" : "") + '" onclick="' + azione + '">' +
+      "<b>" + Q.esc(etichetta) + "</b>" +
+      (c ? '<span class="fan-sub">' + Q.esc(c) + "</span>" : "") + "</button>";
+  };
+  var centroTitolo = Q.T("Note"), centroLessons = tutte, figli = "";
+  if (!centro) {
+    Q.CATEGORIE.forEach(function (c) {
+      figli += nodo(c.titolo, lezioniDi(chiaviCat(c.id)), "Q.fanCentro('" + c.id + "')", false);
+    });
+    if (chiaviOrfane.length) figli += nodo(Q.T("Altro"), lezioniDi(chiaviOrfane), "Q.fanCentro('altro')", false);
+  } else if (centro === "altro") {
+    centroTitolo = Q.T("Altro"); centroLessons = lezioniDi(chiaviOrfane);
+    chiaviOrfane.forEach(function (k) {
+      figli += nodo(k, lezioniDi([k]), "Q.fanApri('" + k + "')", f.topic === k);
+    });
+  } else if (grpObj) {
+    centroTitolo = grpObj.titolo;
+    centroLessons = lezioniDi(Q.PERCORSO.filter(function (r) { return r.cat === parti[0] && r.gruppo === parti[1]; }).map(function (r) { return r.chiave; }));
+    Q.PERCORSO.filter(function (r) { return r.cat === parti[0] && r.gruppo === parti[1]; }).forEach(function (r) {
+      figli += nodo(r.titolo, lezioniDi([r.chiave]), "Q.fanApri('" + r.chiave + "')", f.topic === r.chiave);
+    });
+  } else {
+    centroTitolo = catObj ? catObj.titolo : centro;
+    centroLessons = lezioniDi(chiaviCat(centro));
+    (Q.gruppiDi(centro) || []).forEach(function (g) {
+      var ks = Q.PERCORSO.filter(function (r) { return r.cat === centro && r.gruppo === g.id; }).map(function (r) { return r.chiave; });
+      figli += nodo(g.titolo, lezioniDi(ks), "Q.fanCentro('" + centro + "/" + g.id + "')", false);
+    });
+  }
+
+  /* Il sentiero: si torna indietro dai rami, non si scende. */
+  var sentiero = '<button type="button" class="fan-chip' + (!centro ? " attivo" : "") + '" onclick="Q.fanCentro(\'\')">' + Q.T("Note") + "</button>";
+  if (centro && centro !== "altro" && catObj) {
+    sentiero += '<span class="fan-sep">›</span><button type="button" class="fan-chip' + (!grpObj ? " attivo" : "") + '" onclick="Q.fanCentro(\'' + catObj.id + "')\">" + Q.esc(catObj.titolo) + "</button>";
+  }
+  if (centro === "altro") {
+    sentiero += '<span class="fan-sep">›</span><button type="button" class="fan-chip attivo" onclick="Q.fanCentro(\'altro\')">' + Q.T("Altro") + "</button>";
+  }
+  if (grpObj) {
+    sentiero += '<span class="fan-sep">›</span><span class="fan-chip attivo">' + Q.esc(grpObj.titolo) + "</span>";
+  }
+  var centroSub = Q._fanTestoConti(Q._fanConto(centroLessons));
+
+  var html = '<div class="card" id="card-note"><h3>' + Q.T("Note") + "</h3>" +
+    '<div class="searchbox"><input type="text" id="fan-cerca" placeholder="' + Q.esc(Q.T("Cerca nelle note…")) + '" oninput="Q.cercaFan(this.value)"></div>' +
+    '<div id="fan-risultati"></div>' +
+    '<div class="fan-sentiero">' + sentiero + "</div>" +
+    '<div class="fan-centro-wrap"><div class="fan-centro-nodo"><b>' + Q.esc(centroTitolo) + "</b>" +
+    (centroSub ? '<span class="fan-sub">' + Q.esc(centroSub) + "</span>" : "") + "</div></div>" +
+    '<div class="fan-rami">' + figli + "</div>";
+  if (!tutte.length) html += '<p class="hint">' + Q.i(Q.T("Le note arrivano con le lezioni.")) + "</p>";
+  if (f.topic && (perChiave[f.topic] || []).length) html += Q._fanDettaglio(idx, f.topic);
   return html + "</div>";
 };
 
@@ -2271,21 +2492,27 @@ Q.cardLessico = function () {
 };
 
 Q.filtraCard = function (id, q) {
-  q = String(q).toLowerCase();
+  var qFold = Q._piegaCerca(String(q || ""));
+  var cerca = !!String(q || "").trim();
   var card = document.getElementById(id);
   if (!card) return;
   card.querySelectorAll(".note-item").forEach(function (el) {
-    el.style.display = (!q || el.getAttribute("data-q").indexOf(q) !== -1) ? "" : "none";
+    var hay = Q._piegaCerca(el.getAttribute("data-q") || "");
+    el.style.display = (!cerca || hay.indexOf(qFold) !== -1) ? "" : "none";
   });
+  /* Mentre si cerca, un contenitore si apre se contiene un
+     risultato: niente risultati invisibili dentro un blocco
+     richiuso. Svuotando la casella tornano gli stati di prima. */
   card.querySelectorAll(".note-gruppo, .nota-blocco").forEach(function (gr) {
     var visibili = 0;
     gr.querySelectorAll(".note-item").forEach(function (el) { if (el.style.display !== "none") visibili++; });
-    gr.style.display = (!q || visibili) ? "" : "none";
+    gr.style.display = (!cerca || visibili) ? "" : "none";
   });
-  /* Mentre si cerca, le categorie chiuse si aprono da sole:
-     niente risultati invisibili dentro un blocco richiuso. */
   card.querySelectorAll(".nota-items").forEach(function (box) {
-    box.style.display = (!q || Q.notaAperta(box.getAttribute("data-cat"))) ? "" : "none";
+    if (!cerca) { box.style.display = ""; return; }
+    var visibili = 0;
+    box.querySelectorAll(".note-item").forEach(function (el) { if (el.style.display !== "none") visibili++; });
+    box.style.display = visibili ? "" : "none";
   });
 };
 

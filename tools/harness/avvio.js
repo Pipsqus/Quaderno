@@ -197,6 +197,100 @@ function proveComuni(id, Q, amb) {
       Q._sess = null;
       return annullata;
     })());
+  prova("the fan opens on the root with every category, its search box and breadcrumb chips",
+    (function () {
+      Q.ui().fan = { centro: "", topic: "" }; Q._sess = null; Q.vai("esercizi");
+      var h = amb.documento.getElementById("app").innerHTML;
+      return h.indexOf('id="fan-cerca"') !== -1 && h.indexOf('class="fan-rami"') !== -1 &&
+        Q.CATEGORIE.every(function (c) { return h.indexOf("Q.fanCentro('" + c.id + "')") !== -1; }) &&
+        h.indexOf('class="fan-chip') !== -1;
+    })());
+  prova("clicking a category recentres the fan on it, its groups spread below",
+    (function () {
+      var cat = Q.CATEGORIE.filter(function (c) { return (Q.gruppiDi(c.id) || []).length; })[0];
+      Q.fanCentro(cat.id);
+      var h = amb.documento.getElementById("app").innerHTML;
+      Q.ui().fan = { centro: "", topic: "" }; Q.vai("esercizi");
+      return Q._fanStato().centro === "" &&
+        h.indexOf(Q.esc(cat.titolo)) !== -1 &&
+        (Q.gruppiDi(cat.id) || []).every(function (g) { return h.indexOf("Q.fanCentro('" + cat.id + "/" + g.id + "')") !== -1; }) &&
+        h.lastIndexOf("Q.fanCentro('')") < h.indexOf('class="fan-centro-nodo"');
+    })());
+  prova("opening a topic leaf recentres on its group and shows the deduped detail with its exercises",
+    (function () {
+      var row = null;
+      Q.PERCORSO.forEach(function (r) { if (!row && Q.lezioniDiArgomento(r.chiave).length) row = r; });
+      if (!row) return true;
+      Q.fanApri(row.chiave);
+      var h = amb.documento.getElementById("app").innerHTML;
+      var ok = Q._fanStato().centro === row.cat + "/" + row.gruppo &&
+        h.indexOf('id="fan-dettaglio"') !== -1 && h.indexOf(Q.esc(row.titolo)) !== -1 &&
+        h.indexOf("fanApri('" + row.chiave + "')") !== -1 && h.indexOf('class="fan-nodo attivo"') !== -1;
+      Q.ui().fan = { centro: "", topic: "" }; Q.vai("esercizi");
+      return ok;
+    })());
+  prova("the same rule stated by two lessons is one deduped entry carrying both lessons",
+    (function () {
+      var salvate = Q.LEZIONI;
+      var l1 = { titolo: "Lektion Eins", argomento: "perfekt", grammatica: [{ titolo: "Perfekt", regola: "Regel alt", esempio: "Beispiel alt" }], esercizi: [], vocabolario: [] };
+      var l2 = { titolo: "Lektion Zwei", argomento: "perfekt", grammatica: [{ titolo: "PERFEKT", regola: "Regel neu", esempio: "Beispiel neu" }], esercizi: [], vocabolario: [] };
+      Q.LEZIONI = [l1, l2];
+      var unite = Q.regoleUnite([l1, l2]);
+      var det = Q._fanDettaglio(Q._fanIndex(), "perfekt");
+      Q.LEZIONI = salvate;
+      return unite.length === 1 && unite[0].lezioni.length === 2 && unite[0].regola === "Regel neu" &&
+        det.indexOf("Lektion Eins") !== -1 && det.indexOf("Lektion Zwei") !== -1;
+    })());
+  prova("a lesson off the roadmap lands in the visible Altro branch, not an invisible bucket",
+    (function () {
+      var salvate = Q.LEZIONI;
+      Q.LEZIONI = [{ titolo: "Verirrte Lektion", argomento: "nicht-im-pfad-xyz", grammatica: [{ titolo: "Sonderregel", regola: "Weil es so ist.", esempio: "" }], esercizi: [], vocabolario: [] }];
+      Q.ui().fan = { centro: "", topic: "" }; Q.vai("esercizi");
+      var radice = amb.documento.getElementById("app").innerHTML;
+      Q.fanCentro("altro");
+      var altro = amb.documento.getElementById("app").innerHTML;
+      Q.fanApri("nicht-im-pfad-xyz");
+      var det = amb.documento.getElementById("app").innerHTML;
+      Q.LEZIONI = salvate;
+      Q.ui().fan = { centro: "", topic: "" }; Q.vai("esercizi");
+      return radice.indexOf("Q.fanCentro('altro')") !== -1 &&
+        altro.indexOf("nicht-im-pfad-xyz") !== -1 && det.indexOf("Sonderregel") !== -1;
+    })());
+  prova("fuzzy search finds rules and exercises by fragment and by subsequence, ranked with their topic",
+    (function () {
+      var salvate = Q.LEZIONI;
+      var chiave = Q.PERCORSO[0].chiave;
+      Q.LEZIONI = [{
+        titolo: "Suchtest", argomento: chiave,
+        grammatica: [{ titolo: "Genitiv Testregel", regola: "Wessen? — die Farbe.", esempio: "" }],
+        esercizi: [{ tipo: "completamento", domanda: "Wer hat den Koffer?", risposta: "Ich" }],
+        vocabolario: []
+      }];
+      var perRegel = Q.cercaFanElenco("testregel");
+      var perFrage = Q.cercaFanElenco("koffer");
+      var perFolge = Q.cercaFanElenco("gntv");
+      Q.LEZIONI = salvate;
+      return perRegel.some(function (h) { return h.tipo === "Regola" && h.chiave === chiave; }) &&
+        perFrage.some(function (h) { return h.tipo === "Esercizio" && h.chiave === chiave; }) &&
+        perFolge.some(function (h) { return h.tipo === "Regola" && h.chiave === chiave; });
+    })());
+  prova("a topic exercise session draws only that topic's due exercises",
+    (function () {
+      var salvate = Q.LEZIONI;
+      var chiave = Q.PERCORSO[0].chiave;
+      Q.LEZIONI = [{
+        titolo: "Sessiontest", argomento: chiave,
+        grammatica: [], vocabolario: [],
+        esercizi: [{ tipo: "completamento", domanda: "Sessiontest-Frage-98765?", risposta: "Antwort" }]
+      }];
+      Q.iniziaTopic(chiave);
+      var ok = !!Q._sess && Q._sess.tipo === "ex" && Q._sess.coda.length === 1 &&
+        Q._sess.coda[0].ex.domanda === "Sessiontest-Frage-98765?";
+      Q._sess = null;
+      Q.LEZIONI = salvate;
+      Q.ui().fan = { centro: "", topic: "" }; Q.vai("esercizi");
+      return ok;
+    })());
   prova("Strumenti puts backups high and the voice card last",
     (function () {
       Q.vai("strumenti");
