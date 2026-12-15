@@ -287,6 +287,34 @@ details summary { cursor: pointer; font-weight: 600; font-size: 15px; }
 
 .lessico-parole .lessico { font-size: 16.5px; }
 
+/* La ruota del lessico: disco da parcheggio con le lettere sui
+   denti, puntatore in cima, lettera corrente al centro. */
+.wheel-rad-box { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; margin: 16px 0 18px; }
+
+.wheel-scheibe-wrap { position: relative; width: 248px; height: 248px; flex: 0 0 auto; margin: 0 auto; }
+
+.wheel-zeiger { position: absolute; left: 50%; top: -8px; transform: translateX(-50%); color: var(--accent); font-size: 18px; line-height: 1; z-index: 3; }
+
+.wheel-scheibe { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--line); background: var(--bg-soft); cursor: grab; touch-action: none; transition: transform .18s ease; }
+
+.wheel-scheibe:active { cursor: grabbing; }
+
+@media (prefers-reduced-motion: reduce) { .wheel-scheibe { transition: none; } }
+
+.wheel-zahn { position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; border: 1px solid var(--line); border-radius: 50%; background: var(--card); color: var(--ink); font-weight: 700; font-size: 15px; cursor: pointer; font-family: inherit; padding: 0; }
+
+.wheel-zahn.aktiv { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+.wheel-mitte { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 86px; height: 86px; border-radius: 50%; border: 2px solid var(--accent); background: var(--card); color: var(--ink); font-family: var(--schrift-h, Georgia, serif); font-size: 36px; cursor: pointer; z-index: 2; padding: 0; }
+
+.wheel-mitte:hover { background: var(--bg-soft); }
+
+.wheel-fenster-box { flex: 1 1 280px; min-width: 0; }
+
+.wheel-fenster { font-size: 17px; line-height: 2; min-height: 68px; align-content: flex-start; }
+
+.wheel-auf { margin-top: 10px; }
+
 .lezione-link { cursor: pointer; }
 
 .lezione-link:hover { text-decoration: underline; text-decoration-color: var(--accent); }
@@ -467,7 +495,10 @@ button.fan-chip:not(.attivo):hover { border-color: var(--accent); }
 
 .fan-scope.attivo { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 
-.fan-sort { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+/* Le leve dell'ordine del libro: sopra il libro, a destra. */
+.pfad-sort { display: flex; gap: 6px; align-items: center; justify-content: flex-end; flex-wrap: wrap; margin: 16px 2px 10px; }
+
+.pfad-sort-label { color: var(--muted); font-size: 13px; margin-right: 2px; }
 
 /* Il collegamento all'argomento del giorno, in fondo all'indice
    del libro: stessa chiave che suggerisce il blocco tutore. */

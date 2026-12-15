@@ -269,40 +269,34 @@ function proveComuni(id, Q, amb) {
         grandezze(mk(4)) === "4" && grandezze(mk(1)) === "1" && mk(0) === "" &&
         mk(6).indexOf("fan-riga con-barra") !== -1 && mk(1).indexOf("con-barra") === -1;
     })());
-  prova("under Kultur the fan orders groups by date by default and by difficulty on the toggle",
+  prova("on the book, Kultur orders by date by default and by difficulty on the toggle (not in Notizen)",
     (function () {
-      var salvate = Q.LEZIONI;
       var datiert = Q.PERCORSO.filter(function (r) { return typeof r.jahr === "number"; });
       if (!datiert.length) return true;
-      var catId = datiert[0].cat;
-      var ersteJeGruppe = {}, lessons = [];
-      Q.PERCORSO.filter(function (r) { return r.cat === catId; }).forEach(function (r) {
-        if (ersteJeGruppe[r.gruppo]) return;
-        ersteJeGruppe[r.gruppo] = r.chiave;
-        lessons.push({ titolo: "Datumsprobe " + r.chiave, argomento: r.chiave,
-          grammatica: [{ titolo: "Regel " + r.chiave, regola: "Gilt.", esempio: "" }], esercizi: [], vocabolario: [] });
-      });
-      var gruppen = Object.keys(ersteJeGruppe);
-      var geschichte = datiert[0].gruppo;
+      var catId = datiert[0].cat, geschichte = datiert[0].gruppo;
+      var minStufe = function (gid) {
+        var ts = Q.PERCORSO.filter(function (r) { return r.cat === catId && r.gruppo === gid; });
+        return ts.length ? Math.min.apply(null, ts.map(function (r) { return Q._stufeIdx(Q.livelloMinimo(r)); })) : 99;
+      };
       var kunst = null;
-      Q.PERCORSO.forEach(function (r) {
-        if (r.cat === catId && r.gruppo !== geschichte && Q._stufeIdx(Q.livelloMinimo(r)) < Q._stufeIdx(Q.livelloMinimo(datiert[0]))) kunst = r.gruppo;
+      (Q.gruppiDi(catId) || []).forEach(function (g) {
+        if (g.id !== geschichte && minStufe(g.id) < minStufe(geschichte)) kunst = g.id;
       });
-      Q.LEZIONI = lessons;
-      Q.ui().fan = { centro: catId, topic: "", sort: "datum" };
-      Q.vai("esercizi");
+      Q.setzeSortierung("datum");
+      Q.vai("percorso");
       var hDatum = amb.documento.getElementById("app").innerHTML;
-      Q.fanSortSet("stufe");
-      var hStufe = amb.documento.getElementById("app").innerHTML;
-      var pos = function (h, g) { return h.indexOf("Q.fanCentro('" + catId + "/" + g + "')"); };
-      Q.LEZIONI = salvate;
-      Q.ui().fan = { centro: "", topic: "", sort: "datum" }; Q.vai("esercizi");
-      if (kunst === null || gruppen.length < 2) return true;
-      return Q._fanSortModus() === "datum" &&
-        pos(hDatum, geschichte) !== -1 && pos(hDatum, geschichte) < pos(hDatum, kunst) &&
-        pos(hStufe, kunst) !== -1 && pos(hStufe, kunst) < pos(hStufe, geschichte) &&
-        hDatum.indexOf('id="fan-sort-leve"') !== -1 && hDatum.indexOf("Q.fanSortSet('datum')") !== -1 &&
-        hDatum.indexOf("Q.fanSortSet('stufe')") !== -1;
+      var gDatum = (Q.gruppiDi(catId) || []).map(function (g) { return g.id; });
+      Q.setzeSortierung("stufe");
+      var gStufe = (Q.gruppiDi(catId) || []).map(function (g) { return g.id; });
+      Q.setzeSortierung("datum");
+      Q.vai("esercizi");
+      if (kunst === null) return true;
+      return Q._sortModus() === "datum" &&
+        gDatum[0] === geschichte && gDatum.indexOf(kunst) > 0 &&
+        gStufe.indexOf(kunst) < gStufe.indexOf(geschichte) &&
+        hDatum.indexOf('class="pfad-sort"') !== -1 &&
+        hDatum.indexOf("Q.setzeSortierung('datum')") !== -1 &&
+        hDatum.indexOf("Q.setzeSortierung('stufe')") !== -1;
     })());
   prova("in a group only topic leaves with lessons inside are shown",
     (function () {
@@ -464,6 +458,74 @@ function proveComuni(id, Q, amb) {
         /\.mode\.klein \{[^}]*justify-content: center/.test(css);
     })());
 
+  prova("the wheel window always shows at least the minimum words, in sorted order",
+    (function () {
+      var salvate = Q.LEZIONI;
+      var worte = [];
+      for (var i = 0; i < 30; i++) {
+        worte.push({ it: "Wort" + (i < 10 ? "0" : "") + i, def: "Bedeutung " + i });
+      }
+      Q.LEZIONI = [{ titolo: "Radprobe", argomento: "perfekt", grammatica: [], esercizi: [], vocabolario: worte }];
+      Q._wheelRoh = null; Q.ui().wheel = { winkel: 0, offen: false };
+      var st = Q.wheelStand();
+      var sortiert = Q.lessicoSortiert().map(function (w) { return w.parola; }).join(",");
+      Q.LEZIONI = salvate;
+      return st.fenster.length === Q.WHEEL_FENSTER && st.pos === 0 &&
+        sortiert.indexOf("Wort00") === 0 && sortiert.indexOf("Wort00,Wort01") === 0;
+    })());
+  prova("clicking a tooth jumps the wheel to that letter, and releasing a drag snaps to the nearest tooth",
+    (function () {
+      var salvate = Q.LEZIONI;
+      var worte = [];
+      ["Apfel", "Birne", "Dach", "Essen", "Fuchs", "Garten", "Haus", "Insel", "Johann", "Koffer",
+       "Lampe", "Mond", "Nacht", "Ofen", "Pferd", "Quittung", "Reise", "Stadt", "Tisch", "Ufer",
+       "Vogel", "Wasser", "Xylophon", "Yoga", "Zebra", "Zucker", "Zeitung", "Zettel"].forEach(function (w, i) {
+        worte.push({ it: w, def: "Sinn " + i });
+      });
+      Q.LEZIONI = [{ titolo: "Radprobe Zwei", argomento: "perfekt", grammatica: [], esercizi: [], vocabolario: worte }];
+      Q._wheelRoh = null; Q.ui().wheel = { winkel: 0, offen: false };
+      Q.vai("lessico");
+      Q.wheelSpringe("K");
+      var nachSprung = Q.wheelStand();
+      var step = nachSprung.step;
+      Q._wheelRoh = nachSprung.winkel + step * 0.4;
+      Q.wheelSnap();
+      var gerastet = Q.ui().wheel.winkel;
+      var briefOk = Math.abs(((gerastet / step) - Math.round(gerastet / step))) < 1e-9 && Q._wheelRoh === null;
+      Q._wheelRoh = null; Q.ui().wheel = { winkel: 0, offen: false };
+      Q.LEZIONI = salvate;
+      Q.vai("esercizi");
+      return nachSprung.buchstabe === "K" && nachSprung.fenster[0].parola === "Koffer" && briefOk;
+    })());
+  prova("with only a few words the window is everything and turning does nothing",
+    (function () {
+      var salvate = Q.LEZIONI;
+      Q.LEZIONI = [{ titolo: "Radprobe Drei", argomento: "perfekt", grammatica: [], esercizi: [],
+        vocabolario: [{ it: "Eins", def: "1" }, { it: "Zwei", def: "2" }, { it: "Drei", def: "3" }] }];
+      Q._wheelRoh = 200; Q.ui().wheel = { winkel: 200, offen: false };
+      var a = Q.wheelStand().fenster.map(function (w) { return w.parola; }).join(",");
+      Q._wheelRoh = 20;
+      var b = Q.wheelStand().fenster.map(function (w) { return w.parola; }).join(",");
+      Q._wheelRoh = null; Q.ui().wheel = { winkel: 0, offen: false };
+      Q.LEZIONI = salvate;
+      return a === "Drei,Eins,Zwei" && b === a;
+    })());
+  prova("the Lexikon card carries the wheel, and the centre letter opens the full list",
+    (function () {
+      Q._sess = null; Q.ui().wheel = { winkel: 0, offen: false }; Q.vai("lessico");
+      var zu = amb.documento.getElementById("app").innerHTML;
+      var zahne = (zu.match(/wheel-zahn/g) || []).length;
+      Q.wheelAufklappen();
+      var auf = amb.documento.getElementById("app").innerHTML;
+      var offen = Q._wheelState().offen === true;
+      Q.wheelAufklappen();
+      Q.vai("esercizi");
+      return zu.indexOf('id="wheel-scheibe"') !== -1 && zahne >= 2 &&
+        zu.indexOf('id="wheel-fenster"') !== -1 && zu.indexOf("Q.wheelAufklappen()") !== -1 &&
+        zu.indexOf('style="display:none"') !== -1 &&
+        offen && auf.indexOf('id="wheel-liste"') !== -1 && auf.indexOf('style="display:none"') === -1;
+    })());
+
   /* The tutor block: no reviews, no weakest words, and the only CEFR
      level it names is the one from the settings. */
   const blocchi = [Q.bloccoTutor(), Q.bloccoTutor(Q.PERCORSO[0].chiave)];
@@ -610,20 +672,33 @@ function proveComuni(id, Q, amb) {
     })());
   prova("every topic resolves a source (own or group)",
     Q.PERCORSO.every(function (r) { return !!Q.fontiDi(r.chiave); }));
-  prova("topics are ordered by minimum level within each group (by year for historical topics)",
+  prova("topics are ordered within each group by the book's sort mode: date (dated first, by year) or minimum level",
     (function () {
-      var last = {};
-      for (var i = 0; i < Q.PERCORSO.length; i++) {
-        var r = Q.PERCORSO[i], k = r.cat + "/" + r.gruppo;
-        var prev = last[k];
-        if (prev) {
-          if (typeof prev.jahr === "number" && typeof r.jahr === "number") {
-            if (r.jahr < prev.jahr) return false;
-          } else if (Q._stufeIdx(Q.livelloMinimo(r)) < Q._stufeIdx(Q.livelloMinimo(prev))) return false;
+      var pruefe = function (modus) {
+        Q.sortiereNach(modus);
+        var last = {};
+        for (var i = 0; i < Q.PERCORSO.length; i++) {
+          var r = Q.PERCORSO[i], k = r.cat + "/" + r.gruppo;
+          var prev = last[k];
+          if (prev) {
+            var hp = typeof prev.jahr === "number", hr = typeof r.jahr === "number";
+            if (modus === "datum") {
+              if (hp && hr && r.jahr < prev.jahr) return false;
+              if (!hp && hr) return false;
+              if (!hp && !hr && r._ord < prev._ord) return false;
+            } else {
+              if (hp && hr) {
+                if (r.jahr < prev.jahr) return false;
+              } else if (Q._stufeIdx(Q.livelloMinimo(r)) < Q._stufeIdx(Q.livelloMinimo(prev))) return false;
+            }
+          }
+          last[k] = r;
         }
-        last[k] = r;
-      }
-      return true;
+        return true;
+      };
+      var datumOk = pruefe("datum"), stufeOk = pruefe("stufe");
+      Q.sortiereNach(Q._sortModus());
+      return datumOk && stufeOk;
     })());
   prova("group rows carry a progress dot", /gruppo-dot/.test(libroHtml));
   prova("a group dot turns green only when every topic is done",

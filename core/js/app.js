@@ -1343,6 +1343,15 @@ Q.viewPercorso = function () {
   Q.PERCORSO.forEach(function (r) { if (r.chiave === Q.ui().aperta) scelta = r; });
   var livello = scelta ? 2 : (gruppo ? 1 : 0);
 
+  /* Le leve dell'ordine stanno sul libro, non nelle note:
+     Nach Datum è il difetto, Nach Schwierigkeit la progressione. */
+  var sortModus = Q._sortModus();
+  var sortChip = function (id, label) {
+    return '<button type="button" class="fan-scope' + (sortModus === id ? " attivo" : "") + '" aria-pressed="' + (sortModus === id ? "true" : "false") + '" onclick="Q.setzeSortierung(\'' + id + '\')">' + Q.T(label) + "</button>";
+  };
+  html += '<div class="pfad-sort"><span class="pfad-sort-label">' + Q.T("Ordine") + "</span>" +
+    sortChip("datum", "Per data") + sortChip("stufe", "Per difficoltà") + "</div>";
+
   html += Q.libro(
     Q.libroPagina("sin", Q.paginaIndice(cat, gruppo, gruppi), Q.T("Indice")),
     Q.libroPagina("des", Q.paginaCapitolo(cat, scelta, gruppo, gruppi), scelta ? scelta.titolo : cat.titolo),
@@ -2245,75 +2254,7 @@ Q._fanStato = function () {
   if (typeof u.fan.cerca.regole !== "boolean") u.fan.cerca.regole = true;
   if (typeof u.fan.cerca.esercizi !== "boolean") u.fan.cerca.esercizi = false;
   if (typeof u.fan.cerca.argomenti !== "boolean") u.fan.cerca.argomenti = false;
-  /* Ordinamento del ventaglio: per difetto la data (le voci con
-     `jahr` si mettono in cronologia, il resto resta com'è);
-     "stufe" ordina per difficoltà CEFR. */
-  if (u.fan.sort !== "datum" && u.fan.sort !== "stufe") u.fan.sort = "datum";
   return u.fan;
-};
-Q._fanSortModus = function () { return Q._fanStato().sort === "stufe" ? "stufe" : "datum"; };
-Q.fanSortSet = function (modus) {
-  Q._fanStato().sort = (modus === "stufe") ? "stufe" : "datum";
-  Q.uiSalva(); Q.render();
-};
-Q._fanSortHtmlLeve = function () {
-  var m = Q._fanSortModus();
-  var chip = function (id, label) {
-    return '<button type="button" class="fan-scope' + (m === id ? " attivo" : "") + '" aria-pressed="' + (m === id ? "true" : "false") + '" onclick="Q.fanSortSet(\'' + id + '\')">' + Q.T(label) + "</button>";
-  };
-  return chip("datum", "Per data") + chip("stufe", "Per difficoltà");
-};
-/* Gruppi: per data vince l'anno più antico dei suoi argomenti
-   (i gruppi senza date restano nell'ordine in cui sono);
-   per difficoltà, il CEFR minimo del gruppo. */
-Q._fanOrdinaGruppi = function (catId, gruppi) {
-  var list = (gruppi || []).slice();
-  var idx = {};
-  list.forEach(function (g, i) { idx[g.id] = i; });
-  if (Q._fanSortModus() === "stufe") {
-    var minStufe = function (g) {
-      var ts = Q.PERCORSO.filter(function (r) { return r.cat === catId && r.gruppo === g.id; });
-      return ts.length ? Math.min.apply(null, ts.map(function (r) { return Q._stufeIdx(Q.livelloMinimo(r)); })) : 99;
-    };
-    list.sort(function (a, b) { return (minStufe(a) - minStufe(b)) || (idx[a.id] - idx[b.id]); });
-  } else {
-    var minJahr = function (g) {
-      var ys = Q.PERCORSO.filter(function (r) { return r.cat === catId && r.gruppo === g.id && typeof r.jahr === "number"; })
-        .map(function (r) { return r.jahr; });
-      return ys.length ? Math.min.apply(null, ys) : null;
-    };
-    list.sort(function (a, b) {
-      var ya = minJahr(a), yb = minJahr(b);
-      if (ya !== null && yb !== null && ya !== yb) return ya - yb;
-      if (ya !== null && yb === null) return -1;
-      if (ya === null && yb !== null) return 1;
-      return idx[a.id] - idx[b.id];
-    });
-  }
-  return list;
-};
-/* Argomenti: per data in cronologia (`jahr` crescente, i senza
-   data dopo nell'ordine attuale); per difficoltà dal CEFR
-   minimo crescente. Stabile sul resto. */
-Q._fanOrdinaRighe = function (rows) {
-  var list = (rows || []).slice();
-  var idx = {};
-  list.forEach(function (r, i) { idx[r.chiave] = i; });
-  if (Q._fanSortModus() === "stufe") {
-    list.sort(function (a, b) {
-      var d = Q._stufeIdx(Q.livelloMinimo(a)) - Q._stufeIdx(Q.livelloMinimo(b));
-      return d || (idx[a.chiave] - idx[b.chiave]);
-    });
-  } else {
-    list.sort(function (a, b) {
-      var ha = typeof a.jahr === "number", hb = typeof b.jahr === "number";
-      if (ha && hb && a.jahr !== b.jahr) return a.jahr - b.jahr;
-      if (ha && !hb) return -1;
-      if (!ha && hb) return 1;
-      return idx[a.chiave] - idx[b.chiave];
-    });
-  }
-  return list;
 };
 Q._fanScope = function () {
   var c = Q._fanStato().cerca;
@@ -2560,7 +2501,7 @@ Q.cardNote = function () {
     centroLessons = lezioniDi(Q.PERCORSO.filter(function (r) { return r.cat === parti[0] && r.gruppo === parti[1]; }).map(function (r) { return r.chiave; }));
     /* Foglie solo con qualcosa dentro: un argomento senza
        lezioni non è un ramo, è un segnaposto — via. */
-    Q._fanOrdinaRighe(Q.PERCORSO.filter(function (r) { return r.cat === parti[0] && r.gruppo === parti[1]; }))
+    Q.PERCORSO.filter(function (r) { return r.cat === parti[0] && r.gruppo === parti[1]; })
       .filter(function (r) { return lezioniDi([r.chiave]).length; })
       .forEach(function (r) {
         nodi.push(nodo(r.titolo, lezioniDi([r.chiave]), "Q.fanApri('" + r.chiave + "')", f.topic === r.chiave));
@@ -2572,7 +2513,7 @@ Q.cardNote = function () {
       var ks = Q.PERCORSO.filter(function (r) { return r.cat === centro && r.gruppo === g.id; }).map(function (r) { return r.chiave; });
       return lezioniDi(ks).length;
     });
-    Q._fanOrdinaGruppi(centro, gruppiCon).forEach(function (g) {
+    gruppiCon.forEach(function (g) {
       var ks = Q.PERCORSO.filter(function (r) { return r.cat === centro && r.gruppo === g.id; }).map(function (r) { return r.chiave; });
       nodi.push(nodo(g.titolo, lezioniDi(ks), "Q.fanCentro('" + centro + "/" + g.id + "')", false));
     });
@@ -2589,7 +2530,6 @@ Q.cardNote = function () {
   if (grpObj) {
     sentiero += '<span class="fan-sep">›</span><span class="fan-chip attivo">' + Q.esc(grpObj.titolo) + "</span>";
   }
-  sentiero += '<span class="fan-sort" id="fan-sort-leve">' + Q._fanSortHtmlLeve() + "</span>";
   var centroSub = Q._fanTestoConti(Q._fanConto(centroLessons));
 
   var html = '<div class="card" id="card-note"><h3>' + Q.T("Note") + "</h3>" +
@@ -2614,6 +2554,161 @@ Q.chiaveLessico = function (parola) {
   if (Q.LINGUA && Q.LINGUA.articoli) p = p.replace(Q.LINGUA.articoli, "");
   return p;
 };
+/* ---------- la ruota del lessico ----------
+   Disco da parcheggio: le lettere sui denti, il puntatore in
+   cima. Trascinare il disco (o scorrerci sopra) lo gira: la
+   finestra mostra sempre almeno WHEEL_FENSTER parole e mentre
+   gira scivola nella lettera (seconda lettera); al rilascio il
+   disco scatta sul dente più vicino. Clic su un dente: salta
+   alla lettera; clic sulla lettera al centro o sul bottone:
+   apre l'elenco completo sotto. Con poche parole la finestra
+   è tutto e girare non fa niente. */
+Q._wheelState = function () {
+  var u = Q.ui();
+  u.wheel = u.wheel || { winkel: 0, offen: false };
+  if (typeof u.wheel.winkel !== "number") u.wheel.winkel = 0;
+  if (typeof u.wheel.offen !== "boolean") u.wheel.offen = false;
+  return u.wheel;
+};
+Q._wheelNorm = function (w) { w = w % 360; return w < 0 ? w + 360 : w; };
+Q._wheelWinkel = function () {
+  return Q._wheelNorm(typeof Q._wheelRoh === "number" ? Q._wheelRoh : Q._wheelState().winkel);
+};
+Q._wheelBuchstabe = function (w) {
+  var L = Q.chiaveLessico(w.parola).charAt(0).toUpperCase();
+  return /[A-Z]/.test(L) ? L : "#";
+};
+Q.lessicoSortiert = function () {
+  var rang = function (w) {
+    var L = Q._wheelBuchstabe(w);
+    return L === "#" ? 26 : L.charCodeAt(0) - 65;
+  };
+  return Q.lessicoVivo().slice().sort(function (a, b) {
+    var d = rang(a) - rang(b);
+    if (d) return d;
+    var ka = Q.chiaveLessico(a.parola), kb = Q.chiaveLessico(b.parola);
+    if (ka !== kb) return ka < kb ? -1 : 1;
+    return a.parola < b.parola ? -1 : (a.parola > b.parola ? 1 : 0);
+  });
+};
+Q.WHEEL_FENSTER = 14;
+Q.wheelStand = function () {
+  var list = Q.lessicoSortiert(), letters = [], starts = {};
+  list.forEach(function (w, i) {
+    var L = Q._wheelBuchstabe(w);
+    if (starts[L] === undefined) { starts[L] = i; letters.push(L); }
+  });
+  var N = list.length, W = Q.WHEEL_FENSTER, winkel = Q._wheelWinkel();
+  var step = letters.length ? 360 / letters.length : 360;
+  var base = { list: list, letters: letters, starts: starts, winkel: winkel, step: step,
+    offen: Q._wheelState().offen, pos: 0,
+    buchstabe: N ? Q._wheelBuchstabe(list[0]) : "", fenster: list.slice(0, Math.min(W, N)) };
+  if (N <= W || !letters.length) return base;
+  var lf = Q._wheelNorm(-winkel) / step + 1e-9;
+  var li = Math.floor(lf) % letters.length, frac = lf - Math.floor(lf);
+  var s = starts[letters[li]], e = s;
+  while (e < N && Q._wheelBuchstabe(list[e]) === letters[li]) e++;
+  var inner = Math.round(frac * Math.max(0, (e - s) - 1));
+  var pos = Math.min(s + inner, N - W);
+  base.pos = pos;
+  base.fenster = list.slice(pos, pos + W);
+  base.buchstabe = Q._wheelBuchstabe(list[pos]);
+  return base;
+};
+Q.wheelSpringe = function (L) {
+  var st = Q.wheelStand(), i = st.letters.indexOf(L);
+  if (i < 0) return;
+  Q._wheelRoh = null;
+  Q._wheelState().winkel = Q._wheelNorm(-i * st.step);
+  Q.uiSalva(); Q.render();
+};
+Q.wheelSnap = function () {
+  var st = Q.wheelStand();
+  Q._wheelState().winkel = Q._wheelNorm(Math.round(Q._wheelWinkel() / st.step) * st.step);
+  Q._wheelRoh = null;
+  Q.uiSalva();
+};
+Q.wheelAufklappen = function () {
+  var s = Q._wheelState();
+  s.offen = !s.offen;
+  Q.uiSalva(); Q.render();
+};
+Q._wheelChip = function (e) {
+  return '<span class="lessico note-item" data-significato="' + Q.significatoDi(e.parola) +
+    '" data-q="' + Q.esc((e.parola + " " + e.significato).toLowerCase()) +
+    '" onclick="Q.toccaLessico(this)">' + Q.esc(e.parola) + "</span>";
+};
+Q.wheelFensterHtml = function () {
+  return Q.wheelStand().fenster.map(Q._wheelChip).join(" ");
+};
+Q.wheelTrefferHtml = function (v) {
+  var q = Q._piegaCerca(v);
+  var res = Q.lessicoSortiert().map(function (w) {
+    return { w: w, s: Q._punteggioCerca(q, w.parola + " " + w.significato) };
+  }).filter(function (x) { return x.s >= 0; })
+    .sort(function (a, b) { return b.s - a.s; }).slice(0, Q.WHEEL_FENSTER)
+    .map(function (x) { return x.w; });
+  if (!res.length) return '<span class="hint">' + Q.i(Q.T("Nessun risultato.")) + "</span>";
+  return res.map(Q._wheelChip).join(" ");
+};
+Q.cercaLessico = function (v) {
+  var box = document.getElementById("wheel-fenster");
+  if (box) box.innerHTML = String(v || "").trim() ? Q.wheelTrefferHtml(v) : Q.wheelFensterHtml();
+  if (document.getElementById("card-lessico")) Q.filtraCard("card-lessico", v);
+};
+Q.wheelScheibeHtml = function (st) {
+  st = st || Q.wheelStand();
+  var zaehne = st.letters.map(function (L, i) {
+    var ang = (i * st.step).toFixed(2);
+    return '<button type="button" class="wheel-zahn' + (L === st.buchstabe ? " aktiv" : "") + '" data-letter="' + L + '" style="transform:rotate(' + ang + 'deg) translateY(-104px)" onclick="Q.wheelSpringe(\'' + L + '\')" aria-label="' + L + '">' + L + "</button>";
+  }).join("");
+  return '<div class="wheel-scheibe-wrap"><div class="wheel-zeiger" aria-hidden="true">▼</div>' +
+    '<div class="wheel-scheibe" id="wheel-scheibe" style="transform:rotate(' + st.winkel + 'deg)" onpointerdown="Q.radStart(event)" onwheel="return Q.radDrehen(event)">' + zaehne + "</div>" +
+    '<button type="button" class="wheel-mitte" id="wheel-mitte" onclick="Q.wheelAufklappen()" title="' + Q.esc(Q.T("Espandi l'elenco")) + '">' + Q.esc(st.buchstabe || "#") + "</button></div>";
+};
+Q._wheelMaleLive = function () {
+  var sch = document.getElementById("wheel-scheibe");
+  if (!sch) return;
+  var st = Q.wheelStand();
+  if (sch.style) sch.style.transform = "rotate(" + st.winkel + "deg)";
+  var fen = document.getElementById("wheel-fenster");
+  if (fen) fen.innerHTML = Q.wheelFensterHtml();
+  var mit = document.getElementById("wheel-mitte");
+  if (mit) mit.textContent = st.buchstabe || "#";
+  if (sch.querySelectorAll) sch.querySelectorAll(".wheel-zahn").forEach(function (z) {
+    if (z.classList && z.getAttribute) z.classList.toggle("aktiv", z.getAttribute("data-letter") === st.buchstabe);
+  });
+};
+Q.radStart = function (ev) {
+  if (!ev || !ev.currentTarget || typeof window === "undefined" || !window.addEventListener) return false;
+  var el = ev.currentTarget, cx = ev.clientX, cy = ev.clientY, r = null;
+  try { r = el.getBoundingClientRect(); } catch (e) {}
+  if (r && r.width) { cx = r.left + r.width / 2; cy = r.top + r.height / 2; }
+  var a0 = Math.atan2(ev.clientY - cy, ev.clientX - cx), w0 = Q._wheelWinkel(), zug = true;
+  var move = function (e) {
+    if (!zug) return;
+    var a = Math.atan2(e.clientY - cy, e.clientX - cx);
+    Q._wheelRoh = w0 + (a - a0) * 180 / Math.PI;
+    Q._wheelMaleLive();
+  };
+  var up = function () {
+    window.removeEventListener("pointermove", move);
+    window.removeEventListener("pointerup", up);
+    zug = false;
+    Q.wheelSnap();
+    Q.render();
+  };
+  window.addEventListener("pointermove", move);
+  window.addEventListener("pointerup", up);
+  return false;
+};
+Q.radDrehen = function (ev) {
+  if (ev && ev.preventDefault) ev.preventDefault();
+  var d = (ev && typeof ev.deltaY === "number") ? ev.deltaY : 0;
+  Q._wheelRoh = Q._wheelWinkel() + d * 0.08;
+  Q._wheelMaleLive();
+  return false;
+};
 Q.cardLessico = function () {
   var gruppi = {};
   Q.lessicoVivo().forEach(function (e) {
@@ -2627,9 +2722,14 @@ Q.cardLessico = function () {
       return ka < kb ? -1 : (ka > kb ? 1 : 0);
     });
   });
+  var st = Q.wheelStand();
   var html = Q.T('<div class="card" id="card-lessico"><h3>Lessico</h3>') +
-    Q.T('<div class="searchbox"><input type="text" placeholder="Cerca nel lessico…" oninput="Q.filtraCard(\'card-lessico\', this.value)"></div>') +
-    '<p class="hint">' + Q.i(Q.T("Le parole delle tue lezioni: il significato al passaggio del mouse.")) + "</p>";
+    '<div class="searchbox"><input type="text" id="wheel-suche" placeholder="' + Q.esc(Q.T("Cerca nel lessico…")) + '" oninput="Q.cercaLessico(this.value)"></div>' +
+    '<p class="hint">' + Q.i(Q.T("Le parole delle tue lezioni: il significato al passaggio del mouse.")) + "</p>" +
+    '<div class="wheel-rad-box">' + Q.wheelScheibeHtml(st) +
+    '<div class="wheel-fenster-box"><div class="lessico-parole wheel-fenster" id="wheel-fenster">' + Q.wheelFensterHtml() + "</div>" +
+    '<button class="btn ghost wheel-auf" onclick="Q.wheelAufklappen()">' + Q.T(st.offen ? "Riduci l'elenco" : "Espandi l'elenco") + "</button></div></div>" +
+    '<div id="wheel-liste"' + (st.offen ? "" : ' style="display:none"') + ">";
   Object.keys(gruppi).sort().forEach(function (L) {
     html += '<div class="note-gruppo lessico-gruppo"><h4 class="lessico-lettera">' + L + '</h4><div class="lessico-parole">' +
       gruppi[L].map(function (e) {
@@ -2638,7 +2738,7 @@ Q.cardLessico = function () {
           '" onclick="Q.toccaLessico(this)">' + Q.esc(e.parola) + "</span>";
       }).join("") + "</div></div>";
   });
-  return html + "</div>";
+  return html + "</div></div>";
 };
 
 Q.filtraCard = function (id, q) {
@@ -2697,21 +2797,40 @@ Q.livelloMinimo = function (r) {
   return perKat[r.cat] || "A2";
 };
 
-/* ---------- ordine del percorso per livello ----------
-   Gruppi e argomenti in progressione naturale: prima il gruppo
-   col livello minimo più basso, dentro il gruppo gli argomenti
-   dal livello minimo crescente; a pari livello resta l'ordine
-   del file (cronologia e prerequisiti già scritti lì contano). */
-Q.ordinaPercorso = function () {
-  if (Q._percorsiOrdinati) return;
-  Q._percorsiOrdinati = true;
+/* ---------- ordine del percorso: data o difficoltà ----------
+   Sul libro si sceglie con due leve (ui.sortierung, difetto
+   "datum"): per data i gruppi e gli argomenti con `jahr` vanno
+   in cronologia — sotto Kultur la storia prima di tutto — e il
+   resto resta nell'ordine del file; per difficoltà la vecchia
+   progressione CEFR (gruppo col minimo più basso, argomenti
+   dal minimo crescente, cronologia a parità storica). */
+Q._sortModus = function () { return Q.ui().sortierung === "stufe" ? "stufe" : "datum"; };
+Q.setzeSortierung = function (modus) {
+  Q.ui().sortierung = (modus === "stufe") ? "stufe" : "datum";
+  Q.uiSalva();
+  Q.sortiereNach(Q.ui().sortierung);
+  Q.render();
+};
+Q.sortiereNach = function (modus) {
+  modus = (modus === "stufe") ? "stufe" : "datum";
   Object.keys(Q.GRUPPI || {}).forEach(function (cat) {
-    var dec = (Q.GRUPPI[cat] || []).map(function (g, i) {
+    var dec = (Q.GRUPPI[cat] || []).map(function (g) {
       var ts = Q.PERCORSO.filter(function (r) { return r.cat === cat && r.gruppo === g.id; });
       var m = ts.length ? Math.min.apply(null, ts.map(function (r) { return Q._stufeIdx(Q.livelloMinimo(r)); })) : 99;
-      return { g: g, i: i, m: m };
+      var ys = ts.filter(function (r) { return typeof r.jahr === "number"; }).map(function (r) { return r.jahr; });
+      return { g: g, m: m, y: ys.length ? Math.min.apply(null, ys) : null,
+        o: (Q._gruppenOrd && Q._gruppenOrd[cat + "/" + g.id] != null) ? Q._gruppenOrd[cat + "/" + g.id] : 0 };
     });
-    dec.sort(function (a, b) { return (a.m - b.m) || (a.i - b.i); });
+    if (modus === "stufe") {
+      dec.sort(function (a, b) { return (a.m - b.m) || (a.o - b.o); });
+    } else {
+      dec.sort(function (a, b) {
+        if (a.y !== null && b.y !== null && a.y !== b.y) return a.y - b.y;
+        if (a.y !== null && b.y === null) return -1;
+        if (a.y === null && b.y !== null) return 1;
+        return a.o - b.o;
+      });
+    }
     Q.GRUPPI[cat] = dec.map(function (d) { return d.g; });
   });
   var catIdx = {}, grpIdx = {};
@@ -2719,17 +2838,34 @@ Q.ordinaPercorso = function () {
   Object.keys(Q.GRUPPI || {}).forEach(function (cat) {
     (Q.GRUPPI[cat] || []).forEach(function (g, i) { grpIdx[cat + "/" + g.id] = i; });
   });
-  Q.PERCORSO = Q.PERCORSO.map(function (r, i) { return { r: r, i: i }; }).sort(function (a, b) {
-    var ca = catIdx[a.r.cat] != null ? catIdx[a.r.cat] : 99, cb = catIdx[b.r.cat] != null ? catIdx[b.r.cat] : 99;
+  Q.PERCORSO = Q.PERCORSO.slice().sort(function (a, b) {
+    var ca = catIdx[a.cat] != null ? catIdx[a.cat] : 99, cb = catIdx[b.cat] != null ? catIdx[b.cat] : 99;
     if (ca !== cb) return ca - cb;
-    var ga = grpIdx[a.r.cat + "/" + a.r.gruppo] != null ? grpIdx[a.r.cat + "/" + a.r.gruppo] : 99;
-    var gb = grpIdx[b.r.cat + "/" + b.r.gruppo] != null ? grpIdx[b.r.cat + "/" + b.r.gruppo] : 99;
+    var ga = grpIdx[a.cat + "/" + a.gruppo] != null ? grpIdx[a.cat + "/" + a.gruppo] : 99;
+    var gb = grpIdx[b.cat + "/" + b.gruppo] != null ? grpIdx[b.cat + "/" + b.gruppo] : 99;
     if (ga !== gb) return ga - gb;
+    var ha = typeof a.jahr === "number", hb = typeof b.jahr === "number";
+    if (modus === "datum") {
+      if (ha && hb && a.jahr !== b.jahr) return a.jahr - b.jahr;
+      if (ha && !hb) return -1;
+      if (!ha && hb) return 1;
+      return a._ord - b._ord;
+    }
     /* Temi storici (con `jahr`): la cronologia vince sul livello. */
-    if (typeof a.r.jahr === "number" && typeof b.r.jahr === "number" && a.r.jahr !== b.r.jahr) return a.r.jahr - b.r.jahr;
-    var la = Q._stufeIdx(Q.livelloMinimo(a.r)), lb = Q._stufeIdx(Q.livelloMinimo(b.r));
-    return la !== lb ? la - lb : a.i - b.i;
-  }).map(function (x) { return x.r; });
+    if (ha && hb && a.jahr !== b.jahr) return a.jahr - b.jahr;
+    var la = Q._stufeIdx(Q.livelloMinimo(a)), lb = Q._stufeIdx(Q.livelloMinimo(b));
+    return la !== lb ? la - lb : a._ord - b._ord;
+  });
+};
+Q.ordinaPercorso = function () {
+  if (Q._percorsiOrdinati) return;
+  Q._percorsiOrdinati = true;
+  Q.PERCORSO.forEach(function (r, i) { r._ord = i; });
+  Q._gruppenOrd = {};
+  Object.keys(Q.GRUPPI || {}).forEach(function (cat) {
+    (Q.GRUPPI[cat] || []).forEach(function (g, i) { Q._gruppenOrd[cat + "/" + g.id] = i; });
+  });
+  Q.sortiereNach(Q._sortModus());
 };
 
 /* ---------- argomento del giorno ----------
