@@ -103,6 +103,16 @@ function proveComuni(id, Q, amb) {
   prova("a category switch turns the chapter", Q.pfadTab() === altra.id && Q.ui().aperta === "");
   Q.waehlePfadTab(primaCat);
   prova("the book carries its ribbon bookmark", /class="segnalibro/.test(amb.documento.getElementById("app").innerHTML));
+  prova("the bookmark carries its height and sway phase over a chapter switch",
+    (function () {
+      Q._segnalibroH = 76;
+      Q._segnalibroNato = Date.now() - 3000;
+      Q.waehlePfadTab(altra.id);
+      var h = amb.documento.getElementById("app").innerHTML;
+      var m = h.match(/class="segnalibro[^"]*"[^>]*>/);
+      Q.waehlePfadTab(primaCat);
+      return !!m && /height:76px/.test(m[0]) && /animation-delay:-/.test(m[0]);
+    })());
 
   const gruppi = Q.gruppiDi(primaCat) || [];
   if (gruppi.length) {
@@ -126,7 +136,7 @@ function proveComuni(id, Q, amb) {
      inline handler must still be valid JavaScript after a dictionary
      has re-clothed it. */
   let attributi = 0;
-  ["percorso", "ripasso", "verbi", "scopri", "strumenti"].forEach(function (vista) {
+  ["percorso", "lessico", "esercizi", "verbi", "strumenti"].forEach(function (vista) {
     let html = "";
     let errore = "";
     try {
@@ -148,6 +158,45 @@ function proveComuni(id, Q, amb) {
       errore || (sporco.join(", ") + " " + rotti.join(" | ") + " " + (sbilanciati.length ? "unbalanced: " + sbilanciati.join(", ") : "")).trim());
   });
   prova("inline handlers were really checked", attributi > 10, attributi + " handlers");
+  prova("the tabs are percorso, lessico, esercizi, verbi, strumenti — Ripasso and Entdecken dissolved",
+    Q.TABS.map(function (t) { return t[0]; }).join(",") === "percorso,lessico,esercizi,verbi,strumenti" &&
+    !Q.VISTE.ripasso && !Q.VISTE.scopri && !Q.viewRipasso && !Q.viewScopri);
+  prova("the Lexikon tab carries Carte, the lexicon card and the old Entdecken content",
+    (function () {
+      Q._sess = null; Q.vai("lessico");
+      var h = amb.documento.getElementById("app").innerHTML;
+      return h.indexOf('id="card-lessico"') !== -1 &&
+        h.indexOf("<h3>" + Q.T("Carte") + "</h3>") !== -1 &&
+        h.indexOf(Q.T("Parole di oggi")) !== -1;
+    })());
+  prova("the Übungen tab carries the exercise session and Notizen",
+    (function () {
+      Q._sess = null; Q.vai("esercizi");
+      var h = amb.documento.getElementById("app").innerHTML;
+      return h.indexOf('id="card-note"') !== -1 &&
+        h.indexOf("<h3>" + Q.T("Esercizi") + "</h3>") !== -1;
+    })());
+  prova("a finished Carte session restarts into the Lexikon tab, an exercise one into Übungen",
+    (function () {
+      var caseCarte = '<div class="empty">';
+      Q._sess = { tipo: "carte", coda: [{ tipo: "carta", c: { it: "x", def: "y" } }], idx: 1, giuste: 1, fatto: false, scelta: -1, opz: [null] };
+      var a = Q.viewSessione();
+      Q._sess = { tipo: "ex", coda: [{ tipo: "ex", ex: { domanda: "q", risposta: "r" }, lezione: "l" }], idx: 1, giuste: 0, fatto: false, scelta: -1, opz: [null] };
+      var b = Q.viewSessione();
+      Q._sess = null;
+      return a.indexOf("Q.vai('lessico')") !== -1 && a.indexOf("Q.vai('esercizi')") === -1 &&
+        b.indexOf("Q.vai('esercizi')") !== -1 && b.indexOf("Q.vai('lessico')") === -1 &&
+        a.indexOf(caseCarte) === 0;
+    })());
+  prova("re-clicking the Lexikon tab mid-Carte-session cancels back to the choice",
+    (function () {
+      Q._sess = { tipo: "carte", coda: [{ tipo: "carta", c: { it: "x", def: "y" } }], idx: 0, giuste: 0, fatto: false, scelta: -1, opz: [null] };
+      Q.vista = "lessico";
+      Q.vai("lessico");
+      var annullata = Q._sess === null;
+      Q._sess = null;
+      return annullata;
+    })());
   prova("Strumenti puts backups high and the voice card last",
     (function () {
       Q.vai("strumenti");

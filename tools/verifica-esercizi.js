@@ -73,7 +73,7 @@ const CASI = {
 
     Q._sess = { coda: [{ tipo: "ex", ex: ex, lezione: l.titolo }], idx: 0,
       giuste: 0, fatto: false, scelta: -1, opz: [null] };
-    const html = Q.viewRipasso();
+    const html = Q.viewEsercizi();
     prova("the review session draws a text input", /id="ex-scritto"/.test(html));
     prova("the review session hides the choice buttons", !/class="choices/.test(html));
 

@@ -607,6 +607,7 @@ body.drag-over::after {
   position: absolute; top: -16px; left: calc(50% + 5px);
   width: 56px; height: 76px; padding: 0; border: none; cursor: pointer; z-index: 6;
   animation: segnalibro-sway 7s ease-in-out infinite alternate;
+  transition: height .45s ease;
   filter: drop-shadow(3px 7px 8px rgba(0, 0, 0, .45));
   background:
     linear-gradient(90deg,
@@ -640,7 +641,7 @@ body.drag-over::after {
   to { transform: translateX(-50%) rotate(-0.8deg); }
 }
 .libro .segnalibro:hover { animation-play-state: paused; filter: drop-shadow(3px 7px 8px rgba(0, 0, 0, .45)) brightness(1.08); }
-@media (prefers-reduced-motion: reduce) { .libro .segnalibro { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .libro .segnalibro { animation: none; transition: none; } }
 
 .libro .segnalibro::after {
   content: ""; position: absolute; left: 0; right: 0; top: 0; height: 14px;

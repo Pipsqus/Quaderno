@@ -126,15 +126,16 @@ document.addEventListener("click", function (e) {
 
 Q.vista = "percorso";
 Q.TABS = [
-  ["percorso", Q.T("Percorso")], ["ripasso", Q.T("Ripasso")],
-  ["verbi", Q.T("Verbi")], ["scopri", Q.T("Scopri")], ["strumenti", Q.T("Strumenti")]
+  ["percorso", Q.T("Percorso")], ["lessico", Q.T("Lessico")],
+  ["esercizi", Q.T("Esercizi")], ["verbi", Q.T("Verbi")], ["strumenti", Q.T("Strumenti")]
 ];
 
 /* ---------- guscio ---------- */
 Q.renderNav = function () {
   var n = Q.carteScadenza().length;
+  var m = Q.eserciziPronti();
   var schede = Q.TABS.map(function (t) {
-    var badge = (t[0] === "ripasso" && n) ? " (" + n + ")" : "";
+    var badge = (t[0] === "lessico" && n) ? " (" + n + ")" : ((t[0] === "esercizi" && m) ? " (" + m + ")" : "");
     return '<button class="' + (Q.vista === t[0] ? "active" : "") + '"' + (Q.vista === t[0] ? ' aria-current="page"' : "") + ' onclick="Q.vai(\'' + t[0] + '\')">' + t[1] + badge + "</button>";
   }).join("");
   /* Il menu piccolo: livello, difficoltà, risposte.
@@ -297,9 +298,9 @@ Q.menUInhalt = function () {
 };
 
 Q.vai = function (v) {
-  /* Ripasso di nuovo mentre una sessione è in corso: torna alla
-     scelta, come "← Indietro". */
-  if (v === Q.vista && v === "ripasso" && Q._sess) { Q.annulla(); return; }
+  /* Lessico o Esercizi di nuovo mentre una sessione è in corso:
+     torna alla scelta, come "← Indietro". */
+  if (v === Q.vista && (v === "lessico" || v === "esercizi") && Q._sess) { Q.annulla(); return; }
   /* Percorso riparte sempre dall'indice del libro. */
   if (v === "percorso") { Q.ui().gruppo = ""; Q.ui().aperta = ""; Q.uiSalva(); }
   Q.menuOffen = false; Q.vista = v; Q.ui().vista = v; Q.uiSalva(); Q.render(); window.scrollTo(0, 0);
@@ -336,6 +337,19 @@ Q.render = function () {
   Q.renderTemi();
   Q.renderNotifiche();
   app.innerHTML = Q.VISTE[Q.vista]();
+  /* Il nastro del libro è nato con l'altezza del capitolo prima
+     (libro.js): ora scivola alla sua, poi l'inline si pulisce
+     così il telefono e i temi restano padroni dell'altezza. */
+  var seg = app.querySelector ? app.querySelector(".libro .segnalibro") : null;
+  if (seg && seg.style && seg.style.height && Q._segnalibroH) {
+    var meta = Q._segnalibroH;
+    var scorri = function () {
+      seg.style.height = meta + "px";
+      setTimeout(function () { seg.style.height = ""; }, 520);
+    };
+    if (typeof requestAnimationFrame === "function") requestAnimationFrame(scorri);
+    else setTimeout(scorri, 30);
+  }
   Q.ripristinaScorrimenti(document.getElementById("app"), dentro);
   if (y > 0 && typeof window.scrollTo === "function") window.scrollTo(0, y);
   if (Q.vista === "strumenti" && Q._blocco) {
@@ -1342,7 +1356,7 @@ Q.viewPercorso = function () {
     benvenuto = Q.T('<div class="card"><h3>Benvenuto</h3>') +
       '<div class="session-lesson"><b>1.</b> ' + Q.i(Q.T("Clicca un argomento per copiare il blocco per il tutore.")) + "</div>" +
       '<div class="session-lesson"><b>2.</b> ' + Q.i(Q.T("Incolla la lezione del tutore in <b>Strumenti</b> e premi <b>Importa la lezione</b>.")) + "</div>" +
-      '<div class="session-lesson"><b>3.</b> ' + Q.i(Q.T("Ogni giorno: <b>Ripasso</b>.")) + "</div>" +
+      '<div class="session-lesson"><b>3.</b> ' + Q.i(Q.T("Ogni giorno: <b>Lessico</b> ed <b>Esercizi</b>.")) + "</div>" +
       "</div>";
   }
 
@@ -1925,7 +1939,7 @@ Q.vaiACarta = function (i) {
    ordine. */
 Q.inizia = function (tipo) {
   var coda = Q.costruisciCoda(tipo);
-  Q._sess = { coda: coda, idx: 0, giuste: 0, fatto: false, scelta: -1,
+  Q._sess = { tipo: tipo, coda: coda, idx: 0, giuste: 0, fatto: false, scelta: -1,
     /* opzioni mescolate una volta per sessione: rispondere non
        le rimescola sotto le dita */
     opz: coda.map(function (it) { return it.tipo === "ex" && it.ex.tipo === "scelta" ? Q.opzioniEsercizio(it.ex) : null; }) };
@@ -1934,20 +1948,35 @@ Q.inizia = function (tipo) {
 
 Q.annulla = function () { if (Q._timerRisposta) { clearTimeout(Q._timerRisposta); Q._timerRisposta = null; } Q._sess = null; Q._rivelo = false; Q.render(); };
 
-Q.viewRipasso = function () {
-  if (!Q._sess) {
-    var nCarte = Q.carteScadenza().length;
-    var nEx = Q.eserciziPronti();
-    var mode = function (id, t, n, s1, sn) {
-      return '<div class="mode' + (n ? "" : Q.T(" vuota")) + '" onclick="' + (n ? "Q.inizia('" + id + "')" : "") + '">' +
-        "<h3>" + t + "</h3><span>" + n + " " + Q.T(n === 1 ? s1 : sn) + "</span></div>";
-    };
-    return '<div class="mode-grid">' +
-      mode("carte", Q.T("Carte"), nCarte, "pronta", "pronte") +
-      mode("ex", Q.T("Esercizi"), nEx, "pronto", "pronti") +
-      "</div>" +
-      '<div class="studio-grid">' + Q.cardNote() + Q.cardLessico() + "</div>";
-  }
+/* Le sessioni di Carte ed Esercizi vivono ciascuna nella sua
+   scheda: la sessione sa da che tipo è nata (carte → Lessico,
+   ex → Esercizi) e il finale "Ricomincia" torna a casa sua. */
+Q._sessHome = function (s) {
+  if (s && s.tipo === "ex") return "esercizi";
+  if (s && s.tipo === "carte") return "lessico";
+  var it = s && s.coda && s.coda[0];
+  return it && it.tipo === "ex" ? "esercizi" : "lessico";
+};
+Q._modeCard = function (id, t, n, s1, sn) {
+  return '<div class="mode' + (n ? "" : Q.T(" vuota")) + '" onclick="' + (n ? "Q.inizia('" + id + "')" : "") + '">' +
+    "<h3>" + t + "</h3><span>" + n + " " + Q.T(n === 1 ? s1 : sn) + "</span></div>";
+};
+Q.viewLessico = function () {
+  if (Q._sess && Q._sessHome(Q._sess) === "lessico") return Q.viewSessione();
+  return '<div class="mode-grid">' +
+    Q._modeCard("carte", Q.T("Carte"), Q.carteScadenza().length, "pronta", "pronte") +
+    "</div>" +
+    Q.cardLessico() +
+    Q.sezioneScopri();
+};
+Q.viewEsercizi = function () {
+  if (Q._sess && Q._sessHome(Q._sess) === "esercizi") return Q.viewSessione();
+  return '<div class="mode-grid">' +
+    Q._modeCard("ex", Q.T("Esercizi"), Q.eserciziPronti(), "pronto", "pronti") +
+    "</div>" +
+    Q.cardNote();
+};
+Q.viewSessione = function () {
   var s = Q._sess;
   if (!s.coda.length) {
     Q._sess = null;
@@ -1955,9 +1984,10 @@ Q.viewRipasso = function () {
   }
   if (s.idx >= s.coda.length) {
     var p = s.giuste + " / " + s.coda.length;
+    var casa = Q._sessHome(s);
     Q._sess = null;
     return '<div class="empty"><span class="big">' + (s.giuste === s.coda.length ? "&#10003;" : "&#128218;") + "</span><b>" + p + "</b><br>" +
-      Q.T('<button class="btn" onclick="Q.vai(\'ripasso\')">Ricomincia</button></div>');
+      '<button class="btn" onclick="Q.vai(\'' + casa + '\')">' + Q.T("Ricomincia") + "</button></div>";
   }
   var item = s.coda[s.idx];
   var da = item.tipo === "carta" ? (item.c.lezione || "") : (item.lezione || "");
@@ -3132,7 +3162,7 @@ Q.scopriCarica = function () {
     /* senza rete niente cache: le parole locali si mostrano e
        al prossimo avvio si riprova il web */
     Q._scopri = "errore";
-    if (Q.vista === "scopri") Q.render();
+    if (Q.vista === "lessico") Q.render();
     return;
   }
   if (tedesco) {
@@ -3163,13 +3193,13 @@ Q.scopriCarica = function () {
            richiesta si rifà da sola */
         Q._scopri = "errore";
         try { localStorage.removeItem(chiaveImp()+"-scopri"); } catch (e) {}
-        if (Q.vista === "scopri") Q.render();
+        if (Q.vista === "lessico") Q.render();
         return;
       }
       Q._scopri = null;
       try { localStorage.setItem(chiaveImp()+"-scopri", JSON.stringify({ v: 2, giorno: Q.oggi(), parole: parole, fallback: false })); } catch (e) {}
       Q.scopriVerlaufMerken(parole);
-      if (Q.vista === "scopri") Q.render();
+      if (Q.vista === "lessico") Q.render();
       parole.forEach(function (p, idx) {
         if (typeof fetch !== "function") return;
         Q.scopriDwds(p.parola)
@@ -3183,7 +3213,7 @@ Q.scopriCarica = function () {
                 localStorage.setItem(chiaveImp()+"-scopri", JSON.stringify(c));
               }
             } catch (e) {}
-            if (Q.vista === "scopri") Q.render();
+            if (Q.vista === "lessico") Q.render();
           }, function () {});
       });
     });
@@ -3198,7 +3228,7 @@ Q.scopriCarica = function () {
          richiesta al Wikizionario si rifà da sola */
       Q._scopri = "errore";
       try { localStorage.removeItem(chiaveImp()+"-scopri"); } catch (e) {}
-      if (Q.vista === "scopri") Q.render();
+      if (Q.vista === "lessico") Q.render();
       return;
     }
     var p = web[0];
@@ -3208,7 +3238,7 @@ Q.scopriCarica = function () {
     var parole = [p].concat(libere.slice(0, 2 - 1));
     Q._scopri = null;
     try { localStorage.setItem(chiaveImp()+"-scopri", JSON.stringify({ v: 2, giorno: Q.oggi(), parole: parole, fallback: false })); } catch (e) {}
-    if (Q.vista === "scopri") Q.render();
+    if (Q.vista === "lessico") Q.render();
     /* la definizione completa arriva un attimo dopo e rinfresca
        la scheda; se non arriva, resta il riassunto del box */
     Q.scopriDefinizione(p.slug).then(function (def) {
@@ -3220,7 +3250,7 @@ Q.scopriCarica = function () {
           localStorage.setItem(chiaveImp()+"-scopri", JSON.stringify(c));
         }
       } catch (e) {}
-      if (Q.vista === "scopri") Q.render();
+      if (Q.vista === "lessico") Q.render();
     }, function () {});
   });
 };
@@ -3358,7 +3388,9 @@ Q.viewVerbi = function () {
   return h;
 };
 
-Q.viewScopri = function () {
+/* Parole di oggi e falsi amici: ex Entdecken, ora una sezione
+   in fondo alla scheda Lessico. */
+Q.sezioneScopri = function () {
   var c = Q.scopriCache();
   var scheda;
   if (c) scheda = Q.scopriCard(c.parole, !!c.fallback);
@@ -3375,8 +3407,8 @@ Q.viewScopri = function () {
 
 /* ---------- avvio ---------- */
 Q.VISTE = {
-  percorso: Q.viewPercorso, ripasso: Q.viewRipasso,
-  verbi: Q.viewVerbi, scopri: Q.viewScopri,
+  percorso: Q.viewPercorso, lessico: Q.viewLessico,
+  esercizi: Q.viewEsercizi, verbi: Q.viewVerbi,
   strumenti: Q.viewStrumenti
 };
 
@@ -3421,7 +3453,7 @@ Q.boot = function () {
     Q.LEZIONI.filter(function (l) { return !Q.lezioneEsempio(l); }).forEach(function (l) { Q.aggiungiCarte(l); });
     /* le viste avevano nomi diversi nei quaderni piu' vecchi:
        i nori storici tornano alle viste di oggi */
-    var vecchie = { pfad: "percorso", wiederholen: "ripasso", entdecken: "scopri", werkzeuge: "strumenti" };
+    var vecchie = { pfad: "percorso", wiederholen: "lessico", entdecken: "lessico", ripasso: "lessico", scopri: "lessico", werkzeuge: "strumenti" };
     var vista = Q.ui().vista;
     if (vista && vecchie[vista]) { Q.ui().vista = vecchie[vista]; Q.uiSalva(); vista = Q.ui().vista; }
     Q.vai(Q.VISTE[vista] ? vista : "percorso");
