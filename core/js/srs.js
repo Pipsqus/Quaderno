@@ -82,8 +82,10 @@ Q.valutaCarta = function (carta, g) {
    subito e la scala riparte da zero. */
 /* La scala degli esercizi: due giri con le opzioni a un giorno di
    distanza, poi la risposta si scrive — una settimana, un mese —
-   e imparato si rivede fra sei mesi. Il recupero riuscito salta
-   dritto all'ultimo gradino. */
+   e imparato si rivede fra sei mesi. Il recupero riuscito (la
+   risposta scritta sbagliata, poi indovinata fra le opzioni)
+   prova solo il riconoscimento: niente salto in cima, si torna
+   domani al gradino del riconoscimento e lo scritto si rifà. */
 Q.PASSI_ESERCIZI = [1, 1, 7, 30, 180];
 
 Q.esercizioScaduto = function (domanda) {

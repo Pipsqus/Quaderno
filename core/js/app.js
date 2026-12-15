@@ -2018,9 +2018,10 @@ Q.viewSessione = function () {
     if (inScritta) {
       /* Produzione: due giri con le opzioni, poi la risposta si
          scrive. Sbagliata, le opzioni tornano per una prova di
-         recupero: riuscita l'esercizio è imparato, fallita torna
-         in piscina. Gli esercizi scritti non hanno recupero a
-         opzioni: sbagliati tornano subito in piscina. */
+         recupero: riuscita si torna domani al riconoscimento e
+         lo scritto si rifà, fallita torna in piscina. Gli
+         esercizi scritti non hanno recupero a opzioni:
+         sbagliati tornano subito in piscina. */
       var opz = s.opz && s.opz[s.idx] ? s.opz[s.idx] : (ex.opzioni || []);
       html += '<div class="ex-scritta">';
       if (s.fatto && s.scrittoGiusto === false && soloScritto) {
@@ -2032,12 +2033,16 @@ Q.viewSessione = function () {
           }).join("") + "</div>";
       } else if (s.fatto && s.ripreso !== undefined) {
         html += '<p class="esito ' + (s.ripescoGiusto ? "si" : "no") + '">' +
-          (s.ripescoGiusto ? Q.T("Recupero riuscito: «") + Q.esc(ex.risposta) + Q.T("» — si rivede fra sei mesi.")
+          (s.ripescoGiusto ? Q.T("Recupero riuscito: «") + Q.esc(ex.risposta) + Q.T("» — si rivede domani.")
                            : Q.T("Sbagliato ancora: l'esercizio torna in piscina.")) + "</p>";
       } else if (s.fatto) {
         html += Q.T('<p class="esito si">Giusto: «') + Q.esc(ex.risposta) + Q.T("»") + "</p>";
       } else {
-        html += Q.T('<p class="hint">Questa volta senza opzioni: scrivi la risposta.</p>') +
+        /* Gli esercizi nati scritti non hanno mai avuto opzioni:
+           niente "questa volta", come se l'avessero avute. */
+        html += (soloScritto
+          ? Q.T('<p class="hint">Scrivi la risposta.</p>')
+          : Q.T('<p class="hint">Questa volta senza opzioni: scrivi la risposta.</p>')) +
           Q.T('<input type="text" id="ex-scritto" autocomplete="off" placeholder="Scrivi la risposta"') +
           ' onkeydown="if (event.key === &quot;Enter&quot;) { event.preventDefault(); Q.rispondiScritto(); }">' +
           Q.T('<button class="btn" style="margin-top:8px" onclick="Q.rispondiScritto()">✓ Conferma</button>');
@@ -2120,9 +2125,9 @@ Q.rispondiScritto = function () {
 };
 
 /* Il recupero: sbagliata la risposta scritta, si riprova con le
-   opzioni. Giusta, l'esercizio è imparato e si rivede fra sei
-   mesi; sbagliata ancora, torna in piscina e la scala riparte
-   da zero. */
+   opzioni. Giusta, non è una laurea: lo scritto va rifatto e
+   l'esercizio torna domani al gradino del riconoscimento;
+   sbagliata ancora, torna in piscina e la scala riparte da zero. */
 Q.rispondiRipesco = function (i) {
   var s = Q._sess;
   if (!s || !s.fatto || s.scrittoGiusto !== false || s.ripreso) return;
@@ -2135,8 +2140,11 @@ Q.rispondiRipesco = function (i) {
   if (corretto) {
     s.giuste++;
     var e = Q.stato.esercizi[ex.domanda] || { giuste: 0 };
-    e.giuste = Q.PASSI_ESERCIZI.length;
-    e.scadenza = Q.aggiungiGiorni(Q.PASSI_ESERCIZI[Q.PASSI_ESERCIZI.length - 1]);
+    /* Riconosciuto con le opzioni ≠ imparato a scrivere: si
+       torna domani al gradino del riconoscimento (giuste ≤ 2),
+       e lo scritto si rifà da lì. */
+    e.giuste = Math.min(Math.max(e.giuste || 0, 1), 2);
+    e.scadenza = Q.aggiungiGiorni(Q.PASSI_ESERCIZI[e.giuste - 1]);
     Q.stato.esercizi[ex.domanda] = e;
     Q.salvaStato();
   } else {

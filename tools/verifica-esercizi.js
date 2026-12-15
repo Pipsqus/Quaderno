@@ -76,6 +76,12 @@ const CASI = {
     const html = Q.viewEsercizi();
     prova("the review session draws a text input", /id="ex-scritto"/.test(html));
     prova("the review session hides the choice buttons", !/class="choices/.test(html));
+    prova("a born written exercise is not framed as an options follow-up",
+      (id === "de"
+        ? /<p class="hint">Schreib die Antwort\.<\/p>/.test(html)
+        : /<p class="hint">Scrivi la risposta\.<\/p>/.test(html)) &&
+      !/senza opzioni|ohne Optionen/.test(html),
+      html.slice(Math.max(0, html.indexOf("hint") - 20), html.indexOf("hint") + 120));
 
     /* A correct answer, written with the wrong case and accents,
        must still be accepted — through the language's own folding. */
@@ -107,6 +113,53 @@ const CASI = {
       JSON.stringify(Q.stato.esercizi[ex.domanda]));
     amb.finestra.clearTimeout(Q._timerRisposta);
     Q._timerRisposta = null;
+
+    /* Recovery: a choice exercise answered wrong in writing, then
+       right among the options, has only proved recognition — it
+       is due tomorrow, never in six months. */
+    const exScelta = { tipo: "scelta", domanda: "Der ___ Hund läuft.", risposta: "alte",
+      opzioni: ["alte", "alten", "alter", "altem"], pool: ["alten", "alter", "altem"] };
+    const opzScelta = ["alten", "alte", "alter"];
+    const avviaRecupero = function (prima) {
+      Q.stato = Q.statoFresco();
+      if (prima) Q.stato.esercizi[exScelta.domanda] = prima;
+      Q._sess = { coda: [{ tipo: "ex", ex: exScelta, lezione: l.titolo }], idx: 0,
+        giuste: 0, fatto: false, scelta: -1, opz: [opzScelta] };
+      const inp = amb.documento.createElement("input");
+      inp.id = "ex-scritto";
+      inp.value = "alter";
+      Q.rispondiScritto();
+      const offerto = Q._sess.scrittoGiusto === false && !Q._sess.ripreso;
+      amb.finestra.clearTimeout(Q._timerRisposta);
+      Q.rispondiRipesco(opzScelta.indexOf("alte"));
+      amb.finestra.clearTimeout(Q._timerRisposta);
+      Q._timerRisposta = null;
+      return offerto;
+    };
+    const domani = Q.aggiungiGiorni(1);
+    prova("recovery is offered after a wrong written answer", avviaRecupero(null) === true);
+    prova("a recovered first attempt climbs one step only",
+      Q.stato.esercizi[exScelta.domanda] && Q.stato.esercizi[exScelta.domanda].giuste === 1,
+      JSON.stringify(Q.stato.esercizi[exScelta.domanda]));
+    prova("a recovered first attempt is due tomorrow, not in six months",
+      Q.stato.esercizi[exScelta.domanda] && Q.stato.esercizi[exScelta.domanda].scadenza === domani,
+      JSON.stringify(Q.stato.esercizi[exScelta.domanda]));
+    const htmlRecupero = Q.viewEsercizi();
+    prova("recovery success says tomorrow, not six months",
+      (id === "de"
+        ? /morgen wieder/.test(htmlRecupero) && !/domani|sechs Monaten/.test(htmlRecupero)
+        : /si rivede domani/.test(htmlRecupero) && !/sei mesi/.test(htmlRecupero)),
+      htmlRecupero.slice(htmlRecupero.indexOf("esito"), htmlRecupero.indexOf("esito") + 160));
+    avviaRecupero({ giuste: 2, scadenza: Q.oggi() });
+    prova("a recovered written exercise stays at the recognition step, due tomorrow",
+      Q.stato.esercizi[exScelta.domanda] && Q.stato.esercizi[exScelta.domanda].giuste === 2 &&
+      Q.stato.esercizi[exScelta.domanda].scadenza === domani,
+      JSON.stringify(Q.stato.esercizi[exScelta.domanda]));
+    avviaRecupero({ giuste: 4, scadenza: Q.oggi() });
+    prova("recovery never graduates an established exercise to the top step",
+      Q.stato.esercizi[exScelta.domanda] && Q.stato.esercizi[exScelta.domanda].giuste <= 2 &&
+      Q.stato.esercizi[exScelta.domanda].scadenza === domani,
+      JSON.stringify(Q.stato.esercizi[exScelta.domanda]));
 
     /* Inside the lesson: the same exercise is a row with an input. */
     Q._sess = null;
