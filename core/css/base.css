@@ -475,6 +475,19 @@ button.fan-chip:not(.attivo):hover { border-color: var(--accent); }
 
 .fan-nodo b { display: block; font-family: var(--schrift-h, Georgia, serif); font-size: 17px; line-height: 1.35; overflow-wrap: anywhere; }
 
+/* Hover-Absicht: die Theme-Farbe füllt den Knoten von links,
+   bis der nächste Schritt fällig ist (setzt den Balken zurück
+   beim Verlassen). */
+.fan-nodo { overflow: hidden; }
+
+.fan-nodo b, .fan-nodo .fan-sub { position: relative; z-index: 1; }
+
+.fan-nodo.fan-laden::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--accent); opacity: .18; animation: fan-ladebalken .35s linear forwards; pointer-events: none; }
+
+@keyframes fan-ladebalken { from { width: 0; } to { width: 100%; } }
+
+@media (prefers-reduced-motion: reduce) { .fan-nodo.fan-laden::after { animation: none; width: 100%; } }
+
 @keyframes fan-entra { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
 @media (prefers-reduced-motion: reduce) { .fan-rami { animation: none; } }

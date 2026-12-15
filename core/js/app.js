@@ -2281,19 +2281,31 @@ Q.fanCentro = function (centro) {
    dann Blatt — ganz ohne Klick. Verlassen bricht ab, damit der
    Weg zu den Kindern (die darunter auftauchen) nicht stört. */
 Q._fanHoverTok = 0;
-Q.fanHoverAus = function () {
+/* Der Fächer lädt sich voll: die Farbe des Themas füllt den
+   Knoten von links nach rechts (CSS .fan-laden), und erst wenn
+   der Balken voll ist, rückt die nächste Ebene nach. */
+Q.FAN_LADE_MS = 350;
+Q.fanHoverAus = function (el) {
   Q._fanHoverTok++;
   if (Q._fanHoverTimer) clearTimeout(Q._fanHoverTimer);
   Q._fanHoverTimer = null;
+  try { if (el && el.classList) el.classList.remove("fan-laden"); } catch (e) {}
 };
-Q._fanHoverPlan = function (cb) {
+Q._fanHoverPlan = function (cb, el) {
   var tk = ++Q._fanHoverTok;
   Q._fanHoverCb = function () { if (tk === Q._fanHoverTok) cb(); };
   if (Q._fanHoverTimer) clearTimeout(Q._fanHoverTimer);
-  Q._fanHoverTimer = setTimeout(Q._fanHoverCb, 140);
+  try {
+    if (el && el.classList) {
+      el.classList.remove("fan-laden");
+      void el.offsetWidth;
+      el.classList.add("fan-laden");
+    }
+  } catch (e) {}
+  Q._fanHoverTimer = setTimeout(Q._fanHoverCb, Q.FAN_LADE_MS);
 };
-Q.fanHoverCentro = function (id) { Q._fanHoverPlan(function () { Q.fanCentro(id); }); };
-Q.fanHoverTopic = function (chiave) { Q._fanHoverPlan(function () { Q.fanApri(chiave); }); };
+Q.fanHoverCentro = function (id, el) { Q._fanHoverPlan(function () { Q.fanCentro(id); }, el); };
+Q.fanHoverTopic = function (chiave, el) { Q._fanHoverPlan(function () { Q.fanApri(chiave); }, el); };
 Q.fanAlleToggle = function () {
   var f = Q._fanStato();
   f.alleOffen = !f.alleOffen;
@@ -2491,7 +2503,7 @@ Q.cardNote = function () {
   var nodo = function (etichetta, lessons, azione, attivo, hover) {
     var c = Q._fanTestoConti(Q._fanConto(lessons));
     return '<button type="button" class="fan-nodo' + (attivo ? " attivo" : "") + '" onclick="' + azione + '"' +
-      (hover ? ' onmouseover="' + hover + '" onmouseout="Q.fanHoverAus()"' : "") + ">" +
+      (hover ? ' onmouseover="' + hover + '" onmouseout="Q.fanHoverAus(this)"' : "") + ">" +
       "<b>" + Q.esc(etichetta) + "</b>" +
       (c ? '<span class="fan-sub">' + Q.esc(c) + "</span>" : "") + "</button>";
   };
@@ -2502,13 +2514,13 @@ Q.cardNote = function () {
   if (!centro) {
     Q.CATEGORIE.forEach(function (c) {
       var ls = lezioniDi(chiaviCat(c.id));
-      if (ls.length) nodi.push(nodo(c.titolo, ls, "Q.fanCentro('" + c.id + "')", false, "Q.fanHoverCentro('" + c.id + "')"));
+      if (ls.length) nodi.push(nodo(c.titolo, ls, "Q.fanCentro('" + c.id + "')", false, "Q.fanHoverCentro('" + c.id + "',this)"));
     });
-    if (chiaviOrfane.length) nodi.push(nodo(Q.T("Altro"), lezioniDi(chiaviOrfane), "Q.fanCentro('altro')", false, "Q.fanHoverCentro('altro')"));
+    if (chiaviOrfane.length) nodi.push(nodo(Q.T("Altro"), lezioniDi(chiaviOrfane), "Q.fanCentro('altro')", false, "Q.fanHoverCentro('altro',this)"));
   } else if (centro === "altro") {
     centroTitolo = Q.T("Altro"); centroLessons = lezioniDi(chiaviOrfane);
     chiaviOrfane.forEach(function (k) {
-      nodi.push(nodo(k, lezioniDi([k]), "Q.fanApri('" + k + "')", f.topic === k, "Q.fanHoverTopic('" + k + "')"));
+      nodi.push(nodo(k, lezioniDi([k]), "Q.fanApri('" + k + "')", f.topic === k, "Q.fanHoverTopic('" + k + "',this)"));
     });
   } else if (grpObj) {
     centroTitolo = grpObj.titolo;
@@ -2518,7 +2530,7 @@ Q.cardNote = function () {
     Q.PERCORSO.filter(function (r) { return r.cat === parti[0] && r.gruppo === parti[1]; })
       .filter(function (r) { return lezioniDi([r.chiave]).length; })
       .forEach(function (r) {
-        nodi.push(nodo(r.titolo, lezioniDi([r.chiave]), "Q.fanApri('" + r.chiave + "')", f.topic === r.chiave, "Q.fanHoverTopic('" + r.chiave + "')"));
+        nodi.push(nodo(r.titolo, lezioniDi([r.chiave]), "Q.fanApri('" + r.chiave + "')", f.topic === r.chiave, "Q.fanHoverTopic('" + r.chiave + "',this)"));
       });
   } else {
     centroTitolo = catObj ? catObj.titolo : centro;
@@ -2530,7 +2542,7 @@ Q.cardNote = function () {
     gruppiCon.forEach(function (g) {
       var ks = Q.PERCORSO.filter(function (r) { return r.cat === centro && r.gruppo === g.id; }).map(function (r) { return r.chiave; });
       nodi.push(nodo(g.titolo, lezioniDi(ks), "Q.fanCentro('" + centro + "/" + g.id + "')", false,
-        "Q.fanHoverCentro('" + centro + "/" + g.id + "')"));
+        "Q.fanHoverCentro('" + centro + "/" + g.id + "',this)"));
     });
   }
 

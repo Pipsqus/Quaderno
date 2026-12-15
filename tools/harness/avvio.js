@@ -627,15 +627,21 @@ function proveComuni(id, Q, amb) {
       Q.ui().fan = { centro: "", topic: "" };
       Q.vai("esercizi");
       var htmlVorher = amb.documento.getElementById("app").innerHTML;
-      var hatHover = htmlVorher.indexOf("onmouseover=\"Q.fanHoverCentro('" + cat.id + "')\"") !== -1;
-      Q.fanHoverCentro(cat.id);
+      var hatHover = htmlVorher.indexOf("onmouseover=\"Q.fanHoverCentro('" + cat.id + "',this)\"") !== -1;
+      var el = { classList: { _s: {},
+        add: function (c) { this._s[c] = 1; },
+        remove: function (c) { delete this._s[c]; },
+        contains: function (c) { return !!this._s[c]; } } };
+      Q.fanHoverCentro(cat.id, el);
+      var laedt = el.classList.contains("fan-laden");
       var geplant = Q._fanHoverCb;
-      Q.fanHoverAus();
+      Q.fanHoverAus(el);
+      var balkenWeg = !el.classList.contains("fan-laden");
       if (geplant) geplant();
       var abgebrochen = Q._fanStato().centro === "";
-      Q.fanHoverCentro(cat.id);
+      Q.fanHoverCentro(cat.id, el);
       if (Q._fanHoverCb) Q._fanHoverCb();
-      var ok = hatHover && abgebrochen && Q._fanStato().centro === cat.id;
+      var ok = hatHover && laedt && balkenWeg && abgebrochen && Q._fanStato().centro === cat.id;
       Q.ui().fan = { centro: "", topic: "" }; Q.vai("esercizi");
       return ok;
     })());
