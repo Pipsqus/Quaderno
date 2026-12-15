@@ -702,6 +702,24 @@ function proveComuni(id, Q, amb) {
       var fortschritt = b.indexOf("Your student's progress:");
       return ref !== -1 && regel !== -1 && fortschritt !== -1 && regel < ref && ref < fortschritt;
     })());
+  prova("grammar leads only on grammar topics; content topics teach content and understanding",
+    (function () {
+      var gram = null, inhalt = null;
+      Q.PERCORSO.forEach(function (r) {
+        if (!gram && (r.cat === "grammatik" || r.cat === "grammatica")) gram = r.chiave;
+        if (!inhalt && (r.cat === "kultur" || r.cat === "cultura")) inhalt = r.chiave;
+      });
+      if (!gram || !inhalt) return true;
+      var bGram = Q.bloccoTutor(gram), bInhalt = Q.bloccoTutor(inhalt);
+      return bGram.indexOf("- This is a grammar topic:") !== -1 &&
+        /Block targets: \d+ vocab · \d+ grammar ·/.test(bGram) &&
+        bInhalt.indexOf("- Content topic: this lesson is about the content and testing understanding of it") !== -1 &&
+        bInhalt.indexOf("obvious grammar mistake") !== -1 &&
+        !/Block targets:.*grammar ·/.test(bInhalt) &&
+        bInhalt.indexOf("already granted") !== -1 &&
+        bGram.indexOf("Let the topic decide the weight") === -1 &&
+        bInhalt.indexOf("Let the topic decide the weight") === -1;
+    })());
   prova("the tutor block keeps only the settings level",
     blocchi.every(function (b) {
       return !/level: [ABC][12]/.test(b) && !/\([ABC][12]\)/.test(b) &&
@@ -805,7 +823,9 @@ function proveComuni(id, Q, amb) {
   prova("the CEFR profile parameterises counts, mix, sources, and style",
     (function () {
       var prima = Q.niveau();
-      var at = function (nv) { Q.waehleNiveau(nv); return Q.bloccoTutor(); };
+      var gramKey = null;
+      Q.PERCORSO.forEach(function (r) { if (!gramKey && (r.cat === "grammatik" || r.cat === "grammatica")) gramKey = r.chiave; });
+      var at = function (nv) { Q.waehleNiveau(nv); return Q.bloccoTutor(gramKey); };
       var a1 = at("A1"), a2 = at("A2"), b2 = at("B2"), c2 = at("C2");
       Q.waehleNiveau(prima);
       function chk(nome, cond) { if (!cond) profMancanti.push(nome); }

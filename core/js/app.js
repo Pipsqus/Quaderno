@@ -573,6 +573,15 @@ Q.applicaTema = function (id) {
   else {
     nuovo.addEventListener("load", attivaOra, { once: true });
     nuovo.addEventListener("error", ripiega, { once: true });
+    /* Wächter: geht das load-Ereignis je verloren (Cache, Abbruch),
+       hinge sonst das alte Kleid ewig am Schnee — der Poll merkt,
+       sobald das Blatt da ist, und fällt nach 8s sauber zurück. */
+    var warte = 0;
+    var pruefe = setInterval(function () {
+      if (token !== Q._temaRichiesta) { clearInterval(pruefe); return; }
+      if (nuovo._caricato || nuovo.sheet) { clearInterval(pruefe); attivaOra(); return; }
+      if (++warte > 80) { clearInterval(pruefe); ripiega(); }
+    }, 100);
   }
   Q.schnee();
   Q.laub();
@@ -3089,6 +3098,19 @@ Q.bloccoTutor = function (perChiave) {
     var chi = Q.argomentoDelGiorno();
     righe.push("- Suggested topic for today: " + (chi ? (Q.titoloChiave(chi) || chi) + " (key: " + chi + ")" : Q.T("free choice — roadmap complete, review and extend")));
   }
+  /* Grammatik ist nur in Grammatikthemen das Thema: sonst geht
+     es um Inhalt und Verstehen, Grammatik kommt nur bei einem
+     offensichtlichen Fehler dazu (tiefe Stufen ausgenommen). */
+  var themaKey = perChiave || Q.argomentoDelGiorno();
+  var istGrammatik = false;
+  if (themaKey) {
+    Q.PERCORSO.forEach(function (r) {
+      if (r.chiave === themaKey && (r.cat === "grammatik" || r.cat === "grammatica")) istGrammatik = true;
+    });
+    righe.push(istGrammatik
+      ? "- This is a grammar topic: the grammar point leads this lesson; content and examples carry it."
+      : "- Content topic: this lesson is about the content and testing understanding of it (questions, retelling, discussion from the opened source). Grammar is not the topic: add a [GRAMMAR] point only if your student made an obvious grammar mistake in chat — otherwise none; grammar exercises only where they serve the content. At A1-B1 a needed pattern may still lead; from C1 up, assume the grammar is already granted.");
+  }
   /* il canone dell'argomento, non della sezione */
   var consigliato = perChiave || Q.argomentoDelGiorno();
   var fonti = Q.fontiDi(consigliato);
@@ -3122,7 +3144,9 @@ Q.bloccoTutor = function (perChiave) {
     if (fT.length) righe.push("- Topic grammar already listed: " + fT.join("; "));
     if (dT.length) righe.push("- Topic questions already set: " + dT.slice(-5).map(function (q) { return String(q).slice(0, 80); }).join(" | "));
   }
-  righe.push("- Block targets: " + prof.vocab + " vocab · " + prof.grammatica + " grammar · " + nEx + " exercises.");
+  righe.push(istGrammatik
+    ? "- Block targets: " + prof.vocab + " vocab · " + prof.grammatica + " grammar · " + nEx + " exercises."
+    : "- Block targets: " + prof.vocab + " vocab · content and understanding · " + nEx + " exercises.");
   if (recenti.length) righe.push(Q.T("- Recent lessons: ") + recenti.join(" | "));
 
   /* Il profilo del discente: quel che è stato sbagliato torna nella
