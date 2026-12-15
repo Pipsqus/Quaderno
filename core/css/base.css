@@ -30,18 +30,25 @@ nav button:hover { color: var(--ink); }
 
 nav button.active { color: var(--ink); border-bottom: 3px solid; border-image: var(--flag) 1; }
 
-/* Su telefono la navigazione va a capo su più righe: niente
-   scorrimento orizzontale (l'ingranaggio finiva fuori schermo
-   e il suo menu, dentro il contenitore scorrevole, veniva
-   clippato). Gli spaziatori laterali spariscono, l'ingranaggio
-   resta in fila nel flusso, spinto al bordo destro della sua
-   riga, e il menu cade sotto di lui senza essere clippato. */
+/* Su telefono la navigazione è una griglia voluta, tre colonne
+   per due righe — Percorso · Ripasso · Verbi / Scopri ·
+   Strumenti · ingranaggio — invece di una riga scorrevole o di
+   un a-capo casuale a larghezze naturali. Celle uguali, etichette
+   centrate, bersagli tattili pieni; i sei posti sono pensati
+   per i nomi più lunghi (Wiederholen ci sta in una cella).
+   Gli spaziatori laterali spariscono, e il menu dell'ingranaggio
+   cade sotto di lui senza essere clippato. La specificità #nav
+   tiene il passo coi caratteri dei temi, che caricano dopo. */
 @media (max-width: 760px) {
-  nav { flex-wrap: wrap; overflow-x: visible; justify-content: flex-start !important; }
+  nav { display: grid; grid-template-columns: repeat(3, 1fr); padding: 0; }
   #nav span[aria-hidden="true"] { display: none; }
-  #ingranaggio-huelle { margin-right: 0 !important; margin-left: auto; }
-  .gear-panel { max-width: calc(100vw - 16px); max-height: calc(100vh - 180px); overflow-y: auto; }
-  nav button { padding: 12px 10px; white-space: nowrap; }
+  #nav button {
+    padding: 13px 4px; font-size: 14px; letter-spacing: .02em; text-align: center;
+    white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis;
+  }
+  #ingranaggio-huelle { margin: 0 !important; align-self: center; justify-self: center; }
+  #ingranaggio-huelle > div:first-child { margin: 0 auto; }
+  .gear-panel { max-width: calc(100vw - 16px); max-height: calc(100vh - 210px); overflow-y: auto; }
   .libro .voce-copia { width: 36px; height: 36px; }
   .verb-side .verb-chips { flex-direction: row; flex-wrap: wrap; align-items: flex-start; }
   .verb-side .verb-chips button { text-align: center; }
