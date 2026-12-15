@@ -378,9 +378,9 @@ button.fan-chip:not(.attivo):hover { border-color: var(--accent); }
 
 .fan-sep { color: var(--muted); font-size: 15px; }
 
-.fan-centro-wrap { text-align: center; margin-top: 16px; position: relative; padding-bottom: 22px; }
+.fan-centro-wrap { text-align: center; margin-top: 16px; position: relative; }
 
-.fan-centro-wrap::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 2px; height: 22px; background: var(--line); }
+.fan-centro-wrap::after { content: ""; position: absolute; left: 50%; top: 100%; width: 2px; height: 46px; background: var(--line); }
 
 .fan-centro-nodo { display: inline-block; border: 2px solid var(--accent); background: var(--bg-soft); border-radius: 16px; padding: 10px 24px 12px; max-width: 100%; }
 
@@ -388,11 +388,20 @@ button.fan-chip:not(.attivo):hover { border-color: var(--accent); }
 
 .fan-sub { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
 
-.fan-rami { display: flex; flex-wrap: wrap; justify-content: center; gap: 22px 12px; padding-top: 4px; animation: fan-entra .35s ease; }
+.fan-rami { padding-top: 46px; animation: fan-entra .35s ease; }
 
-.fan-nodo { position: relative; flex: 1 1 180px; max-width: 300px; text-align: left; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 14px; padding: 12px 16px 13px; cursor: pointer; font-family: inherit; }
+/* Righe bilanciate dal JS (4+2, 3+2): nodi di ugual larghezza,
+   la barra orizzontale unisce i centri della prima riga e il
+   tratto dal centro vi scende in mezzo. */
+.fan-riga { position: relative; display: flex; gap: 12px; justify-content: center; max-width: calc(var(--fan-n, 1) * 320px); margin: 0 auto; }
 
-.fan-nodo::before { content: ""; position: absolute; left: 50%; top: -22px; width: 2px; height: 22px; background: var(--line); }
+.fan-riga + .fan-riga { margin-top: 28px; }
+
+.fan-riga.con-barra::before { content: ""; position: absolute; top: -23px; height: 2px; background: var(--line); left: calc(50% / var(--fan-n)); right: calc(50% / var(--fan-n)); }
+
+.fan-nodo { position: relative; flex: 1 1 0; min-width: 0; text-align: left; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 14px; padding: 12px 16px 13px; cursor: pointer; font-family: inherit; }
+
+.fan-nodo::before { content: ""; position: absolute; left: 50%; top: -23px; width: 2px; height: 23px; background: var(--line); }
 
 .fan-nodo:hover { border-color: var(--accent); }
 
@@ -420,7 +429,37 @@ button.fan-chip:not(.attivo):hover { border-color: var(--accent); }
 
 .fan-esercizio { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 8px 0; border-bottom: 1px dotted var(--line); font-size: 15px; overflow-wrap: anywhere; }
 
-@media (max-width: 900px) { .fan-nodo { flex-basis: 145px; } }
+/* Casella di ricerca con le leve dell'ambito subito a fianco:
+   Regole è il difetto, Esercizi e Argomenti si aggiungono. */
+.fan-cerca-riga { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+.fan-cerca-box { flex: 1 1 260px; margin: 0; }
+
+.fan-scope-riga { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.fan-scope { border: 1px solid var(--line); background: var(--bg-soft); color: var(--muted); border-radius: 999px; padding: 6px 14px; font-size: 13.5px; cursor: pointer; font-family: inherit; }
+
+.fan-scope:hover { border-color: var(--accent); color: var(--ink); }
+
+.fan-scope.attivo { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+/* Il collegamento all'argomento del giorno, in fondo all'indice
+   del libro: stessa chiave che suggerisce il blocco tutore. */
+.giorno-link { flex: 0 0 auto; display: flex; align-items: baseline; gap: 12px; width: 100%; text-align: left; margin-top: 14px; padding: 12px 16px; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 12px; background: var(--bg-soft); color: var(--ink); cursor: pointer; font-family: inherit; }
+
+.giorno-link:hover { border-color: var(--accent); border-left-color: var(--accent); }
+
+.giorno-etichetta { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+
+.giorno-titolo { font-family: var(--schrift-h, Georgia, serif); font-size: 17.5px; line-height: 1.35; overflow-wrap: anywhere; }
+
+.giorno-freccia { margin-left: auto; color: var(--accent); font-size: 19px; flex: 0 0 auto; }
+
+@media (max-width: 900px) {
+  .fan-riga { flex-wrap: wrap; max-width: 100%; }
+  .fan-nodo { flex: 1 1 145px; }
+  .fan-riga.con-barra::before { display: none; }
+}
 
 .verb-chips { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0 16px; }
 

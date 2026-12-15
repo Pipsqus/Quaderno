@@ -1238,6 +1238,13 @@ Q.paginaIndice = function (cat, gruppo, gruppi) {
       '<button class="torna-indice" onclick="Q.tornaIndice()">← ' + Q.T("Indice") + "</button>" +
       "</div>";
   }
+  var giorno = Q.argomentoDelGiorno();
+  var giornoHtml = giorno
+    ? '<button type="button" class="giorno-link" onclick="Q.apriArgomentoDelGiorno()">' +
+      '<span class="giorno-etichetta">' + Q.T("Argomento del giorno") + "</span>" +
+      '<span class="giorno-titolo">' + Q.esc(Q.titoloArgomento(giorno)) + "</span>" +
+      '<span class="giorno-freccia" aria-hidden="true">→</span></button>'
+    : "";
   return '<div class="indice">' + Q.CATEGORIE.map(function (c, i) {
     var attiva = c.id === cat.id;
     var quanti = Q.PERCORSO.filter(function (r) { return r.cat === c.id; }).length;
@@ -1253,7 +1260,7 @@ Q.paginaIndice = function (cat, gruppo, gruppi) {
         '<svg viewBox="0 0 20 20" aria-hidden="true"><circle class="fatto-vuoto" cx="10" cy="10" r="8"/>' +
         '<circle class="fatto-pieno" cx="10" cy="10" r="8" stroke-dasharray="' + giro.toFixed(1) + ' 50.26"/></svg>' +
         '<span class="fatto-num">' + fatti + "/" + quanti + "</span></span></button>";
-  }).join("") + "</div>";
+  }).join("") + giornoHtml + "</div>";
 };
 
 /* Il blocco per il tutore, sempre a portata: si copia e si va a
@@ -2226,7 +2233,38 @@ Q._fanStato = function () {
   u.fan = u.fan || { centro: "", topic: "" };
   if (typeof u.fan.centro !== "string") u.fan.centro = "";
   if (typeof u.fan.topic !== "string") u.fan.topic = "";
+  /* Ambito della ricerca nel ventaglio: per difetto solo le
+     regole; esercizi e argomenti si aggiungono con le leve
+     accanto alla casella. */
+  u.fan.cerca = u.fan.cerca || {};
+  if (typeof u.fan.cerca.regole !== "boolean") u.fan.cerca.regole = true;
+  if (typeof u.fan.cerca.esercizi !== "boolean") u.fan.cerca.esercizi = false;
+  if (typeof u.fan.cerca.argomenti !== "boolean") u.fan.cerca.argomenti = false;
   return u.fan;
+};
+Q._fanScope = function () {
+  var c = Q._fanStato().cerca;
+  return { regole: !!c.regole, esercizi: !!c.esercizi, argomenti: !!c.argomenti };
+};
+Q.fanToggleScope = function (nome) {
+  var c = Q._fanStato().cerca;
+  c[nome] = !c[nome];
+  Q.uiSalva();
+  /* La pagina non si ricostruisce (il cursore della casella
+     deve restare dov'è): si ricava solo l'elenco dei risultati
+     e si ridisegnano le leve. */
+  var inp = document.getElementById("fan-cerca");
+  var valore = (inp && typeof inp.value === "string") ? inp.value : "";
+  Q.cercaFan(valore);
+  var leve = document.getElementById("fan-leve");
+  if (leve) leve.innerHTML = Q._fanScopeHtmlLeve();
+};
+Q._fanScopeHtmlLeve = function () {
+  var s = Q._fanScope();
+  var chip = function (nome, label) {
+    return '<button type="button" class="fan-scope' + (s[nome] ? " attivo" : "") + '" aria-pressed="' + (s[nome] ? "true" : "false") + '" onclick="Q.fanToggleScope(\'' + nome + '\')">' + Q.T(label) + "</button>";
+  };
+  return chip("regole", "Regole") + chip("esercizi", "Esercizi") + chip("argomenti", "Argomenti");
 };
 Q.fanCentro = function (centro) {
   var f = Q._fanStato();
@@ -2279,17 +2317,18 @@ Q._punteggioCerca = function (q, testo) {
   for (var j = 0; j < t.length && p < q.length; j++) if (t.charAt(j) === q.charAt(p)) p++;
   return p === q.length ? 20 : -1;
 };
-Q.cercaFanElenco = function (valore) {
+Q.cercaFanElenco = function (valore, scope) {
   var q = Q._piegaCerca(valore), out = [];
   if (!q) return out;
+  var amb = scope || Q._fanScope();
   var idx = Q._fanIndex();
   var raccogli = function (chiave, titoloTopic) {
     (idx.perChiave[chiave] || []).forEach(function (l) {
-      (l.grammatica || []).forEach(function (g) {
+      if (amb.regole) (l.grammatica || []).forEach(function (g) {
         var sc = Q._punteggioCerca(q, (g.titolo || "") + " " + (g.regola || "") + " " + (g.esempio || ""));
         if (sc >= 0) out.push({ score: sc + 2, tipo: "Regola", chiave: chiave, testo: g.titolo || g.regola || "", titolo: titoloTopic });
       });
-      (l.esercizi || []).forEach(function (e) {
+      if (amb.esercizi) (l.esercizi || []).forEach(function (e) {
         if (!Q.esercizioValido(e)) return;
         var sc2 = Q._punteggioCerca(q, (e.domanda || "") + " " + (e.risposta || ""));
         if (sc2 >= 0) out.push({ score: sc2 + 1, tipo: "Esercizio", chiave: chiave, testo: e.domanda || "", titolo: titoloTopic });
@@ -2297,13 +2336,15 @@ Q.cercaFanElenco = function (valore) {
     });
   };
   Q.PERCORSO.forEach(function (r) {
-    var s = Q._punteggioCerca(q, r.titolo);
-    if (s >= 0) out.push({ score: s, tipo: "Argomento", chiave: r.chiave, testo: r.titolo, titolo: r.titolo });
+    if (amb.argomenti) {
+      var s = Q._punteggioCerca(q, r.titolo);
+      if (s >= 0) out.push({ score: s, tipo: "Argomento", chiave: r.chiave, testo: r.titolo, titolo: r.titolo });
+    }
     raccogli(r.chiave, r.titolo);
   });
   Object.keys(idx.perChiave).forEach(function (k) {
     if (idx.chiavi[k]) return;
-    var sc = Q._punteggioCerca(q, k);
+    var sc = amb.argomenti ? Q._punteggioCerca(q, k) : -1;
     if (sc >= 0) out.push({ score: sc, tipo: "Argomento", chiave: k, testo: k, titolo: k });
     raccogli(k, k);
   });
@@ -2369,6 +2410,28 @@ Q._fanDettaglio = function (idx, chiave) {
   }
   return html + "</div>";
 };
+/* Le righe del ventaglio: al massimo quattro nodi per riga, e
+   mai un orfano solo in fondo — 6 fa 4+2, 5 fa 3+2, 9 fa 4+3+2.
+   La prima riga porta la barra orizzontale dei connettori. */
+Q._fanRighe = function (nodi) {
+  var n = nodi.length;
+  if (!n) return "";
+  var sizes = [];
+  if (n <= 4) sizes = [n];
+  else {
+    var pieni = Math.floor(n / 4), resto = n % 4, i;
+    for (i = 0; i < pieni; i++) sizes.push(4);
+    if (resto === 1 && sizes.length) { sizes[sizes.length - 1] = 3; sizes.push(2); }
+    else if (resto) sizes.push(resto);
+  }
+  var html = "", at = 0;
+  sizes.forEach(function (k, ri) {
+    html += '<div class="fan-riga' + (ri === 0 && k > 1 ? " con-barra" : "") + '" style="--fan-n:' + k + '">' +
+      nodi.slice(at, at + k).join("") + "</div>";
+    at += k;
+  });
+  return html;
+};
 Q.cardNote = function () {
   var idx = Q._fanIndex();
   var f = Q._fanStato();
@@ -2404,29 +2467,35 @@ Q.cardNote = function () {
       "<b>" + Q.esc(etichetta) + "</b>" +
       (c ? '<span class="fan-sub">' + Q.esc(c) + "</span>" : "") + "</button>";
   };
-  var centroTitolo = Q.T("Note"), centroLessons = tutte, figli = "";
+  /* Solo rami con qualcosa dentro: una categoria o un gruppo
+     senza lezioni non si mostra affatto (le foglie-argomento
+     restano tutte: sono la mappa, e la ricerca le raggiunge). */
+  var nodi = [];
+  var centroTitolo = Q.T("Note"), centroLessons = tutte;
   if (!centro) {
     Q.CATEGORIE.forEach(function (c) {
-      figli += nodo(c.titolo, lezioniDi(chiaviCat(c.id)), "Q.fanCentro('" + c.id + "')", false);
+      var ls = lezioniDi(chiaviCat(c.id));
+      if (ls.length) nodi.push(nodo(c.titolo, ls, "Q.fanCentro('" + c.id + "')", false));
     });
-    if (chiaviOrfane.length) figli += nodo(Q.T("Altro"), lezioniDi(chiaviOrfane), "Q.fanCentro('altro')", false);
+    if (chiaviOrfane.length) nodi.push(nodo(Q.T("Altro"), lezioniDi(chiaviOrfane), "Q.fanCentro('altro')", false));
   } else if (centro === "altro") {
     centroTitolo = Q.T("Altro"); centroLessons = lezioniDi(chiaviOrfane);
     chiaviOrfane.forEach(function (k) {
-      figli += nodo(k, lezioniDi([k]), "Q.fanApri('" + k + "')", f.topic === k);
+      nodi.push(nodo(k, lezioniDi([k]), "Q.fanApri('" + k + "')", f.topic === k));
     });
   } else if (grpObj) {
     centroTitolo = grpObj.titolo;
     centroLessons = lezioniDi(Q.PERCORSO.filter(function (r) { return r.cat === parti[0] && r.gruppo === parti[1]; }).map(function (r) { return r.chiave; }));
     Q.PERCORSO.filter(function (r) { return r.cat === parti[0] && r.gruppo === parti[1]; }).forEach(function (r) {
-      figli += nodo(r.titolo, lezioniDi([r.chiave]), "Q.fanApri('" + r.chiave + "')", f.topic === r.chiave);
+      nodi.push(nodo(r.titolo, lezioniDi([r.chiave]), "Q.fanApri('" + r.chiave + "')", f.topic === r.chiave));
     });
   } else {
     centroTitolo = catObj ? catObj.titolo : centro;
     centroLessons = lezioniDi(chiaviCat(centro));
     (Q.gruppiDi(centro) || []).forEach(function (g) {
       var ks = Q.PERCORSO.filter(function (r) { return r.cat === centro && r.gruppo === g.id; }).map(function (r) { return r.chiave; });
-      figli += nodo(g.titolo, lezioniDi(ks), "Q.fanCentro('" + centro + "/" + g.id + "')", false);
+      var ls = lezioniDi(ks);
+      if (ls.length) nodi.push(nodo(g.titolo, ls, "Q.fanCentro('" + centro + "/" + g.id + "')", false));
     });
   }
 
@@ -2444,12 +2513,13 @@ Q.cardNote = function () {
   var centroSub = Q._fanTestoConti(Q._fanConto(centroLessons));
 
   var html = '<div class="card" id="card-note"><h3>' + Q.T("Note") + "</h3>" +
-    '<div class="searchbox"><input type="text" id="fan-cerca" placeholder="' + Q.esc(Q.T("Cerca nelle note…")) + '" oninput="Q.cercaFan(this.value)"></div>' +
+    '<div class="fan-cerca-riga"><div class="searchbox fan-cerca-box"><input type="text" id="fan-cerca" placeholder="' + Q.esc(Q.T("Cerca nelle note…")) + '" oninput="Q.cercaFan(this.value)"></div>' +
+    '<div class="fan-scope-riga" id="fan-leve" role="group">' + Q._fanScopeHtmlLeve() + "</div></div>" +
     '<div id="fan-risultati"></div>' +
     '<div class="fan-sentiero">' + sentiero + "</div>" +
     '<div class="fan-centro-wrap"><div class="fan-centro-nodo"><b>' + Q.esc(centroTitolo) + "</b>" +
     (centroSub ? '<span class="fan-sub">' + Q.esc(centroSub) + "</span>" : "") + "</div></div>" +
-    '<div class="fan-rami">' + figli + "</div>";
+    '<div class="fan-rami">' + Q._fanRighe(nodi) + "</div>";
   if (!tutte.length) html += '<p class="hint">' + Q.i(Q.T("Le note arrivano con le lezioni.")) + "</p>";
   if (f.topic && (perChiave[f.topic] || []).length) html += Q._fanDettaglio(idx, f.topic);
   return html + "</div>";
@@ -2611,6 +2681,22 @@ Q.argomentoDelGiorno = function () {
   }
   var dentro = rimasti.filter(function (r) { return r.cat === scelta.id; });
   return dentro[h % dentro.length].chiave;
+};
+
+/* Il collegamento dal libro all'argomento del giorno: la stessa
+   chiave che il blocco per il tutore suggerisce, aperta nella
+   sua categoria e nel suo gruppo, invece di cercarla a mano. */
+Q.apriArgomentoDelGiorno = function () {
+  var chiave = Q.argomentoDelGiorno();
+  if (!chiave) return;
+  var r = null;
+  Q.PERCORSO.forEach(function (x) { if (x.chiave === chiave) r = x; });
+  if (!r) return;
+  Q.giraPagina(function () {
+    var u = Q.ui();
+    u.pfadTab = r.cat; u.gruppo = r.gruppo; u.aperta = r.chiave;
+    Q.uiSalva(); Q.render();
+  });
 };
 
 Q.titoloArgomento = function (chiave) {

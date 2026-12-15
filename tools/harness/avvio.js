@@ -114,6 +114,28 @@ function proveComuni(id, Q, amb) {
       return !!m && /height:76px/.test(m[0]) && /animation-delay:-/.test(m[0]);
     })());
 
+  prova("the book index carries a link naming the suggested topic of the day",
+    (function () {
+      Q.waehlePfadTab(primaCat);
+      var h = amb.documento.getElementById("app").innerHTML;
+      var chiaveGiorno = Q.argomentoDelGiorno();
+      if (!chiaveGiorno) return h.indexOf("giorno-link") === -1;
+      return h.indexOf('class="giorno-link"') !== -1 &&
+        h.indexOf("Q.apriArgomentoDelGiorno()") !== -1 &&
+        h.indexOf(Q.esc(Q.titoloArgomento(chiaveGiorno))) !== -1;
+    })());
+  prova("following the day link opens the suggested topic in its category and group",
+    (function () {
+      var chiaveGiorno = Q.argomentoDelGiorno();
+      if (!chiaveGiorno) return true;
+      var riga = Q.PERCORSO.filter(function (r) { return r.chiave === chiaveGiorno; })[0];
+      Q.apriArgomentoDelGiorno();
+      var ok = Q.ui().aperta === chiaveGiorno && Q.pfadTab() === riga.cat && Q.ui().gruppo === riga.gruppo;
+      Q.chiudiArgomento();
+      Q.waehlePfadTab(primaCat);
+      return ok;
+    })());
+
   const gruppi = Q.gruppiDi(primaCat) || [];
   if (gruppi.length) {
     Q.apriGruppo(gruppi[0].id);
@@ -197,24 +219,55 @@ function proveComuni(id, Q, amb) {
       Q._sess = null;
       return annullata;
     })());
-  prova("the fan opens on the root with every category, its search box and breadcrumb chips",
+  prova("the fan opens on the root with only categories that hold lessons, search box and breadcrumb chips",
     (function () {
       Q.ui().fan = { centro: "", topic: "" }; Q._sess = null; Q.vai("esercizi");
       var h = amb.documento.getElementById("app").innerHTML;
+      var idx = Q._fanIndex();
+      var con = function (catId) {
+        return Q.PERCORSO.some(function (r) { return r.cat === catId && (idx.perChiave[r.chiave] || []).length; });
+      };
       return h.indexOf('id="fan-cerca"') !== -1 && h.indexOf('class="fan-rami"') !== -1 &&
-        Q.CATEGORIE.every(function (c) { return h.indexOf("Q.fanCentro('" + c.id + "')") !== -1; }) &&
-        h.indexOf('class="fan-chip') !== -1;
+        Q.CATEGORIE.every(function (c) {
+          var da = "Q.fanCentro('" + c.id + "')";
+          return con(c.id) ? h.indexOf(da) !== -1 : h.indexOf(da) === -1;
+        }) &&
+        h.indexOf('class="fan-chip') !== -1 &&
+        h.indexOf('id="fan-leve"') !== -1 && h.indexOf("Q.fanToggleScope('regole')") !== -1 &&
+        h.indexOf("Q.fanToggleScope('esercizi')") !== -1 && h.indexOf("Q.fanToggleScope('argomenti')") !== -1;
     })());
-  prova("clicking a category recentres the fan on it, its groups spread below",
+  prova("clicking a category recentres the fan on it, only its groups with lessons spread below",
     (function () {
-      var cat = Q.CATEGORIE.filter(function (c) { return (Q.gruppiDi(c.id) || []).length; })[0];
+      var idx = Q._fanIndex();
+      var cat = Q.CATEGORIE.filter(function (c) {
+        return (Q.gruppiDi(c.id) || []).length && Q.PERCORSO.some(function (r) { return r.cat === c.id && (idx.perChiave[r.chiave] || []).length; });
+      })[0];
+      if (!cat) return true;
       Q.fanCentro(cat.id);
       var h = amb.documento.getElementById("app").innerHTML;
+      var conGruppo = function (g) {
+        return Q.PERCORSO.some(function (r) { return r.cat === cat.id && r.gruppo === g.id && (idx.perChiave[r.chiave] || []).length; });
+      };
+      var forme = (Q.gruppiDi(cat.id) || []).every(function (g) {
+        var da = "Q.fanCentro('" + cat.id + "/" + g.id + "')";
+        return conGruppo(g) ? h.indexOf(da) !== -1 : h.indexOf(da) === -1;
+      });
       Q.ui().fan = { centro: "", topic: "" }; Q.vai("esercizi");
-      return Q._fanStato().centro === "" &&
+      return Q._fanStato().centro === "" && forme &&
         h.indexOf(Q.esc(cat.titolo)) !== -1 &&
-        (Q.gruppiDi(cat.id) || []).every(function (g) { return h.indexOf("Q.fanCentro('" + cat.id + "/" + g.id + "')") !== -1; }) &&
         h.lastIndexOf("Q.fanCentro('')") < h.indexOf('class="fan-centro-nodo"');
+    })());
+  prova("fan rows tile balanced: six as 4+2, five as 3+2, nine as 4+3+2, first row carrying the connector bar",
+    (function () {
+      var mk = function (n) { var a = []; for (var i = 0; i < n; i++) a.push("N" + i); return Q._fanRighe(a); };
+      var grandezze = function (html) {
+        var out = [], m, re = /--fan-n:(\d+)/g;
+        while ((m = re.exec(html))) out.push(Number(m[1]));
+        return out.join(",");
+      };
+      return grandezze(mk(6)) === "4,2" && grandezze(mk(5)) === "3,2" && grandezze(mk(9)) === "4,3,2" &&
+        grandezze(mk(4)) === "4" && grandezze(mk(1)) === "1" && mk(0) === "" &&
+        mk(6).indexOf("fan-riga con-barra") !== -1 && mk(1).indexOf("con-barra") === -1;
     })());
   prova("opening a topic leaf recentres on its group and shows the deduped detail with its exercises",
     (function () {
@@ -266,13 +319,41 @@ function proveComuni(id, Q, amb) {
         esercizi: [{ tipo: "completamento", domanda: "Wer hat den Koffer?", risposta: "Ich" }],
         vocabolario: []
       }];
-      var perRegel = Q.cercaFanElenco("testregel");
-      var perFrage = Q.cercaFanElenco("koffer");
-      var perFolge = Q.cercaFanElenco("gntv");
+      var tutto = { regole: true, esercizi: true, argomenti: true };
+      var perRegel = Q.cercaFanElenco("testregel", tutto);
+      var perFrage = Q.cercaFanElenco("koffer", tutto);
+      var perFolge = Q.cercaFanElenco("gntv", tutto);
       Q.LEZIONI = salvate;
       return perRegel.some(function (h) { return h.tipo === "Regola" && h.chiave === chiave; }) &&
         perFrage.some(function (h) { return h.tipo === "Esercizio" && h.chiave === chiave; }) &&
         perFolge.some(function (h) { return h.tipo === "Regola" && h.chiave === chiave; });
+    })());
+  prova("fan search defaults to rules only; the toggles beside the box widen it to exercises and topics",
+    (function () {
+      var salvate = Q.LEZIONI;
+      var chiave = Q.PERCORSO[0].chiave;
+      Q.LEZIONI = [{
+        titolo: "Leventest", argomento: chiave,
+        grammatica: [{ titolo: "Leveregel", regola: "Gilt immer.", esempio: "" }],
+        esercizi: [{ tipo: "completamento", domanda: "Wer hat den Hebel?", risposta: "Ich" }],
+        vocabolario: []
+      }];
+      Q.ui().fan = { centro: "", topic: "", cerca: { regole: true, esercizi: false, argomenti: false } };
+      Q.vai("esercizi");
+      var primaRegel = Q.cercaFanElenco("leveregel");
+      var primaFrage = Q.cercaFanElenco("hebel");
+      Q.fanToggleScope("esercizi");
+      var nachFrage = Q.cercaFanElenco("hebel");
+      var scopeOk = Q._fanScope().esercizi === true;
+      Q.fanToggleScope("esercizi");
+      var scopeZurueck = Q._fanScope().esercizi === false;
+      Q.LEZIONI = salvate;
+      Q.ui().fan = { centro: "", topic: "", cerca: { regole: true, esercizi: false, argomenti: false } };
+      Q.vai("esercizi");
+      return primaRegel.some(function (h) { return h.tipo === "Regola"; }) &&
+        !primaFrage.some(function (h) { return h.tipo === "Esercizio"; }) &&
+        nachFrage.some(function (h) { return h.tipo === "Esercizio" && h.chiave === chiave; }) &&
+        scopeOk && scopeZurueck;
     })());
   prova("a topic exercise session draws only that topic's due exercises",
     (function () {

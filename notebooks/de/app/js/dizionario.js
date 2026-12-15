@@ -159,6 +159,8 @@ Q.DIZIONARIO = {
  "Regole": "Regeln",
  "Esercizio": "Übung",
  "Argomento": "Thema",
+ "Argomenti": "Themen",
+ "Argomento del giorno": "Thema des Tages",
  "Cerca nelle note…": "Notizen durchsuchen…",
  "Nessun risultato.": "Keine Treffer.",
  "Questo argomento non ha regole.": "Dieses Thema hat keine Regeln.",
