@@ -2286,7 +2286,7 @@ Q.fanHoverAus = function (el) {
   Q._fanHoverTimer = null;
   try { if (el && el.classList) el.classList.remove("fan-laden"); } catch (e) {}
 };
-Q._fanHoverPlan = function (cb, el) {
+Q._fanHoverPlan = function (cb, el, ms) {
   var tk = ++Q._fanHoverTok;
   Q._fanHoverCb = function () { if (tk === Q._fanHoverTok) cb(); };
   if (Q._fanHoverTimer) clearTimeout(Q._fanHoverTimer);
@@ -2297,10 +2297,17 @@ Q._fanHoverPlan = function (cb, el) {
       el.classList.add("fan-laden");
     }
   } catch (e) {}
-  Q._fanHoverTimer = setTimeout(Q._fanHoverCb, Q.FAN_LADE_MS);
+  Q._fanHoverTimer = setTimeout(Q._fanHoverCb, typeof ms === "number" ? ms : Q.FAN_LADE_MS);
 };
 Q.fanHoverCentro = function (id, el) { Q._fanHoverPlan(function () { Q.fanCentro(id); }, el); };
 Q.fanHoverTopic = function (chiave, el) { Q._fanHoverPlan(function () { Q.fanApri(chiave); }, el); };
+/* Auf der Parkscheibe darf der Hover einen Moment länger
+   brauchen als im Fächer: der Zahn füllt sich erst, dann springt
+   die Scheibe. Klick springt weiter sofort. */
+Q.WHEEL_HOVER_MS = 650;
+Q.fanHoverTooth = function (letter, el) {
+  Q._fanHoverPlan(function () { Q.wheelSpringe(letter); }, el, Q.WHEEL_HOVER_MS);
+};
 Q.fanAlleToggle = function () {
   var f = Q._fanStato();
   f.alleOffen = !f.alleOffen;
@@ -2716,7 +2723,7 @@ Q.wheelScheibeHtml = function (st) {
   st = st || Q.wheelStand();
   var zaehne = st.letters.map(function (L, i) {
     var ang = (i * st.step).toFixed(2);
-    return '<button type="button" class="wheel-zahn' + (L === st.buchstabe ? " aktiv" : "") + '" data-letter="' + L + '" style="transform:rotate(' + ang + 'deg) translateY(-104px)" onclick="Q.wheelSpringe(\'' + L + '\')" aria-label="' + L + '">' + L + "</button>";
+    return '<button type="button" class="wheel-zahn' + (L === st.buchstabe ? " aktiv" : "") + '" data-letter="' + L + '" style="transform:rotate(' + ang + 'deg) translateY(-104px)" onclick="Q.wheelSpringe(\'' + L + '\')" onmouseover="Q.fanHoverTooth(\'' + L + '\',this)" onmouseout="Q.fanHoverAus(this)" aria-label="' + L + '">' + L + "</button>";
   }).join("");
   return '<div class="wheel-scheibe-wrap"><div class="wheel-zeiger" aria-hidden="true">▼</div>' +
     '<div class="wheel-scheibe" id="wheel-scheibe" style="transform:rotate(' + st.winkel + 'deg)" onpointerdown="Q.radStart(event)" onwheel="return Q.radDrehen(event)">' + zaehne + "</div>" +
@@ -3819,10 +3826,9 @@ Q.scopriCache = function () {
   return null;
 };
 
-/* Zufallswörter aus dem Wikizionario-Generator: wirklich
-   zufällig bei jedem Wurf. Die DWDS-Suche nach einem Buchstaben
-   liefert dagegen immer dieselben ersten Treffer (Gram, Liter,
-   Millimeter …) — die bleibt nur noch der Notweg. */
+/* Zufallswörter aus dem Wikizionario-Generator: nur noch der
+   Notweg, wenn der DWDS-Zufall (über den Vermittler) ausfällt.
+   Wirklich zufällig bei jedem Wurf ist auch er. */
 Q.scopriZufallWiki = function () {
   var url = "https://de.wiktionary.org/w/api.php?action=query&generator=random&grnnamespace=0&grnlimit=14&format=json&origin=*";
   return Q.scopriUnTentativo({ url: url, tempo: 15000 }).then(function (testo) {
@@ -3856,7 +3862,7 @@ Q.scopriCarica = function () {
        lista locale. Le spiegazioni arrivano prima dal DWDS,
        poi dal Wikizionario. */
     var percorsi = Q.scopriVerlauf().map(function (e) { return e.wort; });
-    Q.scopriZufallWiki().catch(function () { return Q.scopriZufall(12, neu); }).catch(function (e) {
+    Q.scopriZufall(12, neu).catch(function () { return Q.scopriZufallWiki(); }).catch(function (e) {
       if (typeof console !== "undefined" && console.warn) console.warn(Q.T(Q.T("Scopri: il Wikizionario non risponde:")), e && e.message);
       return [];
     }).then(function (candidati) {

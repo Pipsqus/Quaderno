@@ -12,38 +12,32 @@
    /wb/<Lemma> und liest dort die Bedeutungen heraus. */
 
 const ZIEL = "https://www.dwds.de";
-const WEGE = [/^api\/wb\/snippet$/, /^api\/wb\/zufall$/, /^api\/q\//, /^wb\/[^\/]+$/];
+const WEGE = [/^api\/wb\/snippet$/, /^api\/wb\/zufall$/, /^api\/wb\/random$/, /^api\/q\//, /^wb\/[^\/]+$/];
 const KOPF = { "User-Agent": "Notizbuch (private Lern-App)" };
 
-/* Der Zufallswort-Finder: das DWDS kennt keinen Weg für einen
-   zufälligen Eintrag, also fragt der Vermittler die Suche mit
-   zufälligen Anfangsbuchstaben und sammelt, was zurückkommt.
-   Ein Buchstabe bringt die volleren Trefferlisten, zwei die
-   selteneren Wörter: abwechselnd beides. Der Tag in der Adresse
-   hält die Zwischenschicht davon ab, den ersten Wurf den ganzen
-   Tag zu wiederholen. */
-function zufallsAnfang(versuch) {
-  const zeichen = "abcdefghijklmnopqrstuvwxyz";
-  const erster = zeichen[Math.floor(Math.random() * 26)];
-  if (versuch % 2 === 0) return erster;
-  return erster + zeichen[Math.floor(Math.random() * 26)];
-}
-
+/* Der Zufallswort-Finder: das DWDS hat dafür einen eigenen Weg
+   (api/wb/random, fünf Einträge je Wurf). Die Suche nach einem
+   Buchstaben (früher hier gefragt) liefert immer dieselben
+   ersten Treffer — Gram, Liter, Millimeter —, deshalb nicht
+   mehr. Mehrwortausdrücke und Verweisartikel fliegen raus. */
 async function zufallsWoerter(anzahl) {
   const kandidaten = [];
-  for (let versuch = 0; versuch < 14 && kandidaten.length < anzahl; versuch++) {
+  for (let versuch = 0; versuch < 8 && kandidaten.length < anzahl; versuch++) {
     try {
-      const antwort = await fetch(ZIEL + "/api/wb/snippet?format=json&q=" + zufallsAnfang(versuch), { headers: KOPF });
+      const antwort = await fetch(ZIEL + "/api/wb/random", { headers: KOPF });
       if (antwort.status !== 200) continue;
       const daten = await antwort.json();
       for (const e of (Array.isArray(daten) ? daten : [])) {
-        if (e && e.lemma && e.wortart && !kandidaten.some(function (k) { return k.lemma === e.lemma; })) {
-          kandidaten.push({ input: e.lemma, lemma: e.lemma, wortart: e.wortart,
-            url: ZIEL + "/wb/" + encodeURIComponent(e.lemma) });
+        if (!e || !e.lemma || e.type === "Verweisartikel" || e.pos === "Mehrwortausdruck") continue;
+        const wort = String(e.lemma);
+        if (wort.length < 3 || wort.indexOf(" ") !== -1) continue;
+        if (!kandidaten.some(function (k) { return k.lemma === wort; })) {
+          kandidaten.push({ lemma: wort, wortart: e.pos || "",
+            url: e.url || (ZIEL + "/wb/" + encodeURIComponent(wort)) });
           if (kandidaten.length >= anzahl) break;
         }
       }
-    } catch (e) { /* der nächste Versuch */ }
+    } catch (err) { /* der nächste Wurf */ }
   }
   return kandidaten;
 }
