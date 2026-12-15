@@ -3390,7 +3390,7 @@ Q.cardBackup = function () {
     Q.T('<button class="btn ghost" onclick="Q.copia(JSON.stringify(Q.stato), this, function (ok) { if (ok) { Q.stato.lezioniDaBackup = 0; Q.salvaStato(); } })">⧉ Esporta come testo</button></div>') +
     Q.T('<h3 style="margin-top:22px">Rimetti tutto a posto</h3>') +
     '<p class="sub">' + Q.i(Q.T("Importa la tua copia per ripristinare lo stato dell'applicazione.")) + "</p>" +
-    '<input type="file" id="import-file" accept=".json,application/json" style="font-size:13px;margin-bottom:10px">' +
+    '<input type="file" id="import-file" accept=".json,application/json" style="font-size:13px;margin-bottom:10px" onchange="Q.importa()">' +
     Q.T('<textarea id="import-area" style="min-height:110px" placeholder="…o incolla qui il testo della copia"></textarea>') +
     Q.T('<div style="margin-top:10px"><button class="btn" onclick="Q.importa()">⬆ Ripristina</button></div>') +
     Q.T('<h3 style="margin-top:22px">Azioni irreversibili</h3>') +
@@ -3484,6 +3484,19 @@ Q.copia = function (testo, btn, callback) {
 };
 
 /* ---------- riserva (backup) ---------- */
+/* Una riserva ripristinata si ricarica subito e per intero:
+   lezioni assorbite, sessioni azzerate — niente attesa che
+   l'utente ricarichi la pagina a mano. */
+Q.dopoRiserva = function () {
+  Q.assorbiLezioni();
+  Q._sess = null; Q._rivelo = false; Q._lezEx = null; Q._wheelRoh = null;
+  if (typeof location !== "undefined" && location && typeof location.reload === "function") {
+    location.reload();
+    return;
+  }
+  Q.vai("percorso");
+};
+
 Q.importa = function () {
   var file = document.getElementById("import-file");
   var testo = document.getElementById("import-area").value;
@@ -3494,10 +3507,10 @@ Q.importa = function () {
   };
   if (file && file.files && file.files[0]) {
     var r = new FileReader();
-    r.onload = function () { if (Q.importaBackup(r.result, fallito)) { Q.vai("percorso"); } };
+    r.onload = function () { if (Q.importaBackup(r.result, fallito)) { Q.dopoRiserva(); } };
     r.readAsText(file.files[0]);
   } else if (testo.trim()) {
-    if (Q.importaBackup(testo, fallito)) { Q.vai("percorso"); }
+    if (Q.importaBackup(testo, fallito)) { Q.dopoRiserva(); }
   } else {
     alert(Q.T("Scegli un file, o incolla prima il testo della riserva."));
   }

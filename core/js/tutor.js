@@ -214,6 +214,7 @@ Q.tutorHeader = function () {
     "- Every field on exactly one line. No '|' inside vocabulary fields.",
     "- topic: exactly the key in parentheses on the Suggested topic line, if given; otherwise a short topic name.",
     "- Vocabulary definitions: " + prof.def + ". Grammar rules: " + prof.regola + ". Titles in " + modo + "; examples, exercise sentences, and answers in " + lingua + ".",
+    "- A [VOCAB] word enters only if the opened source uses it in that exact form; on-topic words the source never uses stay out.",
     "- Exercises (" + prof.mix + "): grammar in use, with the sentence itself carrying everything needed to answer. q is one " + lingua + " sentence with exactly one gap written ___; a fills the gap (" + prof.risposta + " for fill-blank). Choose sentences where exactly one answer fits, reshaping any where two fit. Practice forms inside sentences; vocabulary meanings and translation belong to your chat work with your student.",
     "- Choice: pool holds at least 8 wrong answers from the same family, distinct after the app folds accents/umlaut spellings, with the correct answer kept out of the pool — the app adds it when showing the exercise." + sceltaSoffitto + " Fill-blank stands on its own, with no pool.",
     "- Bring fresh material each lesson: new questions, examples, and vocabulary entries beyond Your student's progress below and this block. Recycled words return in new sentences, listed once only.",
@@ -233,6 +234,7 @@ Q.tutorHeader = function () {
     "- Every " + lingua + " sentence sounds like a native speaker wrote it, in " + lingua + "'s own patterns.",
     "- Each exercise has one gap and one fitting answer, with a valid pool if it is a choice exercise.",
     "- Every named source is one you actually opened and accurately represents what you claim; a title or site alone identifies it well when a publisher isn't shown. Wikipedia/Wikizionario served as your signpost, with the named source underneath it.",
+    "- Every [VOCAB] entry occurs in that form in the opened source.",
     "",
     "Your student's progress:"
   );

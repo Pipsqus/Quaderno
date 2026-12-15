@@ -79,6 +79,19 @@ const { creaAmbiente, sezione, prova, riepilogo } = require("./harness/ambiente"
   sezione("backup import: strict");
   const buono = JSON.stringify(Q.stato);
   prova("a real backup round-trips", Q.importaBackup(buono) === true);
+  /* Restoring through the restore path reloads everything at
+     once: the backup's lessons are back in the list and any open
+     session is gone, with no manual page reload. (The sandbox
+     has no location.reload, so Q.dopoRiserva takes its fallback.) */
+  const area = amb.documento.createElement("textarea");
+  area.id = "import-area";
+  area.value = buono;
+  Q.LEZIONI = [];
+  Q._sess = { tipo: "ex", coda: [], idx: 0 };
+  Q.importa();
+  prova("restoring reabsorbs the backup's lessons and clears the session",
+    Q.LEZIONI.some(function (l) { return l.id === id; }) && Q._sess === null,
+    Q.LEZIONI.map(function (l) { return l.titolo; }).join(", "));
   const primaStato = JSON.stringify(Q.stato);
   const rifiuta = function (nome, testo) {
     let chiamato = false;

@@ -742,6 +742,11 @@ function proveComuni(id, Q, amb) {
   /* Phase-1 contract fixes: the head and the tail must agree, the
      format must state what the parser enforces, and the built-in
      shape example must itself parse cleanly. */
+  prova("vocabulary entries must be used in that exact form in the opened source",
+    blocchi.every(function (b) {
+      return b.indexOf("A [VOCAB] word enters only if the opened source uses it in that exact form") !== -1 &&
+        b.indexOf("- Every [VOCAB] entry occurs in that form in the opened source.") !== -1;
+    }));
   prova("the tutor block bans translation exercises everywhere",
     blocchi.every(function (b) {
       return !/translate-(it|en|de)-/.test(b) && /translation belong to your chat work/.test(b);
