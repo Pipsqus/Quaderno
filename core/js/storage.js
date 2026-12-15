@@ -272,8 +272,35 @@ Q.adottaTesto = function (testo, errCb) {
   return esito;
 };
 
+/* Togliere una lezione adottata la toglie tutta: le sue carte,
+   la progressione dei suoi esercizi e ogni velo legato al suo
+   titolo vanno con lei — come in eliminaLezioneCorrente. Solo
+   una reimportazione la riporta in vita (adottaTesto solleva il
+   velo e ricrea carte ed esercizi dal blocco). */
 Q.rimuoviAdottata = function (id) {
-  if (Q.stato.lezioniAdottate) delete Q.stato.lezioniAdottate[id];
+  var adottate = Q.stato.lezioniAdottate || {};
+  var l = adottate[id];
+  if (l) {
+    var titolo = l.titolo;
+    (l.esercizi || []).forEach(function (e) {
+      if (e && e.domanda) {
+        delete Q.stato.esercizi[e.domanda];
+        if (Q.stato.nascosti && Q.stato.nascosti.esercizi) delete Q.stato.nascosti.esercizi[e.domanda];
+      }
+    });
+    Object.keys(Q.stato.carte || {}).forEach(function (k) {
+      if (Q.stato.carte[k] && Q.stato.carte[k].lezione === titolo) delete Q.stato.carte[k];
+    });
+    if (Q.stato.nascosti && Q.stato.nascosti.carte) {
+      Object.keys(Q.stato.nascosti.carte).forEach(function (k) {
+        if (k.slice(-(titolo.length + 1)) === "|" + titolo) delete Q.stato.nascosti.carte[k];
+      });
+    }
+    if (Q.stato.nascosti && Q.stato.nascosti.lezioni) Q.stato.nascosti.lezioni[titolo] = true;
+    Object.keys(adottate).forEach(function (k) {
+      if (adottate[k] && adottate[k].titolo === titolo) delete adottate[k];
+    });
+  } else if (Q.stato.lezioniAdottate) delete Q.stato.lezioniAdottate[id];
   Q.salvaStato();
   Q.assorbiLezioni();
 };

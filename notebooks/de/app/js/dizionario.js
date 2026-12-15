@@ -109,7 +109,7 @@ Q.DIZIONARIO = {
  "La voce che legge le parole. «Automatica» è la migliore del computer.": "Die Stimme, die die Wörter vorliest. „Automatisch“ ist die beste des Computers.",
  ">Automatica (la migliore installata)</option>": ">Automatisch (die beste installierte)</option>",
  "<p class=\"hint\">Nessuna voce trovata: ricarica la pagina.</p>": "<p class=\"hint\">Keine Stimme gefunden: lade die Seite neu.</p>",
- "Togliere questa lezione? Le carte restano.": "Diese Lektion entfernen? Die Karten bleiben.",
+ "Togliere questa lezione con le sue carte e i suoi esercizi? Per sempre.": "Diese Lektion mit ihren Karten und Übungen entfernen? Für immer.",
  "Tutto si salva da solo. Scarica una copia ogni tanto: dentro c'è tutto.": "Alles speichert sich von allein. Lade von Zeit zu Zeit eine Kopie herunter: darin ist alles.",
  "Questo browser non ricorda: salva una copia a ogni sessione.": "Dieser Browser erinnert sich nicht: sichere eine Kopie bei jeder Sitzung.",
  "<div style=\"margin:14px 0\"><button class=\"btn\" style=\"font-size:15px;padding:10px 18px\" onclick=\"Q.esportaBackup()\">Salva una copia dei progressi</button></div>": "<div style=\"margin:14px 0\"><button class=\"btn\" style=\"font-size:15px;padding:10px 18px\" onclick=\"Q.esportaBackup()\">Eine Kopie der Fortschritte speichern</button></div>",

@@ -103,9 +103,16 @@ const { creaAmbiente, sezione, prova, riepilogo } = require("./harness/ambiente"
 
   sezione("removing an adopted lesson");
   const adottata = Q.stato.lezioniAdottate[id];
+  Q.stato.carte["k-rim"] = { it: adottata.vocabolario[0].it, def: adottata.vocabolario[0].def, lezione: adottata.titolo, giuste: 0, errori: 0, scadenza: "2026-01-15" };
+  Q.stato.esercizi[adottata.esercizi[0].domanda] = { scadenza: "2026-01-15", giuste: 1 };
+  prova("the remove confirmation promises cards and exercises go too",
+    /con le sue carte e i suoi esercizi/.test(fs.readFileSync(path.join(__dirname, "..", "core/js/app.js"), "utf8")));
   Q.rimuoviAdottata(id);
   prova("it leaves the archive and the list",
     !Q.stato.lezioniAdottate[id] && !Q.LEZIONI.some(function (l) { return l.titolo === adottata.titolo; }));
+  prova("its cards and exercise progress leave with it",
+    !Q.stato.carte["k-rim"] && !Q.stato.esercizi[adottata.esercizi[0].domanda]);
+  prova("a shutter keeps the title out", Q.stato.nascosti.lezioni[adottata.titolo] === true);
 
   sezione("permanent deletion: a card");
   Q.stato = Q.statoFresco();

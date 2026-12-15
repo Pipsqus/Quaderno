@@ -2527,19 +2527,10 @@ Q.viewStrumenti = function () {
     Q.T('<div style="margin-top:12px"><button class="btn" onclick="Q.copia(document.getElementById(\'tutor-block\').textContent, this)">Copia negli appunti</button>') +
     Q.T('<button class="btn ghost" onclick="Q.scaricaTesto(\'blocco-tutore.txt\', document.getElementById(\'tutor-block\').textContent)">Scarica come .txt</button></div>') +
     "</div>" +
-    Q.T('<div class="card"><h3>La voce</h3>') +
-    '<p class="sub">' + Q.i(Q.T("La voce che legge le parole. «Automatica» è la migliore del computer.")) + "</p>" +
-    '<select class="voce-scelta" onchange="Q.scegliVoceN(parseInt(this.value, 10))">' +
-    '<option value="-1"' + (Q.voce() ? "" : " selected") + Q.T('>Automatica (la migliore installata)</option>') +
-    Q.vociItaliane().map(function (v, i) {
-      return '<option value="' + i + '"' + ((v.voiceURI || v.name) === Q.voce() ? " selected" : "") + ">" + Q.esc(v.name) + "</option>";
-    }).join("") +
-    "</select>" +
-    (Q.vociItaliane().length ? "" : Q.T('<p class="hint">Nessuna voce trovata: ricarica la pagina.</p>')) +
-    "</div>" +
+    Q.cardBackup() +
+    Q.cardVoce() +
     Q.cardCaratteri() +
     Q.cardAdottate() +
-    Q.cardBackup() +
     "</div>";
 };
 
@@ -2560,6 +2551,21 @@ Q.sceltaDifficolta = function (compatto) {
       (compatto ? '' : '<br><span style="font-size:11.5px;font-weight:400;opacity:.8">' + Q.esc(s.kurz) + '</span>') + '</button>';
   });
   return t + '</div>';
+};
+
+/* La scheda della voce: sta dopo le copie di sicurezza, che
+   contano di più e ora occupano il suo vecchio posto. */
+Q.cardVoce = function () {
+  return Q.T('<div class="card"><h3>La voce</h3>') +
+    '<p class="sub">' + Q.i(Q.T("La voce che legge le parole. «Automatica» è la migliore del computer.")) + "</p>" +
+    '<select class="voce-scelta" onchange="Q.scegliVoceN(parseInt(this.value, 10))">' +
+    '<option value="-1"' + (Q.voce() ? "" : " selected") + Q.T('>Automatica (la migliore installata)</option>') +
+    Q.vociItaliane().map(function (v, i) {
+      return '<option value="' + i + '"' + ((v.voiceURI || v.name) === Q.voce() ? " selected" : "") + ">" + Q.esc(v.name) + "</option>";
+    }).join("") +
+    "</select>" +
+    (Q.vociItaliane().length ? "" : Q.T('<p class="hint">Nessuna voce trovata: ricarica la pagina.</p>')) +
+    "</div>";
 };
 
 /* La scheda dei caratteri: un rigo di chip per slot, ognuno scritto
@@ -2598,7 +2604,7 @@ Q.cardAdottate = function () {  var adottate = Q.stato.lezioniAdottate || {};
 };
 
 Q.chiediRimuoviAdottata = function (id) {
-  if (!confirm(Q.T("Togliere questa lezione? Le carte restano."))) return;
+  if (!confirm(Q.T("Togliere questa lezione con le sue carte e i suoi esercizi? Per sempre."))) return;
   Q.rimuoviAdottata(id);
   Q.render();
 };
