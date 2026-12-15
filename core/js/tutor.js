@@ -155,7 +155,7 @@ Q.tutorHeader = function () {
       konkret: "Start with a short friendly line, then teach the topic in small steps."
     },
     {
-      eroeffnung: "You are the " + lingua + " teacher. Demand precision.",
+      eroeffnung: "You are the " + lingua + " teacher. Demand precision — be a stickler for it: nearly right counts as wrong. Hold your student to the exact word, the exact form, and the right register; vague, approximated, and half-right answers go back for another try until they are clean, and praise comes only when a sentence has truly earned it.",
       englisch: "If your student writes in English, make retrying the same thought in " + lingua + " the task. In the final reply, correct it instead and give the block.",
       fuhren: [
         "Correction style: quote the sentence, list errors briefly (which word, which " + (T.forma || "form") + ", which register, why), then the correct version — inside the budget.",

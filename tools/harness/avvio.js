@@ -227,6 +227,15 @@ function proveComuni(id, Q, amb) {
         /follow its cited sources/.test(b) && /pick up one more good thing nearby/.test(b) && /tied closely to the task that follows/.test(b) &&
         /Culture is half the lesson/.test(b) && /cultural content itself stays rich/.test(b) && !/one brief note/.test(b);
     }));
+  prova("the hardest tutor persona opens as a stickler for precision",
+    (function () {
+      var prima = Q.schwierigkeit();
+      Q.waehleSchwierigkeit(Q.SCHWIERIGKEITEN[2].id);
+      var b = Q.bloccoTutor();
+      Q.waehleSchwierigkeit(prima);
+      return /Demand precision — be a stickler for it/.test(b) && /nearly right counts as wrong/.test(b) &&
+        /exact word, the exact form/.test(b) && /truly earned it/.test(b);
+    })());
   prova("the CEFR level alone switches the language mode, exclusively",
     (function () {
       var prima = Q.niveau();
