@@ -482,8 +482,10 @@ function proveComuni(id, Q, amb) {
         falsi > cima && lex > falsi &&
         h.indexOf(Q.T("Parola del giorno")) > falsi && h.indexOf(Q.T("Parola del giorno")) < lex &&
         h.indexOf("Q.scopriRiprova()") !== -1 && einWort &&
+        h.indexOf('class="card wort-karte"') !== -1 &&
         /\.lessico-cima \{[^}]*align-items: stretch/.test(css) &&
-        /\.mode\.klein \{[^}]*justify-content: center/.test(css);
+        /\.mode\.klein \{[^}]*justify-content: center/.test(css) &&
+        /\.wort-karte \.scopri-spiega \{[^}]*line-clamp: 3/.test(css);
       try { seeded.forEach(function (k) { amb.finestra.localStorage.removeItem(k); }); } catch (e) {}
       return ok;
     })());

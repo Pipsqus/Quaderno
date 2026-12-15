@@ -4031,7 +4031,7 @@ Q.scopriCard = function (parole, fallback, mitKnopf) {
   var knopf = mitKnopf
     ? '<button type="button" class="btn ghost card-erfrisch" onclick="Q.scopriRiprova()" title="' + Q.esc(Q.T("Nuova parola")) + '" aria-label="' + Q.esc(Q.T("Nuova parola")) + '">⟳</button>'
     : "";
-  return '<div class="card"><div class="card-kopf"><h3>' + Q.T(Q.T("Parola del giorno")) + "</h3>" + knopf + "</div>" + sorgenti +
+  return '<div class="card wort-karte"><div class="card-kopf"><h3>' + Q.T(Q.T("Parola del giorno")) + "</h3>" + knopf + "</div>" + sorgenti +
     '<div class="scopri-griglia">' + parole.map(function (p) {
       return '<div class="scopri-parola"><span class="scopri-fonte">' + Q.esc(p.fonte) + "</span>" +
         '<div class="scopri-voce">' + Q.bottoneParla(p.parola, Q.T(Q.T("Ascolta la parola"))) + '<a href="' + Q.esc(p.url) + '" target="_blank" rel="noopener noreferrer">' + Q.esc(p.parola) + "</a></div>" +

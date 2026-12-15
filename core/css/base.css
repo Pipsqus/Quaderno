@@ -682,6 +682,17 @@ body.drag-over::after {
 
 .scopri-spiega { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
 
+/* Das Wort des Tages ist an die Höhe seiner Zeile gebunden:
+   was nicht passt, wird in der Erklärung abgeschnitten statt
+   die Karten- und Falsche-Freunde-Kacheln in die Höhe zu treiben. */
+.wort-karte { display: flex; flex-direction: column; overflow: hidden; max-height: 100%; }
+
+.wort-karte .scopri-griglia { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+
+.wort-karte .scopri-parola { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+
+.wort-karte .scopri-spiega { flex: 0 1 auto; min-height: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+
 /* --- scopri: i rimandi alle due fonti --- */
 .scopri-sorgenti a { color: var(--accent); font-weight: 600; text-decoration: none; }
 
