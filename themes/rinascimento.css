@@ -27,20 +27,65 @@ header h1::after {
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='19' viewBox='0 0 30 19'%3E %3Cpath d='M2 16 Q15 13 28 3' stroke='%23a87b24' stroke-width='1.1' fill='none' stroke-linecap='round'/%3E %3Cg fill='%23a87b24'%3E %3Cpath d='M8 13.8 Q10 8.4 14.4 10.2 Q12.4 15.4 8 13.8 Z'/%3E %3Cpath d='M15 11.4 Q17 6.2 21.4 7.8 Q19.4 13 15 11.4 Z'/%3E %3Cpath d='M5.5 15 Q4 10.8 7 8.6 Q10 11.4 5.5 15 Z' opacity='.75'/%3E %3C/g%3E %3Ccircle cx='27' cy='3.4' r='1.3' fill='%23c9a24d' opacity='.8'/%3E %3C/svg%3E") no-repeat center / contain;
 }
 
-/* La cornice del capo: doppio filetto d'oro con losanga al centro. */
-header { border-bottom: none; }
+/* La trabeazione del capo: dentelli scolpiti in cima. */
+header::before {
+  content: ""; display: block; height: 9px; margin: -6px -28px 10px;
+  background: repeating-linear-gradient(90deg, rgba(122, 90, 38, .5) 0 7px, transparent 7px 14px);
+}
+
+/* La cornice del capo: doppio filetto d'oro con losanga al centro.
+   Il fondo è appena traslucido: le punte degli archi della
+   loggia laterale si vedono anche qui sopra. */
+header { border-bottom: none; background: rgba(230, 218, 185, .88); }
 
 header::after {
   content: ""; display: block; height: 9px; margin-top: 10px;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='9' viewBox='0 0 120 9'%3E %3Cpath d='M0 3 H52 M68 3 H120' stroke='%23a87b24' stroke-width='1.4' opacity='.7'/%3E %3Cpath d='M0 6.5 H52 M68 6.5 H120' stroke='%2331518f' stroke-width='.8' opacity='.55'/%3E %3Cpath d='M60 0 L64.5 4.5 L60 9 L55.5 4.5 Z' fill='%23a87b24' opacity='.85'/%3E %3C/svg%3E") repeat-x center / 120px 9px;
 }
 
-/* Il fondo è una parete affrescata: grandi archi appena visibili. */
+/* Il fondo è uno spazio solo: soffitto a cassettoni in cima,
+   parete affrescata in mezzo, e sotto i piedi il pavimento a
+   scacchi in prospettiva che converge al punto di fuga. */
 body {
   background-image:
+    repeating-linear-gradient(0deg, transparent 0 34px, rgba(168, 123, 36, .10) 34px 36px),
+    repeating-linear-gradient(90deg, transparent 0 54px, rgba(168, 123, 36, .10) 54px 56px),
     radial-gradient(560px 300px at 12% -40px, rgba(49, 81, 143, .07), transparent 70%),
     radial-gradient(520px 280px at 88% 30%, rgba(166, 61, 42, .05), transparent 70%),
-    radial-gradient(700px 380px at 50% 115%, rgba(168, 123, 36, .06), transparent 70%);
+    radial-gradient(700px 380px at 50% 115%, rgba(168, 123, 36, .06), transparent 70%),
+    repeating-conic-gradient(from -90deg at 50% -30px, rgba(232, 222, 198, .85) 0deg 9deg, rgba(154, 167, 180, .8) 9deg 18deg),
+    linear-gradient(180deg, transparent 0, transparent 22px, rgba(90, 80, 64, .28) 23px, transparent 25px, transparent 52px, rgba(90, 80, 64, .28) 53px, transparent 55px, transparent 92px, rgba(90, 80, 64, .3) 93px, transparent 95px, transparent 140px, rgba(90, 80, 64, .32) 141px, transparent 143px);
+  background-repeat: repeat, repeat, repeat, repeat, repeat, no-repeat, no-repeat;
+  background-size: 100% 150px, 100% 150px, auto, auto, auto, 100% 190px, 100% 190px;
+  background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 50% 100%, 50% 100%;
+}
+
+/* La grande apertura: un arco tondo che inquadra tutta la scena
+   come l'arcata aperta di una loggia verso il giardino. */
+body::after {
+  content: ""; position: fixed; left: 50%; top: 3vh; transform: translateX(-50%);
+  width: min(94vw, 1150px); height: 62vh; z-index: -1; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='600' viewBox='0 0 800 600' preserveAspectRatio='none'%3E %3Cg fill='none' stroke='%23a87b24'%3E %3Cpath d='M60 600 V230 a340 340 0 0 1 680 0 V600' stroke-width='4' opacity='.5'/%3E %3Cpath d='M92 600 V246 a308 308 0 0 1 616 0 V600' stroke-width='1.6' opacity='.35'/%3E %3C/g%3E %3C/svg%3E") no-repeat center / 100% 100%;
+  opacity: .55;
+}
+
+@media (max-width: 760px) {
+  body::after { display: none; }
+}
+
+/* Ai margini, le logge laterali: archi tondi su colonnine,
+   dietro la parete affrescata, mai sopra il testo. */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='260' viewBox='0 0 90 260'%3E %3Cg fill='none' stroke='%238a6a44' stroke-opacity='.5' stroke-width='3'%3E %3Cpath d='M12 260 V112 a33 33 0 0 1 66 0 V260'/%3E %3C/g%3E %3Cpath d='M24 260 V132 a21 21 0 0 1 42 0 V260' fill='none' stroke='%238a6a44' stroke-opacity='.35' stroke-width='2'/%3E %3C/svg%3E");
+  background-repeat: repeat-y, repeat-y;
+  background-size: 90px 260px, 90px 260px;
+  background-position: left top, right top;
+  opacity: .6;
+}
+
+@media (max-width: 1100px) {
+  body::before { display: none; }
 }
 
 /* Le carte hanno la doppia cornice a foglia d'oro. */

@@ -53,6 +53,18 @@ body {
   background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0;
 }
 
+/* I vomitoria ai margini: tre ordini di archi a tutta altezza,
+   dietro ogni contenuto — le punte degli archi salgono fino al
+   capo e si vedono in trasparenza attraverso la sua fascia. */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='320' viewBox='0 0 120 320'%3E %3Cg fill='none' stroke='%237a5a3c' stroke-opacity='.55' stroke-width='3'%3E %3Cpath d='M14 96 V52 a19 19 0 0 1 38 0 V96 M68 96 V52 a19 19 0 0 1 38 0 V96'/%3E %3Cpath d='M8 212 V158 a24 24 0 0 1 48 0 V212 M64 212 V158 a24 24 0 0 1 48 0 V212'/%3E %3Cpath d='M2 320 V268 a29 29 0 0 1 58 0 V320 M66 320 V268 a29 29 0 0 1 58 0 V320'/%3E %3C/g%3E %3Cg fill='%2334281c' fill-opacity='.16'%3E %3Cpath d='M20 96 V58 a13 13 0 0 1 26 0 V96 Z M74 96 V58 a13 13 0 0 1 26 0 V96 Z'/%3E %3Cpath d='M15 212 V166 a17 17 0 0 1 34 0 V212 Z M71 212 V166 a17 17 0 0 1 34 0 V212 Z'/%3E %3C/g%3E %3C/svg%3E");
+  background-repeat: repeat-y, repeat-y;
+  background-size: 120px 320px, 120px 320px;
+  background-position: left top, right top;
+  opacity: .8;
+}
+
 /* La polvere che danza nella luce del cielo aperto. */
 body::after {
   content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
@@ -98,7 +110,7 @@ header h1::after {
    si alzano al centro e calano ai lati, come in prospettiva. */
 header {
   border-bottom: none;
-  background: linear-gradient(180deg, #d9c8a6, #cdb693 70%, #c2ab80);
+  background: linear-gradient(180deg, rgba(217, 200, 166, .86), rgba(205, 182, 150, .86) 70%, rgba(194, 171, 128, .86));
 }
 
 header::after {
@@ -122,7 +134,7 @@ header::after {
 }
 
 /* Nav e sezione: fascia di pietra scura, lettere chiare. */
-nav { background: #3a2b1d; border-bottom: 3px solid #8a3220; }
+nav { background: rgba(58, 43, 29, .92); border-bottom: 3px solid #8a3220; }
 
 nav button { color: #e9dcc3; }
 
