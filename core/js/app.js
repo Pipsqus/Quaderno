@@ -273,7 +273,7 @@ Q.menUInhalt = function () {
       '<div style="font-weight:700;font-size:13.5px">' + Q.esc(sv.nome) + "</div>" +
       '<div style="font-size:12px;opacity:.8">' + Q.esc(sv.kurz) + "</div></div>";
   }).join("");
-  return '<div style="position:absolute;top:calc(100% - 8px);right:0;z-index:90;background:var(--card);color:var(--ink);' +
+  return '<div class="gear-panel" style="position:absolute;top:calc(100% - 8px);right:0;z-index:90;background:var(--card);color:var(--ink);' +
     'border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.28);padding:14px;min-width:230px">' +
     Q.T('<div style="font-weight:700;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em">Livello</div>') +
     '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px">' + chips + "</div>" +

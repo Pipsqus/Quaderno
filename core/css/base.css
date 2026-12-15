@@ -30,19 +30,17 @@ nav button:hover { color: var(--ink); }
 
 nav button.active { color: var(--ink); border-bottom: 3px solid; border-image: var(--flag) 1; }
 
-/* Su telefono la navigazione sta su una riga sola, scorrevole:
-   gli spaziatori laterali (che centrano i tab su desktop)
-   spariscono e l'ingranaggio resta in fila, raggiungibile. */
+/* Su telefono la navigazione va a capo su più righe: niente
+   scorrimento orizzontale (l'ingranaggio finiva fuori schermo
+   e il suo menu, dentro il contenitore scorrevole, veniva
+   clippato). Gli spaziatori laterali spariscono, l'ingranaggio
+   resta in fila nel flusso, spinto al bordo destro della sua
+   riga, e il menu cade sotto di lui senza essere clippato. */
 @media (max-width: 760px) {
-  nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; justify-content: flex-start !important; }
-  nav::-webkit-scrollbar { display: none; }
+  nav { flex-wrap: wrap; overflow-x: visible; justify-content: flex-start !important; }
   #nav span[aria-hidden="true"] { display: none; }
-  /* L'ingranaggio resta agganciato al bordo destro anche a
-     navigazione scrollata, e il suo menu diventa un foglio
-     fisso sotto la testata invece di nascere dentro il
-     contenitore scorrevole che lo clipperebbe. */
-  #ingranaggio-huelle { position: sticky !important; right: 0; margin-right: 0 !important; background: var(--bg-soft); border-left: 1px solid var(--line); z-index: 30; }
-  #ingranaggio-huelle > div { position: fixed !important; top: 124px !important; right: 8px !important; left: auto; max-height: calc(100vh - 140px); overflow-y: auto; }
+  #ingranaggio-huelle { margin-right: 0 !important; margin-left: auto; }
+  .gear-panel { max-width: calc(100vw - 16px); max-height: calc(100vh - 180px); overflow-y: auto; }
   nav button { padding: 12px 10px; white-space: nowrap; }
   .libro .voce-copia { width: 36px; height: 36px; }
   .verb-side .verb-chips { flex-direction: row; flex-wrap: wrap; align-items: flex-start; }
@@ -571,15 +569,16 @@ body.drag-over::after {
    vere, che si torce piano come melassa. */
 .libro .segnalibro {
   position: absolute; top: -16px; left: calc(50% + 5px);
-  width: 36px; height: 64px; padding: 0; border: none; cursor: pointer; z-index: 6;
+  width: 56px; height: 76px; padding: 0; border: none; cursor: pointer; z-index: 6;
   animation: segnalibro-sway 7s ease-in-out infinite alternate;
+  filter: drop-shadow(3px 7px 8px rgba(0, 0, 0, .45));
   background:
     linear-gradient(90deg,
-      rgba(0, 0, 0, .55), rgba(255, 255, 255, .10) 10%, rgba(0, 0, 0, .10) 22%,
-      rgba(255, 255, 255, .16) 34%, rgba(0, 0, 0, .28) 46%, rgba(255, 255, 255, .10) 58%,
-      rgba(0, 0, 0, .22) 70%, rgba(255, 255, 255, .14) 82%, rgba(0, 0, 0, .55)),
-    linear-gradient(180deg, transparent 78%, rgba(0, 0, 0, .35)),
-    linear-gradient(180deg, #5e1a1c, #8e2f31 18%, #701f22 42%, #9a3a3b 62%, #6a1e20 84%, #531718);
+      rgba(0, 0, 0, .62), rgba(255, 255, 255, .17) 10%, rgba(0, 0, 0, .16) 22%,
+      rgba(255, 255, 255, .24) 34%, rgba(0, 0, 0, .36) 46%, rgba(255, 255, 255, .16) 58%,
+      rgba(0, 0, 0, .30) 70%, rgba(255, 255, 255, .20) 82%, rgba(0, 0, 0, .62)),
+    linear-gradient(180deg, transparent 74%, rgba(0, 0, 0, .42)),
+    linear-gradient(180deg, #641d20, #9c3234 16%, #761f24 40%, #a83d3e 60%, #711f22 82%, #551719);
   clip-path: polygon(
     0% 3%, 4% 0%, 96% 0%, 100% 3%,
     100% 8%, 97% 14%, 100% 20%, 97% 26%, 100% 32%, 97% 38%, 100% 44%, 97% 50%,
@@ -593,18 +592,18 @@ body.drag-over::after {
 
 /* il filo d'oro lungo i bordi */
 .libro .segnalibro::before {
-  content: ""; position: absolute; inset: 0 6px;
-  border-left: 1px solid rgba(232, 207, 146, .28);
-  border-right: 1px solid rgba(232, 207, 146, .28);
+  content: ""; position: absolute; inset: 0 9px;
+  border-left: 2px solid rgba(232, 207, 146, .42);
+  border-right: 2px solid rgba(232, 207, 146, .42);
 }
 
-.libro .segnalibro.lungo { height: 210px; }
+.libro .segnalibro.lungo { height: 304px; }
 
 @keyframes segnalibro-sway {
   from { transform: translateX(-50%) rotate(1.6deg); }
   to { transform: translateX(-50%) rotate(-0.8deg); }
 }
-.libro .segnalibro:hover { animation-play-state: paused; filter: brightness(1.08); }
+.libro .segnalibro:hover { animation-play-state: paused; filter: drop-shadow(3px 7px 8px rgba(0, 0, 0, .45)) brightness(1.08); }
 @media (prefers-reduced-motion: reduce) { .libro .segnalibro { animation: none; } }
 
 .libro .segnalibro::after {
@@ -617,9 +616,9 @@ body.drag-over::after {
 }
 
 .libro .segnalibro-em {
-  position: absolute; left: 0; right: 0; top: 10px;
-  text-align: center; color: #e8cf92; font-size: 14px; line-height: 1;
-  text-shadow: 0 1px 1px rgba(0, 0, 0, .45);
+  position: absolute; left: 0; right: 0; top: 14px;
+  text-align: center; color: #e8cf92; font-size: 20px; line-height: 1;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .5);
 }
 
 /* ---------- la pagina dell'indice: quattro sezioni piene ---------- */
