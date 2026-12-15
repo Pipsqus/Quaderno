@@ -18,71 +18,39 @@
   --font-titel: "Cinzel", Georgia, serif;
 }
 
-/* ---------- Colosseo: dentro l'arena, sotto il velarium. ----------
-   Travertino con i fori dei morsetti di ferro, tre ordini di
-   arcate intorno come le gradinate, la luce dal cielo aperto,
-   l'ombra del telone a strisce e la sabbia sotto i piedi. */
+/* ---------- Colosseo: dentro l'anfiteatro, non davanti a un disegno.
+   Lo spazio è uno solo e curvo: gradinate ellittiche che salgono
+   attorno all'arena, i cunei a raggiera, il velario sopra le
+   teste e la sabbia sotto i piedi. Niente elementi sparsi. ---------- */
 
-/* L'iscrizione sopra il titolo, a lettere capitali. */
-header::before {
-  content: "AMPHITHEATRVM · FLAVIVM";
-  display: block; text-align: center;
-  font-family: var(--schrift-t, Georgia, serif); font-size: 11px;
-  letter-spacing: .42em; text-indent: .42em;
-  color: var(--accent); opacity: .75;
-  padding-top: 6px;
-}
-
-/* Il punto del titolo è una corona d'alloro. */
-header h1::after {
-  content: ""; display: inline-block; width: .38em; height: .27em;
-  margin-left: .14em; vertical-align: .02em;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='22' viewBox='0 0 30 22'%3E %3Cg fill='none' stroke='%238a3220' stroke-width='1.3' stroke-linecap='round'%3E %3Cpath d='M25 3 Q10 2 5 12 Q3 17 7 20'/%3E %3Cpath d='M5 3 Q20 2 25 12 Q27 17 23 20'/%3E %3C/g%3E %3Cg fill='%238a3220'%3E %3Cpath d='M9 5 Q12 4 12.5 7.5 Q9.6 8 9 5 Z'/%3E %3Cpath d='M21 5 Q18 4 17.5 7.5 Q20.4 8 21 5 Z'/%3E %3Cpath d='M5.5 12 Q8.5 12.5 8 15.5 Q5.4 14.6 5.5 12 Z'/%3E %3Cpath d='M24.5 12 Q21.5 12.5 22 15.5 Q24.6 14.6 24.5 12 Z'/%3E %3C/g%3E %3C/svg%3E") no-repeat center / contain;
-}
-
-/* La fascia del capo è pietra viva con due ordini di arcate,
-   le aperture in ombra come i fornici veri. */
-header {
-  border-bottom: none;
-  background: linear-gradient(180deg, #d9c8a6, #cdb693 70%, #c2ab80);
-}
-
-header::after {
-  content: ""; display: block; height: 56px; margin-top: 10px;
+/* Il fondo è l'anfiteatro stesso, in un unico campo ellittico:
+   arena al centro-basso, anelli delle gradinate che salgono e
+   si allargano fino ai margini, raggi dei cunei, luce dal cielo
+   aperto e ombra degli alberi del velario in cima. */
+body {
   background-image:
-    linear-gradient(100deg, transparent 42%, rgba(255, 240, 200, .20) 50%, transparent 58%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='56' viewBox='0 0 48 56'%3E %3Cdefs%3E %3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E %3Cstop offset='0' stop-color='%23dcc9a4'/%3E %3Cstop offset='.55' stop-color='%23c9b088'/%3E %3Cstop offset='1' stop-color='%23b39468'/%3E %3C/linearGradient%3E %3CradialGradient id='d' cx='.5' cy='.28' r='.85'%3E %3Cstop offset='0' stop-color='%23241a10'/%3E %3Cstop offset='.75' stop-color='%233a2a1a'/%3E %3Cstop offset='1' stop-color='%235d4630'/%3E %3C/radialGradient%3E %3C/defs%3E %3Crect x='0' y='0' width='48' height='56' fill='url(%23g)'/%3E %3Cpath d='M4 24 V13 a5.5 5.5 0 0 1 11 0 V24 q0 3 -3 3 H7 q-3 0 -3 -3 Z M18 24 V13 a5.5 5.5 0 0 1 11 0 V24 q0 3 -3 3 H21 q-3 0 -3 -3 Z M32 24 V13 a5.5 5.5 0 0 1 11 0 V24 q0 3 -3 3 H35 q-3 0 -3 -3 Z' fill='url(%23d)'/%3E %3Cpath d='M4.8 15.5 a5.5 5.5 0 0 1 9.4 0 M18.8 15.5 a5.5 5.5 0 0 1 9.4 0 M32.8 15.5 a5.5 5.5 0 0 1 9.4 0' fill='none' stroke='%23fff0c8' stroke-opacity='.5' stroke-width='1.1'/%3E %3Cpath d='M2 56 V33 a10 10 0 0 1 20 0 V53 q0 3 -3 3 H5 q-3 0 -3 -3 Z M26 56 V33 a10 10 0 0 1 20 0 V53 q0 3 -3 3 H29 q-3 0 -3 -3 Z' fill='url(%23d)'/%3E %3Cpath d='M3.2 36.5 a10 10 0 0 1 17.6 0 M27.2 36.5 a10 10 0 0 1 17.6 0' fill='none' stroke='%23fff0c8' stroke-opacity='.45' stroke-width='1.3'/%3E %3Cpath d='M0 25.5 H48 M0 54 H48' stroke='%238a6a44' stroke-width='1.6' opacity='.8'/%3E %3C/svg%3E");
-  background-repeat: repeat-x;
-  background-size: 220% 100%, 48px 56px;
-  background-position: 120% 0, 0 0;
-  animation: q-bogenlicht 8s ease-in-out infinite alternate;
-}
-
-@keyframes q-bogenlicht {
-  from { background-position: 120% 0, 0 0; }
-  to   { background-position: -20% 0, 0 0; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  header::after { animation: none; }
-}
-
-/* Nav e sezione: fascia di pietra scura, lettere chiare. */
-nav { background: #3a2b1d; border-bottom: 3px solid #8a3220; }
-
-nav button { color: #e9dcc3; }
-
-nav button.active { color: #ffffff; border-bottom-color: #d9a441; }
-
-/* Le pareti laterali: tre ordini di arcate che inquadrano la
-   scena come le gradinate viste dall'arena. */
-body::before {
-  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='300' viewBox='0 0 110 300'%3E %3Cg fill='none' stroke='%238a6a44' stroke-opacity='.45' stroke-width='2.4'%3E %3Cpath d='M14 78 V54 a13 13 0 0 1 26 0 V78 M52 78 V54 a13 13 0 0 1 26 0 V78'/%3E %3Cpath d='M8 190 V140 a20 20 0 0 1 40 0 V190 M58 190 V140 a20 20 0 0 1 40 0 V190'/%3E %3Cpath d='M2 292 V242 a26 26 0 0 1 52 0 V292 M58 292 V242 a26 26 0 0 1 52 0 V292'/%3E %3Cpath d='M0 82 H110 M0 196 H110' stroke-opacity='.3'/%3E %3C/g%3E %3C/svg%3E");
-  background-repeat: repeat-y, repeat-y;
-  background-size: 110px 300px, 110px 300px;
-  background-position: left top, right top;
-  opacity: .72;
+    radial-gradient(ellipse 62% 15% at 50% 109%, transparent 78%, rgba(138, 90, 52, .22) 79%, rgba(138, 90, 52, .22) 81%, transparent 84%),
+    radial-gradient(ellipse 82% 21% at 50% 112%, transparent 80%, rgba(138, 90, 52, .16) 81%, rgba(138, 90, 52, .16) 83%, transparent 86%),
+    repeating-conic-gradient(from 0deg at 50% 42%, rgba(90, 65, 40, .07) 0deg 1deg, transparent 1deg 9deg),
+    radial-gradient(ellipse 135% 108% at 50% 42%,
+      #dcc69e 0 30%,
+      #c9ae84 30% 33%,
+      #dbc7a2 33% 47%,
+      #b89a6c 47% 49%,
+      #d3bd97 49% 63%,
+      #ad8f62 63% 65%,
+      #c9ae84 65% 79%,
+      #a08058 79% 81%,
+      #bfa37c 81% 100%),
+    repeating-linear-gradient(115deg, transparent 0 52px, rgba(90, 65, 40, .055) 52px 60px),
+    radial-gradient(900px 340px at 50% -80px, rgba(255, 244, 214, .55), transparent 70%),
+    repeating-linear-gradient(0deg, transparent 0 27px, rgba(121, 102, 74, .13) 27px 28px),
+    repeating-linear-gradient(90deg, transparent 0 55px, rgba(121, 102, 74, .10) 55px 56px),
+    linear-gradient(180deg, transparent 78%, rgba(168, 123, 74, .28) 96%, rgba(138, 90, 52, .4));
+  background-repeat: no-repeat, no-repeat, repeat, no-repeat, no-repeat, no-repeat, repeat, repeat, no-repeat;
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 340px, 100% 420px, auto, auto, 100% 100%;
+  background-attachment: fixed, fixed, fixed, fixed, fixed, fixed, scroll, scroll, fixed;
+  background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0;
 }
 
 /* La polvere che danza nella luce del cielo aperto. */
@@ -106,28 +74,67 @@ body::after {
   body::after { animation: none; }
 }
 
-/* Il fondo: luce dal cielo, ombra del velarium a strisce,
-   giunti dei blocchi e la sabbia dell'arena sotto i piedi. */
-body {
-  background-image:
-    radial-gradient(ellipse 62% 15% at 50% 109%, transparent 78%, rgba(138, 90, 52, .22) 79%, rgba(138, 90, 52, .22) 81%, transparent 84%),
-    radial-gradient(ellipse 82% 21% at 50% 112%, transparent 80%, rgba(138, 90, 52, .16) 81%, rgba(138, 90, 52, .16) 83%, transparent 86%),
-    repeating-linear-gradient(115deg, transparent 0 52px, rgba(90, 65, 40, .055) 52px 60px),
-    radial-gradient(900px 340px at 50% -80px, rgba(255, 244, 214, .55), transparent 70%),
-    repeating-linear-gradient(0deg, transparent 0 27px, rgba(121, 102, 74, .13) 27px 28px),
-    repeating-linear-gradient(90deg, transparent 0 55px, rgba(121, 102, 74, .10) 55px 56px),
-    linear-gradient(180deg, transparent 78%, rgba(168, 123, 74, .28) 96%, rgba(138, 90, 52, .4));
-  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat, repeat, no-repeat;
-  background-size: auto, auto, 100% 340px, 100% 420px, auto, auto, 100% 100%;
-  background-attachment: fixed, fixed, fixed, fixed, scroll, scroll, fixed;
-  background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0;
+/* L'iscrizione sopra il titolo, a lettere capitali. */
+header::before {
+  content: "AMPHITHEATRVM · FLAVIVM";
+  display: block; text-align: center;
+  font-family: var(--schrift-t, Georgia, serif); font-size: 11px;
+  letter-spacing: .42em; text-indent: .42em;
+  color: var(--accent); opacity: .75;
+  padding-top: 6px;
+  /* Der Lorbeer hinter dem Titel schiebt dessen optische Mitte
+     nach links; die Inschrift folgt derselben Mittellinie. */
+  transform: translateX(calc(-0.26 * clamp(38px, 6vw, 50px)));
 }
 
-/* Le carte sono lastre incassate con la chiave di volta in cima. */
+/* Il punto del titolo è una corona d'alloro. */
+header h1::after {
+  content: ""; display: inline-block; width: .38em; height: .27em;
+  margin-left: .14em; vertical-align: .02em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='22' viewBox='0 0 30 22'%3E %3Cg fill='none' stroke='%238a3220' stroke-width='1.3' stroke-linecap='round'%3E %3Cpath d='M25 3 Q10 2 5 12 Q3 17 7 20'/%3E %3Cpath d='M5 3 Q20 2 25 12 Q27 17 23 20'/%3E %3C/g%3E %3Cg fill='%238a3220'%3E %3Cpath d='M9 5 Q12 4 12.5 7.5 Q9.6 8 9 5 Z'/%3E %3Cpath d='M21 5 Q18 4 17.5 7.5 Q20.4 8 21 5 Z'/%3E %3Cpath d='M5.5 12 Q8.5 12.5 8 15.5 Q5.4 14.6 5.5 12 Z'/%3E %3Cpath d='M24.5 12 Q21.5 12.5 22 15.5 Q24.6 14.6 24.5 12 Z'/%3E %3C/g%3E %3C/svg%3E") no-repeat center / contain;
+}
+
+/* L'arcata del capo segue la curva dell'anfiteatro: gli archi
+   si alzano al centro e calano ai lati, come in prospettiva. */
+header {
+  border-bottom: none;
+  background: linear-gradient(180deg, #d9c8a6, #cdb693 70%, #c2ab80);
+}
+
+header::after {
+  content: ""; display: block; height: 58px; margin-top: 10px;
+  background-image:
+    linear-gradient(100deg, transparent 42%, rgba(255, 240, 200, .20) 50%, transparent 58%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='64' viewBox='0 0 600 64' preserveAspectRatio='none'%3E %3Cdefs%3E %3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E %3Cstop offset='0' stop-color='%23dcc9a4'/%3E %3Cstop offset='.55' stop-color='%23c9b088'/%3E %3Cstop offset='1' stop-color='%23b39468'/%3E %3C/linearGradient%3E %3CradialGradient id='d' cx='.5' cy='.28' r='.85'%3E %3Cstop offset='0' stop-color='%23241a10'/%3E %3Cstop offset='.75' stop-color='%233a2a1a'/%3E %3Cstop offset='1' stop-color='%235d4630'/%3E %3C/radialGradient%3E %3C/defs%3E %3Cpath fill='url(%23g)' d='M0 14 Q300 -6 600 14 V64 H0 Z'/%3E %3Cpath fill='url(%23d)' d='M16 64 V34 a28 28 0 0 1 56 0 V64 Z M92 64 V27 a30 30 0 0 1 60 0 V64 Z M172 64 V21 a32 32 0 0 1 64 0 V64 Z M256 64 V18 a34 34 0 0 1 68 0 V64 Z M344 64 V21 a32 32 0 0 1 64 0 V64 Z M428 64 V27 a30 30 0 0 1 60 0 V64 Z M508 64 V34 a28 28 0 0 1 56 0 V64 Z'/%3E %3Cpath d='M18 38 a28 28 0 0 1 52 0 M94 31 a30 30 0 0 1 56 0 M174 25 a32 32 0 0 1 60 0 M258 22 a34 34 0 0 1 64 0 M346 25 a32 32 0 0 1 60 0 M430 31 a30 30 0 0 1 56 0 M510 38 a28 28 0 0 1 52 0' fill='none' stroke='%23fff0c8' stroke-opacity='.5' stroke-width='3'/%3E %3Cpath d='M0 14 Q300 -6 600 14' fill='none' stroke='%238a6a44' stroke-width='2.4' opacity='.8'/%3E %3C/svg%3E");
+  background-repeat: repeat-x, repeat-x;
+  background-size: 220% 100%, 600px 64px;
+  background-position: 120% 0, 0 0;
+  animation: q-bogenlicht 8s ease-in-out infinite alternate;
+}
+
+@keyframes q-bogenlicht {
+  from { background-position: 120% 0, 0 0; }
+  to   { background-position: -20% 0, 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  header::after { animation: none; }
+}
+
+/* Nav e sezione: fascia di pietra scura, lettere chiare. */
+nav { background: #3a2b1d; border-bottom: 3px solid #8a3220; }
+
+nav button { color: #e9dcc3; }
+
+nav button.active { color: #ffffff; border-bottom-color: #d9a441; }
+
+/* Le carte sono lastre incassate con la chiave di volta in cima
+   e uno spessore vero sotto: tre gradini di pietra fermi. */
 .card {
   position: relative; z-index: 0;
   border: 2px solid var(--line);
-  box-shadow: inset 0 0 0 3px var(--card), inset 0 0 0 4px rgba(138, 50, 32, .22), 0 2px 0 rgba(90, 65, 40, .18);
+  box-shadow: inset 0 0 0 3px var(--card), inset 0 0 0 4px rgba(138, 50, 32, .22),
+    0 1px 0 #c8ab7d, 0 2px 0 #bfa173, 0 3px 0 #b69668, 0 14px 28px rgba(70, 50, 30, .2);
 }
 
 .card::before {
@@ -138,43 +145,13 @@ body {
   pointer-events: none;
 }
 
-/* Le lastre hanno uno spessore vero: il bordo inferiore si
-   estrude in tre gradini di pietra e la carta si solleva
-   appena al passaggio, come un blocco spostabile. */
-.card {
-  box-shadow: inset 0 0 0 3px var(--card), inset 0 0 0 4px rgba(138, 50, 32, .22),
-    0 1px 0 #c8ab7d, 0 2px 0 #bfa173, 0 3px 0 #b69668, 0 14px 28px rgba(70, 50, 30, .2);
-  transition: transform .25s ease, box-shadow .25s ease;
-}
 
-.card:hover {
-  transform: translateY(-2px);
-  box-shadow: inset 0 0 0 3px var(--card), inset 0 0 0 4px rgba(138, 50, 32, .22),
-    0 2px 0 #c8ab7d, 0 4px 0 #bfa173, 0 6px 0 #b69668, 0 22px 38px rgba(70, 50, 30, .26);
-}
 
-@media (prefers-reduced-motion: reduce) {
-  .card { transition: none; }
-  .card:hover { transform: none; }
-}
+/* La tessera vuota si spegne col colore, non con la trasparenza:
+   dietro c'è la cavea, e deve restare dietro. */
+.mode.vuota { opacity: 1; }
 
-/* In primo piano, ai bordi dello sguardo: due pilastri d'arco
-   tagliati dal bordo schermo, girati verso l'arena — la
-   profondità davanti a te, ma sempre dietro il contenuto:
-   inquadrano la scena senza mai coprirla. */
-main::before, main::after {
-  content: ""; position: fixed; top: 0; bottom: 0; width: 170px; z-index: -1;
-  pointer-events: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='360' viewBox='0 0 170 360'%3E %3Cpath d='M38 360 V178 a47 47 0 0 1 94 0 V360 Z' fill='%2334281c' fill-opacity='.30'/%3E %3Cg fill='none' stroke='%235d4630' stroke-opacity='.7' stroke-width='6'%3E %3Cpath d='M28 360 V168 a57 57 0 0 1 114 0 V360'/%3E %3C/g%3E %3Cpath d='M52 360 V192 a33 33 0 0 1 66 0 V360' fill='none' stroke='%235d4630' stroke-opacity='.45' stroke-width='3.5'/%3E %3Cpath d='M0 360 V110 Q70 88 170 122 V360 Z' fill='%235d4630' opacity='.16'/%3E %3C/svg%3E") repeat-y left top / 170px 360px;
-}
-
-main::before { left: -58px; transform: perspective(700px) rotateY(16deg); transform-origin: left center; }
-
-main::after { right: -58px; transform: perspective(700px) rotateY(-16deg) scaleX(-1); transform-origin: right center; }
-
-@media (max-width: 900px) {
-  main::before, main::after { display: none; }
-}
+.mode.vuota h3, .mode.vuota span { color: var(--muted); }
 
 /* Le pagine del libro sono tavole di travertino con lo stesso
    alone d'arena ai piedi. */
@@ -201,12 +178,6 @@ main::after { right: -58px; transform: perspective(700px) rotateY(-16deg) scaleX
 .libro .gola {
   background: linear-gradient(180deg, rgba(138, 50, 32, .35), rgba(138, 50, 32, .75) 55%, rgba(60, 30, 18, .9));
 }
-
-/* La tessera vuota si spegne col colore, non con la trasparenza:
-   dietro ci sono le arcate, e devono restare dietro. */
-.mode.vuota { opacity: 1; }
-
-.mode.vuota h3, .mode.vuota span { color: var(--muted); }
 
 /* Il nastro del libro è porpora imperiale con filo d'oro. */
 .libro .segnalibro {
