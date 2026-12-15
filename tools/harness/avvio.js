@@ -114,16 +114,17 @@ function proveComuni(id, Q, amb) {
       return !!m && /height:76px/.test(m[0]) && /animation-delay:-/.test(m[0]);
     })());
 
-  prova("the book index carries a link naming the suggested topic of the day",
+  prova("the right page carries the day topic at its bottom, full title with refresh, not the index",
     (function () {
       Q.waehlePfadTab(primaCat);
       var h = amb.documento.getElementById("app").innerHTML;
       var chiaveGiorno = Q.argomentoDelGiorno();
-      if (!chiaveGiorno) return h.indexOf("giorno-link") === -1;
-      return h.indexOf('class="giorno-link"') !== -1 &&
-        h.indexOf("Q.apriArgomentoDelGiorno()") !== -1 &&
-        h.indexOf("Q.rerollTagThema()") > h.indexOf('class="giorno-link"') &&
-        h.indexOf(Q.esc(Q.titoloArgomento(chiaveGiorno))) !== -1;
+      if (!chiaveGiorno) return h.indexOf("tag-block") === -1;
+      return h.indexOf('class="tag-block"') !== -1 &&
+        h.indexOf("Q.rerollTagThema()") > h.indexOf('class="tag-block"') &&
+        h.indexOf("Q.apriArgomentoDelGiorno()") > h.indexOf('class="tag-block"') &&
+        h.indexOf(Q.esc(Q.titoloArgomento(chiaveGiorno))) !== -1 &&
+        h.indexOf("giorno-link") === -1;
     })());
   prova("following the day link opens the suggested topic in its category and group",
     (function () {

@@ -1238,14 +1238,6 @@ Q.paginaIndice = function (cat, gruppo, gruppi) {
       '<button class="torna-indice" onclick="Q.tornaIndice()">← ' + Q.T("Indice") + "</button>" +
       "</div>";
   }
-  var giorno = Q.argomentoDelGiorno();
-  var giornoHtml = giorno
-    ? '<div class="giorno-link" role="button" tabindex="0" onclick="Q.apriArgomentoDelGiorno()" onkeydown="if(event.key===\'Enter\')Q.apriArgomentoDelGiorno()">' +
-      '<span class="giorno-kopfzeile"><span class="giorno-etichetta">' + Q.T("Argomento del giorno") + "</span>" +
-      '<button type="button" class="btn ghost giorno-reroll" onclick="event.stopPropagation();Q.rerollTagThema()" title="' + Q.esc(Q.T("Nuovo suggerimento")) + '" aria-label="' + Q.esc(Q.T("Nuovo suggerimento")) + '">⟳</button></span>' +
-      '<span class="giorno-rerollzeile"><span class="giorno-titolo">' + Q.esc(Q.titoloArgomento(giorno)) + "</span>" +
-      '<span class="giorno-freccia" aria-hidden="true">→</span></span></div>'
-    : "";
   return '<div class="indice">' + Q.CATEGORIE.map(function (c, i) {
     var attiva = c.id === cat.id;
     var quanti = Q.PERCORSO.filter(function (r) { return r.cat === c.id; }).length;
@@ -1261,7 +1253,7 @@ Q.paginaIndice = function (cat, gruppo, gruppi) {
         '<svg viewBox="0 0 20 20" aria-hidden="true"><circle class="fatto-vuoto" cx="10" cy="10" r="8"/>' +
         '<circle class="fatto-pieno" cx="10" cy="10" r="8" stroke-dasharray="' + giro.toFixed(1) + ' 50.26"/></svg>' +
         '<span class="fatto-num">' + fatti + "/" + quanti + "</span></span></button>";
-  }).join("") + giornoHtml + "</div>";
+  }).join("") + "</div>";
 };
 
 /* Il blocco per il tutore, sempre a portata: si copia e si va a
@@ -1275,6 +1267,7 @@ Q.bloccoTutore = function (chiave) {
 
 Q.paginaCapitolo = function (cat, scelta, gruppo, gruppi) {
   var rad = Q.sortRadHtml();
+  var tagBlock = Q._tagBlockHtml();
   if (scelta) {
     var ls = Q.lezioniDiArgomento(scelta.chiave);
     var h = '<div class="capitolo">' +
@@ -1291,7 +1284,7 @@ Q.paginaCapitolo = function (cat, scelta, gruppo, gruppi) {
     var fontiTema = Q.fontiDi(scelta.chiave);
     if (fontiTema) h += '<p class="fonti-tema"><b>' + Q.T("Fonti") + ":</b> " + Q.esc(fontiTema.replace(/\|/g, " · ")) + "</p>";
     h += Q.bloccoTutore(scelta.chiave);
-    return rad + h + "</div>";
+    return rad + h + "</div>" + tagBlock;
   }
 
   if (gruppo) {
@@ -1299,7 +1292,7 @@ Q.paginaCapitolo = function (cat, scelta, gruppo, gruppi) {
     return rad + '<div class="capitolo">' +
       '<h3 class="capitolo-titolo">' + Q.esc(gruppo.titolo) + ' <span class="capitolo-filo">❦</span></h3>' +
       dentro.map(function (r, i) { return Q.voceIndice(r, i); }).join("") +
-      "</div>";
+      "</div>" + tagBlock;
   }
 
   var apertura = '<div class="apertura">' +
@@ -1307,10 +1300,10 @@ Q.paginaCapitolo = function (cat, scelta, gruppo, gruppi) {
     "<h3>" + Q.esc(cat.titolo) + "</h3>" +
     "</div>";
 
-  if (gruppi) return rad + apertura + Q.listaGruppi(cat, gruppi, "");
+  if (gruppi) return rad + apertura + Q.listaGruppi(cat, gruppi, "") + tagBlock;
 
   var argomenti = Q.PERCORSO.filter(function (r) { return r.cat === cat.id; });
-  return rad + apertura + argomenti.map(function (r, i) { return Q.voceIndice(r, i); }).join("");
+  return rad + apertura + argomenti.map(function (r, i) { return Q.voceIndice(r, i); }).join("") + tagBlock;
 };
 
 Q.viewPercorso = function () {
@@ -3012,6 +3005,19 @@ Q.rerollTagThema = function () {
   var pick = pool[Math.floor(Math.random() * pool.length)];
   Q.ui().tagThema = { giorno: Q.oggi(), chiave: pick.chiave };
   Q.uiSalva(); Q.render();
+};
+
+/* Il Thema des Tages am Fuss der rechten Seite: Trennlinie,
+   Etikett mit Erfrisch-Knopf, und der volle Titel darunter —
+   er darf umbrechen, nichts wird abgeschnitten. */
+Q._tagBlockHtml = function () {
+  var giorno = Q.argomentoDelGiorno();
+  if (!giorno) return "";
+  return '<div class="tag-block">' +
+    '<div class="tag-kopf"><span class="giorno-etichetta">' + Q.T("Argomento del giorno") + "</span>" +
+    '<button type="button" class="btn ghost giorno-reroll" onclick="event.stopPropagation();Q.rerollTagThema()" title="' + Q.esc(Q.T("Nuovo suggerimento")) + '" aria-label="' + Q.esc(Q.T("Nuovo suggerimento")) + '">⟳</button></div>' +
+    '<div class="tag-titel" role="button" tabindex="0" onclick="Q.apriArgomentoDelGiorno()" onkeydown="if(event.key===\'Enter\')Q.apriArgomentoDelGiorno()">' +
+    Q.esc(Q.titoloArgomento(giorno)) + "</div></div>";
 };
 
 /* Il collegamento dal libro all'argomento del giorno: la stessa
