@@ -1948,8 +1948,9 @@ Q.viewLessico = function () {
 };
 Q.viewEsercizi = function () {
   if (Q._sess && Q._sessHome(Q._sess) === "esercizi") return Q.viewSessione();
-  return '<div class="mode-grid">' +
-    Q._modeCard("ex", Q.T("Esercizi"), Q.eserciziPronti(), "pronto", "pronti") +
+  /* Stessa tessera compatta delle Carte; da sola sta centrata. */
+  return '<div class="esercizi-cima">' +
+    Q._modeCard("ex", Q.T("Esercizi"), Q.eserciziPronti(), "pronto", "pronti", "klein") +
     "</div>" +
     Q.cardNote();
 };
@@ -2244,7 +2245,75 @@ Q._fanStato = function () {
   if (typeof u.fan.cerca.regole !== "boolean") u.fan.cerca.regole = true;
   if (typeof u.fan.cerca.esercizi !== "boolean") u.fan.cerca.esercizi = false;
   if (typeof u.fan.cerca.argomenti !== "boolean") u.fan.cerca.argomenti = false;
+  /* Ordinamento del ventaglio: per difetto la data (le voci con
+     `jahr` si mettono in cronologia, il resto resta com'è);
+     "stufe" ordina per difficoltà CEFR. */
+  if (u.fan.sort !== "datum" && u.fan.sort !== "stufe") u.fan.sort = "datum";
   return u.fan;
+};
+Q._fanSortModus = function () { return Q._fanStato().sort === "stufe" ? "stufe" : "datum"; };
+Q.fanSortSet = function (modus) {
+  Q._fanStato().sort = (modus === "stufe") ? "stufe" : "datum";
+  Q.uiSalva(); Q.render();
+};
+Q._fanSortHtmlLeve = function () {
+  var m = Q._fanSortModus();
+  var chip = function (id, label) {
+    return '<button type="button" class="fan-scope' + (m === id ? " attivo" : "") + '" aria-pressed="' + (m === id ? "true" : "false") + '" onclick="Q.fanSortSet(\'' + id + '\')">' + Q.T(label) + "</button>";
+  };
+  return chip("datum", "Per data") + chip("stufe", "Per difficoltà");
+};
+/* Gruppi: per data vince l'anno più antico dei suoi argomenti
+   (i gruppi senza date restano nell'ordine in cui sono);
+   per difficoltà, il CEFR minimo del gruppo. */
+Q._fanOrdinaGruppi = function (catId, gruppi) {
+  var list = (gruppi || []).slice();
+  var idx = {};
+  list.forEach(function (g, i) { idx[g.id] = i; });
+  if (Q._fanSortModus() === "stufe") {
+    var minStufe = function (g) {
+      var ts = Q.PERCORSO.filter(function (r) { return r.cat === catId && r.gruppo === g.id; });
+      return ts.length ? Math.min.apply(null, ts.map(function (r) { return Q._stufeIdx(Q.livelloMinimo(r)); })) : 99;
+    };
+    list.sort(function (a, b) { return (minStufe(a) - minStufe(b)) || (idx[a.id] - idx[b.id]); });
+  } else {
+    var minJahr = function (g) {
+      var ys = Q.PERCORSO.filter(function (r) { return r.cat === catId && r.gruppo === g.id && typeof r.jahr === "number"; })
+        .map(function (r) { return r.jahr; });
+      return ys.length ? Math.min.apply(null, ys) : null;
+    };
+    list.sort(function (a, b) {
+      var ya = minJahr(a), yb = minJahr(b);
+      if (ya !== null && yb !== null && ya !== yb) return ya - yb;
+      if (ya !== null && yb === null) return -1;
+      if (ya === null && yb !== null) return 1;
+      return idx[a.id] - idx[b.id];
+    });
+  }
+  return list;
+};
+/* Argomenti: per data in cronologia (`jahr` crescente, i senza
+   data dopo nell'ordine attuale); per difficoltà dal CEFR
+   minimo crescente. Stabile sul resto. */
+Q._fanOrdinaRighe = function (rows) {
+  var list = (rows || []).slice();
+  var idx = {};
+  list.forEach(function (r, i) { idx[r.chiave] = i; });
+  if (Q._fanSortModus() === "stufe") {
+    list.sort(function (a, b) {
+      var d = Q._stufeIdx(Q.livelloMinimo(a)) - Q._stufeIdx(Q.livelloMinimo(b));
+      return d || (idx[a.chiave] - idx[b.chiave]);
+    });
+  } else {
+    list.sort(function (a, b) {
+      var ha = typeof a.jahr === "number", hb = typeof b.jahr === "number";
+      if (ha && hb && a.jahr !== b.jahr) return a.jahr - b.jahr;
+      if (ha && !hb) return -1;
+      if (!ha && hb) return 1;
+      return idx[a.chiave] - idx[b.chiave];
+    });
+  }
+  return list;
 };
 Q._fanScope = function () {
   var c = Q._fanStato().cerca;
@@ -2471,9 +2540,8 @@ Q.cardNote = function () {
       "<b>" + Q.esc(etichetta) + "</b>" +
       (c ? '<span class="fan-sub">' + Q.esc(c) + "</span>" : "") + "</button>";
   };
-  /* Solo rami con qualcosa dentro: una categoria o un gruppo
-     senza lezioni non si mostra affatto (le foglie-argomento
-     restano tutte: sono la mappa, e la ricerca le raggiunge). */
+  /* Solo rami con qualcosa dentro: categoria, gruppo e foglia
+     senza lezioni non si mostrano affatto. */
   var nodi = [];
   var centroTitolo = Q.T("Note"), centroLessons = tutte;
   if (!centro) {
@@ -2490,16 +2558,23 @@ Q.cardNote = function () {
   } else if (grpObj) {
     centroTitolo = grpObj.titolo;
     centroLessons = lezioniDi(Q.PERCORSO.filter(function (r) { return r.cat === parti[0] && r.gruppo === parti[1]; }).map(function (r) { return r.chiave; }));
-    Q.PERCORSO.filter(function (r) { return r.cat === parti[0] && r.gruppo === parti[1]; }).forEach(function (r) {
-      nodi.push(nodo(r.titolo, lezioniDi([r.chiave]), "Q.fanApri('" + r.chiave + "')", f.topic === r.chiave));
-    });
+    /* Foglie solo con qualcosa dentro: un argomento senza
+       lezioni non è un ramo, è un segnaposto — via. */
+    Q._fanOrdinaRighe(Q.PERCORSO.filter(function (r) { return r.cat === parti[0] && r.gruppo === parti[1]; }))
+      .filter(function (r) { return lezioniDi([r.chiave]).length; })
+      .forEach(function (r) {
+        nodi.push(nodo(r.titolo, lezioniDi([r.chiave]), "Q.fanApri('" + r.chiave + "')", f.topic === r.chiave));
+      });
   } else {
     centroTitolo = catObj ? catObj.titolo : centro;
     centroLessons = lezioniDi(chiaviCat(centro));
-    (Q.gruppiDi(centro) || []).forEach(function (g) {
+    var gruppiCon = (Q.gruppiDi(centro) || []).filter(function (g) {
       var ks = Q.PERCORSO.filter(function (r) { return r.cat === centro && r.gruppo === g.id; }).map(function (r) { return r.chiave; });
-      var ls = lezioniDi(ks);
-      if (ls.length) nodi.push(nodo(g.titolo, ls, "Q.fanCentro('" + centro + "/" + g.id + "')", false));
+      return lezioniDi(ks).length;
+    });
+    Q._fanOrdinaGruppi(centro, gruppiCon).forEach(function (g) {
+      var ks = Q.PERCORSO.filter(function (r) { return r.cat === centro && r.gruppo === g.id; }).map(function (r) { return r.chiave; });
+      nodi.push(nodo(g.titolo, lezioniDi(ks), "Q.fanCentro('" + centro + "/" + g.id + "')", false));
     });
   }
 
@@ -2514,6 +2589,7 @@ Q.cardNote = function () {
   if (grpObj) {
     sentiero += '<span class="fan-sep">›</span><span class="fan-chip attivo">' + Q.esc(grpObj.titolo) + "</span>";
   }
+  sentiero += '<span class="fan-sort" id="fan-sort-leve">' + Q._fanSortHtmlLeve() + "</span>";
   var centroSub = Q._fanTestoConti(Q._fanConto(centroLessons));
 
   var html = '<div class="card" id="card-note"><h3>' + Q.T("Note") + "</h3>" +
@@ -2521,9 +2597,9 @@ Q.cardNote = function () {
     '<div class="fan-scope-riga" id="fan-leve" role="group">' + Q._fanScopeHtmlLeve() + "</div></div>" +
     '<div id="fan-risultati"></div>' +
     '<div class="fan-sentiero">' + sentiero + "</div>" +
-    '<div class="fan-centro-wrap"><div class="fan-centro-nodo"><b>' + Q.esc(centroTitolo) + "</b>" +
+    '<div class="fan-centro-wrap' + (nodi.length ? "" : " leer") + '"><div class="fan-centro-nodo"><b>' + Q.esc(centroTitolo) + "</b>" +
     (centroSub ? '<span class="fan-sub">' + Q.esc(centroSub) + "</span>" : "") + "</div></div>" +
-    '<div class="fan-rami">' + Q._fanRighe(nodi) + "</div>";
+    '<div class="fan-rami' + (nodi.length ? "" : " leer") + '">' + Q._fanRighe(nodi) + "</div>";
   if (!tutte.length) html += '<p class="hint">' + Q.i(Q.T("Le note arrivano con le lezioni.")) + "</p>";
   if (f.topic && (perChiave[f.topic] || []).length) html += Q._fanDettaglio(idx, f.topic);
   return html + "</div>";
@@ -2962,8 +3038,8 @@ Q.cardBackup = function () {
     '<p class="sub">' + (Q.storageOK
       ? Q.i(Q.T("Tutto si salva da solo. Scarica una copia ogni tanto: dentro c'è tutto."))
       : Q.i(Q.T("Questo browser non ricorda: salva una copia a ogni sessione."))) + "</p>" +
-    Q.T('<div style="margin:14px 0"><button class="btn" style="font-size:15px;padding:10px 18px" onclick="Q.esportaBackup()">⬇ Esporta come download</button></div>') +
-    Q.T('<button class="btn ghost" onclick="Q.copia(JSON.stringify(Q.stato), this, function (ok) { if (ok) { Q.stato.lezioniDaBackup = 0; Q.salvaStato(); } })">⧉ Esporta come testo</button>') +
+    Q.T('<div style="margin:14px 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn" style="font-size:15px;padding:10px 18px" onclick="Q.esportaBackup()">⬇ Esporta come download</button>') +
+    Q.T('<button class="btn ghost" onclick="Q.copia(JSON.stringify(Q.stato), this, function (ok) { if (ok) { Q.stato.lezioniDaBackup = 0; Q.salvaStato(); } })">⧉ Esporta come testo</button></div>') +
     Q.T('<h3 style="margin-top:22px">Rimetti tutto a posto</h3>') +
     '<p class="sub">' + Q.i(Q.T("Importa la tua copia per ripristinare lo stato dell'applicazione.")) + "</p>" +
     '<input type="file" id="import-file" accept=".json,application/json" style="font-size:13px;margin-bottom:10px">' +

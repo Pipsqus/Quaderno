@@ -269,6 +269,56 @@ function proveComuni(id, Q, amb) {
         grandezze(mk(4)) === "4" && grandezze(mk(1)) === "1" && mk(0) === "" &&
         mk(6).indexOf("fan-riga con-barra") !== -1 && mk(1).indexOf("con-barra") === -1;
     })());
+  prova("under Kultur the fan orders groups by date by default and by difficulty on the toggle",
+    (function () {
+      var salvate = Q.LEZIONI;
+      var datiert = Q.PERCORSO.filter(function (r) { return typeof r.jahr === "number"; });
+      if (!datiert.length) return true;
+      var catId = datiert[0].cat;
+      var ersteJeGruppe = {}, lessons = [];
+      Q.PERCORSO.filter(function (r) { return r.cat === catId; }).forEach(function (r) {
+        if (ersteJeGruppe[r.gruppo]) return;
+        ersteJeGruppe[r.gruppo] = r.chiave;
+        lessons.push({ titolo: "Datumsprobe " + r.chiave, argomento: r.chiave,
+          grammatica: [{ titolo: "Regel " + r.chiave, regola: "Gilt.", esempio: "" }], esercizi: [], vocabolario: [] });
+      });
+      var gruppen = Object.keys(ersteJeGruppe);
+      var geschichte = datiert[0].gruppo;
+      var kunst = null;
+      Q.PERCORSO.forEach(function (r) {
+        if (r.cat === catId && r.gruppo !== geschichte && Q._stufeIdx(Q.livelloMinimo(r)) < Q._stufeIdx(Q.livelloMinimo(datiert[0]))) kunst = r.gruppo;
+      });
+      Q.LEZIONI = lessons;
+      Q.ui().fan = { centro: catId, topic: "", sort: "datum" };
+      Q.vai("esercizi");
+      var hDatum = amb.documento.getElementById("app").innerHTML;
+      Q.fanSortSet("stufe");
+      var hStufe = amb.documento.getElementById("app").innerHTML;
+      var pos = function (h, g) { return h.indexOf("Q.fanCentro('" + catId + "/" + g + "')"); };
+      Q.LEZIONI = salvate;
+      Q.ui().fan = { centro: "", topic: "", sort: "datum" }; Q.vai("esercizi");
+      if (kunst === null || gruppen.length < 2) return true;
+      return Q._fanSortModus() === "datum" &&
+        pos(hDatum, geschichte) !== -1 && pos(hDatum, geschichte) < pos(hDatum, kunst) &&
+        pos(hStufe, kunst) !== -1 && pos(hStufe, kunst) < pos(hStufe, geschichte) &&
+        hDatum.indexOf('id="fan-sort-leve"') !== -1 && hDatum.indexOf("Q.fanSortSet('datum')") !== -1 &&
+        hDatum.indexOf("Q.fanSortSet('stufe')") !== -1;
+    })());
+  prova("in a group only topic leaves with lessons inside are shown",
+    (function () {
+      var row = null;
+      Q.PERCORSO.forEach(function (r) { if (!row && Q.lezioniDiArgomento(r.chiave).length) row = r; });
+      if (!row) return true;
+      var leer = Q.PERCORSO.filter(function (r) {
+        return r.cat === row.cat && r.gruppo === row.gruppo && r.chiave !== row.chiave && !Q.lezioniDiArgomento(r.chiave).length;
+      })[0];
+      Q.fanApri(row.chiave);
+      var h = amb.documento.getElementById("app").innerHTML;
+      Q.ui().fan = { centro: "", topic: "" }; Q.vai("esercizi");
+      if (!leer) return true;
+      return h.indexOf("fanApri('" + row.chiave + "')") !== -1 &&
+        h.indexOf("fanApri('" + leer.chiave + "')") === -1;
+    })());
   prova("opening a topic leaf recentres on its group and shows the deduped detail with its exercises",
     (function () {
       var row = null;
@@ -386,7 +436,17 @@ function proveComuni(id, Q, amb) {
       return t > 0 && b > t && c > b && (a < 0 || c > a) &&
         v > c && h.indexOf(Q.T('<h3 style="margin-top:22px">La voce</h3>')) > c &&
         h.indexOf("⬇") !== -1 && h.indexOf(download) !== -1 &&
-        h.indexOf("⧉") !== -1 && h.indexOf(textExport) !== -1;
+        h.indexOf("⧉") !== -1 && h.indexOf(textExport) !== -1 &&
+        h.indexOf("display:flex;gap:10px;flex-wrap:wrap;align-items:center") !== -1 &&
+        h.indexOf(download) < h.indexOf(textExport);
+    })());
+  prova("the Übungen tile is the same compact card, centred on its own row",
+    (function () {
+      Q._sess = null; Q.vai("esercizi");
+      var h = amb.documento.getElementById("app").innerHTML;
+      return h.indexOf('class="esercizi-cima"') !== -1 &&
+        h.indexOf('class="mode klein') !== -1 &&
+        h.indexOf('class="mode-grid"') === -1;
     })());
   prova("the Lexikon top tiles a compact Karten card beside Falsche Freunde, above the lexicon",
     (function () {
@@ -395,9 +455,13 @@ function proveComuni(id, Q, amb) {
       var cima = h.indexOf('class="lessico-cima"');
       var falsi = h.search(/Falsche Freunde|Falsi amici/);
       var lex = h.indexOf('id="card-lessico"');
+      var css = "";
+      try { css = fs.readFileSync(path.join(amb.dir, "../../core/css/base.css"), "utf8"); } catch (e) {}
       return cima !== -1 && h.indexOf('class="mode klein') !== -1 &&
         falsi > cima && lex > falsi &&
-        h.indexOf(Q.T("Parole di oggi")) > lex;
+        h.indexOf(Q.T("Parole di oggi")) > lex &&
+        /\.lessico-cima \{[^}]*align-items: stretch/.test(css) &&
+        /\.mode\.klein \{[^}]*justify-content: center/.test(css);
     })());
 
   /* The tutor block: no reviews, no weakest words, and the only CEFR
